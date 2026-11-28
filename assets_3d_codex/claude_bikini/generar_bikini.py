@@ -26,6 +26,8 @@ import generar_sudadera as sud
 import generar_traje as tr
 
 OUT = HERE / "packs" / "claude_bikinis"
+# paso MP.0: --mapa <carpeta> escribe además allí <id>.mapa y <id>_sin_formas.glb (ruta/pasos/mp_mapa_cuerpo.md §5.5)
+MAPA = Path(sys.argv[sys.argv.index("--mapa") + 1]) if "--mapa" in sys.argv else None
 P0, F0 = sud.P0, sud.F0
 
 # --- medidas (metros; cuerpo por defecto: punta del pecho en (±0,07; 1,21; 0,15), entrepierna 0,772) ---
@@ -316,7 +318,20 @@ def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None):
     sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights, targets, pid, zc)
     print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
         pid, len(v), len(f), len(targets), path.stat().st_size / 1e6))
+    if MAPA:
+        write_map(v, f, zc, si, sw, hgt, pid, min_move, np.where(jr < 0, 0, jr), weights)
     return sha, targets
+
+
+def write_map(v, f, zc, si, sw, hgt, pid, min_move, jr, weights):
+    """Paso MP.0: el mapa (write_map pasa si a índices del .glb del cuerpo) y la pieza sin formas, en MAPA."""
+    sys.path.insert(0, str(HERE.parent / "herramientas"))
+    import mapa
+    MAPA.mkdir(parents=True, exist_ok=True)
+    minimos = None if min_move is None else np.broadcast_to(min_move, len(v))
+    mapa.write_map(MAPA / (pid + ".mapa"), v, si, sw, hgt, minimos, 0.0005,
+                   0.0002 if min_move is not None else 0.0)
+    tr.write_glb(MAPA / (pid + "_sin_formas.glb"), v, sud.vertex_normals(v, f), f, jr, weights, {}, pid, zc)
 
 
 def build():
