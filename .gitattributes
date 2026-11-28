@@ -1,3 +1,4 @@
 *.glb filter=lfs diff=lfs merge=lfs -text
+*.mapa filter=lfs diff=lfs merge=lfs -text
 # godot/datos/ se comprueba por sha256: git no debe cambiar ni un byte (finales de línea)
 godot/datos/** -text
