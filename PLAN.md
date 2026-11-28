@@ -392,6 +392,15 @@ Según `diseno/maqueta-pestana-cuerpo.html`.
 - [x] PT.1 Poner al día `probar_animaciones` (Jaw y ojos sin pareja, del 9.3) y la referencia de Blender de `probar_personaje_horneado` (sin ojos ni orejas propios). Antes de PE.5; ficha `ruta/pasos/PT.1_pruebas_viejas.md` (diagnóstico en `pruebas/capturas/diagnostico/diagnostico.md`; recomendaciones aprobadas por el responsable el 2026-11-26).
 - [x] PE.5 (fuerte) Exportar: `.glb` con los huesos `x_pelo_*` y `.tscn` con la física. Ficha `ruta/pasos/PE.5_exportar_pelo.md` (visto bueno del responsable el 2026-11-26).
 
+
+## Fase MP — Mapa del cuerpo (ficha `ruta/pasos/mp_mapa_cuerpo.md`, D60)
+
+- [ ] MP.0 (fuerte, `assets_extra`) Medir con el jersey: orden de vértices, normales y la cuenta.
+- [ ] MP.1a (fuerte, `main`) `BodyFit` en el núcleo, sin interfaz.
+- [ ] MP.1b (medio, `main`) Campo `mapa` en `pack.json` y en el editor. Al cerrarlo, se actualiza el punto «Ropa» de `ruta/ARQUITECTURA.md` §6 con el texto del §12 de la ficha.
+- [ ] MP.2 (medio, `assets_extra`) El jersey con mapa.
+- [ ] MP.3 (simple, `assets_extra`) El resto de los assets, uno a uno.
+
 ---
 
 ## Por aprobar visualmente
@@ -671,3 +680,4 @@ Según `diseno/maqueta-pestana-cuerpo.html`.
 | 2026-11-28 | Cierre de 9.2c, AB.9b–d, AB.12 y SH.4c | Decidido por el responsable: 9.2c aplazado hasta el build de Android (con 9.2a y 9.2b hechos, 9.2 queda hecho); AB.9b–d cubierto por RE.1a y RE.1b (los peinados propios los hará el responsable); AB.12 descartado (las orejas serán assets suyos); SH.4c descartado (SH.4 basta, aprobado). 9.2c, AB.12 y SH.4c apuntados en `IDEAS.md`. Solo documentos. |
 | 2026-11-28 | 13.1b (aprobado) | Juicio visual del responsable: «me encanta lo de colocar, está muy bien; hay que mejorar la interfaz» (a `IDEAS.md`); «Huesos» se lee muy bien; pestañas, gizmo y Caminar, perfectos. Con la fila abierta, el botón dice «Aplicar» y al cerrarse por cualquier camino vuelve a «Colocar». `probar_boca`: límite de invertidos de 0 a 2, aprobado (medida real 2: pareja simétrica del borde de la bolsa, los «+2» del 9.6). probar_piezas, tema, ventana y boca TODO BIEN; detecta no reponer el texto (6 FALLOS). |
 | 2026-11-28 | 13.3h-c | `GlbExporter.start` lee `BodyMaterial.get_base_texture` de las mismas mallas que `colors` (`job["textures"]`) y `_color_pieces` la pone en `albedo_texture` con el color del editor (glTF los multiplica). Sin 13.3h-b, la prueba pone la textura con `set_base_texture`. probar_textura_pieza: `.glb` releído con textura del mismo tamaño, píxel 0 y UV 0 (límites 1/255 y 1e-5 `PROVISIONAL`), la parte lisa sin textura, el Estudio conserva `base_tex`; sin textura, mismo `sha256` que `pruebas/capturas/13.3h/antes/plano.glb` (sacado antes del cambio; dos exportaciones, iguales); exportar con 2048 px: 1,9–2,0 s (MEDIDA). Detecta 3 roturas. probar_exportar, exportar_hilo, importar_pieza, cuernos y glb_ajeno TODO BIEN. Falta el juicio visual (`pruebas/capturas/13.3h/con_textura.glb`). |
+| 2026-11-28 | Ficha MP y D60 | Ficha `ruta/pasos/mp_mapa_cuerpo.md` guardada (visto bueno del responsable) y Fase MP añadida. D60: mapa en archivo aparte `.mapa` con su sha256 en `pack.json`, y `*.mapa` en Git LFS. |
