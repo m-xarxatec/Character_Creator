@@ -21,11 +21,13 @@ calculadas son formas normales y `BodyPiece.follow` les copia los pesos por su n
 Que una prenda que sigue al cuerpo pueda traer, en vez de sus formas, un archivo `.mapa`, y que el núcleo calcule con
 él las formas al ponerla, **con el mismo resultado que hoy**.
 
-1. Jersey rosa: `.glb` + `.mapa` ≤ `TAMANO_MAX_MB` = 3 (PROVISIONAL), frente a los 12,7 MB de hoy.
+1. Jersey rosa: `.glb` + `.mapa` ≤ `TAMANO_MAX_PCT` = 25 % del `.glb` de hoy (PROVISIONAL; MP.0: 3,01 de 12,66 MB,
+   23,8 %).
 2. Mismo resultado: cada forma calculada queda a ≤ `FORMA_MAX_MM` = 0,1 mm (PROVISIONAL) de la del `.glb` de hoy. Las
    que no se pueden calcular se quedan en el `.glb` como formas propias (§5.3). Horneada con los presets Femenino,
    Masculino y Neutro y con dos cuerpos extremos, la prenda queda a ≤ 0,1 mm de la de hoy.
-3. Ponerse el jersey tarda como mucho `FIT_MAX_S` = 1,0 s más que hoy, en el PC (PROVISIONAL).
+3. Ponerse el jersey tarda como mucho `FIT_MAX_S` = 1,0 s más que hoy, en el PC con 4 hilos (PROVISIONAL). También la
+   primera prenda de la sesión, que incluye la preparación de la caché (§5.5b: 0,64 + 0,21 = 0,85 s).
 4. El personaje exportado con el jersey sale igual (≤ 0,1 mm) y pasa `probar_glb --piezas=1`.
 5. Un mapa que no casa con el cuerpo o con la pieza (otro número de vértices, otro orden, pesos rotos, archivo cortado)
    se rechaza con un aviso claro: la pieza no se pone y el programa no se cae.
@@ -132,10 +134,10 @@ de la coraza, el `hang` del qipao o las afines del casco. `comparar_mapa.gd` dic
 
 ### 5.5 MP.0 — medir con el jersey (`assets_extra`)
 
-1. `herramientas/mapa.py`, función `write_map(path, piece_pos, glb_ids, w, alturas=None, minimos=None,
+1. `herramientas/mapa.py`, función `write_map(path, piece_pos, skin_ids, w, alturas=None, minimos=None,
    umbral_previo=0.0, umbral_final=0.0) -> str` (devuelve el sha256). Calcula la huella con `P0` sin soldar.
-   **Los índices se pasan al `.glb`:** los de los generadores son de la piel soldada (`generar_sudadera.py:44-48`).
-   Se pasan con `_first[si]`, y `nb` es el número de vértices sin soldar.
+   **Recibe los índices de la piel soldada** (los `si` de los generadores, `generar_sudadera.py:44-48`) y los pasa al
+   `.glb` con `_first` dentro, para que no se pueda olvidar. `nb` es el número de vértices sin soldar.
 2. `generar_bikini.write` con `--mapa <carpeta>`: escribe allí `<id>.mapa` (con `si`, `sw`, `hgt`, `min_move` y los
    umbrales 0,0005 y 0,0002) y `<id>_sin_formas.glb`. No cambia nada más.
 3. `comparar_mapa.gd -- <pieza.glb> <pieza.mapa>`: carga el cuerpo (`SpeciesData`) y la pieza (`GLTFDocument`), lee el
@@ -144,7 +146,37 @@ de la coraza, el `hang` del qipao o las afines del casco. `comparar_mapa.gd` dic
      (A), `formas_mal` con cada opción de B, la lista de formas por encima de `FORMA_MAX_MM`, `solo_glb` y `solo_mapa`
      (con su máximo), `tiempo_s` y los tamaños del `.glb`, del `.glb` sin formas y del `.mapa`.
 4. **Hecho cuando:** el informe está escrito. Se sigue a MP.1a si `huella_dif_mm ≤ 0,01` y alguna opción de B deja
-   `formas_mal` = 0. Si no, se para (§9).
+   `formas_mal` = 0. Si no, se para (§9). Un vértice cuenta como igual si su movimiento está a ≤ 1 µm de su umbral
+   (`minimos` o el corte de 0,2 mm de `write_glb`); el informe dice cuántos (`vertices_filo`).
+
+### 5.5b Resultados de MP.0 y de la prueba de velocidad (2026-11-29)
+
+- **B-b elegida.** Huella 0,000 mm: Godot no cambia el orden de los vértices ni las superficies. Con B-a (normales de
+  Godot), 214 formas mal: las normales de las formas del cuerpo no sirven para la altura (hasta 179,8° de la de reposo).
+- **Orden de los triángulos:** Godot lo invierte al cargar el glTF, y las normales recalculadas salen al revés. El signo
+  se saca comparando con la normal de reposo de Godot (suma de productos escalares < 0 → ×−1).
+- **Normales de la forma (A):** a las formas de la pieza sin `NORMAL`, Godot les pone las de reposo. `BodyFit` hace igual.
+- **Formas dispersas:** `write_glb` anula el vértice entero (por su componente mayor) si se mueve ≤ 0,2 mm. Comparando
+  así, 0 formas mal en el jersey (262) y en el bikini (237); en el filo del umbral, 3 y 4 vértices.
+- **`write_map` recibe los índices soldados** y los pasa con `_first`. Sin `_first`, la huella no lo ve y fallan
+  260 formas.
+- **Tamaños:** jersey 1,72 + 1,29 = 3,01 MB frente a 12,66 (23,8 %); bikini 1,11 + 0,78 = 1,89 frente a 11,30 (16,7 %).
+- **Velocidad** (prototipo fuera del repo, `~/gamemolde_mp0/velocidad.gd`; jersey real, 17.871 vértices, 262 formas
+  calculadas de 326; mediana de 3 vueltas, idénticas entre sí; 0 formas mal frente a la referencia):
+
+  | | 12 hilos | 4 hilos | Prioridad normal (3 hilos) |
+  | --- | --- | --- | --- |
+  | `fit_s` | 0,453 | **0,637** | 0,758 |
+  | Preparar la pieza | 0,046 | 0,046 | 0,046 |
+  | Cálculo (tiempo real) | 0,281 | 0,460 | 0,584 |
+  | Montar la malla | 0,125 | 0,130 | 0,127 |
+  | CPU sumada: normales / mezcla | 0,87 / 2,53 | 0,47 / 1,32 | 0,47 / 1,28 |
+
+  Caché de sesión: 0,211 s, una vez por malla del cuerpo. Con bucles simples y sin hilos, 27 s. Los 4 hilos son de una
+  máquina de 12 núcleos, no de un portátil de 4 (sin medir).
+- **Memoria** (`Performance.MEMORY_STATIC`): la malla con 262 formas ocupa 140,2 MB calculada y 140,6 MB cargada del
+  `.glb` de hoy. Pico: 196,6 MB con el mapa (los 56,4 MB temporales se liberan al terminar) frente a 270,5 MB al cargar
+  el `.glb`. VRAM sin medir.
 
 ### 5.6 MP.1a — `BodyFit` (`main`)
 
@@ -158,7 +190,8 @@ const HEADER_BYTES := 36
 const MAX_ANCHORS := 8
 const SUM_TOL := 0.0001       # suma de los pesos de cada vértice
 const PRINT_TOL := 0.00001    # m: huella leída frente a la medida  PROVISIONAL
-const WELD := 0.000001        # m: la soldadura de los generadores (solo si MP.0 elige B-b)
+const WELD := 0.000001        # m: la soldadura de los generadores (B-b, §5.5b)
+static var max_threads := -1  # hilos de fit (-1: todos); la prueba de tiempo usa 4
 
 ## {"error": "", "k", "ids", "pesos", "alturas", "minimos" (vacíos si no los trae), "vertices", "vertices_cuerpo",
 ##  "umbral_previo", "umbral_final", "huella": Vector2(media, máx)}, o {"error": "motivo"}.
@@ -175,13 +208,18 @@ static func fit_file(piece: MeshInstance3D, body: MeshInstance3D, path: String) 
 
 1. `check`. Además, `piece.transform` debe ser la identidad (como en `HairChains` §5.1). Si no, error.
 2. Arrays, formas propias (nombres y arrays), `blend_shape_mode` y material de la pieza.
-3. Formas del cuerpo con `MeshBaker.shape_arrays(body.mesh)`. Anclas únicas `U` (las de peso > 0) y la lista
-   inversa (vértice del cuerpo → vértices de la pieza que cuelgan de él).
-4. Por cada forma del cuerpo, una tarea de `WorkerThreadPool.add_group_task`. Cada tarea escribe en su propio
+3. **Caché de sesión, ligada a la malla del cuerpo** (`body.mesh`): otra especie u otro cuerpo, otra caché (la humana
+   no es la única especie). Se hace una vez por malla: formas del cuerpo (`MeshBaker.shape_arrays`), soldadura
+   (`WELD`), caras soldadas y sus listas por vértice, normales de reposo soldadas con el signo de Godot (§5.5b) y, por
+   forma, qué vértices soldados mueve. **Por pieza:** anclas con peso > 0 en listas compactas, la lista inversa (ancla
+   → vértices de la pieza), los vértices de las caras de cada ancla y `n̂(N_0)` de cada vértice.
+4. Por cada forma del cuerpo, una tarea de `WorkerThreadPool.add_group_task(…, max_threads, true)`. Alta prioridad,
+   porque con la normal Godot usa como mucho el 30 % de los hilos (3 de 12; §5.5b). Cada tarea escribe en su propio
    `Dictionary` (como `_bake_eye`), nunca en un `Array` compartido.
-   - Se salta la forma si ninguna ancla se mueve ni cambia de normal (> 1e-9).
-   - Si no, aplica §5.2 solo a los vértices de la pieza que cuelgan de anclas que se mueven. El resto queda en reposo.
-   - Normales de la forma: las que diga MP.0 (A).
+   - Se salta la forma si no mueve ningún vértice de las caras de las anclas.
+   - Si no, recalcula la normal (B-b) solo en las anclas con alguna cara que se mueve, y aplica §5.2 solo a los vértices
+     de la pieza que cuelgan de ellas. El resto queda en reposo.
+   - Normales de la forma: las de reposo de la pieza (A, §5.5b).
 5. Formas propias primero (en su orden), luego las calculadas en el orden del cuerpo, sin las que ya están entre las
    propias (§5.3).
 6. Malla nueva como `HairChains._replace_mesh`: mismo modo, mismos arrays, material, nombre y flag de 8 pesos.
@@ -246,12 +284,15 @@ Comprobaciones:
 3. **Rechazos:** `nb` distinto, `n` distinto, dos vértices intercambiados (huella), pesos que suman 0,9, un id fuera de
    rango, un NaN, archivo cortado, versión 2, `k` = 0 y `k` = 9. Cada uno da error y la pieza no cambia.
 4. **Determinista:** dos `fit` seguidos dan lo mismo.
-5. **Tiempo:** tela de 20.000 vértices con `k` = 8: `MEDIDA fit_s` ≤ `FIT_MAX_S`.
+5. **Tiempo**, con `BodyFit.max_threads` = 4: tela de 20.000 vértices con `k` = 8. `MEDIDA fit_s` ≤ `FIT_MAX_S`, y
+   también la primera, con la caché de sesión (`MEDIDA fit_primera_s`). `MEDIDA memoria_mb`: los temporales se liberan
+   al terminar.
 6. **Seguir al cuerpo:** con `follow` y el preset Femenino, la pieza horneada (`MeshBaker.bake`) está a ≤ 0,1 mm de la
    referencia horneada.
 
 Que detecta el fallo: (a) usar solo la primera ancla, y falla la 1 con la tela; (b) quitar la prioridad, y falla la 2;
-(c) no llamar a `check` en `fit`, y falla la 3; (d) cambiar el signo de la altura, y falla la 1 con el parche.
+(c) no llamar a `check` en `fit`, y falla la 3; (d) cambiar el signo de la altura, y falla la 1 con el parche; (e) quitar
+la corrección del orden de los triángulos, y falla la 1 con el parche (en el jersey real, 236 formas mal).
 
 **MP.1b:** `probar_packs` (campo válido, sha256 malo, `mapa` sin `sigue_al_cuerpo`, `mapa` con `corte`) y
 `probar_piezas` (poner una pieza con mapa; sigue a Género y a Peso; exportar y `probar_glb --piezas=1`). El pack de
@@ -260,19 +301,26 @@ sobre lo leído. Así no depende del orden al escribir (el de Python lo comprueb
 llamada a `fit_file`, y la pieza no sigue a Género.
 
 **MP.2 y MP.3:** `comparar_mapa.gd` en `RESULTADO: TODO BIEN`: 0 formas por encima de `FORMA_MAX_MM` salvo las
-propias, 5 cuerpos horneados a ≤ 0,1 mm y tamaño ≤ `TAMANO_MAX_MB` (en el jersey). Que detecta el fallo: dar un mapa
-con los índices soldados (sin `_first`) y falla la huella.
+propias, 5 cuerpos horneados a ≤ 0,1 mm y tamaño ≤ `TAMANO_MAX_PCT` (en el jersey). Que detecta el fallo: quitar
+`_first` en `write_map`, y fallan las formas (MP.0: 260). La huella no lo ve: se calcula con los mismos índices.
 
 ## 7. Trampas conocidas
 
 - **Índices soldados:** `sud` suelda la piel por posición (`np.unique` a 1e-6 m). Los `si` de los generadores no son
-  índices del `.glb`. En el mapa van `_first[si]`. Si no se hace, la huella falla (por eso existe).
+  índices del `.glb`. En el mapa van `_first[si]`: lo hace `write_map`, que recibe los `si`. Un mapa mal hecho no lo
+  detecta la huella (se calcula con los mismos índices), sino `comparar_mapa`, porque fallan las formas.
+- **Qué detecta la huella:** lo que cambie **después** de crear el mapa: el orden de los vértices, el cuerpo en reposo
+  o la pieza.
+- **Tareas de baja prioridad:** `add_group_task` sin `high_priority` usa como mucho el 30 % de los hilos
+  (`low_priority_thread_ratio`).
+- **Caché de sesión:** va ligada a la malla del cuerpo. Con otra especie u otro cuerpo, se rehace.
 - **14.517 y no 13.380:** `nb` es el número de vértices del `.glb` del cuerpo, no el `vertex_count` del manifiesto.
 - **Si cambia el cuerpo** (otra topología o el reposo regenerado), todos los mapas quedan viejos: la huella lo detecta
   y la pieza se rechaza. Se regeneran con los generadores (segundos). Si solo cambian las formas, el mapa sigue
   valiendo, y las prendas las recogen solas.
 - **Memoria:** el mapa adelgaza el archivo, no la RAM ni la VRAM. Godot guarda cada forma entera. Los umbrales cuentan:
-  una forma de menos es memoria de menos.
+  una forma de menos es memoria de menos. Medido (§5.5b): el jersey ocupa 140,2 MB de RAM calculado y 140,6 MB cargado
+  del `.glb`; los 56,4 MB temporales del cálculo se liberan al terminar.
 - **Hilos:** nada de escribir en un `Array` compartido desde las tareas (un `Dictionary` por tarea, como `_bake_eye`).
 - **Orden en `set_piece`:** `attach` → `fit` → material → `follow` → `HairChains.build`. Las cadenas rehacen la malla
   y necesitan las formas ya puestas.
