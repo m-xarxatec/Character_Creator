@@ -10,7 +10,7 @@ extends SceneTree
 # _shape_delta, «-=» en la altura → falla la 1 con el parche; (e) en _build_cache, c["sign"] = 1.0 → falla la 1 con el parche.
 
 const EXACTA_MAX_M := 0.000001   # PROVISIONAL
-const FIT_MAX_S := 1.0           # PROVISIONAL
+const FIT_MAX_S := 1.0           # PROVISIONAL: con prendas reales (MP.2); la tela sintética falla por encima de 2 ×
 const FOLLOW_MAX_MM := 0.1       # PROVISIONAL
 const MOVED_MIN_MM := 1.0        # PROVISIONAL: que el preset mueve la pieza (si no, la comparación no prueba nada)
 const CACHE_MAX_MB := 30.0       # PROVISIONAL
@@ -323,8 +323,10 @@ func _check_time() -> void:
 	print("MEDIDA cache_mb: %.1f" % cache_mb)
 	print("MEDIDA memoria_mb: la malla calculada +%.1f; tras quitarla +%.1f" % [used[2][0], used[2][1]])
 	check("tiempo: fit sin error", error == "", error)
-	check("tiempo: fit_s ≤ %.1f s" % FIT_MAX_S, times[1] <= FIT_MAX_S)
-	check("tiempo: fit_primera_s ≤ %.1f s" % FIT_MAX_S, first_s <= FIT_MAX_S)
+	# MP.1b (decidido por el responsable): la tela sintética falla solo por encima de 2 × FIT_MAX_S; el criterio de
+	# FIT_MAX_S es el de las prendas reales (jersey con 4 hilos), que se mide en MP.2
+	check("tiempo: fit_s ≤ 2 × %.1f s" % FIT_MAX_S, times[1] <= 2.0 * FIT_MAX_S)
+	check("tiempo: fit_primera_s ≤ 2 × %.1f s" % FIT_MAX_S, first_s <= 2.0 * FIT_MAX_S)
 	check("caché ≤ %.0f MB" % CACHE_MAX_MB, cache_mb <= CACHE_MAX_MB)
 	check("los temporales se liberan (≤ %.0f MB tras quitar la malla)" % TEMP_MAX_MB, used[2][1] <= TEMP_MAX_MB)
 
