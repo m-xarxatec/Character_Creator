@@ -350,9 +350,9 @@ def build():
     v, f = np.concatenate(verts), np.concatenate(faces)
     check(v)
     bk.OUT = pm.OUT
-    sha, _ = bk.write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w),
-                      np.zeros(len(v)), PID, np.full(len(v), MIN_MOVE))
-    return sha
+    sha, _, mapa = bk.write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w),
+                      np.zeros(len(v)), PID, np.full(len(v), MIN_MOVE), own=FORMAS_PROPIAS)
+    return sha, mapa
 
 
 def check(v):
@@ -362,11 +362,15 @@ def check(v):
         1000 * d.min(), np.round(v[d.argmin()], 3), v[:, 1].min(), v[:, 1].max()))
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     old = pm.cards()
     pm.OUT.mkdir(parents=True, exist_ok=True)
-    sha = build()
-    card = tr.card(PID, "Armadura de acero (armadura modular)", sha, [0.66, 0.67, 0.70], "accesorio", "accesorio")
+    sha, mapa = build()
+    card = tr.card(PID, "Armadura de acero (armadura modular)", sha, [0.66, 0.67, 0.70], "accesorio", "accesorio", mapa=mapa)
     pm.save(old, [card])
 
 

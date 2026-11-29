@@ -239,9 +239,9 @@ def build():
                          pad, pn, 32), "correa")], pad)
     v, f = np.concatenate(verts), np.concatenate(faces)
     bk.OUT = OUT
-    sha, targets = bk.write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w),
-                            np.concatenate(hgt), "mascara_gas")
-    return sha, O, F, targets
+    sha, targets, mapa = bk.write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w),
+                            np.concatenate(hgt), "mascara_gas", own=FORMAS_PROPIAS)
+    return sha, O, F, targets, mapa
 
 
 def measure(O, F, targets):
@@ -265,11 +265,15 @@ def measure(O, F, targets):
         "%.1f mm (%s)" % (a * 1000, b) for a, b in worst[:3]))
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha, O, F, targets = build()
+    sha, O, F, targets, mapa = build()
     measure(O, F, targets)
-    cards = [tr.card("mascara_gas", "Máscara de gas", sha, [0.20, 0.20, 0.21], "accesorio", "accesorio")]
+    cards = [tr.card("mascara_gas", "Máscara de gas", sha, [0.20, 0.20, 0.21], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_mascaras", "nombre": "Máscaras (pruebas)",
             "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

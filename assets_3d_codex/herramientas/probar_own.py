@@ -3,7 +3,7 @@ formas propias) y de una lista (con mapa y solo esas formas). Escribe una pieza 
 Uso:  ~/.venvs/gamemolde_assets/bin/python herramientas/probar_own.py 2>&1 | grep -E 'FALLO|RESULTADO'
 Que detecta el fallo: en write, «if own:» en vez de «if own is not None:» -> falla «own=(): escribe el mapa».
 """
-import sys, tempfile
+import hashlib, sys, tempfile
 from pathlib import Path
 import numpy as np
 
@@ -42,12 +42,16 @@ with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / label
         out.mkdir()
         bk.OUT = out
-        _, targets = bk.write(v, f, zc, si, sw, hgt, "parche", None, own)
+        _, targets, mapa = bk.write(v, f, zc, si, sw, hgt, "parche", None, own)
         got = shapes(out / "parche.glb")
         has_map = (out / "parche.mapa").exists()
         if own is None:
             check(not has_map and len(got) == len(targets) > 0, "%s: sin mapa y todas las formas (%d)" % (label, len(got)))
+            check(mapa is None, "%s: write devuelve mapa = None" % label)
         else:
             check(has_map, "%s: escribe el mapa" % label)
+            check(mapa is not None and mapa[0] == "parche.mapa"
+                  and mapa[1] == hashlib.sha256((out / "parche.mapa").read_bytes()).hexdigest(),
+                  "%s: write devuelve (archivo, sha256) del mapa" % label)
             check(sorted(got) == sorted(n for n in own if n in targets), "%s: en el .glb solo %s" % (label, list(own)))
 print("RESULTADO: TODO BIEN" if fails == 0 else "RESULTADO: %d FALLOS" % fails)

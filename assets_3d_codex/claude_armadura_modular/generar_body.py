@@ -128,6 +128,10 @@ def extras(O, F):
     return [mallas()] + belt(O, F)
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     old = pm.cards()
     cuts = [ct.neck_round(*NECK), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T),
@@ -145,11 +149,11 @@ def main():
         V.append(pv); I.append(ct.pad8(pi)); W.append(ct.pad8(pw))
         Z.append(np.tile(ct.ZONES[zone], (len(pv), 1)))
         H.append(h); M.append(np.full(len(pv), mm))
-    sha, targets = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
-                            np.concatenate(W), np.concatenate(H), PID, np.concatenate(M))
+    sha, targets, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
+                            np.concatenate(W), np.concatenate(H), PID, np.concatenate(M), own=FORMAS_PROPIAS)
     ct.measure(O, F, loops, si, sw, targets)
     card = tr.card(PID, "Body azul con mallas (armadura modular)", sha, [0.20, 0.29, 0.40], "ropa", "ropa_torso",
-                   ["ropa_piernas"])
+                   ["ropa_piernas"], mapa=mapa)
     pm.save(old, [card])
 
 

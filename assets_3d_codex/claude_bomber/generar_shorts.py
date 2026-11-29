@@ -33,6 +33,10 @@ def smooth(x):
     return x * x * (3 - 2 * x)
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     bk.OUT = pb.OUT
     pb.OUT.mkdir(parents=True, exist_ok=True)
@@ -46,10 +50,10 @@ def main():
     h = ((O - q) * n).sum(1)
     print("MEDIDA shorts: %d vértices; a la piel mín %.1f mm; de y = %.3f a %.3f" % (
         len(O), 1000 * h[h > GAP * 0.9].min(), O[:, 1].min(), O[:, 1].max()))
-    sha, _ = bk.write(O, F, np.tile(ct.ZONES["tela"], (len(O), 1)), ct.pad8(si), ct.pad8(sw), h, PID,
-                      np.full(len(O), MIN_MOVE))
+    sha, _, mapa = bk.write(O, F, np.tile(ct.ZONES["tela"], (len(O), 1)), ct.pad8(si), ct.pad8(sw), h, PID,
+                      np.full(len(O), MIN_MOVE), own=FORMAS_PROPIAS)
     pb.save(tr.card(PID, "Shorts de ciclista negros (bomber y shorts)", sha, [0.06, 0.06, 0.07], "ropa",
-                    "ropa_piernas"))
+                    "ropa_piernas", mapa=mapa))
 
 
 if __name__ == "__main__":
