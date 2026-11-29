@@ -297,7 +297,8 @@ def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None, own=None):
     min_move (por vértice, opcional): en cada forma, los vértices que se mueven menos se quedan quietos (piezas rígidas:
     pesa menos).
     own (paso MP.2): None = sin mapa, todas las formas en el .glb (como siempre). Una lista (también vacía, ()) = escribe
-    además <pid>.mapa en OUT y deja en el .glb solo esas formas propias; el resto las calcula el núcleo al ponerla."""
+    además <pid>.mapa en OUT y deja en el .glb solo esas formas propias; el resto las calcula el núcleo al ponerla.
+    Devuelve (sha256 del .glb, formas calculadas, mapa): mapa = (archivo, sha256) del .mapa, o None sin own (MP.3.2)."""
     joints, weights = sud.blend_weights(si, sw)
     n0 = normal_at(SKIN_N, si, sw)
     lift = hgt[:, None]
@@ -319,8 +320,9 @@ def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None, own=None):
     path = OUT / (pid + ".glb")
     in_glb = targets if own is None else {k: d for k, d in targets.items() if k in own}
     sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights, in_glb, pid, zc)
+    mapa = None
     if own is not None:
-        _write_map(OUT / (pid + ".mapa"), v, si, sw, hgt, min_move)
+        mapa = (pid + ".mapa", _write_map(OUT / (pid + ".mapa"), v, si, sw, hgt, min_move))
     print("MEDIDA %s: %d vértices, %d triángulos, %d formas (%d en el .glb), %.2f MB" % (
         pid, len(v), len(f), len(targets), len(in_glb), path.stat().st_size / 1e6))
     if MAPA:
@@ -328,7 +330,7 @@ def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None, own=None):
         _write_map(MAPA / (pid + ".mapa"), v, si, sw, hgt, min_move)
         tr.write_glb(MAPA / (pid + "_sin_formas.glb"), v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights,
                      {}, pid, zc)
-    return sha, targets
+    return sha, targets, mapa
 
 
 def _write_map(path, v, si, sw, hgt, min_move):
@@ -385,7 +387,8 @@ def build():
         for part in bow(hp, hn, np.array([0, 1.0, 0])):
             add(*part, "cordon", mask=torso)
     v, f = np.concatenate(verts), np.concatenate(faces)
-    sha = write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w), np.concatenate(hgt))
+    sha = write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w), np.concatenate(hgt),
+                own=FORMAS_PROPIAS)
     return sha, O, F, loops, v, np.concatenate(zones), si, sw
 
 
@@ -423,11 +426,16 @@ def measure(O, F, v, zones, targets, si, sw, loops):
     print("MEDIDA bordes: %d lazos" % len(sud.boundary_loops(F)))
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    (sha, targets), O, F, loops, v, zones, si, sw = build()
+    (sha, targets, mapa), O, F, loops, v, zones, si, sw = build()
     measure(O, F, v, zones, targets, si, sw, loops)
-    cards = [tr.card("bikini_negro", "Bikini negro", sha, [0.10, 0.10, 0.11], "ropa", "ropa_torso", ["ropa_piernas"])]
+    cards = [tr.card("bikini_negro", "Bikini negro", sha, [0.10, 0.10, 0.11], "ropa", "ropa_torso", ["ropa_piernas"],
+                     mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_bikinis", "nombre": "Bikinis (pruebas)",
             "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

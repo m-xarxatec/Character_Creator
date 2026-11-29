@@ -228,6 +228,10 @@ def details(O, F):
 
 
 # ---------------- montaje ----------------
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     bk.OUT = pb.OUT
     pb.OUT.mkdir(parents=True, exist_ok=True)
@@ -245,9 +249,9 @@ def main():
         V.append(pv); I.append(ct.pad8(pi)); W.append(ct.pad8(pw))
         Z.append(np.tile(ZONES[zone], (len(pv), 1)))
         H.append(np.zeros(len(pv))); M.append(np.full(len(pv), REL_MIN_MOVE))
-    sha, _ = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
-                      np.concatenate(W), np.concatenate(H), PID, np.concatenate(M))
-    pb.save(tr.card(PID, "Bomber verde (bomber y shorts)", sha, [0.42, 0.48, 0.32], "ropa", "ropa_exterior"))
+    sha, _, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
+                      np.concatenate(W), np.concatenate(H), PID, np.concatenate(M), own=FORMAS_PROPIAS)
+    pb.save(tr.card(PID, "Bomber verde (bomber y shorts)", sha, [0.42, 0.48, 0.32], "ropa", "ropa_exterior", mapa=mapa))
 
 
 if __name__ == "__main__":
