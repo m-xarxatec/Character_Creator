@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_kigurumis",
+ "nombre": "Kigurumis (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "kigurumi_conejo",
+   "nombre": "Kigurumi de conejito",
+   "archivo": "kigurumi_conejo.glb",
+   "sha256": "46b6c94d199e585e06cf69519e991ba70ff63081e51104d9dd530aac97387c80",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.93,
+    0.45,
+    0.62
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "pelo"
+   ],
+   "mapa": {
+    "archivo": "kigurumi_conejo.mapa",
+    "sha256": "8dbe8d9f9d105d4262189ad4ce5312148cb6e2a2a27218c74b32938207da9f3b"
+   }
+  }
+ ]
+}

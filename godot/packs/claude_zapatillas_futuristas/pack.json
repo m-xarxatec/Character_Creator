@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_zapatillas_futuristas",
+ "nombre": "Zapatillas futuristas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "zapatillas_futuristas",
+   "nombre": "Zapatillas futuristas",
+   "archivo": "zapatillas_futuristas.glb",
+   "sha256": "ee64eea8bfdb37a4323a86f6de5f7bfbe739cd5d133d3a0fc3f9b4b6686bb669",
+   "tipo": "ropa",
+   "ranura": "ropa_pies",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.17,
+    0.16,
+    0.19
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "zapatillas_futuristas.mapa",
+    "sha256": "68a307b43e2e79911e378b867022ff09e6332ba229cfd3ea318c9afe1cb8c39c"
+   }
+  }
+ ]
+}

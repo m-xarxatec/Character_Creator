@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_top_arnes",
+ "nombre": "Top arnés (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "top_arnes",
+   "nombre": "Top blanco con bodysuit arnés",
+   "archivo": "top_arnes.glb",
+   "sha256": "b10d95df12700f90def9fbf112eefcd8d9d2ba15f6ca4c7589a358508edd6ca7",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.92,
+    0.91,
+    0.9
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "top_arnes.mapa",
+    "sha256": "5209d8d13c0264dcbf11893f5fdb87bbe9d8038902178e2c720634d81e976e24"
+   }
+  }
+ ]
+}

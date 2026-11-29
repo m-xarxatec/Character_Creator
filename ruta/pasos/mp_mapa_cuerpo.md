@@ -21,8 +21,9 @@ calculadas son formas normales y `BodyPiece.follow` les copia los pesos por su n
 Que una prenda que sigue al cuerpo pueda traer, en vez de sus formas, un archivo `.mapa`, y que el núcleo calcule con
 él las formas al ponerla, **con el mismo resultado que hoy**.
 
-1. Jersey rosa: `.glb` + `.mapa` ≤ `TAMANO_MAX_PCT` = 25 % del `.glb` de hoy (PROVISIONAL; MP.0: 3,01 de 12,66 MB,
-   23,8 %).
+1. Tamaño (decidido en MP.3.1, para MP.2 y MP.3): se da siempre como MEDIDA (MB antes → después y %), y solo falla si el
+   `.glb` nuevo más el `.mapa` pesan lo mismo o más que el `.glb` de hoy. Dato del jersey: 3,01 de 12,66 MB (23,8 %;
+   el 25 % de la ficha primera queda solo como dato suyo).
 2. Mismo resultado: cada forma calculada queda a ≤ `FORMA_MAX_MM` = 0,1 mm (PROVISIONAL) de la del `.glb` de hoy. Las
    que no se pueden calcular se quedan en el `.glb` como formas propias (§5.3). Horneada con los presets Femenino,
    Masculino y Neutro y con dos cuerpos extremos, la prenda queda a ≤ 0,1 mm de la de hoy.
@@ -303,7 +304,14 @@ sobre lo leído. Así no depende del orden al escribir (el de Python lo comprueb
 llamada a `fit_file`, y la pieza no sigue a Género.
 
 **MP.2 y MP.3:** `comparar_mapa.gd` en `RESULTADO: TODO BIEN`: 0 formas por encima de `FORMA_MAX_MM` salvo las
-propias, 5 cuerpos horneados a ≤ 0,1 mm y tamaño ≤ `TAMANO_MAX_PCT` (en el jersey). Que detecta el fallo: quitar
+propias, 5 cuerpos horneados a ≤ 0,1 mm (decidido en MP.3.1: la pieza se hornea con las formas calculadas guardadas como
+`write_glb`, que anula el vértice entero si su componente mayor es ≤ 0,2 mm; la diferencia exacta, con las formas de
+`BodyFit`, se da siempre como MEDIDA y solo falla por encima de 1 mm, PROVISIONAL: el `.glb` viejo es el menos exacto,
+y en el arnés, sin `min_move`, sus cortes sumaban 0,38 mm con Femenino). **Filo** (regla del responsable para todo MP.3): un vértice
+está en el filo si, en alguna forma, su movimiento (o su componente mayor, para el corte de `write_glb`) está a ≤ 1 µm
+de un umbral (`minimos` o el corte de 0,2 mm). Esos vértices quedan fuera del ≤ 0,1 mm, en las formas y en los 5
+cuerpos; su diferencia se da como MEDIDA aparte y solo falla por encima de 1 mm (PROVISIONAL). Con más del 0,5 % de los
+vértices de la pieza en el filo (PROVISIONAL; decidido en MP.3.3, antes 20 vértices), se para y se avisa al responsable. El corte es el del `write_glb` de cada asset (`comparar_mapa --corte=`; 0,2 mm en `generar_traje`, 0,01 mm en `generar_sudadera`, MP.3.4) y el tamaño de §1.1 (MEDIDA siempre; falla solo si el `.glb` nuevo más el `.mapa` no pesan menos que el viejo). Que detecta el fallo: quitar
 `_first` en `write_map`, y fallan las formas (MP.0: 260). La huella no lo ve: se calcula con los mismos índices.
 
 ## 7. Trampas conocidas

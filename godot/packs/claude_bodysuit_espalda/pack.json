@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_bodysuit_espalda",
+ "nombre": "Bodysuit espalda (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "bodysuit_espalda",
+   "nombre": "Bodysuit de espalda abierta",
+   "archivo": "bodysuit_espalda.glb",
+   "sha256": "5dd7d5099efbed1bc920dc15c245a5a408e78e3d756a7f34093c01c571749a2e",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.12,
+    0.1,
+    0.13
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "bodysuit_espalda.mapa",
+    "sha256": "0118998a89c2890fc53a138e43694d10755c22c981d63ee5cdf596c2a8beb9fa"
+   }
+  }
+ ]
+}
