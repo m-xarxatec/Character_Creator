@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_cargo_tactico",
+ "nombre": "Pantalón cargo táctico (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "cargo_tactico",
+   "nombre": "Pantalón cargo táctico",
+   "archivo": "cargo_tactico.glb",
+   "sha256": "56c89c3ac8b37f5d04103e20edebf46991cdc77990b77f039dc1b135a5ea5987",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.78,
+    0.69,
+    0.72
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "cargo_tactico.mapa",
+    "sha256": "f4e66954a88dccaa4d718a6b87fa8c2ee7f6640d6ac433b3806f654f218e4908"
+   }
+  }
+ ]
+}

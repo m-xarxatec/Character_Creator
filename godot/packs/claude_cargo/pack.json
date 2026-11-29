@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_cargo",
+ "nombre": "Pantalones cargo (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "cargo_futurista",
+   "nombre": "Pantalón cargo futurista",
+   "archivo": "cargo_futurista.glb",
+   "sha256": "6caaebeb1194efc51b1cc24fe8438c38bcb311dd501e33020886845f019e2aff",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.9,
+    0.86,
+    0.78
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "cargo_futurista.mapa",
+    "sha256": "745b6d18bd4ac3387b568b2620a97bb0c74c5d46a47041a5074465ea98eaf36e"
+   }
+  }
+ ]
+}
