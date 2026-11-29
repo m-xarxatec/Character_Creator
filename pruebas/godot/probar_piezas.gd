@@ -10,6 +10,10 @@ extends SceneTree
 # la cabeza) -> falla «PE.5: el .glb lleva los huesos de pelo del editor» (solo el `break`: la exportación se rompe).
 # Exportar con bob02 deja también la .tscn (HairScene); con el rapado, no. Que detecta el fallo: en
 # BodyView.finish_export, no llamar a HairScene.save -> falla «PE.5: exportar con bob02 deja .glb, .tres y .tscn».
+# Paso MP.1b: una pieza con mapa (pack de prueba en user://, borrado al empezar y al acabar) se pone con sus formas,
+# sigue a Complexión y a Grasa desde el neutro y se exporta (el .glb queda en user://mapa_glb para probar_glb.gd
+# --piezas=1 --rigidas=0). Que detecta el fallo: en BodyView.set_piece, no llamar a BodyFit.fit_file -> falla «la pieza
+# con mapa sigue a Complexión 1» (62,7 mm) y a Grasa 1 (20,5 mm).
 # Paso 13.1c: el hueso y la colocación de un accesorio se guardan en el .gmolde y salen en el .glb. Que detecta el
 # fallo: en ProjectIO.worn_pieces, dejar "Root" -> falla «mismo hueso al abrir». En ProjectIO.wear_pieces, no mirar
 # _is_place -> falla «escala 0: avisa».
@@ -66,10 +70,20 @@ const OS_CASES := {"complexión 0": {"gender": 0.0}, "complexión 1": {"gender":
 	"torso 1": {"torso_length": 1.0}, "altura mínima": {"height": 0.0}, "altura máxima": {"height": 1.0},
 	"los tres": {"gender": 1.0, "torso_length": 1.0, "height": 1.0}}
 
+## Paso MP.1b: una tela de mapa_fixtures.gd en un pack de user:// con su .glb (GLTFDocument) y su mapa. Mide cuánto cambia
+## la distancia de cada vértice a la mezcla de sus anclas horneadas, de neutro a Complexión 1 y a Grasa 1.
+const MAP_PACK := "user://packs/prueba_mapa"
+const MAP_GLB_DIR := "user://mapa_glb"  # el .glb exportado, para probar_glb.gd --piezas=1 --rigidas=0
+const MAP_CASES := {"Complexión 1": {"gender": 1.0}, "Grasa 1": {"weight": 1.0}}
+const MAP_FOLLOW_MAX_MM := 5.0  # PROVISIONAL (2026-11-29): con fit 0,0003 y 0,39 mm; sin fit_file 62,7 y 20,5 mm
+const MAP_BODY_MIN_MM := 5.0  # PROVISIONAL: cada caso mueve el cuerpo bajo la pieza (si no, no prueba nada)
+
 var failures := 0
 
 
 func _initialize() -> void:
+	_clean_folder(MAP_PACK)  # paso MP.1b: por si una ejecución anterior se cortó
+	_clean_folder(MAP_GLB_DIR)
 	var main: Control = load(ProjectSettings.globalize_path("res://").path_join("../../godot/app/main.gd").simplify_path()).new()
 	root.add_child(main)
 	await process_frame
@@ -85,6 +99,7 @@ func _initialize() -> void:
 	_check_export(view)
 	_check_project(main, view)
 	await _check_hair_physics(main, view)
+	_check_map_piece(main, view)  # paso MP.1b: al final, porque quita las demás piezas
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -1173,3 +1188,139 @@ func _check_hair_export(view, skeleton: Skeleton3D, key: String, base: int) -> v
 		with_chains.free()
 		without.free()
 	BodyPiece.detach(plain)
+
+
+# ---------------- paso MP.1b: pieza con mapa ----------------
+func _check_map_piece(main: Control, view) -> void:
+	var fx = load("res://mapa_fixtures.gd").new(view.species.mesh)
+	var piece := _write_map_pack(view, fx, fx.cloth())
+	check("MP.1b: el pack de prueba se escribe y el .glb se vuelve a leer", not piece.is_empty())
+	if piece.is_empty():
+		return
+	view.rescan_packs()
+	for key: String in view.pieces.keys() + view.accessories.keys():  # sola en el .glb (probar_glb --piezas=1)
+		view.set_piece(key.get_base_dir(), key.get_file(), false)
+	var ok: bool = view.set_piece("prueba_mapa", "tela", true)
+	var mesh: MeshInstance3D = view.pieces.get("prueba_mapa/tela")
+	check("MP.1b: la pieza con mapa se pone", ok and mesh != null)
+	if ok and mesh != null:
+		print("  MEDIDA MP.1b formas de la pieza: %d" % mesh.mesh.get_blend_shape_count())
+		var start: Dictionary = main.editor.values.duplicate()
+		print("  MEDIDA MP.1b valores al llegar: Complexión %s, Grasa %s" % [start.get("gender"), start.get("weight")])
+		var base := start.duplicate()
+		base.merge({"gender": 0.5, "weight": 0.5}, true)  # neutro: los apartados anteriores pueden dejar otros valores
+		main.editor.load_values(base)
+		var neutral := _map_gaps(view, mesh, piece)
+		var anchors_at_start := _map_anchors(view, piece)
+		for label: String in MAP_CASES:
+			var values := base.duplicate()
+			values.merge(MAP_CASES[label], true)
+			main.editor.load_values(values)
+			var after := _map_gaps(view, mesh, piece)
+			var anchors := _map_anchors(view, piece)
+			var body_moved := 0.0
+			for i in anchors.size():
+				body_moved = maxf(body_moved, anchors[i].distance_to(anchors_at_start[i]))
+			print("  MEDIDA MP.1b %s: el cuerpo se mueve %.1f mm bajo la pieza" % [label, body_moved * 1000])
+			check("MP.1b: %s mueve el cuerpo bajo la pieza (> %.0f mm)" % [label, MAP_BODY_MIN_MM], body_moved * 1000 > MAP_BODY_MIN_MM)
+			var peak := 0.0
+			for i in after.size():
+				peak = maxf(peak, absf(after[i] - neutral[i]))
+			print("  MEDIDA MP.1b sigue a %s: cambio de distancia a sus anclas, pico %.4f mm" % [label, peak * 1000])
+			check("MP.1b: la pieza con mapa sigue a %s (≤ %.1f mm)" % [label, MAP_FOLLOW_MAX_MM], peak * 1000 <= MAP_FOLLOW_MAX_MM)
+		main.editor.load_values(start)
+		DirAccess.make_dir_recursive_absolute(MAP_GLB_DIR)
+		var path := ProjectSettings.globalize_path(MAP_GLB_DIR).path_join("pieza_mapa.glb")
+		check("MP.1b: se exporta con la pieza", view.export_glb(path) == OK)
+		print("  MEDIDA MP.1b .glb exportado: %s" % path)
+		view.set_piece("prueba_mapa", "tela", false)
+	_clean_folder(MAP_PACK)
+	view.rescan_packs()
+
+
+## Distancia de cada vértice horneado de la pieza a la mezcla de sus anclas en el cuerpo horneado.
+func _map_gaps(view, mesh: MeshInstance3D, piece: Dictionary) -> PackedFloat64Array:
+	var points: PackedVector3Array = MeshBaker.bake(mesh, view.species.skeleton)["vertices"]
+	var mixes := _map_anchors(view, piece)
+	var out := PackedFloat64Array()
+	for i in points.size():
+		out.append(points[i].distance_to(mixes[i]))
+	return out
+
+
+## La mezcla de las anclas de cada vértice de la pieza, en el cuerpo horneado.
+func _map_anchors(view, piece: Dictionary) -> PackedVector3Array:
+	var body: PackedVector3Array = MeshBaker.bake(view.species.mesh, view.species.skeleton)["vertices"]
+	var k: int = piece["k"]
+	var out := PackedVector3Array()
+	for i in piece["p"].size():
+		var mix := Vector3.ZERO
+		for j in k:
+			mix += body[piece["ids"][i * k + j]] * piece["w"][i * k + j]
+		out.append(mix)
+	return out
+
+
+## Escribe el pack (pack.json, tela.glb con GLTFDocument y tela.mapa) y devuelve la pieza tal como se lee del .glb
+## (el mapa se calcula sobre lo leído: cada vértice, emparejado por su posición), o {} si algo falla.
+func _write_map_pack(view, fx, piece: Dictionary) -> Dictionary:
+	DirAccess.make_dir_recursive_absolute(MAP_PACK)
+	var glb := MAP_PACK.path_join("tela.glb")
+	var mesh: MeshInstance3D = fx.mesh_of(piece)  # cuelga del esqueleto del cuerpo: se pasa a una copia
+	var skeleton: Skeleton3D = view.species.skeleton
+	skeleton.remove_child(mesh)
+	var copy := Skeleton3D.new()
+	for bone in skeleton.get_bone_count():
+		copy.add_bone(skeleton.get_bone_name(bone))
+		copy.set_bone_parent(bone, skeleton.get_bone_parent(bone))
+		copy.set_bone_rest(bone, skeleton.get_bone_rest(bone))
+	copy.reset_bone_poses()
+	var root_node := Node3D.new()
+	root_node.add_child(copy)
+	copy.add_child(mesh)
+	mesh.skeleton = NodePath("..")
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var ok := document.append_from_scene(root_node, state) == OK and document.write_to_filesystem(state, glb) == OK
+	root_node.free()
+	if not ok:
+		return {}
+	document = GLTFDocument.new()
+	state = GLTFState.new()
+	if document.append_from_file(glb, state) != OK:
+		return {}
+	var scene := document.generate_scene(state)
+	var read: PackedVector3Array = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh \
+		.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	scene.free()
+	var where := {}
+	for i in piece["p"].size():
+		where[piece["p"][i]] = i
+	var k: int = piece["k"]
+	var out := piece.duplicate(true)
+	out["p"] = read
+	out["ids"] = PackedInt32Array()
+	out["w"] = PackedFloat32Array()
+	for v in read:
+		if not where.has(v):
+			return {}
+		out["ids"].append_array(piece["ids"].slice(where[v] * k, where[v] * k + k))
+		out["w"].append_array(piece["w"].slice(where[v] * k, where[v] * k + k))
+	var map := MAP_PACK.path_join("tela.mapa")
+	fx.write_map(map, out)
+	var data := {"formato": "gamemolde-pack", "version": 1, "id": "prueba_mapa", "nombre": "Prueba del mapa",
+		"autor": "Prueba", "licencia": "propia", "piezas": [{"id": "tela", "tipo": "ropa", "ranura": "ropa_exterior",
+		"archivo": "tela.glb", "sha256": FileAccess.get_sha256(glb), "sigue_al_cuerpo": true,
+		"mapa": {"archivo": "tela.mapa", "sha256": FileAccess.get_sha256(map)}}]}
+	var file := FileAccess.open(MAP_PACK.path_join("pack.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	return out
+
+
+static func _clean_folder(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for file: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	DirAccess.remove_absolute(folder)

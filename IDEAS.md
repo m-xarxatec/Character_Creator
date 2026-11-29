@@ -116,6 +116,9 @@ El zip está en `referencias/` (git no lo guarda). Versión gratis: 2 cuerpos es
 - Conversor de assets CC0 de MakeHuman a packs.
 - Adaptador en Blender para piezas de otras webs (ajuste al cuerpo y pesos), con revisión a mano.
 - Catálogo en línea: una lista en GitHub solo con piezas de licencia comprobada.
+- **Mapa del cuerpo con varios personajes** (paso MP.1a): la caché de `BodyFit` es de una sola entrada y cada personaje
+  carga su propia malla del cuerpo, así que con varios a la vez se rehace al pasar de uno a otro (~0,2 s y 9,5 MB cada
+  vez). Para un juego con muchos personajes: compartir la caché por especie (la misma malla de partida).
 
 ---
 
