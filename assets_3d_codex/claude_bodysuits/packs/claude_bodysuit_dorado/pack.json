@@ -11,7 +11,7 @@
    "id": "bodysuit_dorado",
    "nombre": "Bodysuit negro y dorado",
    "archivo": "bodysuit_dorado.glb",
-   "sha256": "8a336ed3c3d405e7d50ae64375cc890775168600564afb2b9f0b51e4edb5ec5d",
+   "sha256": "22c1f7da7e9592bbd45d849d0fa7b29cd96a245496407afa349909734948353f",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,11 @@
    },
    "cubre": [
     "ropa_piernas"
-   ]
+   ],
+   "mapa": {
+    "archivo": "bodysuit_dorado.mapa",
+    "sha256": "26f7328c718abcd65bf643cb40eb40f78b8a42404cc696bab15bc79837d0775e"
+   }
   }
  ]
 }
