@@ -426,7 +426,7 @@ def write_glb(path, pos, nrm, tris, jr, weights, targets, name, colors):
         "scene": 0, "scenes": rig["scenes"], "nodes": rig["nodes"],
         "skins": [{**rig["skins"][0], "inverseBindMatrices": ibm_acc}],
         "meshes": [{"name": name, "extras": {"targetNames": names},
-                    "primitives": [{"attributes": attrs, "indices": ind, "targets": tg, "mode": 4}]}],
+                    "primitives": [{"attributes": attrs, "indices": ind, **({"targets": tg} if tg else {}), "mode": 4}]}],
         "accessors": accs, "bufferViews": views, "buffers": [{"byteLength": len(blob)}],
     }
     doc["nodes"][next(i for i, nd in enumerate(doc["nodes"]) if "mesh" in nd)]["name"] = name
@@ -466,12 +466,14 @@ class Piece:
         return sha
 
 
-def card(pid, nombre, sha, color, tipo, ranura, cubre=None):
+def card(pid, nombre, sha, color, tipo, ranura, cubre=None, mapa=None):
     c = {"id": pid, "nombre": nombre, "archivo": pid + ".glb", "sha256": sha, "tipo": tipo, "ranura": ranura,
          "especies": ["humana"], "colores": ["principal"], "color": color, "sigue_al_cuerpo": True, "fisica": [],
          "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}
     if cubre:
         c["cubre"] = cubre
+    if mapa is not None:  # paso MP.2: (archivo, sha256) del mapa del cuerpo
+        c["mapa"] = {"archivo": mapa[0], "sha256": mapa[1]}
     return c
 
 

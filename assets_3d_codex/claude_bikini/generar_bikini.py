@@ -292,10 +292,12 @@ def normal_at(N, i, w):
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
-def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None):
+def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None, own=None):
     """Como kigurumi.write, pero la separación hgt (sobre la normal de la piel) gira con la piel en cada forma.
     min_move (por vértice, opcional): en cada forma, los vértices que se mueven menos se quedan quietos (piezas rígidas:
-    pesa menos)."""
+    pesa menos).
+    own (paso MP.2): None = sin mapa, todas las formas en el .glb (como siempre). Una lista (también vacía, ()) = escribe
+    además <pid>.mapa en OUT y deja en el .glb solo esas formas propias; el resto las calcula el núcleo al ponerla."""
     joints, weights = sud.blend_weights(si, sw)
     n0 = normal_at(SKIN_N, si, sw)
     lift = hgt[:, None]
@@ -315,23 +317,26 @@ def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None):
     weights = np.where(jr < 0, 0, weights)
     weights /= weights.sum(1, keepdims=True)
     path = OUT / (pid + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights, targets, pid, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        pid, len(v), len(f), len(targets), path.stat().st_size / 1e6))
+    in_glb = targets if own is None else {k: d for k, d in targets.items() if k in own}
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights, in_glb, pid, zc)
+    if own is not None:
+        _write_map(OUT / (pid + ".mapa"), v, si, sw, hgt, min_move)
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas (%d en el .glb), %.2f MB" % (
+        pid, len(v), len(f), len(targets), len(in_glb), path.stat().st_size / 1e6))
     if MAPA:
-        write_map(v, f, zc, si, sw, hgt, pid, min_move, np.where(jr < 0, 0, jr), weights)
+        MAPA.mkdir(parents=True, exist_ok=True)
+        _write_map(MAPA / (pid + ".mapa"), v, si, sw, hgt, min_move)
+        tr.write_glb(MAPA / (pid + "_sin_formas.glb"), v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights,
+                     {}, pid, zc)
     return sha, targets
 
 
-def write_map(v, f, zc, si, sw, hgt, pid, min_move, jr, weights):
-    """Paso MP.0: el mapa (write_map pasa si a índices del .glb del cuerpo) y la pieza sin formas, en MAPA."""
+def _write_map(path, v, si, sw, hgt, min_move):
+    """Pasos MP.0 y MP.2: el mapa del cuerpo (write_map pasa si a índices del .glb del cuerpo) con los umbrales de write."""
     sys.path.insert(0, str(HERE.parent / "herramientas"))
     import mapa
-    MAPA.mkdir(parents=True, exist_ok=True)
     minimos = None if min_move is None else np.broadcast_to(min_move, len(v))
-    mapa.write_map(MAPA / (pid + ".mapa"), v, si, sw, hgt, minimos, 0.0005,
-                   0.0002 if min_move is not None else 0.0)
-    tr.write_glb(MAPA / (pid + "_sin_formas.glb"), v, sud.vertex_normals(v, f), f, jr, weights, {}, pid, zc)
+    return mapa.write_map(path, v, si, sw, hgt, minimos, 0.0005, 0.0002 if min_move is not None else 0.0)
 
 
 def build():
