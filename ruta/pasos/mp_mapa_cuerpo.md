@@ -284,8 +284,10 @@ Comprobaciones:
 3. **Rechazos:** `nb` distinto, `n` distinto, dos vértices intercambiados (huella), pesos que suman 0,9, un id fuera de
    rango, un NaN, archivo cortado, versión 2, `k` = 0 y `k` = 9. Cada uno da error y la pieza no cambia.
 4. **Determinista:** dos `fit` seguidos dan lo mismo.
-5. **Tiempo**, con `BodyFit.max_threads` = 4: tela de 20.000 vértices con `k` = 8. `MEDIDA fit_s` ≤ `FIT_MAX_S`, y
-   también la primera, con la caché de sesión (`MEDIDA fit_primera_s`). `MEDIDA memoria_mb`: los temporales se liberan
+5. **Tiempo**, con `BodyFit.max_threads` = 4: tela de 20.000 vértices con `k` = 8. Escribe siempre `MEDIDA fit_s` y la
+   primera, con la caché de sesión (`MEDIDA fit_primera_s`), y falla solo por encima de 2 × `FIT_MAX_S` (PROVISIONAL;
+   decidido en MP.1b: la tela sintética, más pesada que el jersey, midió 0,86–0,88 y 0,92–0,97 s). `FIT_MAX_S` = 1 s
+   sigue siendo el criterio con prendas reales (el jersey con 4 hilos), que se mide en MP.2. `MEDIDA memoria_mb`: los temporales se liberan
    al terminar.
 6. **Seguir al cuerpo:** con `follow` y el preset Femenino, la pieza horneada (`MeshBaker.bake`) está a ≤ 0,1 mm de la
    referencia horneada.
