@@ -260,7 +260,7 @@ def main():
     print("MEDIDA %d formas del cuerpo" % len(targets))
     pack = {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_faldas", "nombre": "Faldas (pruebas)",
-        "autor": "GameMolde", "licencia": "propia", "origen": "",
+        "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
         "piezas": [{
             "id": "falda_plisada", "nombre": "Falda corta plisada", "archivo": "falda_plisada.glb",
             "sha256": sha, "tipo": "accesorio", "ranura": "accesorio", "especies": ["humana"],

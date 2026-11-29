@@ -22,7 +22,7 @@ cuerpo llevan mapa del cuerpo: **sigue [la guía](guia_assets_con_mapa.md)**.
    **Bordes de color nítidos**: el color por vértice sobre la piel sale en escalera; cortar la malla por la línea de
    la zona (`claude_armadura_modular/zonas.py`) o hacer el ribete como pieza de verdad (cordón), no como color.
 6. **Ranura**: `accesorio` si debe convivir con todo; la de ropa o pelo si debe sustituir a otra.
-7. **Licencia**: `propia`; nada de marcas registradas (por eso GM y no NY).
+7. **Licencia**: `CC0-1.0` (autor «GameMolde», decidido por el responsable el 2026-11-29); nada de marcas registradas (por eso GM y no NY).
 8. **Prueba**: `comparar_mapa` en `TODO BIEN` (si lleva mapa), `probar_packs` y `probar_piezas`; abrir el programa
    y juzgarlo a mano (el responsable). Capturas solo si se piden (`claude_gorra/capturar_gorra.gd`).
 
@@ -349,7 +349,7 @@ Antes vivían fuera del repo. Meterlos es un **paso del PLAN con su ficha en `ru
 | Orejas de gato | `claude_orejas/generar_orejas.py` (capturas: `capturar_orejas.gd`) | `claude_orejas` | `orejas_gato`, `orejas_gato_interior` | accesorio / accesorio | 0,64 + 0,48 MB | 100 % `Head` | 15 (cada oreja, rígida con su base) |
 | Casco de astronauta | `claude_casco/generar_casco.py` (capturas: `capturar_casco.gd`) | `claude_cascos` | `casco_astronauta` (pelo), `_metal`, `_acolchado`, `_visor` (accesorio) | accesorio | 3,8 + 2,0 + 1,6 + 0,9 MB | 100 % `Head` | 32, afines (densas) |
 
-Todos: licencia `propia`, autor «GameMolde», color plano (un color por pieza), mismo esqueleto que
+Todos: licencia `CC0-1.0` (antes `propia`), autor «GameMolde», color plano (un color por pieza), mismo esqueleto que
 `godot/packs/base/tights.glb`, generados con Python + numpy (+ scipy la sudadera), sin Blender. Se regeneran
 con `python generar_<asset>.py` desde su carpeta.
 
@@ -361,7 +361,7 @@ con `python generar_<asset>.py` desde su carpeta.
 2. **`.import`**: cada `.glb` con su `<archivo>.glb.import` con `[remap]` / `importer="keep"` (como los demás
    packs), para que viaje tal cual en el `.pck`.
 3. **Créditos**: fila propia de cada carpeta de `godot/packs/` en `CREDITOS.md` y su copia
-   `godot/CREDITOS.txt` (lo exige `probar_licencias`). Licencia `propia` ya la admite `PackLibrary.LICENSES`.
+   `godot/CREDITOS.txt` (lo exige `probar_licencias`). Licencia `CC0-1.0` ya la admite `PackLibrary.LICENSES`.
 4. **Pruebas** a pasar (sin tocar límites sin aprobación, regla 9): `probar_packs` (añadir el límite de
    tamaño de cada pack nuevo, `# PROVISIONAL`, con la medida real), `probar_piezas`, `probar_licencias`,
    `probar_piezas_limpias`, autoprueba (`--autoprueba`) y `probar_glb --piezas=N` (piel, mismo esqueleto,

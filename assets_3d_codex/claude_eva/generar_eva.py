@@ -381,7 +381,7 @@ def main():
     cards = [tr.card(PID, "Traje espacial EVA", sha, [0.90, 0.90, 0.88], "ropa", "ropa_exterior",
                      ["ropa_torso", "ropa_piernas", "ropa_pies"], mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_evas", "nombre": "Trajes espaciales (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

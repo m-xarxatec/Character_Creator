@@ -642,7 +642,7 @@ def main():
               "colores": ["principal"], "color": [0.62, 0.64, 0.67], "sigue_al_cuerpo": True, "fisica": [],
               "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_corazas", "nombre": "Corazas (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

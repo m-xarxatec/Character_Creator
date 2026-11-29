@@ -289,7 +289,7 @@ def main():
     cards = [tr.card("kigurumi_conejo", "Kigurumi de conejito", sha, [0.93, 0.45, 0.62], "ropa", "ropa_exterior",
                      ["pelo"], mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_kigurumis", "nombre": "Kigurumis (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

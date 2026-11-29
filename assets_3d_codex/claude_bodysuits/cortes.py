@@ -226,6 +226,6 @@ def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=
     measure(O, F, loops, si, sw, targets)
     cards = [tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"], mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": pack_id, "nombre": pack_name, "autor": "GameMolde",
-            "licencia": "propia", "origen": "", "piezas": cards}
+            "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     return O, F, loops

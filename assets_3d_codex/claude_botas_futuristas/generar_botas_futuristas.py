@@ -341,7 +341,7 @@ def main():
     sha, _, mapa = zf.write(*build(), own=FORMAS_PROPIAS)
     cards = [tr.card(PID, "Botas futuristas", sha, [0.90, 0.87, 0.85], "ropa", "ropa_pies", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_botas_futuristas",
-            "nombre": "Botas futuristas (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Botas futuristas (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

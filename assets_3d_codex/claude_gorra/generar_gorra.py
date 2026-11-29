@@ -528,7 +528,7 @@ def main():
     path = OUT / "pack.json"
     pack = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_gorras", "nombre": "Gorras (pruebas)",
-        "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": []}
+        "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": []}
     new = [card(pid, nombre, sha_cap, [0.106, 0.137, 0.2]),
            card(pid + "_gm", nombre + ": monograma GM", sha_logo, [0.96, 0.96, 0.96])]
     ids = {c["id"] for c in new}

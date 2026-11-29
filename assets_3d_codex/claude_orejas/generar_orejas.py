@@ -234,7 +234,7 @@ def main():
              card("orejas_gato_interior", "Orejas de gato: interior", export("orejas_gato_interior", True, moves),
                   [0.93, 0.6, 0.65])]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_orejas", "nombre": "Orejas (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA bases de las orejas: x=±%.3f y=%.3f z=%.3f" % (bases[0, 0], bases[0, 1], bases[0, 2]))
 

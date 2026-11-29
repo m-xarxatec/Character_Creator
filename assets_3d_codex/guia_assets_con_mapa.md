@@ -34,8 +34,9 @@ el núcleo (`BodyFit`) calcula las formas. Pesa de 4 a 6 veces menos y sale igua
    `sigue_al_cuerpo: true` y no puede tener `corte`, `derivada` ni `generador` (el pack se rechaza).
 4. **Dónde**: el generador escribe en `godot/packs/<id>/` (una sola copia). Cada `.glb`, con su `.glb.import`
    (`[remap]`, `importer="keep"`); el `.mapa` no lleva `.import`. Los `.glb` y `.mapa` van por Git LFS.
-5. **Créditos**: una fila del pack en `CREDITOS.md` y en `godot/CREDITOS.txt` (iguales): autor «GameMolde», licencia
-   «propia», el generador en «De dónde sale». Y su tamaño en `CLAUDE_MAX_BYTES` de `probar_packs.gd` (PROVISIONAL).
+5. **Licencia y créditos**: los assets nuevos van con `"licencia": "CC0-1.0"` en su `pack.json` y una fila del pack en
+   `CREDITOS.md` y en `godot/CREDITOS.txt` (iguales): autor «GameMolde», licencia «CC0 1.0», el generador en «De dónde
+   sale». Y su tamaño en `CLAUDE_MAX_BYTES` de `probar_packs.gd` (PROVISIONAL).
 
 ## Cómo comprobarlo
 

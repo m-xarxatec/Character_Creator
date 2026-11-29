@@ -8,7 +8,7 @@ extends SceneTree
 
 const PackLibrary := preload("res://addons/creador/pack_library.gd")
 
-const ALLOWED := ["CC0", "MIT", "Apache-2.0", "Apache 2.0", "GPL", "propia"]  # propia: packs hechos por nosotros (PackLibrary.LICENSES; MP.3)
+const ALLOWED := ["CC0", "MIT", "Apache-2.0", "Apache 2.0", "GPL"]
 const FONT_LICENSE := "SIL OFL 1.1"  # regla 5: solo para fuentes (D30)
 const WORDS := ["MIT", "MakeHuman", "Quaternius", "Godot Engine", "FreeType"]
 const MIN_LENGTH := 10000
