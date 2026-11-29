@@ -10,7 +10,7 @@ extends SceneTree
 ## Filo (regla del responsable para todo MP.3): un vértice está en el filo si, en alguna forma, su movimiento (o su
 ## componente mayor, para el corte de write_glb) está a ≤ 1 µm de un umbral (su mínimo o el corte de 0,2 mm). Esos
 ## vértices quedan fuera del ≤ 0,1 mm en las formas y en los cuerpos; su diferencia se da aparte y falla por encima de
-## FILO_MAX_MM. Más de FILO_MAX_VERTICES vértices en el filo: falla (para y se avisa al responsable).
+## FILO_MAX_MM. Más de FILO_MAX_PCT % de los vértices de la pieza en el filo: falla (para y se avisa al responsable).
 ## Uso (desde la raíz): (ulimit -v 4000000; timeout 300 godot --headless --path godot -s ../assets_3d_codex/herramientas/comparar_mapa.gd
 ##   -- <nuevo.glb> <nuevo.mapa> [<viejo.glb>] [--corte=<m>]) 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
 ## --corte (MP.3.3): el corte del write_glb del asset (vértices que guarda a 0); 0,0002 el de generar_traje (por defecto),
@@ -29,7 +29,7 @@ const FORMA_MAX_MM := 0.1      # PROVISIONAL (ficha §1.2)
 const BODY_MAX_MM := 0.1       # PROVISIONAL (ficha §1.2): horneada (formas como write_glb) frente a la vieja
 const BODY_EXACT_MAX_MM := 1.0 # PROVISIONAL (MP.3.1): horneada con las formas exactas de BodyFit frente a la vieja
 const FILO_MAX_MM := 1.0       # PROVISIONAL (MP.3.1): diferencia de los vértices del filo, en las formas y en los cuerpos
-const FILO_MAX_VERTICES := 20  # PROVISIONAL (MP.3.1): vértices en el filo por asset
+const FILO_MAX_PCT := 0.5     # PROVISIONAL (MP.3.3, decidido por el responsable): % de vértices de la pieza en el filo
 const FIT_MAX_S := 1.0         # PROVISIONAL (ficha §1.3): con 4 hilos, prendas reales
 const FIT_THREADS := 4
 const FILO := 0.000001         # m: un vértice a ≤ 1 µm de su umbral cuenta como igual (MP.0)
@@ -177,7 +177,8 @@ func _compare_shapes(fitted: ArrayMesh, old: ArrayMesh, original: Mesh) -> void:
 	_check(bad.is_empty() and only_new.is_empty() and only_old.is_empty(),
 		"las mismas formas que el viejo (≤ %.1f mm, sin los vértices del filo)" % FORMA_MAX_MM)
 	_check(worst_edge * 1000.0 <= FILO_MAX_MM, "filo en las formas ≤ %.1f mm" % FILO_MAX_MM)
-	_check(edge.size() <= FILO_MAX_VERTICES, "≤ %d vértices en el filo" % FILO_MAX_VERTICES)
+	_check(100.0 * edge.size() / rest.size() <= FILO_MAX_PCT, "≤ %.1f %% de los vértices en el filo (%.2f %%)" % [FILO_MAX_PCT,
+		100.0 * edge.size() / rest.size()])
 
 
 static func _abs_max(v: Vector3) -> float:

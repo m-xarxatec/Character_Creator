@@ -310,8 +310,8 @@ propias, 5 cuerpos horneados a ≤ 0,1 mm (decidido en MP.3.1: la pieza se horne
 y en el arnés, sin `min_move`, sus cortes sumaban 0,38 mm con Femenino). **Filo** (regla del responsable para todo MP.3): un vértice
 está en el filo si, en alguna forma, su movimiento (o su componente mayor, para el corte de `write_glb`) está a ≤ 1 µm
 de un umbral (`minimos` o el corte de 0,2 mm). Esos vértices quedan fuera del ≤ 0,1 mm, en las formas y en los 5
-cuerpos; su diferencia se da como MEDIDA aparte y solo falla por encima de 1 mm (PROVISIONAL). Con más de 20 vértices en
-el filo en un asset (PROVISIONAL), se para y se avisa al responsable. El corte es el del `write_glb` de cada asset (`comparar_mapa --corte=`; 0,2 mm en `generar_traje`, 0,01 mm en `generar_sudadera`, MP.3.4) y el tamaño de §1.1 (MEDIDA siempre; falla solo si el `.glb` nuevo más el `.mapa` no pesan menos que el viejo). Que detecta el fallo: quitar
+cuerpos; su diferencia se da como MEDIDA aparte y solo falla por encima de 1 mm (PROVISIONAL). Con más del 0,5 % de los
+vértices de la pieza en el filo (PROVISIONAL; decidido en MP.3.3, antes 20 vértices), se para y se avisa al responsable. El corte es el del `write_glb` de cada asset (`comparar_mapa --corte=`; 0,2 mm en `generar_traje`, 0,01 mm en `generar_sudadera`, MP.3.4) y el tamaño de §1.1 (MEDIDA siempre; falla solo si el `.glb` nuevo más el `.mapa` no pesan menos que el viejo). Que detecta el fallo: quitar
 `_first` en `write_map`, y fallan las formas (MP.0: 260). La huella no lo ve: se calcula con los mismos índices.
 
 ## 7. Trampas conocidas

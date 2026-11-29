@@ -279,8 +279,8 @@ def write(v, f, zc, si, sw, pid, own=None):
     return bk.write(v, f, zc, si, sw, np.zeros(len(v)), pid, None, own)
 
 
-# Paso MP.3.3: sin mapa (None) por ahora: 28 vértices en el filo, más de 20: lo decide el responsable. Con mapa: FORMAS_PROPIAS = ()
-FORMAS_PROPIAS = None
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
 
 
 def main():
