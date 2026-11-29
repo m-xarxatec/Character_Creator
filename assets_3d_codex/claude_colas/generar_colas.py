@@ -1,7 +1,7 @@
 """Nueve colas de kitsune (plano: planos/Hoja de referencia_ nueve colas de kitsune.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_colas.py   (numpy y scipy)
-Escribe packs/claude_colas/: colas_kitsune, las nueve en **una sola pieza**, ranura «accesorio» (convive con todo).
+Escribe godot/packs/claude_colas/: colas_kitsune, las nueve en **una sola pieza**, ranura «accesorio» (convive con todo).
 - Del tamaño del plano (decidido por el responsable): 52–62 cm. Nacen juntas en el coxis (raíces hundidas 2 cm), salen
   hacia atrás y se abren en abanico **simétrico** (decidido por el responsable: en remolino parecían girar). Las de abajo pasan por detrás de las piernas: al andar pueden
   cruzarlas (aceptado; el movimiento llegará después, ver T en plan_assets.md).
@@ -24,7 +24,7 @@ for d in ("claude_sudadera", "claude_traje"):
 import generar_sudadera as sud
 import generar_traje as tr
 
-OUT = HERE / "packs" / "claude_colas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_colas"
 PID = "colas_kitsune"
 P0, D = sud.P0, math.radians
 ZONES = {"blanco": (0, 0, 0, 1), "rojo": (1, 0, 0, 1)}

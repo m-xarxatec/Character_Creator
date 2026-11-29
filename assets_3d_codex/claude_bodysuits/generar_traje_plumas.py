@@ -1,7 +1,7 @@
 """Traje rojo y azul con plumas (plano: planos/traje_rojo_azul_plumas.png), sin lo reconocible del plano.
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_traje_plumas.py
-Escribe packs/claude_traje_plumas/: traje_plumas, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
+Escribe godot/packs/claude_traje_plumas/: traje_plumas, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
 Generador de maillots (cortes.py): la piel recortada, pegada al cuerpo. Decidido por el responsable: **sin guantes**
 (las mangas acaban en la muñeca), **sin los murciélagos** de los muslos y la espalda en **U** (sin las formas de ala).
 - Maillot: cuello abierto y bajo (se ven las clavículas), rombo bajo en el pecho, espalda abierta en U hasta la cintura, piernas altas; detrás cubre
@@ -182,7 +182,7 @@ FORMAS_PROPIAS = ()
 def main():
     cuts = [ct.neck_round(*NECK), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T), diamond,
             ct.oval(*BACK_U), ct.bottom(FRONT_HW, BACK_HW)]
-    ct.build(cuts, HERE / "packs" / "claude_traje_plumas", "claude_traje_plumas", "Traje con plumas (pruebas)",
+    ct.build(cuts, HERE.resolve().parents[1] / "godot" / "packs" / "claude_traje_plumas", "claude_traje_plumas", "Traje con plumas (pruebas)",
              "traje_plumas", "Traje rojo y azul con plumas", [0.62, 0.08, 0.10], extras, sleeve_zone,
              TELA_MIN_MOVE, thick=False, own=FORMAS_PROPIAS)
 

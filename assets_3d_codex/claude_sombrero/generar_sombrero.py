@@ -1,7 +1,7 @@
 """Sombrero de bruja grande (estilo RPG) para la humana de GameMolde.
 
 Uso:  python generar_sombrero.py   (en Linux sin numpy: /snap/blender/current/*/python/bin/python3.13 generar_sombrero.py)
-Reutiliza claude_orejas/generar_orejas.py (cráneo, tubo y .glb). Escribe en packs/claude_sombreros/ tres piezas
+Reutiliza claude_orejas/generar_orejas.py (cráneo, tubo y .glb). Escribe en godot/packs/claude_sombreros/ tres piezas
 (un color cada una) y su pack.json:
   sombrero_bruja           copa que cede por el peso (pliegues) con la punta caída, y ala ancha y ondulada
   sombrero_bruja_cinta     cinta de cuero alrededor de la copa
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_orejas"))
 import generar_orejas as G
 
 D = math.radians
-OUT = Path(__file__).parent / "packs" / "claude_sombreros"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_sombreros"
 G.OUT = OUT
 
 # --- medidas (metros) ---

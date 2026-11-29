@@ -1,7 +1,7 @@
 """Armadura modular, pieza 2: chaqueta corta de cuero con correas (plano: planos/armadura_modular.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_chaqueta.py
-Escribe packs/claude_armadura_modular/armadura_chaqueta.glb (ranura «ropa_exterior») y su ficha en el pack.json.
+Escribe godot/packs/claude_armadura_modular/armadura_chaqueta.glb (ranura «ropa_exterior») y su ficha en el pack.json.
 - Chaqueta corta (bolero): la piel del tronco y de los brazos copiada y separada EASE por la normal, alisada, con
   grosor (cuero). Abierta delante (deja sitio al peto): delante acaba sobre el pecho y baja hacia la axila; detrás, a
   media espalda. Manga corta. Cuello ancho.

@@ -1,7 +1,7 @@
 """Bodysuit negro y dorado (plano: planos/bodysuit_negro_dorado.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_bodysuit_dorado.py
-Escribe packs/claude_bodysuit_dorado/: bodysuit_dorado, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
+Escribe godot/packs/claude_bodysuit_dorado/: bodysuit_dorado, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
 Generador de maillots (cortes.py): la piel recortada, pegada al cuerpo; manga larga hasta la muñeca, ventana en el
 pecho bajo el cuello, delante V alta con la entrepierna estrecha y detrás **hilo hasta arriba** (pedido por el
 responsable): sube por el surco hasta y ≈ 0,93 y solo ahí se abre en un triángulo pequeño.
@@ -188,7 +188,7 @@ FORMAS_PROPIAS = ()
 def main():
     cuts = [ct.neck_top(NECK_Y), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T), ct.window(*WINDOW),
             ct.bottom(FRONT_HW, BACK_HW)]
-    ct.build(cuts, HERE / "packs" / "claude_bodysuit_dorado", "claude_bodysuit_dorado", "Bodysuit dorado (pruebas)",
+    ct.build(cuts, HERE.resolve().parents[1] / "godot" / "packs" / "claude_bodysuit_dorado", "claude_bodysuit_dorado", "Bodysuit dorado (pruebas)",
              "bodysuit_dorado", "Bodysuit negro y dorado", [0.08, 0.08, 0.09], extras, own=FORMAS_PROPIAS)
 
 

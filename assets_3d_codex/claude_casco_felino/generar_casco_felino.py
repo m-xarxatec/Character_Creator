@@ -1,7 +1,7 @@
 """Casco felino neón (plano: planos/Ficha técnica de casco felino futurista neon.webp): casco integral de moto con orejas.
 
 Uso:  python generar_casco_felino.py
-Escribe packs/claude_cascos_felinos/: casco_felino, **una sola pieza** en la ranura «pelo» (quita el peinado).
+Escribe godot/packs/claude_cascos_felinos/: casco_felino, **una sola pieza** en la ranura «pelo» (quita el peinado).
 - Carcasa: elipsoide medido sobre la cabeza (la contiene entera) + HOLGURA; cerrada por delante (el visor es opaco) y
   abierta abajo, alrededor del cuello. Visor en relieve sobre la carcasa, mentonera con rejillas, orejas de gato
   (las de claude_orejas, más grandes) con el interior de neón, logo del gato en cada lado, barra de luz detrás,
@@ -23,7 +23,7 @@ import generar_casco as cs
 import generar_orejas as og
 import generar_traje as tr
 
-OUT = HERE / "packs" / "claude_cascos_felinos"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_cascos_felinos"
 D = math.radians
 C, P0, HW = cs.C, cs.P0, cs.HW
 

@@ -1,7 +1,7 @@
 """Armadura modular, pieza 1: body azul con mallas marrones (plano: planos/armadura_modular.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_body.py
-Escribe packs/claude_armadura_modular/armadura_body.glb (ranura «ropa_torso», cubre «ropa_piernas») y su ficha en el
+Escribe godot/packs/claude_armadura_modular/armadura_body.glb (ranura «ropa_torso», cubre «ropa_piernas») y su ficha en el
 pack.json (el pack lleva 3 piezas: body, chaqueta y acero; decidido por el responsable).
 Generador de maillots (claude_bodysuits/cortes.py): la piel recortada, pegada al cuerpo, de una cara.
 - Body azul: dos aberturas bajo el pecho, las mismas que las del peto (pack_modular.HOLE: con el peto puesto se ve la

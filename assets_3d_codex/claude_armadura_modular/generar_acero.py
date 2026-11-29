@@ -1,7 +1,7 @@
 """Armadura modular, pieza 3: el acero (plano: planos/armadura_modular.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_acero.py
-Escribe packs/claude_armadura_modular/armadura_acero.glb (ranura «accesorio») y su ficha en el pack.json.
+Escribe godot/packs/claude_armadura_modular/armadura_acero.glb (ranura «accesorio») y su ficha en el pack.json.
 **Asimétrica como el plano** (decidido por el responsable): hombrera y pierna blindada en el lado izquierdo del
 personaje (+x), como en las vistas de frente y espalda del plano; brazales en los dos brazos.
 - Peto: la piel del pecho copiada y separada, alisada, con grosor; de la chaqueta (por debajo de su borde) a bajo el

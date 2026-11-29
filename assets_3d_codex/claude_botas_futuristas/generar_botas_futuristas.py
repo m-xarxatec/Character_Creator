@@ -1,7 +1,7 @@
 """Botas futuristas (plano: planos/Diseño conceptual de botas futuristas.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_botas_futuristas.py   (numpy y scipy)
-Escribe packs/claude_botas_futuristas/: botas_futuristas, el par en **una sola pieza**, ranura «ropa_pies» (no quita
+Escribe godot/packs/claude_botas_futuristas/: botas_futuristas, el par en **una sola pieza**, ranura «ropa_pies» (no quita
 nada, ver P en plan_assets.md). Método de calzado de plan_assets.md.
 - Cuero crema: horma propia (../claude_zapatillas_futuristas/horma.py), **no la piel**: botín con la caña hasta
   y = 0,205 a ~1,2 cm de la pierna (la pierna medida de las botas medievales) y puntera cuadrada y alta.
@@ -34,7 +34,7 @@ import generar_zapatillas_futuristas as zf
 import generar_zapatillas as za
 import horma
 
-OUT = HERE / "packs" / "claude_botas_futuristas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_botas_futuristas"
 PID = "botas_futuristas"
 P0, SIDES = sud.P0, sud.SIDES
 smooth, D = eva.smoothstep, np.radians

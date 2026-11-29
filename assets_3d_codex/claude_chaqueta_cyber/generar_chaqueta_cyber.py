@@ -1,7 +1,7 @@
 """Chaqueta cyberpunk (plano: planos/Chaqueta cyberpunk Harajuku_ hoja técnica neon.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_chaqueta_cyber.py   (numpy y scipy)
-Escribe packs/claude_chaqueta_cyber/: chaqueta_cyber, **una sola pieza**, ranura «ropa_exterior» (sustituye a la
+Escribe godot/packs/claude_chaqueta_cyber/: chaqueta_cyber, **una sola pieza**, ranura «ropa_exterior» (sustituye a la
 sudadera; debajo se ve la ropa del torso). Reutiliza la chaqueta del traje rosa (../claude_traje/generar_chaqueta.py):
 piel copiada e hinchada, con los pesos y las formas del cuerpo por índice.
 - **Abierta delante** (decidido por el responsable): sin la piel de |x| < OPEN; los bordes, alisados sobre ese plano,
@@ -33,7 +33,7 @@ import generar_casco as casco
 import generar_eva as eva
 import generar_botas as bt
 
-OUT = HERE / "packs" / "claude_chaqueta_cyber"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_chaqueta_cyber"
 PID = "chaqueta_cyber"
 P0, F0, SIDES, ARM = sud.P0, sud.F0, sud.SIDES, sud.ARM
 ZC = chq.ZC

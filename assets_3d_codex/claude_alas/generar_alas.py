@@ -1,7 +1,7 @@
 """Alas demoníacas (plano: planos/Hoja de referencia de alas demoníacas cel-shaded.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_alas.py   (numpy y scipy)
-Escribe packs/claude_alas/: alas_demonio, el par en **una sola pieza**, ranura «accesorio» (convive con todo).
+Escribe godot/packs/claude_alas/: alas_demonio, el par en **una sola pieza**, ranura «accesorio» (convive con todo).
 - **Pequeñas** (decidido por el responsable): LENGTH = 35 cm de la espalda a la punta; **abiertas** (decidido): a los
   lados, algo hacia atrás y hacia arriba, lejos de los brazos.
 - Cada ala, con la silueta medida en el plano: base (placa hundida en la espalda que sale BASE_OUT: asoma sobre la
@@ -23,7 +23,7 @@ import generar_sudadera as sud
 import generar_traje as tr
 import generar_casco as casco
 
-OUT = HERE / "packs" / "claude_alas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_alas"
 PID = "alas_demonio"
 P0, D = sud.P0, math.radians
 ZONES = {"membrana": (0, 0, 0, 1), "hueso": (1, 0, 0, 1)}

@@ -2,7 +2,7 @@
 
 Uso:  python generar_tentaculos.py
 Lee godot/datos/humana/cuerpo.glb (espalda y formas) y el esqueleto de godot/packs/base/tights.glb; escribe
-packs/claude_tentaculos/tentaculos_espalda.glb y su pack.json.
+godot/packs/claude_tentaculos/tentaculos_espalda.glb y su pack.json.
 - Tres por lado: arriba y en medio, grandes; abajo, pequeño. Nacen juntos en el centro de la espalda, bajo los
   omóplatos (la raíz, hundida en la piel), salen un poco hacia atrás y enseguida se abren hacia los lados. Cada uno con
   su propio movimiento (dirección, ondas, punta enroscada y vaivén en profundidad): nada de simetría, no son alas.
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_tentaculos"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_tentaculos"
 D = math.radians
 HUESO = "UpperChest"
 RAIZ_X, RAIZ_HUNDIDA = 0.03, 0.02          # raíces a ±3 cm del centro, 2 cm dentro de la piel

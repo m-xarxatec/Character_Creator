@@ -2,7 +2,7 @@
 
 Uso:  python generar_orejas.py
 Lee godot/datos/humana/cuerpo.glb (cráneo y formas) y el esqueleto de godot/packs/base/tights.glb; escribe en
-packs/claude_orejas/ dos piezas (un color cada una) y su pack.json:
+godot/packs/claude_orejas/ dos piezas (un color cada una) y su pack.json:
   orejas_gato            las dos orejas (fuera y borde)
   orejas_gato_interior   el interior rosa del cuenco
 - Ranura «accesorio»: conviven con cualquier peinado. 100 % del hueso Head.
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_orejas"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_orejas"
 D = math.radians
 
 # --- medidas (metros) ---

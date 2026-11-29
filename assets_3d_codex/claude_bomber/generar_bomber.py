@@ -1,7 +1,7 @@
 """Bomber y shorts, pieza 1: bomber verde corta (plano: planos/bomber_verde_y_shorts.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_bomber.py
-Escribe packs/claude_bomber/bomber_verde.glb (ranura «ropa_exterior») y su ficha en el pack.json.
+Escribe godot/packs/claude_bomber/bomber_verde.glb (ranura «ropa_exterior») y su ficha en el pack.json.
 - Como el jersey rosa (claude_bodysuits/generar_jersey_rosa.py): la piel del tronco y los brazos, separada por la
   normal (ancha y abombada sobre la cinturilla: pedido por el responsable), alisada; delante cae recta desde el pecho. **Abierta delante como el plano**: los bordes de la
   abertura y el bajo, sueltos; el cuello, pegado. Mangas abullonadas hasta la muñeca, con puño de canalé; bajo con
