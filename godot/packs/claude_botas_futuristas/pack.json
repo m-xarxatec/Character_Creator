@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_botas_futuristas",
+ "nombre": "Botas futuristas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "botas_futuristas",
+   "nombre": "Botas futuristas",
+   "archivo": "botas_futuristas.glb",
+   "sha256": "500e204a5b7cfbead29313d28fd5ba79059342e6a5b27c8e3e34a84fcbc5e6ce",
+   "tipo": "ropa",
+   "ranura": "ropa_pies",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.9,
+    0.87,
+    0.85
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "botas_futuristas.mapa",
+    "sha256": "0aaf9f93bfcd7779dfe105d2e2cd3fffa796dcb5051affa013151ba677afc089"
+   }
+  }
+ ]
+}

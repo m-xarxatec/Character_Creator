@@ -1,0 +1,51 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_evas",
+ "nombre": "Trajes espaciales (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "traje_eva",
+   "nombre": "Traje espacial EVA",
+   "archivo": "traje_eva.glb",
+   "sha256": "f07902c582167c1b592b1a04b0a4653fdacfea1066693c593f3fd771fd6d84ab",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_torso",
+    "ropa_piernas",
+    "ropa_pies"
+   ]
+  }
+ ]
+}

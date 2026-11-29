@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_guanteletes_medievales",
+ "nombre": "Guanteletes medievales (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "guanteletes_medievales",
+   "nombre": "Guanteletes medievales",
+   "archivo": "guanteletes_medievales.glb",
+   "sha256": "f8f4cde5ec304765fa93fbecc447c9571d95aeb0991cd14c4ce024fab05413eb",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.66,
+    0.68,
+    0.72
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "guanteletes_medievales.mapa",
+    "sha256": "e8fe04e5859b20c16ffb41ff0891427dbef3ac03529c914e144f6b19ebc89f0a"
+   }
+  }
+ ]
+}
