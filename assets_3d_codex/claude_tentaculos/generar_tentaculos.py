@@ -238,7 +238,7 @@ def main():
             "color": [0.5, 0.44, 0.54], "sigue_al_cuerpo": True, "fisica": [], "miniatura": "",
             "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_tentaculos", "nombre": "Tentáculos (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": [card]}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": [card]}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

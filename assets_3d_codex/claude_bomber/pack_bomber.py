@@ -21,6 +21,6 @@ def save(card):
     by_id[card["id"]] = card
     piezas = sorted(by_id.values(), key=lambda c: ORDER.index(c["id"]) if c["id"] in ORDER else 99)
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_bomber", "nombre": "Bomber y shorts (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": piezas}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": piezas}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

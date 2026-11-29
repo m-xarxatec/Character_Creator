@@ -213,7 +213,7 @@ def main():
     sha = write(*build())
     cards = [tr.card(PID, "Nueve colas de kitsune", sha, [0.96, 0.92, 0.92], "accesorio", "accesorio")]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_colas", "nombre": "Colas (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

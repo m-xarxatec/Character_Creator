@@ -437,7 +437,7 @@ def main():
     cards = [tr.card("bikini_negro", "Bikini negro", sha, [0.10, 0.10, 0.11], "ropa", "ropa_torso", ["ropa_piernas"],
                      mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_bikinis", "nombre": "Bikinis (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

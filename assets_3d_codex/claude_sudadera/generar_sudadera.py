@@ -517,7 +517,7 @@ def main():
     map_sha = mapa.write_map(OUT / "sudadera_capucha.mapa", v, si, sw, None, None, 0.0005, 0.0)
     pack = {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_sudaderas", "nombre": "Sudaderas (pruebas)",
-        "autor": "GameMolde", "licencia": "propia", "origen": "",
+        "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
         "piezas": [{
             "id": "sudadera_capucha", "nombre": "Sudadera oversize con capucha", "archivo": "sudadera_capucha.glb",
             "sha256": sha, "tipo": "ropa", "ranura": "ropa_exterior", "especies": ["humana"],

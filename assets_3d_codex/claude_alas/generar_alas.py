@@ -238,7 +238,7 @@ def main():
     sha, _, mapa = write(*build(), own=FORMAS_PROPIAS)
     cards = [tr.card(PID, "Alas demoníacas", sha, [0.55, 0.13, 0.15], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_alas", "nombre": "Alas (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

@@ -17,7 +17,7 @@ def save(old, new):
     by_id.update({c["id"]: c for c in new})
     piezas = sorted(by_id.values(), key=lambda c: ORDER.index(c["id"]) if c["id"] in ORDER else 99)
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_armadura_modular",
-            "nombre": "Armadura modular (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Armadura modular (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": piezas}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

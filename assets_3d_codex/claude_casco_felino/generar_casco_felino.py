@@ -229,7 +229,7 @@ def main():
         pid, len(v), len(f), len(names), (OUT / (pid + ".glb")).stat().st_size / 1e6))
     cards = [tr.card(pid, "Casco felino neón", sha, [0.13, 0.10, 0.14], "accesorio", "pelo")]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cascos_felinos", "nombre": "Cascos felinos (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

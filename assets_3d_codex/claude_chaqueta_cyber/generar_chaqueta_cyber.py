@@ -469,7 +469,7 @@ def main():
     sha, _, mapa = write(*build(), own=FORMAS_PROPIAS)
     cards = [tr.card(PID, "Chaqueta cyberpunk", sha, [0.16, 0.12, 0.16], "ropa", "ropa_exterior", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_chaqueta_cyber",
-            "nombre": "Chaqueta cyberpunk (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Chaqueta cyberpunk (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

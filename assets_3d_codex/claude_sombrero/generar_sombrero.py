@@ -283,7 +283,7 @@ def main():
              G.card("sombrero_bruja_hebilla", "Sombrero de bruja: hebilla",
                     export("sombrero_bruja_hebilla", buckle(front_r), fields), [0.66, 0.52, 0.3])]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_sombreros", "nombre": "Sombreros (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA banda: y=%.3f, ancho %.1f cm, fondo %.1f cm" % (
         Y_BAND, 2 * R_BAND[NA * 3 // 4] * 100, (R_BAND[NA // 2] + R_BAND[0]) * 100))

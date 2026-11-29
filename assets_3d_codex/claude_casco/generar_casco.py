@@ -463,7 +463,7 @@ def main():
             pid, len(v), len(f), (OUT / (pid + ".glb")).stat().st_size / 1e6))
         cards.append(card(pid, nombre, sha, color, ranura))
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cascos", "nombre": "Cascos (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

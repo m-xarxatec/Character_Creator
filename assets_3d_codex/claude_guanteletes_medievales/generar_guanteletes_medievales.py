@@ -272,7 +272,7 @@ def main():
     sha, _, mapa = build()
     cards = [tr.card(PID, "Guanteletes medievales", sha, [0.66, 0.68, 0.72], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_guanteletes_medievales",
-            "nombre": "Guanteletes medievales (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Guanteletes medievales (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
