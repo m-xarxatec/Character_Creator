@@ -1,7 +1,7 @@
 """Bikini negro liso (plano: planos/Ficha de diseño de bikini floral tradicional.webp, sin flores, borlas ni anillas).
 
 Uso:  python generar_bikini.py
-Escribe packs/claude_bikinis/: bikini_negro (una sola pieza: parte de arriba y braguita; ranura «ropa_torso»,
+Escribe godot/packs/claude_bikinis/: bikini_negro (una sola pieza: parte de arriba y braguita; ranura «ropa_torso»,
 cubre «ropa_piernas»).
 La tela es la piel del cuerpo recortada (copas triangulares, tira halter plana que rodea el cuello, banda bajo el
 pecho, braguita baja con tiras en la cadera: delante en V por el pliegue de la ingle, detrás tanga que acaba en hilo)
@@ -25,7 +25,7 @@ for d in ("claude_sudadera", "claude_traje"):
 import generar_sudadera as sud
 import generar_traje as tr
 
-OUT = HERE / "packs" / "claude_bikinis"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_bikinis"
 # paso MP.0: --mapa <carpeta> escribe además allí <id>.mapa y <id>_sin_formas.glb (ruta/pasos/mp_mapa_cuerpo.md §5.5)
 MAPA = Path(sys.argv[sys.argv.index("--mapa") + 1]) if "--mapa" in sys.argv else None
 P0, F0 = sud.P0, sud.F0

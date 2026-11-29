@@ -1,7 +1,7 @@
 """Guanteletes medievales articulados (plano: planos/guantelete_medieval_articulado.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_guanteletes_medievales.py   (numpy y scipy)
-Escribe packs/claude_guanteletes_medievales/: guanteletes_medievales, el par en **una sola pieza**, ranura «accesorio».
+Escribe godot/packs/claude_guanteletes_medievales/: guanteletes_medievales, el par en **una sola pieza**, ranura «accesorio».
 - **Más grandes que la mano y que los de dragón** (pedido por el responsable).
 - Guante de cuero oscuro debajo: el de los guanteletes de dragón (la piel copiada e hinchada, con grosor), más holgado;
   se ve en la palma y entre las placas.
@@ -22,7 +22,7 @@ import generar_guanteletes as dg
 import generar_botas as bt
 
 sud, tr, eva = dg.sud, dg.tr, dg.eva
-OUT = HERE / "packs" / "claude_guanteletes_medievales"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_guanteletes_medievales"
 PID = "guanteletes_medievales"
 ZONES = {"acero": (0, 0, 0, 1), "cuero": (1, 0, 0, 1)}
 P0, SIDES, ARM, FINGERS = sud.P0, sud.SIDES, sud.ARM, dg.FINGERS

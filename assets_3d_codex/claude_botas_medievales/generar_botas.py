@@ -1,7 +1,7 @@
 """Botas blindadas medievales (plano: planos/Hoja técnica de botas blindadas medievales.webp).
 
 Uso:  python generar_botas.py   (en Linux: ~/.venvs/gamemolde_assets/bin/python generar_botas.py; numpy y scipy)
-Escribe packs/claude_botas/: botas_medievales, el par en **una sola pieza**, ranura «ropa_pies» (no quita nada: van
+Escribe godot/packs/claude_botas/: botas_medievales, el par en **una sola pieza**, ranura «ropa_pies» (no quita nada: van
 con shorts, mallas y trajes ceñidos; un pantalón holgado asomará, ver P en plan_assets.md).
 - Cuero: una horma propia (../claude_zapatillas_futuristas/horma.py), **no la piel**: no se notan los dedos ni la curva
   del pie. Caña hasta 4 cm bajo la rodilla, sección elíptica que sigue la pantorrilla medida + 1 cm, con arrugas abajo;
@@ -26,7 +26,7 @@ import generar_casco as casco
 import generar_eva as eva
 import horma
 
-OUT = HERE / "packs" / "claude_botas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_botas"
 PID = "botas_medievales"
 
 # --- medidas (metros); t: a lo largo de la pierna, 0 rodilla y 1 tobillo ---

@@ -1,7 +1,7 @@
 """Bomber y shorts, pieza 3: shorts de ciclista negros (plano: planos/bomber_verde_y_shorts.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_shorts.py
-Escribe packs/claude_bomber/shorts_negros.glb (ranura «ropa_piernas») y su ficha en el pack.json.
+Escribe godot/packs/claude_bomber/shorts_negros.glb (ranura «ropa_piernas») y su ficha en el pack.json.
 La piel recortada de la cintura (talle alto) a medio muslo, separada GAP por su normal y de una cara (ceñidos: sin
 «tela tensa», como las mallas de la armadura). Cinturilla y bajos algo más gruesos (relieve). Un color.
 """

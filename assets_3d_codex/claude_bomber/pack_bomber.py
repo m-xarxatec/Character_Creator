@@ -6,7 +6,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path[:0] = [str(HERE.parent / d) for d in ("claude_bodysuits", "claude_armadura_modular", "claude_botas_medievales",
                                               "claude_casco")]
-OUT = HERE / "packs" / "claude_bomber"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_bomber"
 ORDER = ["bomber_verde", "top_negro", "shorts_negros"]
 
 

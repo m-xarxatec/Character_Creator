@@ -1,7 +1,7 @@
 """Bodysuit de espalda abierta (plano: planos/bodysuit_espalda_abierta.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_bodysuit_espalda.py
-Escribe packs/claude_bodysuit_espalda/: bodysuit_espalda, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»),
+Escribe godot/packs/claude_bodysuit_espalda/: bodysuit_espalda, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»),
 de un color. Generador de maillots (cortes.py): la piel recortada, pegada al cuerpo.
 - Cuello alto (y = 1,455) y manga corta (hasta media parte de arriba del brazo).
 - Espalda abierta: un óvalo de bajo el cuello (y ≈ 1,36) a la cintura (y ≈ 1,00), hasta los omóplatos.
@@ -29,7 +29,7 @@ FORMAS_PROPIAS = ()
 def main():
     cuts = [ct.neck_top(NECK_Y), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T),
             ct.oval(*BACK_OVAL), ct.bottom(FRONT_HW, BACK_HW)]
-    ct.build(cuts, HERE / "packs" / "claude_bodysuit_espalda", "claude_bodysuit_espalda", "Bodysuit espalda (pruebas)",
+    ct.build(cuts, HERE.resolve().parents[1] / "godot" / "packs" / "claude_bodysuit_espalda", "claude_bodysuit_espalda", "Bodysuit espalda (pruebas)",
              "bodysuit_espalda", "Bodysuit de espalda abierta", [0.12, 0.10, 0.13], own=FORMAS_PROPIAS)
 
 

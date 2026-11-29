@@ -1,7 +1,7 @@
 """Guanteletes de garras de dragón (plano: planos/Guanteletes de garras de dragón segmentados.webp).
 
 Uso:  python generar_guanteletes.py   (en Linux: ~/.venvs/gamemolde_assets/bin/python generar_guanteletes.py)
-Escribe packs/claude_guanteletes/: guanteletes_dragon, el par en **una sola pieza**, ranura «accesorio» (va encima
+Escribe godot/packs/claude_guanteletes/: guanteletes_dragon, el par en **una sola pieza**, ranura «accesorio» (va encima
 de cualquier ropa, también del traje EVA).
 - Guante: la piel de la mano y del final del antebrazo copiada e hinchada (pesos y formas por índice: sigue a
   cualquier edición del cuerpo y crece con las manos), con grosor. **Más grande que la mano**: dorso y palma a 8 mm,
@@ -26,7 +26,7 @@ import generar_casco as casco
 import generar_eva as eva
 import generar_botas as bt
 
-OUT = HERE / "packs" / "claude_guanteletes"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_guanteletes"
 PID = "guanteletes_dragon"
 
 # --- medidas (metros); t: a lo largo del antebrazo, 0 codo y 1 muñeca ---

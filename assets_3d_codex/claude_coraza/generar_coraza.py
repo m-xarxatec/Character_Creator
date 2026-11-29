@@ -3,7 +3,7 @@ tirantes de cuero con hebilla en los hombros y dos correas con hebilla en cada c
 
 Uso:  python generar_coraza.py
 Lee godot/datos/humana/cuerpo.glb (forma, pesos y formas) y el esqueleto de godot/packs/base/tights.glb; escribe en
-packs/claude_corazas/ una sola pieza, coraza_acero (ranura «ropa_exterior»), con todo. Hoy sale de un color (el núcleo
+godot/packs/claude_corazas/ una sola pieza, coraza_acero (ranura «ropa_exterior»), con todo. Hoy sale de un color (el núcleo
 pinta uno por pieza), pero cada zona va marcada en COLOR_0: r = 0 metal, r = 1 cuero; g = 1, además, hebillas y remaches.
 Cómo se construye: el tronco se envuelve rodaja a rodaja (envolvente convexa sin brazos ni cabeza, suavizada, más GAP):
 cubre el pecho por encima sin meterse entre los senos. El contorno (cuello en V, pestañas de los hombros, sisas y bajo
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_corazas"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_corazas"
 
 # --- medidas (metros) ---
 GAP, THICK, ZC = 0.015, 0.003, 0.03              # holgura a la piel, grosor de la chapa, eje de la rejilla (z)

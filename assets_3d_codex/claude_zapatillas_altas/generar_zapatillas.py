@@ -1,7 +1,7 @@
 """Zapatillas altas negras (plano: planos/Plancha técnica de zapatillas altas negras.webp).
 
 Uso:  python generar_zapatillas.py   (en Linux: ~/.venvs/gamemolde_assets/bin/python generar_zapatillas.py)
-Escribe packs/claude_zapatillas/: zapatillas_altas, el par en **una sola pieza**, ranura «ropa_pies» (no quita nada:
+Escribe godot/packs/claude_zapatillas/: zapatillas_altas, el par en **una sola pieza**, ranura «ropa_pies» (no quita nada:
 como las botas medievales, van con shorts, mallas y trajes ceñidos; un pantalón holgado asomará, ver P en
 plan_assets.md). Sin el parche redondo con estrella del plano: es el logotipo de una marca.
 - Lona: una horma propia (../claude_zapatillas_futuristas/horma.py), **no la piel del pie**: no se notan los dedos ni
@@ -29,7 +29,7 @@ import generar_eva as eva
 import generar_botas as bt
 import horma
 
-OUT = HERE / "packs" / "claude_zapatillas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_zapatillas"
 PID = "zapatillas_altas"
 
 # --- medidas (metros); t: a lo largo de la pierna, 0 rodilla y 1 tobillo ---

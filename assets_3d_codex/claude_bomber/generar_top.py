@@ -1,7 +1,7 @@
 """Bomber y shorts, pieza 2: top corto negro de tirantes (plano: planos/bomber_verde_y_shorts.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_top.py
-Escribe packs/claude_bomber/top_negro.glb (ranura «ropa_torso», no quita los shorts) y su ficha en el pack.json.
+Escribe godot/packs/claude_bomber/top_negro.glb (ranura «ropa_torso», no quita los shorts) y su ficha en el pack.json.
 Generador de maillots (claude_bodysuits/cortes.py): la piel recortada, separada y tensa bajo el pecho, de una cara.
 Cuello redondo alto, sisas de nadadora, acaba bajo el pecho; alisada (no se marca el pecho). Un color.
 """

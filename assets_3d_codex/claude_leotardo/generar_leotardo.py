@@ -1,7 +1,7 @@
 """Leotardo negro (plano: planos/Tablero de referencia 360° de leotardo negro.webp), con la espalda tipo bikini.
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_leotardo.py
-Escribe packs/claude_leotardos/: leotardo_negro, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»), de un color.
+Escribe godot/packs/claude_leotardos/: leotardo_negro, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»), de un color.
 Con el generador de maillots (../claude_bodysuits/cortes.py): **la piel recortada y separada 2,5 mm, pegada al cuerpo**
 (decidido por el responsable tras el bodysuit de espalda abierta; antes era la malla de cuerpo completo, que hacía
 puente en la ingle). Bordes que bajan a la piel, sin ribete.
@@ -31,7 +31,7 @@ FORMAS_PROPIAS = ()
 def main():
     cuts = [ct.neck_round(*NECK), ct.armhole(ARM_X, ARM_Y), ct.sleeve("Left", 0.0), ct.sleeve("Right", 0.0),
             ct.bottom(FRONT_HW, BACK_HW, top=1.0)]                 # sin brazos: sisa y manga cero
-    ct.build(cuts, HERE / "packs" / "claude_leotardos", "claude_leotardos", "Leotardos (pruebas)", "leotardo_negro",
+    ct.build(cuts, HERE.resolve().parents[1] / "godot" / "packs" / "claude_leotardos", "claude_leotardos", "Leotardos (pruebas)", "leotardo_negro",
              "Leotardo negro", [0.10, 0.10, 0.11], own=FORMAS_PROPIAS)
 
 

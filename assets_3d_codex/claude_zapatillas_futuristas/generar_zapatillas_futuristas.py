@@ -1,7 +1,7 @@
 """Zapatillas futuristas (plano: planos/Ficha técnica de zapatillas futuristas.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_zapatillas_futuristas.py
-Escribe packs/claude_zapatillas_futuristas/: zapatillas_futuristas, el par en **una sola pieza**, ranura «ropa_pies».
+Escribe godot/packs/claude_zapatillas_futuristas/: zapatillas_futuristas, el par en **una sola pieza**, ranura «ropa_pies».
 La forma sale del plano, **no de la piel del pie**: una horma propia (caja del pie de sección supereléptica, con
 punta redonda y talón recto, unida en suave a una caña elíptica alrededor de la pierna), medida sobre el cuerpo solo
 para dejar holgura (pie a ≥ 1 cm, caña a 1,6 cm). La malla se saca con rayos desde un eje que baja por la pierna,
@@ -32,7 +32,7 @@ import generar_eva as eva
 import generar_botas as bt
 import horma
 
-OUT = HERE / "packs" / "claude_zapatillas_futuristas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_zapatillas_futuristas"
 PID = "zapatillas_futuristas"
 P0, SIDES = sud.P0, sud.SIDES
 smooth = eva.smoothstep

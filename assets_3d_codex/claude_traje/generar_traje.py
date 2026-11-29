@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_trajes"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_trajes"
 
 # --- medidas (metros) ---
 Y_NECK, Y_ANKLE = 1.45, 0.095            # cuello alto (a media garganta) y bajo en el tobillo

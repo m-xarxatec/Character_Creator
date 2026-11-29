@@ -2,7 +2,7 @@
 
 Uso:  python generar_casco.py
 Lee godot/datos/humana/cuerpo.glb (cabeza, cuello, hombros y formas) y el esqueleto de godot/packs/base/tights.glb;
-escribe en packs/claude_cascos/ cuatro piezas (un color cada una) y su pack.json:
+escribe en godot/packs/claude_cascos/ cuatro piezas (un color cada una) y su pack.json:
   casco_astronauta            carcasa, en la ranura «pelo»: quita el peinado (y ponerse un peinado quita el casco)
   casco_astronauta_metal      anillo del cuello, orejeras, marco de la abertura, cierre y remaches
   casco_astronauta_acolchado  forro acolchado interior
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_cascos"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_cascos"
 D = math.radians
 
 # --- medidas (metros; ángulos: az 0 = delante, + = izquierda del personaje; el 0 = altura del centro) ---

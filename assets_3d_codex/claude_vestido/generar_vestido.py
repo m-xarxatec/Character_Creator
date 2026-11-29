@@ -3,7 +3,7 @@ borde de pelo y borlas) para la humana de GameMolde.
 
 Uso:  python generar_vestido.py
 Lee godot/datos/humana/cuerpo.glb (forma, pesos y formas) y el esqueleto de godot/packs/base/tights.glb; escribe en
-packs/claude_vestidos/ una sola pieza, vestido_qipao (ranura «ropa_torso», cubre «ropa_piernas»), con todo: vestido,
+godot/packs/claude_vestidos/ una sola pieza, vestido_qipao (ranura «ropa_torso», cubre «ropa_piernas»), con todo: vestido,
 cuello, borlas, ribetes, borde de pelo, perlas y alamares. Hoy sale de un color (el núcleo pinta uno por pieza), pero
 cada zona va marcada en COLOR_0 para cuando admita varios: r = 0 vestido (skin_color del shader), r = 1 adornos
 (garment_color); g = 1, además, alamares (para un tercer color).
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_vestidos"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_vestidos"
 
 # --- medidas (metros) ---
 Y_HEM, Y_SLIT, SLIT_GAP = 0.730, 0.930, 0.024    # bajo a 4 cm de la entrepierna; aberturas hasta la cadera; abiertas ~5 cm abajo

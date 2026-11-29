@@ -1,7 +1,7 @@
 """Traje espacial EVA sin casco (plano: planos/Vista técnica de traje espacial EVA sin casco.webp).
 
 Uso:  python generar_eva.py   (en Linux: ~/.venvs/gamemolde_assets/bin/python generar_eva.py; necesita numpy y scipy)
-Escribe packs/claude_evas/: traje_eva, **una sola pieza** de cuerpo entero con guantes y botas: ranura «ropa_exterior»,
+Escribe godot/packs/claude_evas/: traje_eva, **una sola pieza** de cuerpo entero con guantes y botas: ranura «ropa_exterior»,
 cubre «ropa_torso», «ropa_piernas» y «ropa_pies». Sin mochila (decidido por el responsable).
 Hecho como el kigurumi (usa las herramientas de la sudadera y del traje rosa): la piel entera (salvo cabeza y cuello)
 copiada e hinchada, con los pesos y las formas del cuerpo por índice; así sigue a cualquier edición del cuerpo.
@@ -29,7 +29,7 @@ import generar_bikini as bk  # paso MP.3.3: write
 import generar_chaqueta as ch
 import generar_casco as casco
 
-OUT = HERE / "packs" / "claude_evas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_evas"
 PID = "traje_eva"
 
 # --- medidas (metros) ---

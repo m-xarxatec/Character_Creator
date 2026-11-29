@@ -1,7 +1,7 @@
 """Kigurumi de conejito rosa (plano: planos/Lámina técnica de kigurumi de conejito rosa.webp).
 
 Uso:  python generar_kigurumi.py
-Escribe packs/claude_kigurumis/: kigurumi_conejo (pijama de una pieza, ranura «ropa_exterior»: no quita nada, debajo
+Escribe godot/packs/claude_kigurumis/: kigurumi_conejo (pijama de una pieza, ranura «ropa_exterior»: no quita nada, debajo
 se ve la ropa ajustada que lleve el personaje), con la capucha puesta (generar_capucha.py) como parte del pijama:
 «cubre: ["pelo"]» quita el peinado.
 Hecho como la sudadera y la chaqueta del traje rosa (usa sus herramientas): piel copiada e hinchada, con los pesos y
@@ -26,7 +26,7 @@ sys.path.insert(0, str(HERE.parent / "claude_bikini"))
 import generar_bikini as bk  # paso MP.3.3: write
 import generar_chaqueta as ch
 
-OUT = HERE / "packs" / "claude_kigurumis"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_kigurumis"
 
 # --- medidas (metros) ---
 V_BOTTOM, V_HALF = 0.83, 0.110          # V de la cremallera: fondo (pelvis) y media anchura en el cuello

@@ -2,7 +2,7 @@
 
 Uso:  python generar_sudadera.py
 Lee godot/datos/humana/cuerpo.glb y el esqueleto de godot/packs/base/tights.glb; escribe
-packs/claude_sudaderas/sudadera_capucha.glb + pack.json.
+godot/packs/claude_sudaderas/sudadera_capucha.glb + pack.json.
 
 Cómo se construye:
 1. Tronco y mangas = copia de la piel (de la cadera al cuello y hasta la muñeca), hinchada y alisada.
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_sudaderas"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_sudaderas"
 
 # --- medidas (metros) ---
 Y_CUT = 1.012                 # donde acaba la piel copiada; debajo va la pretina

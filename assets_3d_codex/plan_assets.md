@@ -1,8 +1,8 @@
 # Plan de assets (extra, fuera del proyecto principal)
 
-Assets 3D propios para ir llenando el programa. **No se toca el repo principal**: cada asset vive en
-`assets_3d_codex/claude_<asset>/` y se prueba instalando su pack en
-`%APPDATA%/Godot/app_userdata/GameMolde/packs/<id_pack>/` (el `user://packs` del programa).
+Assets 3D propios para ir llenando el programa. Cada generador vive en `assets_3d_codex/claude_<asset>/` y escribe
+su pack en `godot/packs/<id_pack>/` (de serie en el programa desde el paso MP.3, 2026-11-29). Las piezas que siguen al
+cuerpo llevan mapa del cuerpo: **sigue [la guía](guia_assets_con_mapa.md)**.
 
 ## Receta para cada asset
 
@@ -12,7 +12,7 @@ Assets 3D propios para ir llenando el programa. **No se toca el repo principal**
    El lector de `.glb` es `claude_gorra/glb.py`.
 3. **Encaje**: medir el cuerpo (y los peinados o prendas con los que convive) y dejar la holgura justa.
 4. **Seguir al cuerpo**: pesos al hueso que toque (rígido) o copiados de la piel (flexible), y las formas
-   del cuerpo transferidas desde la piel cercana (solo las que mueven esa zona).
+   del cuerpo con el mapa del cuerpo (receta y comprobación en [la guía](guia_assets_con_mapa.md)).
 5. **Siempre una sola pieza, con zonas de color** (decidido por el responsable): todo el asset va en un solo `.glb`,
    y cada parte que deba poder tener otro color (visor, logos, hebillas, ribetes…) se marca como zona en `COLOR_0`
    (r, g, b, o sus mezclas), como el casco felino y el qipao. Hoy el shader lo pinta todo de un color; al integrarlo
@@ -23,8 +23,8 @@ Assets 3D propios para ir llenando el programa. **No se toca el repo principal**
    la zona (`claude_armadura_modular/zonas.py`) o hacer el ribete como pieza de verdad (cordón), no como color.
 6. **Ranura**: `accesorio` si debe convivir con todo; la de ropa o pelo si debe sustituir a otra.
 7. **Licencia**: `propia`; nada de marcas registradas (por eso GM y no NY).
-8. **Prueba**: instalar el pack, abrir el programa y juzgarlo a mano (el responsable). Capturas solo si se piden
-   (`claude_gorra/capturar_gorra.gd`).
+8. **Prueba**: `comparar_mapa` en `TODO BIEN` (si lleva mapa), `probar_packs` y `probar_piezas`; abrir el programa
+   y juzgarlo a mano (el responsable). Capturas solo si se piden (`claude_gorra/capturar_gorra.gd`).
 
 ### Calzado: el método aprobado (obligatorio para zapatos, zapatillas y botas)
 
@@ -330,7 +330,10 @@ Como las alas (R) y las nueve colas (T): hoy va rígida con `Hips`, en curva en 
 
 ## Ficha de integración (para cuando se metan en el proyecto)
 
-Hoy viven fuera del repo. Meterlos es un **paso del PLAN con su ficha en `ruta/pasos/`** (reglas 1, 9 y 10 del
+**Hecha en el paso MP.3 (2026-11-29)** para los 35 packs `claude_*`: viven en `godot/packs/`, con su `.import`, sus
+créditos y su límite en `probar_packs`. Lo que sigue queda como historia y para las decisiones pendientes.
+
+Antes vivían fuera del repo. Meterlos es un **paso del PLAN con su ficha en `ruta/pasos/`** (reglas 1, 9 y 10 del
 `CLAUDE.md`); esta sección es el material para escribirla.
 
 ### Qué hay de cada asset
