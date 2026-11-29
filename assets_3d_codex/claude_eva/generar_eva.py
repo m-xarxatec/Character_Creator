@@ -24,6 +24,8 @@ for d in ("claude_sudadera", "claude_traje", "claude_casco"):
     sys.path.insert(0, str(HERE.parent / d))
 import generar_sudadera as sud
 import generar_traje as tr
+sys.path.insert(0, str(HERE.parent / "claude_bikini"))
+import generar_bikini as bk  # paso MP.3.3: write
 import generar_chaqueta as ch
 import generar_casco as casco
 
@@ -358,32 +360,26 @@ def build():
     for (v, f), zone, mask in details(shell, f_shell, idx):
         add(v, f, zone, mask=mask)
     v, f = np.concatenate(verts), np.concatenate(faces)
-    return write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w))
+    return write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w), own=FORMAS_PROPIAS)
 
 
-def write(v, f, zc, si, sw):
-    joints, weights = sud.blend_weights(si, sw)
-    targets = {}
-    for name, d in sud.B["targets"].items():
-        moved = (d[si] * sw[..., None]).sum(1)
-        if np.abs(moved).max() >= 0.0005:
-            targets[name] = moved.astype(np.float32)
-    to_rig = np.array([tr.RIG_JN.index(n) if n in tr.RIG_JN else -1 for n in sud.JN])
-    jr = to_rig[joints]
-    weights = np.where(jr < 0, 0, weights); weights /= weights.sum(1, keepdims=True)
-    jr = np.where(jr < 0, 0, jr)
-    path = OUT / (PID + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, PID, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        PID, len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return sha
+def write(v, f, zc, si, sw, own=None):
+    """Paso MP.3.3: la mezcla de piel de siempre (Σ w·d[si], formas que mueven ≥ 0,5 mm) es bk.write sin altura (el
+    mismo .glb: comprobado por sha256). own: None = sin mapa; una lista = con <pid>.mapa y solo esas formas en el .glb.
+    Devuelve (sha256 del .glb, formas calculadas, mapa)."""
+    bk.OUT = OUT
+    return bk.write(v, f, zc, si, sw, np.zeros(len(v)), PID, None, own)
+
+
+# Paso MP.3.3: sin mapa (None) por ahora: fit_primera_s 1,03–1,06 s con 4 hilos, más de 1 s. Con mapa: FORMAS_PROPIAS = ()
+FORMAS_PROPIAS = None
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = build()
+    sha, _, mapa = build()
     cards = [tr.card(PID, "Traje espacial EVA", sha, [0.90, 0.90, 0.88], "ropa", "ropa_exterior",
-                     ["ropa_torso", "ropa_piernas", "ropa_pies"])]
+                     ["ropa_torso", "ropa_piernas", "ropa_pies"], mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_evas", "nombre": "Trajes espaciales (pruebas)",
             "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

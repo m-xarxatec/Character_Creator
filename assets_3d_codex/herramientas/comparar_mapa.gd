@@ -12,7 +12,9 @@ extends SceneTree
 ## vértices quedan fuera del ≤ 0,1 mm en las formas y en los cuerpos; su diferencia se da aparte y falla por encima de
 ## FILO_MAX_MM. Más de FILO_MAX_VERTICES vértices en el filo: falla (para y se avisa al responsable).
 ## Uso (desde la raíz): (ulimit -v 4000000; timeout 300 godot --headless --path godot -s ../assets_3d_codex/herramientas/comparar_mapa.gd
-##   -- <nuevo.glb> <nuevo.mapa> [<viejo.glb>]) 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
+##   -- <nuevo.glb> <nuevo.mapa> [<viejo.glb>] [--corte=<m>]) 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
+## --corte (MP.3.3): el corte del write_glb del asset (vértices que guarda a 0); 0,0002 el de generar_traje (por defecto),
+## 0,00001 el de generar_sudadera.
 ## Que detecta el fallo: con un mapa hecho sin _first (en una copia, quitar la conversión de herramientas/mapa.py:
 ## «ids = _first[skin_ids]» → «ids = skin_ids» y regenerar con --mapa) fallan las formas y los cuerpos.
 
@@ -31,7 +33,7 @@ const FILO_MAX_VERTICES := 20  # PROVISIONAL (MP.3.1): vértices en el filo por 
 const FIT_MAX_S := 1.0         # PROVISIONAL (ficha §1.3): con 4 hilos, prendas reales
 const FIT_THREADS := 4
 const FILO := 0.000001         # m: un vértice a ≤ 1 µm de su umbral cuenta como igual (MP.0)
-const SPARSE_MIN := 0.0002     # m: write_glb (add_sparse) guarda a 0 los vértices que se mueven ≤ esto…
+const SPARSE_MIN := 0.0002     # m: write_glb (add_sparse) guarda a 0 los vértices que se mueven ≤ esto (--corte)…
 const SPARSE_DENSE := 0.6      # …salvo si se mueven más de esta parte: entonces la forma va entera
 const LIST_MAX := 20
 const BODIES := {"Femenino": "presets/femenino.json", "Masculino": "presets/masculino.json", "Neutro": {},
@@ -42,10 +44,16 @@ var fails := 0
 var species
 var mins: PackedFloat32Array
 var edge := {}                 # vértices en el filo (de alguna forma)
+static var cut := SPARSE_MIN   # el de este asset (--corte)
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
+	for arg in args.duplicate():
+		if arg.begins_with("--corte="):
+			cut = float(arg.get_slice("=", 1))
+			args.erase(arg)
+	print("MEDIDA corte de write_glb: %.5f m" % cut)
 	if args.size() < 2:
 		print("Uso: ... -- <nuevo.glb> <nuevo.mapa> [<viejo.glb>]")
 		return quit(1)
@@ -181,11 +189,11 @@ static func _as_sparse(delta: PackedVector3Array) -> PackedVector3Array:
 	var out := delta.duplicate()
 	var moving := 0
 	for d in out:
-		moving += 1 if _abs_max(d) > SPARSE_MIN else 0
+		moving += 1 if _abs_max(d) > cut else 0
 	if moving > SPARSE_DENSE * out.size():
 		return out
 	for i in out.size():
-		if _abs_max(out[i]) <= SPARSE_MIN:
+		if _abs_max(out[i]) <= cut:
 			out[i] = Vector3.ZERO
 	return out
 
@@ -195,7 +203,7 @@ func _on_edge(i: int, a: Vector3, b: Vector3) -> bool:
 	if (a == Vector3.ZERO) == (b == Vector3.ZERO):
 		return false
 	var moved := b if a == Vector3.ZERO else a
-	return (not mins.is_empty() and absf(moved.length() - mins[i]) <= FILO) or absf(_abs_max(moved) - SPARSE_MIN) <= FILO
+	return (not mins.is_empty() and absf(moved.length() - mins[i]) <= FILO) or absf(_abs_max(moved) - cut) <= FILO
 
 
 # ---------------- cuerpos ----------------

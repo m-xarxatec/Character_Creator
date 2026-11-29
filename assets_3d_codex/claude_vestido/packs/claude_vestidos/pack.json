@@ -11,7 +11,7 @@
    "id": "vestido_qipao",
    "nombre": "Vestido qipao",
    "archivo": "vestido_qipao.glb",
-   "sha256": "a83a4f830ad35224925a4565ee379ca756ca5929ba24fb72f986a6395889f9a5",
+   "sha256": "b4cc20ceafc43c79e7d2a3908e8445d3d0897a6973a0851b40658549a7ad771d",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,11 @@
    },
    "cubre": [
     "ropa_piernas"
-   ]
+   ],
+   "mapa": {
+    "archivo": "vestido_qipao.mapa",
+    "sha256": "857b24f2920f5fb6e5d3d4e664ad27b25694775514a72e375e17bbe4af37d924"
+   }
   }
  ]
 }

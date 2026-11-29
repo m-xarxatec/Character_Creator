@@ -119,6 +119,9 @@ El zip está en `referencias/` (git no lo guarda). Versión gratis: 2 cuerpos es
 - **Mapa del cuerpo con varios personajes** (paso MP.1a): la caché de `BodyFit` es de una sola entrada y cada personaje
   carga su propia malla del cuerpo, así que con varios a la vez se rehace al pasar de uno a otro (~0,2 s y 9,5 MB cada
   vez). Para un juego con muchos personajes: compartir la caché por especie (la misma malla de partida).
+- **Pieza «rígida que sigue a un punto»** (paso MP.3.3): las colas, la cola de tiburón, los tentáculos y las orejas se
+  mueven enteras con la media de unos vértices de su raíz; hoy cada forma guarda ese mismo vector en todos los vértices
+  (colas: 7,2 de sus 10,2 MB). Bastaría un vector por forma (o anclar la pieza a un punto de la piel) y no un mapa.
 
 ---
 

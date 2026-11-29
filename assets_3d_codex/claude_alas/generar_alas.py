@@ -205,7 +205,8 @@ def check(v_all, s):
         100 * cKDTree(arm).query(far)[0].min(), 100 * cKDTree(head).query(far)[0].min()))
 
 
-def write(v, f, zc, roots):
+def write(v, f, zc, roots, own=None):
+    """Paso MP.3.3: own como en generar_bikini.write (mapa: las 6 raíces de cada ala, peso 1/6); devuelve (sha, formas, mapa)."""
     jb = sud.JN.index(BONE)
     to_rig = np.array([tr.RIG_JN.index(n) if n in tr.RIG_JN else -1 for n in sud.JN])
     jr = np.zeros((len(v), 4), int); jr[:, 0] = to_rig[jb]
@@ -216,16 +217,26 @@ def write(v, f, zc, roots):
         if np.abs(moved).max() >= 0.0005:
             targets[name] = moved.astype(np.float32)
     path = OUT / (PID + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, PID, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        PID, len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return sha
+    in_glb = targets if own is None else {k: d for k, d in targets.items() if k in own}
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, in_glb, PID, zc)
+    mapa_info = None
+    if own is not None:  # paso MP.3.3: mapa del cuerpo; en el .glb solo las formas propias
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+        import mapa  # paso MP.3.3: mapa del cuerpo (los índices, de la piel soldada)
+        mapa_info = (PID + ".mapa", mapa.write_map(OUT / (PID + ".mapa"), v, roots, np.full(roots.shape, 1.0 / roots.shape[1]), None, None, 0.0005, 0.0))
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas (%d en el .glb), %.2f MB" % (
+        PID, len(v), len(f), len(targets), len(in_glb), path.stat().st_size / 1e6))
+    return sha, targets, mapa_info
+
+
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = write(*build())
-    cards = [tr.card(PID, "Alas demoníacas", sha, [0.55, 0.13, 0.15], "accesorio", "accesorio")]
+    sha, _, mapa = write(*build(), own=FORMAS_PROPIAS)
+    cards = [tr.card(PID, "Alas demoníacas", sha, [0.55, 0.13, 0.15], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_alas", "nombre": "Alas (pruebas)",
             "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

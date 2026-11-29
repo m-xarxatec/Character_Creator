@@ -249,7 +249,7 @@ def build():
     v, f = np.concatenate(verts), np.concatenate(faces)
     dg.OUT, dg.PID = OUT, PID
     return dg.write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w),
-                    np.concatenate(bones))
+                    np.concatenate(bones), own=FORMAS_PROPIAS)
 
 
 def check(steel):
@@ -263,10 +263,14 @@ def check(steel):
         print("MEDIDA placas %s %s-%s: hueco %.1f mm" % (w[1], w[2], w[3], w[0]))
 
 
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = build()
-    cards = [tr.card(PID, "Guanteletes medievales", sha, [0.66, 0.68, 0.72], "accesorio", "accesorio")]
+    sha, _, mapa = build()
+    cards = [tr.card(PID, "Guanteletes medievales", sha, [0.66, 0.68, 0.72], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_guanteletes_medievales",
             "nombre": "Guanteletes medievales (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
             "piezas": cards}

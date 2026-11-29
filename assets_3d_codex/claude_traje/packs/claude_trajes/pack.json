@@ -49,7 +49,7 @@
    "id": "chaqueta_capucha",
    "nombre": "Chaqueta corta con capucha",
    "archivo": "chaqueta_capucha.glb",
-   "sha256": "6817a5a1f09ab2995f71b8e305c5bd98caef1f56b62b256a971c6c6b1b001af8",
+   "sha256": "8f73216e5e2c6d7a327708df91ce01d26252bff60d148ec168a1de3d8a0ed9cc",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -78,6 +78,10 @@
      1,
      1
     ]
+   },
+   "mapa": {
+    "archivo": "chaqueta_capucha.mapa",
+    "sha256": "2bece4d6d775b1c06e0932fd3170f4dbb0eeb3f6bc8f5cf47afbed2fb5093817"
    }
   }
  ]

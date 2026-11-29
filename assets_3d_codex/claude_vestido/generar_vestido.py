@@ -536,7 +536,7 @@ def weights_and_shapes(v, hang=False):
             moved = (1 - lam[:, None]) * moved + lam[:, None] * (dt[hidx] * hw[..., None]).sum(1)
         if np.abs(moved).max() >= 0.001:
             targets[name] = moved.astype(np.float32)
-    return top, tw, targets
+    return top, tw, targets, idx, w
 
 
 # ---------------- .glb ----------------
@@ -624,22 +624,36 @@ class Piece:
         self.v.append(np.asarray(v, float))
         self.c.append(np.tile(ZONES[zone], (len(v), 1)))
 
-    def export(self, pid, hang=False):
+    def export(self, pid, hang=False, own=None):
+        """own (paso MP.3.3): None = sin mapa; una lista = con <pid>.mapa y solo esas formas en el .glb. Devuelve
+        (sha256 del .glb, mapa = (archivo, sha256) o None)."""
         v, f, c = np.concatenate(self.v), np.concatenate(self.f), np.concatenate(self.c)
-        joints, weights, targets = weights_and_shapes(v, hang)
-        sha = write_glb(OUT / (pid + ".glb"), v, vertex_normals(v, f), f, joints, weights, targets, pid, c)
+        joints, weights, targets, idx, w = weights_and_shapes(v, hang)
+        in_glb = targets if own is None else {k: d for k, d in targets.items() if k in own}
+        sha = write_glb(OUT / (pid + ".glb"), v, vertex_normals(v, f), f, joints, weights, in_glb, pid, c)
+        mapa_info = None
+        if own is not None:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+            import mapa  # paso MP.3.3: mapa del cuerpo (los índices, de la piel soldada)
+            mapa_info = (pid + ".mapa", mapa.write_map(OUT / (pid + ".mapa"), v, idx, w, None, None, 0.001, 0.0))
         print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
             pid, len(v), len(f), len(targets), (OUT / (pid + ".glb")).stat().st_size / 1e6))
-        return sha
+        return sha, mapa_info
 
 
-def card(pid, nombre, sha, color, tipo, ranura, cubre=None):
+def card(pid, nombre, sha, color, tipo, ranura, cubre=None, mapa=None):
     c = {"id": pid, "nombre": nombre, "archivo": pid + ".glb", "sha256": sha, "tipo": tipo, "ranura": ranura,
          "especies": ["humana"], "colores": ["principal"], "color": color, "sigue_al_cuerpo": True, "fisica": [],
          "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}
     if cubre:
         c["cubre"] = cubre
+    if mapa is not None:  # paso MP.3.3
+        c["mapa"] = {"archivo": mapa[0], "sha256": mapa[1]}
     return c
+
+
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = tuple(BUST)  # las del pecho «cuelgan» (hang): otra mezcla por forma
 
 
 def main():
@@ -683,8 +697,9 @@ def main():
         dress.add(c, "alamares")
     for p in pearls:
         dress.add(p, "adornos")
-    cards = [card("vestido_qipao", "Vestido qipao", dress.export("vestido_qipao", hang=True), [0.86, 0.12, 0.16],
-                  "ropa", "ropa_torso", ["ropa_piernas"])]
+    sha, mapa_info = dress.export("vestido_qipao", hang=True, own=FORMAS_PROPIAS)
+    cards = [card("vestido_qipao", "Vestido qipao", sha, [0.86, 0.12, 0.16], "ropa", "ropa_torso", ["ropa_piernas"],
+                  mapa_info)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_vestidos", "nombre": "Vestidos (pruebas)",
             "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

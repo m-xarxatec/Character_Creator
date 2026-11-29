@@ -22,6 +22,8 @@ sys.path.insert(0, str(HERE.parent / "claude_sudadera"))
 sys.path.insert(0, str(HERE.parent / "claude_traje"))
 import generar_sudadera as sud
 import generar_traje as tr
+sys.path.insert(0, str(HERE.parent / "claude_bikini"))
+import generar_bikini as bk  # paso MP.3.3: write
 import generar_chaqueta as ch
 
 OUT = HERE / "packs" / "claude_kigurumis"
@@ -266,32 +268,26 @@ def build_suit():
         add(*part, zone, near_mask=mask)
     v, f = np.concatenate(verts), np.concatenate(faces)
     v, f = sud.bridge_open(v, f)                                      # bordes: fuera ↔ dentro
-    return write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w), "kigurumi_conejo"), shell
+    return write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w), "kigurumi_conejo", own=FORMAS_PROPIAS), shell
 
 
-def write(v, f, zc, si, sw, pid):
-    joints, weights = sud.blend_weights(si, sw)
-    targets = {}
-    for name, d in sud.B["targets"].items():
-        moved = (d[si] * sw[..., None]).sum(1)
-        if np.abs(moved).max() >= 0.0005:
-            targets[name] = moved.astype(np.float32)
-    to_rig = np.array([tr.RIG_JN.index(n) if n in tr.RIG_JN else -1 for n in sud.JN])
-    jr = to_rig[joints]
-    weights = np.where(jr < 0, 0, weights); weights /= weights.sum(1, keepdims=True)
-    jr = np.where(jr < 0, 0, jr)
-    path = OUT / (pid + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, pid, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        pid, len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return sha
+def write(v, f, zc, si, sw, pid, own=None):
+    """Paso MP.3.3: la mezcla de piel de siempre (Σ w·d[si], formas que mueven ≥ 0,5 mm) es bk.write sin altura (el
+    mismo .glb: comprobado por sha256). own: None = sin mapa; una lista = con <pid>.mapa y solo esas formas en el .glb.
+    Devuelve (sha256 del .glb, formas calculadas, mapa)."""
+    bk.OUT = OUT
+    return bk.write(v, f, zc, si, sw, np.zeros(len(v)), pid, None, own)
+
+
+# Paso MP.3.3: sin mapa (None) por ahora: 28 vértices en el filo, más de 20: lo decide el responsable. Con mapa: FORMAS_PROPIAS = ()
+FORMAS_PROPIAS = None
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha, _ = build_suit()
+    (sha, _, mapa), _ = build_suit()
     cards = [tr.card("kigurumi_conejo", "Kigurumi de conejito", sha, [0.93, 0.45, 0.62], "ropa", "ropa_exterior",
-                     ["pelo"])]
+                     ["pelo"], mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_kigurumis", "nombre": "Kigurumis (pruebas)",
             "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
