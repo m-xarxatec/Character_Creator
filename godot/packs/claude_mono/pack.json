@@ -1,0 +1,95 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_mono",
+ "nombre": "Monos utilitarios (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "mono_corto",
+   "nombre": "Mono corto utilitario",
+   "archivo": "mono_corto.glb",
+   "sha256": "74fc2fa1cf83b88e4dbfa5d33c83dcabc40673b76a59860a38f648d5a3ea0cd9",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.17,
+    0.17,
+    0.18
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "mono_corto.mapa",
+    "sha256": "e6b6bffdc487eec0bc4df8367adfebb9834f0dcb06d9942366b165e07bea53b2"
+   }
+  },
+  {
+   "id": "mono_largo",
+   "nombre": "Mono largo utilitario",
+   "archivo": "mono_largo.glb",
+   "sha256": "dfb75aec7d53b57229bc09d1e3869e0cd2d12b9e1aafa6f62ffda45cb7037f48",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.2,
+    0.3,
+    0.25
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "mono_largo.mapa",
+    "sha256": "cbe4b0060fb9b0f952d372ab910a4980b2ec0066005ff5bc178cd1f04b2f1c5a"
+   }
+  }
+ ]
+}

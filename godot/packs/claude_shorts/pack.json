@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_shorts",
+ "nombre": "Shorts (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "shorts_deportivos",
+   "nombre": "Shorts negros deportivos",
+   "archivo": "shorts_deportivos.glb",
+   "sha256": "1fc73a22fde11e891e79731a215c0c43de2f8b01302f294514a76faf898dca2d",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.05,
+    0.05,
+    0.06
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "shorts_deportivos.mapa",
+    "sha256": "cf49f86a6457594f6a7ebb58a1b44a9ae2355ec97cb1d4dd3c20aaca5d71037a"
+   }
+  }
+ ]
+}
