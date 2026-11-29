@@ -11,7 +11,7 @@
    "id": "guanteletes_dragon",
    "nombre": "Guanteletes de garras de dragón",
    "archivo": "guanteletes_dragon.glb",
-   "sha256": "1c19f54b9f2ecb0a9fecd31928b1c5642ce3edef2c2ac80137a1731d24e59867",
+   "sha256": "c7e8546fdbfc98d46f608eb709cc749a9aed6266df734a9a37188ff59ac3b6e0",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -40,6 +40,10 @@
      1,
      1
     ]
+   },
+   "mapa": {
+    "archivo": "guanteletes_dragon.mapa",
+    "sha256": "23bc5ead446ab1036bae0d99c7b197fa5ed70f4a5409d6e49fb796af1a958c93"
    }
   }
  ]
