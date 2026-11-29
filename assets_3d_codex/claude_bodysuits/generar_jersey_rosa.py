@@ -1,7 +1,8 @@
 """Jersey corto rosa con body crema (plano: planos/conjunto_rosa_jersey_bodysuit.png), sin los dibujos del plano.
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_jersey_rosa.py
-Escribe packs/claude_jersey_rosa/: jersey_rosa, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
+Escribe packs/claude_jersey_rosa/: jersey_rosa, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»), con su mapa
+del cuerpo (jersey_rosa.mapa, paso MP.2): el .glb no lleva formas, las calcula el núcleo al ponerla (BodyFit).
 - Body crema: generador de maillots (cortes.py), la piel recortada y pegada, de una cara. Delante V alta con la
   entrepierna estrecha; detrás **tanga delgada**: hilo de 1,2 cm que se abre en triángulo bajo la cintura (pedido por el responsable). Ribete rosa en las piernas
   (zona por vértice), paneles de los costados a rayas y rayas en la entrepierna (en relieve). Arriba acaba bajo el
@@ -390,11 +391,15 @@ def extras(O, F):
     return parts
 
 
+# Paso MP.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce: en MP.0, ninguna)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_top(BODY_TOP), no_arms, ct.bottom(FRONT_HW, BACK_HW)]
     ct.build(cuts, HERE / "packs" / "claude_jersey_rosa", "claude_jersey_rosa", "Jersey rosa (pruebas)", "jersey_rosa",
              "Jersey corto rosa con body crema", [0.80, 0.47, 0.52], extras, body_zone, 0.0005, thick=False,
-             shape=remember_legs)
+             shape=remember_legs, own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":

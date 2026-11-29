@@ -11,7 +11,7 @@
    "id": "jersey_rosa",
    "nombre": "Jersey corto rosa con body crema",
    "archivo": "jersey_rosa.glb",
-   "sha256": "b60b3415f53ee589c14d7ca5e895722986235b59c29468a6641c0614c85b09b7",
+   "sha256": "8965951e54fa8ae975d26ecded5d0a5d8cb7959985496fccfdcd1bd8dbf7fba4",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,11 @@
    },
    "cubre": [
     "ropa_piernas"
-   ]
+   ],
+   "mapa": {
+    "archivo": "jersey_rosa.mapa",
+    "sha256": "3a375b4b99b554f598045f79de6215d9f3e4aeabd479ea947f1a4faca9725fd1"
+   }
   }
  ]
 }

@@ -7,7 +7,7 @@ baja hasta la piel (sin ribete ni escalón).
 Cada corte es una función de los vértices (columnas: x, y, z, peso de pierna, peso del brazo izquierdo, del derecho)
 que vale > 0 donde se quita la tela. Lo usan los generar_*.py de esta carpeta: cada uno solo da sus cortes.
 """
-import json, sys
+import hashlib, json, sys
 from pathlib import Path
 import numpy as np
 from scipy.spatial import cKDTree
@@ -191,7 +191,7 @@ def pad8(a):
 
 
 def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=None, min_move=0.0,
-          thick=True, shape=None, refine=1):
+          thick=True, shape=None, refine=1, own=None):
     """Escribe el .glb (una pieza, ranura «ropa_torso», cubre «ropa_piernas») y el pack.json.
     extras(O, F) → [((v, f), zona, (índices, pesos) de piel por vértice o una máscara de piel[, separación[, mín]])]:
     piezas añadidas (siguen a su piel por índice o a la piel más cercana de la máscara); la zona, un nombre o una por
@@ -199,7 +199,8 @@ def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=
     zone_of(si, sw) → zona (RGBA) de cada vértice de la tela, según su piel (p. ej. las mangas de otro color).
     min_move: en cada forma, la tela que se mueve menos se queda quieta (pesa menos).
     thick=False: tela de una cara (la mitad de vértices; los bordes ya bajan a la piel, el grosor no se ve).
-    shape(O, F, si, sw) → O: cambia la tela antes de escribirla (p. ej. mangas hinchadas o canalé)."""
+    shape(O, F, si, sw) → O: cambia la tela antes de escribirla (p. ej. mangas hinchadas o canalé).
+    own (paso MP.2): None = sin mapa; una lista (también vacía) = con <pid>.mapa y solo esas formas en el .glb."""
     out.mkdir(parents=True, exist_ok=True)
     bk.OUT = out
     O, F, loops, si, sw = sheet(cuts, refine=refine)
@@ -221,9 +222,10 @@ def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=
         H.append(item[3] if len(item) > 3 else np.zeros(len(pv)))
         M.append(np.full(len(pv), item[4] if len(item) > 4 else 0.0))
     sha, targets = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
-                            np.concatenate(W), np.concatenate(H), pid, np.concatenate(M))
+                            np.concatenate(W), np.concatenate(H), pid, np.concatenate(M), own)
     measure(O, F, loops, si, sw, targets)
-    cards = [tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"])]
+    mapa = None if own is None else (pid + ".mapa", hashlib.sha256((out / (pid + ".mapa")).read_bytes()).hexdigest())
+    cards = [tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"], mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": pack_id, "nombre": pack_name, "autor": "GameMolde",
             "licencia": "propia", "origen": "", "piezas": cards}
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
