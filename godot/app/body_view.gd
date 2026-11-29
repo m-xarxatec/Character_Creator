@@ -52,6 +52,7 @@ const ZoneRay := preload("zone_ray.gd")
 const HairScene := preload("../addons/creador/hair_scene.gd")  # paso PE.5
 const PackLibrary := preload("../addons/creador/pack_library.gd")  # paso AB.4
 const BodyPiece := preload("../addons/creador/body_piece.gd")
+const BodyFit := preload("../addons/creador/body_fit.gd")  # paso MP.1b
 const HairChains := preload("../addons/creador/hair_chains.gd")  # paso PE.4b
 const HairPhysics := preload("../addons/creador/hair_physics.gd")  # paso PE.4b
 const BodyDerived := preload("../addons/creador/body_derived.gd")  # paso AB.9a
@@ -594,6 +595,12 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 			BodyPiece.hang(mesh, species.skeleton)
 	else:
 		mesh = BodyPiece.attach(library.load_piece(pack_id, piece_id), species.skeleton)
+		if mesh != null and card.has("mapa"):  # paso MP.1b: formas calculadas desde el mapa
+			var error := BodyFit.fit_file(mesh, species.mesh, library.map_file(pack_id, piece_id))
+			if error != "":
+				push_warning("pieza %s: %s" % [key, error])
+				BodyPiece.detach(mesh)
+				mesh = null
 	if mesh == null:
 		return false
 	if card["ranura"] != PackLibrary.MULTI_SLOT:
