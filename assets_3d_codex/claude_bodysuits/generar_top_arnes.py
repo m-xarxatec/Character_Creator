@@ -373,11 +373,15 @@ def extras(O, F):
     return out
 
 
+# Paso MP.3.1: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_round(*NECK), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T), body_cut]
     ct.build(cuts, HERE / "packs" / "claude_top_arnes", "claude_top_arnes", "Top arnés (pruebas)", "top_arnes",
              "Top blanco con bodysuit arnés", [0.92, 0.91, 0.90], extras, zone_of, 0.0005, thick=False, shape=shape,
-             refine=narrow)
+             refine=narrow, own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":

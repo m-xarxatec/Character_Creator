@@ -11,7 +11,7 @@
    "id": "bodysuit_espalda",
    "nombre": "Bodysuit de espalda abierta",
    "archivo": "bodysuit_espalda.glb",
-   "sha256": "c8b9b809b76bdf5cc362bc66dc32c3e2bf680ea7dfea0a1f99ae8997876be23f",
+   "sha256": "5dd7d5099efbed1bc920dc15c245a5a408e78e3d756a7f34093c01c571749a2e",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,11 @@
    },
    "cubre": [
     "ropa_piernas"
-   ]
+   ],
+   "mapa": {
+    "archivo": "bodysuit_espalda.mapa",
+    "sha256": "0118998a89c2890fc53a138e43694d10755c22c981d63ee5cdf596c2a8beb9fa"
+   }
   }
  ]
 }

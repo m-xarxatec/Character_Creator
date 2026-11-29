@@ -11,7 +11,7 @@
    "id": "traje_plumas",
    "nombre": "Traje rojo y azul con plumas",
    "archivo": "traje_plumas.glb",
-   "sha256": "b5c63729e2aa74f2be2229feab23404bafccbc4a779f50070b65ac17c8446158",
+   "sha256": "27563fdf0fd7b5b0d26044fa04b4f32b07bea795ec99e476d4991b5f28221335",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,11 @@
    },
    "cubre": [
     "ropa_piernas"
-   ]
+   ],
+   "mapa": {
+    "archivo": "traje_plumas.mapa",
+    "sha256": "d668f16b790421ecde15c8aef832b7e34a80025ec743365f32c6843f1a83da13"
+   }
   }
  ]
 }

@@ -11,7 +11,7 @@
    "id": "top_arnes",
    "nombre": "Top blanco con bodysuit arnés",
    "archivo": "top_arnes.glb",
-   "sha256": "b783f9fa183ced1a7fd450b8ec71ef60b4efb0497d550c3bd2da238168f454ad",
+   "sha256": "b10d95df12700f90def9fbf112eefcd8d9d2ba15f6ca4c7589a358508edd6ca7",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,11 @@
    },
    "cubre": [
     "ropa_piernas"
-   ]
+   ],
+   "mapa": {
+    "archivo": "top_arnes.mapa",
+    "sha256": "5209d8d13c0264dcbf11893f5fdb87bbe9d8038902178e2c720634d81e976e24"
+   }
   }
  ]
 }

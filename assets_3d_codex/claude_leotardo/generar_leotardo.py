@@ -24,11 +24,15 @@ FRONT_HW = [(0.774, 0.030), (0.815, 0.050), (0.865, 0.070), (0.915, 0.100), (0.9
 BACK_HW = [(0.774, 0.030), (0.776, 0.035), (0.815, 0.075), (0.885, 0.115), (0.955, 0.155), (0.980, 0.25)]   # en curva
 
 
+# Paso MP.3.1: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_round(*NECK), ct.armhole(ARM_X, ARM_Y), ct.sleeve("Left", 0.0), ct.sleeve("Right", 0.0),
             ct.bottom(FRONT_HW, BACK_HW, top=1.0)]                 # sin brazos: sisa y manga cero
     ct.build(cuts, HERE / "packs" / "claude_leotardos", "claude_leotardos", "Leotardos (pruebas)", "leotardo_negro",
-             "Leotardo negro", [0.10, 0.10, 0.11])
+             "Leotardo negro", [0.10, 0.10, 0.11], own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":

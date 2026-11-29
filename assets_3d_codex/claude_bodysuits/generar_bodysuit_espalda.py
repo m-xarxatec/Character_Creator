@@ -22,11 +22,15 @@ FRONT_HW = [(0.77, 0.016), (0.80, 0.022), (0.86, 0.045), (0.92, 0.075), (0.98, 0
 BACK_HW = [(0.77, 0.006), (0.845, 0.006), (0.885, 0.030), (0.93, 0.060), (0.98, 0.100), (1.03, 0.140), (1.08, 0.25)]
 
 
+# Paso MP.3.1: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_top(NECK_Y), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T),
             ct.oval(*BACK_OVAL), ct.bottom(FRONT_HW, BACK_HW)]
     ct.build(cuts, HERE / "packs" / "claude_bodysuit_espalda", "claude_bodysuit_espalda", "Bodysuit espalda (pruebas)",
-             "bodysuit_espalda", "Bodysuit de espalda abierta", [0.12, 0.10, 0.13])
+             "bodysuit_espalda", "Bodysuit de espalda abierta", [0.12, 0.10, 0.13], own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":

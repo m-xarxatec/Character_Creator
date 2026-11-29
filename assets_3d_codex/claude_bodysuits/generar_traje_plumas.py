@@ -175,12 +175,16 @@ def extras(O, F):
     return [medias()] + plumas()
 
 
+# Paso MP.3.1: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_round(*NECK), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T), diamond,
             ct.oval(*BACK_U), ct.bottom(FRONT_HW, BACK_HW)]
     ct.build(cuts, HERE / "packs" / "claude_traje_plumas", "claude_traje_plumas", "Traje con plumas (pruebas)",
              "traje_plumas", "Traje rojo y azul con plumas", [0.62, 0.08, 0.10], extras, sleeve_zone,
-             TELA_MIN_MOVE, thick=False)
+             TELA_MIN_MOVE, thick=False, own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":

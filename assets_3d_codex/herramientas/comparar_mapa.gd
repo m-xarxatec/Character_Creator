@@ -3,10 +3,18 @@ extends SceneTree
 ## Sin el viejo: tamaño y tiempo de ponerla (fit_s y fit_primera_s, con 4 hilos). Con el viejo (el .glb con todas sus
 ## formas, hecho con el mismo cuerpo): además, cada forma calculada frente a la vieja (como la guarda write_glb, con el
 ## filo de 1 µm) y los 5 cuerpos horneados del criterio 2 (presets Femenino y Masculino, neutro y dos extremos).
+## Criterio de los cuerpos (MP.3.1, decidido por el responsable): la pieza se hornea con las formas calculadas guardadas
+## como write_glb (anula el vértice entero si su componente mayor es ≤ 0,2 mm), y eso queda a ≤ BODY_MAX_MM del viejo. La
+## diferencia exacta (las formas tal cual las calcula BodyFit, más fieles que las del .glb) se da siempre como MEDIDA y solo
+## falla por encima de BODY_EXACT_MAX_MM.
+## Filo (regla del responsable para todo MP.3): un vértice está en el filo si, en alguna forma, su movimiento (o su
+## componente mayor, para el corte de write_glb) está a ≤ 1 µm de un umbral (su mínimo o el corte de 0,2 mm). Esos
+## vértices quedan fuera del ≤ 0,1 mm en las formas y en los cuerpos; su diferencia se da aparte y falla por encima de
+## FILO_MAX_MM. Más de FILO_MAX_VERTICES vértices en el filo: falla (para y se avisa al responsable).
 ## Uso (desde la raíz): (ulimit -v 4000000; timeout 300 godot --headless --path godot -s ../assets_3d_codex/herramientas/comparar_mapa.gd
 ##   -- <nuevo.glb> <nuevo.mapa> [<viejo.glb>]) 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
-## Que detecta el fallo: con un mapa hecho sin _first en write_map (~/gamemolde_mp0/mp0_roto/jersey_rosa.mapa) fallan las
-## formas y los cuerpos.
+## Que detecta el fallo: con un mapa hecho sin _first (en una copia, quitar la conversión de herramientas/mapa.py:
+## «ids = _first[skin_ids]» → «ids = skin_ids» y regenerar con --mapa) fallan las formas y los cuerpos.
 
 const SpeciesData := preload("res://addons/creador/species_data.gd")
 const BodyFit := preload("res://addons/creador/body_fit.gd")
@@ -16,9 +24,11 @@ const CharacterUpdater := preload("res://addons/creador/character_updater.gd")
 const Preset := preload("res://addons/creador/preset.gd")
 
 const FORMA_MAX_MM := 0.1      # PROVISIONAL (ficha §1.2)
-const BODY_MAX_MM := 0.1       # PROVISIONAL (ficha §1.2): horneada frente a la vieja
+const BODY_MAX_MM := 0.1       # PROVISIONAL (ficha §1.2): horneada (formas como write_glb) frente a la vieja
+const BODY_EXACT_MAX_MM := 1.0 # PROVISIONAL (MP.3.1): horneada con las formas exactas de BodyFit frente a la vieja
+const FILO_MAX_MM := 1.0       # PROVISIONAL (MP.3.1): diferencia de los vértices del filo, en las formas y en los cuerpos
+const FILO_MAX_VERTICES := 20  # PROVISIONAL (MP.3.1): vértices en el filo por asset
 const FIT_MAX_S := 1.0         # PROVISIONAL (ficha §1.3): con 4 hilos, prendas reales
-const TAMANO_MAX_PCT := 25.0   # PROVISIONAL (ficha §1.1): .glb + .mapa frente al .glb viejo
 const FIT_THREADS := 4
 const FILO := 0.000001         # m: un vértice a ≤ 1 µm de su umbral cuenta como igual (MP.0)
 const SPARSE_MIN := 0.0002     # m: write_glb (add_sparse) guarda a 0 los vértices que se mueven ≤ esto…
@@ -31,6 +41,7 @@ const BODIES := {"Femenino": "presets/femenino.json", "Masculino": "presets/masc
 var fails := 0
 var species
 var mins: PackedFloat32Array
+var edge := {}                 # vértices en el filo (de alguna forma)
 
 
 func _initialize() -> void:
@@ -51,13 +62,14 @@ func _initialize() -> void:
 	var sizes: Array[float] = [_mb(args[0]), _mb(args[1])]
 	print("MEDIDA tamano_mb: glb %.2f + mapa %.2f = %.2f" % [sizes[0], sizes[1], sizes[0] + sizes[1]])
 	if args.size() > 2:
-		var pct: float = 100.0 * (sizes[0] + sizes[1]) / _mb(args[2])
-		print("MEDIDA tamano_pct: %.1f %% del viejo (%.2f MB)" % [pct, _mb(args[2])])
-		_check(pct <= TAMANO_MAX_PCT, "tamaño ≤ %.0f %% del viejo" % TAMANO_MAX_PCT)
+		var before := _mb(args[2])
+		print("MEDIDA tamano: %.2f MB → %.2f MB (%.1f %% del viejo)" % [before, sizes[0] + sizes[1],
+			100.0 * (sizes[0] + sizes[1]) / before])
+		_check(sizes[0] + sizes[1] < before, "el .glb nuevo más el .mapa pesan menos que el viejo")  # ficha §1.1 (MP.3.1)
 		var old := _attach(args[2])
 		if old != null:
 			_compare_shapes(piece.mesh, old.mesh, original)
-			_compare_bodies(piece, old)
+			_compare_bodies(piece, old, original)
 	_finish()
 
 
@@ -130,8 +142,8 @@ func _compare_shapes(fitted: ArrayMesh, old: ArrayMesh, original: Mesh) -> void:
 	var got := _deltas(fitted, rest)
 	var ref := _deltas(old, rest)
 	var bad: Array[String] = []
-	var edge := 0
 	var worst := 0.0
+	var worst_edge := 0.0
 	for name: String in got:
 		if not ref.has(name):
 			continue
@@ -140,7 +152,8 @@ func _compare_shapes(fitted: ArrayMesh, old: ArrayMesh, original: Mesh) -> void:
 		for i in d.size():
 			var e := d[i].distance_to(ref[name][i])
 			if e * 1000.0 > FORMA_MAX_MM and _on_edge(i, d[i], ref[name][i]):
-				edge += 1
+				edge[i] = true
+				worst_edge = maxf(worst_edge, e)
 			else:
 				err = maxf(err, e)
 		worst = maxf(worst, err)
@@ -150,10 +163,13 @@ func _compare_shapes(fitted: ArrayMesh, old: ArrayMesh, original: Mesh) -> void:
 	var only_old := ref.keys().filter(func(k: String) -> bool: return not got.has(k))
 	print("MEDIDA formas: calculadas %d, viejas %d; solo nuevas %s, solo viejas %s" % [got.size(), ref.size(),
 		only_new.slice(0, LIST_MAX), only_old.slice(0, LIST_MAX)])
-	print("MEDIDA formas_mal: %d %s; error máx %.4f mm; vertices_filo %d" % [bad.size(), bad.slice(0, LIST_MAX),
-		worst * 1000.0, edge])
+	print("MEDIDA formas_mal: %d %s; error máx %.4f mm" % [bad.size(), bad.slice(0, LIST_MAX), worst * 1000.0])
+	print("MEDIDA vertices_filo: %d %s; en las formas, diferencia máx %.4f mm" % [edge.size(), edge.keys().slice(0, LIST_MAX),
+		worst_edge * 1000.0])
 	_check(bad.is_empty() and only_new.is_empty() and only_old.is_empty(),
-		"las mismas formas que el viejo (≤ %.1f mm, filo ≤ 1 µm)" % FORMA_MAX_MM)
+		"las mismas formas que el viejo (≤ %.1f mm, sin los vértices del filo)" % FORMA_MAX_MM)
+	_check(worst_edge * 1000.0 <= FILO_MAX_MM, "filo en las formas ≤ %.1f mm" % FILO_MAX_MM)
+	_check(edge.size() <= FILO_MAX_VERTICES, "≤ %d vértices en el filo" % FILO_MAX_VERTICES)
 
 
 static func _abs_max(v: Vector3) -> float:
@@ -183,19 +199,61 @@ func _on_edge(i: int, a: Vector3, b: Vector3) -> bool:
 
 
 # ---------------- cuerpos ----------------
-func _compare_bodies(piece: MeshInstance3D, old: MeshInstance3D) -> void:
+func _compare_bodies(piece: MeshInstance3D, old: MeshInstance3D, original: Mesh) -> void:
+	var exact: ArrayMesh = piece.mesh
+	var stored := _sparse_mesh(exact, original)
 	var updater = CharacterUpdater.new(species)
 	for label: String in BODIES:
 		var values: Dictionary = BODIES[label] if BODIES[label] is Dictionary else Preset.from_text(
 			FileAccess.get_file_as_string("res://datos/humana".path_join(BODIES[label])), "humana", species.sliders)["valores"]
 		updater.update(values, false)
-		var baked := []
-		for mesh: MeshInstance3D in [piece, old]:
-			BodyPiece.follow(mesh, species.mesh)
-			baked.append(MeshBaker.bake(mesh, species.skeleton)["vertices"])
-		var worst := 0.0
-		for i in baked[0].size():
-			worst = maxf(worst, baked[0][i].distance_to(baked[1][i]))
-		print("MEDIDA cuerpo %s: horneada frente a la vieja %.4f mm" % [label, worst * 1000.0])
-		_check(worst * 1000.0 <= BODY_MAX_MM, "cuerpo %s: ≤ %.1f mm" % [label, BODY_MAX_MM])
+		var reference := _bake(old)
+		piece.mesh = stored
+		var baked := _bake(piece)
+		var worst := _distance(baked, reference, false)
+		var worst_edge := _distance(baked, reference, true)
+		piece.mesh = exact
+		var worst_exact := _distance(_bake(piece), reference, false)
+		print("MEDIDA cuerpo %s: horneada frente a la vieja %.4f mm; filo %.4f mm; exacta %.4f mm" % [label,
+			worst * 1000.0, worst_edge * 1000.0, worst_exact * 1000.0])
+		_check(worst * 1000.0 <= BODY_MAX_MM, "cuerpo %s: ≤ %.1f mm (formas como write_glb, sin el filo)" % [label,
+			BODY_MAX_MM])
+		_check(worst_edge * 1000.0 <= FILO_MAX_MM, "cuerpo %s: filo ≤ %.1f mm" % [label, FILO_MAX_MM])
+		_check(worst_exact * 1000.0 <= BODY_EXACT_MAX_MM, "cuerpo %s: exacta ≤ %.1f mm" % [label, BODY_EXACT_MAX_MM])
 	updater.update({}, false)
+
+
+func _bake(mesh: MeshInstance3D) -> PackedVector3Array:
+	BodyPiece.follow(mesh, species.mesh)
+	return MeshBaker.bake(mesh, species.skeleton)["vertices"]
+
+
+## Distancia máxima entre a y b en los vértices del filo (in_edge) o en los demás.
+func _distance(a: PackedVector3Array, b: PackedVector3Array, in_edge: bool) -> float:
+	var worst := 0.0
+	for i in a.size():
+		if edge.has(i) == in_edge:
+			worst = maxf(worst, a[i].distance_to(b[i]))
+	return worst
+
+
+## La malla con las formas guardadas como lo haría write_glb (_as_sparse en cada forma).
+static func _sparse_mesh(source: ArrayMesh, original: Mesh) -> ArrayMesh:
+	var rest: PackedVector3Array = original.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var blends := source.surface_get_blend_shape_arrays(0)
+	var mesh := ArrayMesh.new()
+	mesh.blend_shape_mode = source.blend_shape_mode
+	for s in blends.size():
+		mesh.add_blend_shape(source.get_blend_shape_name(s))
+		var d := PackedVector3Array()
+		d.resize(rest.size())
+		for i in rest.size():
+			d[i] = blends[s][Mesh.ARRAY_VERTEX][i] - rest[i]
+		d = _as_sparse(d)
+		for i in rest.size():
+			d[i] += rest[i]
+		blends[s][Mesh.ARRAY_VERTEX] = d
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, source.surface_get_arrays(0), blends, {},
+		source.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+	mesh.surface_set_material(0, source.surface_get_material(0))
+	return mesh
