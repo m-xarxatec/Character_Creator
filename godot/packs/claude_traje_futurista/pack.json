@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_traje_futurista",
+ "nombre": "Traje futurista (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "traje_futurista",
+   "nombre": "Traje futurista azul",
+   "archivo": "traje_futurista.glb",
+   "sha256": "e124aebb031156ea0fabb61cb3985e8eb964861ca5092ccb8617a3696e9905c2",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.18,
+    0.62,
+    0.85
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "traje_futurista.mapa",
+    "sha256": "2c2e70794a4190005b140087156b4714c0dc427a7e75c09c3fa4ff6e2f14f22e"
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_armaduras_femeninas",
+ "nombre": "Armaduras femeninas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "armadura_femenina",
+   "nombre": "Coraza femenina de acero",
+   "archivo": "armadura_femenina.glb",
+   "sha256": "778942ece27428c7cea084b4fa9fba5a0cdf82113b53f369e2aa786d3e67849c",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.54,
+    0.56,
+    0.58
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "armadura_femenina.mapa",
+    "sha256": "cda25be756870a13535384546d131d867dbc73b404545ac5fd3917ab2d423839"
+   }
+  }
+ ]
+}

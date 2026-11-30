@@ -63,7 +63,7 @@ const SkinHide := preload("../addons/creador/skin_hide.gd")  # paso 12.1b
 const PieceImport := preload("../addons/creador/piece_import.gd")  # paso 13.3d
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
-	"accesorio": 4}
+	"cabeza": 3, "accesorio": 4}
 const HOVER_WAIT := 0.12  # s quieto antes del rayo: así no hay un rayo por cada movimiento del ratón
 const ZONE_SHADER := preload("tema/zona.gdshader")
 const CLICK_SLOP := 4.0  # px: más movimiento entre pulsar y soltar es un arrastre (girar), no un clic

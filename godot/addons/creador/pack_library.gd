@@ -24,7 +24,7 @@ const VERSION := 1
 const LICENSES := ["CC0-1.0", "propia"]  # CC-BY solo si se aprueba D19
 const TYPES := ["pelo", "ropa", "accesorio", "ojos", "cejas"]
 const SLOTS := ["pelo", "cejas", "ojos", "ropa_interior", "ropa_torso", "ropa_piernas", "ropa_pies", "ropa_exterior",
-	"accesorio"]
+	"cabeza", "accesorio"]  # cabeza: cascos (con «cubre» pelo quitan el peinado sin ser pelo: sin su física)
 const MULTI_SLOT := "accesorio"  # la única ranura que admite varias piezas a la vez
 const USER_ROOT := "user://packs"  # los del usuario
 const OWN_PREFIX := "propia_"  # carpeta de una pieza importada (PieceImport): la única que se borra
