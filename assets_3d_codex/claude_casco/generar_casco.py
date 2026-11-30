@@ -429,10 +429,13 @@ def write_glb(path, pos, nrm, tris, targets, name):
 
 
 def card(pid, nombre, sha, color, ranura):
-    return {"id": pid, "nombre": nombre, "archivo": pid + ".glb", "sha256": sha,
+    c = {"id": pid, "nombre": nombre, "archivo": pid + ".glb", "sha256": sha,
             "tipo": "accesorio", "ranura": ranura, "especies": ["humana"], "colores": ["principal"],
             "color": color, "sigue_al_cuerpo": True, "fisica": [], "miniatura": "",
             "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}
+    if ranura == "cabeza":                # el casco quita el peinado (sin ser pelo: sin su física)
+        c["cubre"] = ["pelo"]
+    return c
 
 
 def main():
@@ -444,7 +447,7 @@ def main():
         metal.add(part)
     forro.add(padding())
     cristal.add(visor())
-    pieces = [("casco_astronauta", "Casco de astronauta", carcasa, [0.86, 0.85, 0.81], "pelo"),
+    pieces = [("casco_astronauta", "Casco de astronauta", carcasa, [0.86, 0.85, 0.81], "cabeza"),
               ("casco_astronauta_metal", "Casco de astronauta: metal", metal, [0.56, 0.57, 0.6], "accesorio"),
               ("casco_astronauta_acolchado", "Casco de astronauta: acolchado", forro, [0.2, 0.2, 0.22], "accesorio"),
               ("casco_astronauta_visor", "Casco de astronauta: visor (espejo)", cristal, [0.09, 0.1, 0.13], "accesorio")]

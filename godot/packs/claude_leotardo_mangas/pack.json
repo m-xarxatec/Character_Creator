@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_leotardo_mangas",
+ "nombre": "Leotardo con mangas sueltas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "leotardo_mangas",
+   "nombre": "Leotardo blanco con mangas sueltas",
+   "archivo": "leotardo_mangas.glb",
+   "sha256": "25453802a25fe4d95fa699adfcadcb5f214442d4cb78b325643dca970db96937",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.9,
+    0.89,
+    0.93
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "leotardo_mangas.mapa",
+    "sha256": "820799937c5192f713f549600b5641ea6f237b09960d4e725de5a2dc749fe3e1"
+   }
+  }
+ ]
+}

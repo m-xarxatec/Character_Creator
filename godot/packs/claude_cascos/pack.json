@@ -13,7 +13,7 @@
    "archivo": "casco_astronauta.glb",
    "sha256": "a911fa8ecfef684d8a76b7d7809bbec7f27d944e7cd7fa2d528720794faf79d5",
    "tipo": "accesorio",
-   "ranura": "pelo",
+   "ranura": "cabeza",
    "especies": [
     "humana"
    ],
@@ -40,7 +40,10 @@
      1,
      1
     ]
-   }
+   },
+   "cubre": [
+    "pelo"
+   ]
   },
   {
    "id": "casco_astronauta_metal",

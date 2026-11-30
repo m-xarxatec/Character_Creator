@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_vestido_mangas",
+ "nombre": "Vestido con mangas campana (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "vestido_mangas",
+   "nombre": "Vestido negro con mangas campana",
+   "archivo": "vestido_mangas.glb",
+   "sha256": "af01018885fe0a15ba6c58b15709c508b4bfe9830be240937b406b510cd61bb8",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "vestido_mangas.mapa",
+    "sha256": "9aa12bc585eeec956fef004f07f07fc55bcc18eb0743c08f56b1407686d6b1b4"
+   }
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_cascos_felinos_v2",
+ "nombre": "Cascos felinos v2 (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "casco_felino_v2",
+   "nombre": "Casco felino neón (v2)",
+   "archivo": "casco_felino_v2.glb",
+   "sha256": "53eaf37aa5680eec1056c24055cc41bd2685ea75ecaa29fedc7f80e9e76ee620",
+   "tipo": "accesorio",
+   "ranura": "cabeza",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.14,
+    0.1,
+    0.13
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "pelo"
+   ]
+  }
+ ]
+}
