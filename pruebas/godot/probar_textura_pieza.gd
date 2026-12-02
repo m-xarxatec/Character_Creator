@@ -28,6 +28,8 @@ const PARTS := [Color(0.4, 0.2, 0.1), Color(0.8, 0.8, 0.85), Color(0.9, 0.8, 0.3
 const PATTERNS := [Vector2i(8, 4), Vector2i(16, 16)]  # tamaño de la textura del mango y de la hoja
 const DECLARATION := "uniform sampler2D base_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;"
 const FACTOR := "mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb"
+## MZ.1: en la pieza (PieceShader), el color sale de su zona, con el mismo factor de la textura.
+const PIECE_FACTOR := "zone_color[zone_id] * texture(base_tex, UV).rgb"
 ## La línea entera donde se usa, en cada shader.
 const USE_LINES := {
 	"toon": "vec3 color = " + FACTOR + ";",
@@ -46,7 +48,7 @@ func _initialize() -> void:
 		var name := "pieza anime" if soft else "pieza clásica"
 		var code := _code(BodyMaterial.piece_shader(soft))
 		check(name + ": su shader compila y lleva la textura", _has_uniform(BodyMaterial.piece_shader(soft))
-				and code.count(FACTOR) == 1)
+				and code.count(PIECE_FACTOR) == 1)
 		_check_untouched(soft, name + ", sin textura: ")
 		_check_texture(soft, name + ": ")
 	_check_without_material()
@@ -121,6 +123,15 @@ func _check_untouched(soft: bool, label: String) -> void:
 			and BodyMaterial.get_base_texture(mesh) == null)
 	var expected := defaults.duplicate()
 	expected["depth_pull"] = BodyMaterial.PIECE_PULL
+	var zone_colors := PackedColorArray()  # MZ.1–MZ.2: una sola zona, con el color de serie y la tela (todo a 0)
+	zone_colors.resize(8)
+	zone_colors.fill(defaults["skin_color"])
+	expected["has_zones"] = false
+	expected["zone_color"] = zone_colors
+	for name: String in ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft"]:
+		var zeros := PackedFloat32Array()
+		zeros.resize(8)
+		expected[name] = zeros
 	for name: String in BodyMaterial.OUTLINE_DEFAULTS:
 		expected["contorno/" + name] = BodyMaterial.OUTLINE_DEFAULTS[name]
 	var wrong: Array[String] = []

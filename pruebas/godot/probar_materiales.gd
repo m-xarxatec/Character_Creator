@@ -122,11 +122,26 @@ func _check_render() -> void:
 	material.set_shader_parameter("has_zones", true)
 	for variant: Array in [[false, false], [true, true], [false, true]]:
 		material.shader = piece.get_shader(variant[0], variant[1])
+		piece.set_zone(material, 1, Color(0, 1, 0), {"zone_alpha": 0.5 if variant[1] else 0.0})
 		for i in 6:
 			await process_frame
 		pixel = port.get_texture().get_image().get_pixel(8, 8)
-		_check(pixel.g > 0.9 and pixel.r < 0.1, "zona 1 en %s %s" % ["anime" if variant[0] else "clásico",
+		var mixed := variant[1] as bool  # la transparente, mezclada con el fondo gris
+		_check(pixel.g > 0.9 and pixel.r < 0.1 if not mixed else pixel.g > pixel.r + 0.3 and pixel.r > 0.05, "zona 1 en %s %s" % ["anime" if variant[0] else "clásico",
 			"transparente" if variant[1] else "opaco"], str(pixel))
+	# MZ.2: la pasada opaca no dibuja una zona transparente, y la transparente no dibuja una opaca.
+	material.shader = piece.get_shader(true, false)
+	piece.set_zone(material, 1, Color(0, 1, 0), {"zone_alpha": 0.5})
+	for i in 6:
+		await process_frame
+	pixel = port.get_texture().get_image().get_pixel(8, 8)
+	_check(absf(pixel.g - pixel.r) < 0.05, "MZ.2: la pasada opaca descarta la zona transparente (se ve el fondo)", str(pixel))
+	material.shader = piece.get_shader(true, true)
+	piece.set_zone(material, 1, Color(0, 1, 0), {"zone_alpha": 0.0})
+	for i in 6:
+		await process_frame
+	pixel = port.get_texture().get_image().get_pixel(8, 8)
+	_check(absf(pixel.g - pixel.r) < 0.05, "MZ.2: la pasada transparente descarta la zona opaca (se ve el fondo)", str(pixel))
 
 
 ## El editor (godot/app/material_editor.gd): guardar uno de serie crea una copia propia; «Volver al de serie».

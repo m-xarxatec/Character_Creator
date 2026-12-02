@@ -23,9 +23,13 @@ const DEFAULT := "tela"
 var parameters := {}  # nombre → {"min", "max", "defecto"} (color: solo "defecto")
 var materials := {}  # id → {"id", "nombre", "valores": {…completos}, "de": id de serie o "", "propio": bool}
 var order: Array[String] = []  # los de serie primero, luego los propios
-var builtin_path := BUILTIN_PATH
+var builtin_path := BUILTIN_PATH  # _init: junto a este script (vale también desde pruebas/godot)
 var user_dir := USER_DIR
 var edit_builtin := false  # modo responsable (--editar-serie): guardar escribe en materiales.json
+
+
+func _init() -> void:
+	builtin_path = (get_script() as Script).resource_path.get_base_dir().path_join("materiales.json")
 
 
 ## Lee los de serie y los propios. Devuelve los avisos.
@@ -34,7 +38,7 @@ func load_all() -> Array[String]:
 	materials.clear()
 	order.clear()
 	var warnings: Array[String] = []
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(builtin_path))
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(builtin_path)) if FileAccess.file_exists(builtin_path) else null
 	if typeof(data) != TYPE_DICTIONARY or data.get("formato") != FORMAT:
 		warnings.append("materiales de serie: no se pueden leer (%s)" % builtin_path)
 		return warnings

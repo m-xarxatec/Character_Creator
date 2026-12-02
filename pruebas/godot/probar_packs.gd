@@ -6,6 +6,8 @@ extends SceneTree
 # Paso MP.1b: el campo «mapa» (válido, sha256 que no coincide, sin «sigue_al_cuerpo», con «corte», con «derivada» o
 # «generador»). Que detecta el fallo: en PackLibrary._check_map, quitar el bucle de «corte», «derivada» y «generador»
 # -> fallan «mapa con corte» y «mapa con derivada o generador».
+# Paso MZ.2: el campo «zonas» (bien, con lo que falta por defecto; código repetido, código que no es 0/1, más de 8 y
+# color mal: rechazados). Que detecta el fallo: en PackLibrary._check_zones, no mirar `seen` -> falla «zonas rotas».
 
 const BASE_PIECES := ["tights", "hair", "casquete", "melena", "cuernos", "halo"]
 
@@ -105,6 +107,7 @@ func _initialize() -> void:
 	_check_claude()
 	_check_rejected()
 	_check_map()
+	_check_zones()
 	_clean()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -424,6 +427,42 @@ static func _sha(bytes: PackedByteArray) -> String:
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(bytes)
 	return ctx.finish().hex_encode()
+
+
+## Paso MZ.2: el campo «zonas».
+func _check_zones() -> void:
+	_clean()
+	var glb := FileAccess.get_file_as_bytes(root_dir.path_join("godot/packs/base/hair.glb"))
+	var piece := {"id": "casco", "tipo": "accesorio", "ranura": "accesorio", "archivo": "falda.glb", "color": [0.2, 0.3, 0.4]}
+	var good := piece.duplicate(true)
+	good["zonas"] = [{"codigo": [0, 0, 0], "nombre": "Carcasa", "material": "plastico", "color": [1, 0, 0]},
+		{"codigo": [1, 0, 0]}]
+	var cases := {"repetido": [{"codigo": [0, 0, 0]}, {"codigo": [0, 0, 0]}], "no 0/1": [{"codigo": [2, 0, 0]}],
+		"más de 8": [], "color mal": [{"codigo": [0, 0, 0], "color": [1, 0]}], "sin código": [{"nombre": "x"}]}
+	for i in 9:
+		cases["más de 8"].append({"codigo": [i % 2, (i / 2) % 2, (i / 4) % 2]})
+	var n := 0
+	for label: String in cases:
+		var broken := piece.duplicate(true)
+		broken["zonas"] = cases[label]
+		_write_pack("z%d" % n, _pack("z%d" % n, broken), glb)
+		n += 1
+	_write_pack("zonas", _pack("zonas", good), glb)
+	var library = library_script.new()
+	var warnings: Array = library.scan(PackedStringArray([test_root]))
+	check("zonas rotas: %d avisos y fuera" % cases.size(), warnings.size() == cases.size() and library.packs.keys() == ["zonas"],
+		str(warnings))
+	var zones: Array = library.piece("zonas", "casco").get("zonas", [])
+	check("zonas: la que falta toma nombre, «tela» y el color de la pieza", zones.size() == 2
+		and zones[0]["material"] == "plastico" and zones[1]["material"] == "tela" and zones[1]["nombre"] == "Zona 1"
+		and zones[1]["color"] == [0.2, 0.3, 0.4], str(zones))
+	check("zone_code: r + 2g + 4b", library_script.zone_code([1, 0, 1]) == 5 and library_script.zone_code([0, 1, 0]) == 2)
+	_clean()
+
+
+func _pack(id: String, card: Dictionary) -> Dictionary:
+	return {"formato": "gamemolde-pack", "version": 1, "id": id, "nombre": id, "autor": "Prueba", "licencia": "CC0-1.0",
+		"piezas": [card]}
 
 
 func _write_pack(folder: String, data: Dictionary, glb: PackedByteArray) -> void:

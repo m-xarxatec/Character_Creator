@@ -5,7 +5,8 @@ extends RefCounted
 ## - Zona = round(r) + 2·round(g) + 4·round(b) del color por vértice (MZ.0); con has_zones = false, todo es la zona 0
 ##   (piezas sin COLOR_0, derivadas del cuerpo o sin «zonas» en pack.json).
 ## - Cada zona tiene su color y los valores de su material (MaterialLibrary.to_shader): arrays de ZONES entradas.
-## - transparent: la copia que escribe ALPHA, para la superficie de las zonas transparentes (MZ.2).
+## - transparent: la copia que escribe ALPHA. MZ.2: la pasada opaca descarta las zonas transparentes y la transparente
+##   («glass», un next_pass entre el material y su contorno) solo dibuja esas: lo opaco sigue opaco.
 ## Uso:
 ##   material.shader = PieceShader.get_shader(soft, transparent)
 ##   PieceShader.set_zone(material, 0, Color.RED, MaterialLibrary.to_shader(values))
@@ -82,7 +83,8 @@ static func is_piece_shader(shader: Shader) -> bool:
 static func compose(soft: bool, transparent := false) -> String:
 	var code: String = (SOFT_SHADER if soft else CLASSIC_SHADER).code
 	code = _replace(code, "uniform vec3 skin_color :", UNIFORMS + "uniform vec3 skin_color :")
-	code = _replace(code, "float garment = show_garment ? step(0.5, min(COLOR.r, COLOR.a)) : 0.0;\n\tvec3 color = mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb;", PICK)
+	code = _replace(code, "float garment = show_garment ? step(0.5, min(COLOR.r, COLOR.a)) : 0.0;\n\tvec3 color = mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb;",
+		PICK + ("\n\tif (zone_alpha[zone_id] <= 0.0) { discard; }" if transparent else "\n\tif (zone_alpha[zone_id] > 0.0) { discard; }"))
 	if soft:
 		code = _replace(code, "smoothstep(edge_from - softness, edge_from + softness,", "smoothstep(edge_from - softness - z_soft, edge_from + softness + z_soft,")
 		code = _replace(code, "rim_color * rim * rim_strength", "rim_color * rim * (rim_strength + z_rim)")
@@ -109,6 +111,61 @@ static func set_zone(material: ShaderMaterial, zone: int, color: Color, values: 
 		var list: PackedFloat32Array = _floats(material, key)
 		list[zone] = values.get(key, 0.0)
 		material.set_shader_parameter(key, list)
+
+
+## MZ.2: la zona en la malla de una pieza (material_override y, si hace falta, su pasada transparente).
+static func set_mesh_zone(mesh: MeshInstance3D, zone: int, color: Color, values: Dictionary) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	set_zone(material, zone, color, values)
+	sync_glass(mesh)
+
+
+## MZ.2: pone las zonas de partida en una malla de pieza: has_zones y todas las zonas con color y valores (tela).
+static func init_zones(material: ShaderMaterial, color: Color, with_zones := false) -> void:
+	material.set_shader_parameter("has_zones", with_zones)
+	var colors := PackedColorArray()
+	colors.resize(ZONES)
+	colors.fill(color)
+	material.set_shader_parameter("zone_color", colors)
+	for key: String in ZONE_KEYS:
+		var list := PackedFloat32Array()
+		list.resize(ZONES)
+		material.set_shader_parameter(key, list)
+
+
+## MZ.2: crea, actualiza o quita la pasada transparente según las zonas: material → glass → contorno.
+static func sync_glass(mesh: MeshInstance3D) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null or not is_piece_shader(material.shader):
+		return
+	var alphas := _floats(material, "zone_alpha")
+	var used := alphas if material.get_shader_parameter("has_zones") == true else PackedFloat32Array([alphas[0]])
+	var needed := Array(used).any(func(alpha: float) -> bool: return alpha > 0.0)
+	var outline: Variant = material.get_meta("outline") if material.has_meta("outline") else null
+	var unlit: bool = material.get_shader_parameter("unlit") == true
+	if not needed:
+		if material.has_meta("glass"):
+			material.remove_meta("glass")
+			material.next_pass = null if unlit else outline
+		return
+	var glass: ShaderMaterial = material.get_meta("glass") if material.has_meta("glass") else ShaderMaterial.new()
+	glass.shader = get_shader(material.shader == get_shader(true), true)
+	var names: Array = ZONE_KEYS + ["zone_color", "has_zones", "skin_color", "garment_color", "unlit", "depth_pull", "base_tex"]
+	for uniform: Dictionary in material.shader.get_shader_uniform_list():  # sin ventana puede venir vacía
+		names.append(uniform["name"])
+	for name: String in names:
+		var value: Variant = material.get_shader_parameter(name)
+		if value != null:
+			glass.set_shader_parameter(name, value)
+	glass.next_pass = null if unlit else outline
+	material.set_meta("glass", glass)
+	material.next_pass = glass
+
+
+## MZ.2: la pasada transparente de la malla, o null.
+static func glass_of(mesh: MeshInstance3D) -> ShaderMaterial:
+	var material := mesh.material_override as ShaderMaterial
+	return material.get_meta("glass") if material != null and material.has_meta("glass") else null
 
 
 static func get_zone_color(material: ShaderMaterial, zone: int) -> Color:
