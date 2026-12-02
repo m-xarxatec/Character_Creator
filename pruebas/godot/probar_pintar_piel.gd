@@ -6,6 +6,9 @@ extends SceneTree
 # Uso: (ulimit -v 4000000; timeout 600 godot --headless --path pruebas/godot -s probar_pintar_piel.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
 # Que detecta el fallo (en una copia, con -- --paint=<ruta>): FRECKLE_OPACITY = -0.6; `_paint_blush` sin `* blush`;
 # `var reach := 1.0` (el nivel 1 cubre todo).
+# Paso PO.1: con «elegido» (blush_pick, lips_pick, freckle_pick a 1) va el color elegido; freckle_size y freckle_density
+# cambian cuánto ocupan las pecas. Que detecta el fallo: en _picked, devolver PICKED[name] sin mirar params -> falla
+# «PO.1: rubor elegido».
 
 const SIZE := 512  # para la prueba; el exportador usa 2048
 const SKIN := Color(0.96, 0.80, 0.70)
@@ -31,6 +34,7 @@ func _initialize() -> void:
 	zones = species.skin_zones.get_image()
 	_check_constants()
 	_check_paint()
+	_check_picks()
 	await _check_export()
 	print("RESULTADO: TODO BIEN" if failures == 0 else "RESULTADO: %d FALLOS" % failures)
 	quit(0 if failures == 0 else 1)
@@ -110,6 +114,42 @@ func _check_paint() -> void:
 			_check(outside <= changed / 20, "pecas nivel 1: solo en la nariz y las mejillas (%d fuera)" % outside)
 	_check(counts[0.0] == 0 and counts[1.0] > 0 and counts[1.0] < counts[5.0] and counts[5.0] < counts[10.0],
 		"pecas: 0 nada; más nivel, más pecas")
+
+
+## PO.1: colores elegidos y tamaño y cantidad de las pecas.
+func _check_picks() -> void:
+	var green := Color(0.2, 0.8, 0.3)
+	var cheek := _peak(0)
+	var picked: Image = paint.skin_image(SIZE, SKIN, zones, {"blush_amount": 1.0, "blush_pick": 1.0, "blush_color": green})
+	var plain_blush: Image = paint.skin_image(SIZE, SKIN, zones, {"blush_amount": 1.0})
+	_check(_at(picked, cheek).g > _at(picked, cheek).r and _distance(_at(picked, cheek), green) < _distance(_at(plain_blush, cheek), green),
+		"PO.1: rubor elegido, en la mejilla hacia el color elegido", _bytes(_at(picked, cheek)))
+	var mouth := _peak(2)
+	var red := Color(0.9, 0.05, 0.1)
+	var natural: Image = paint.skin_image(SIZE, SKIN, zones, {"lips_amount": 1.0})
+	var chosen: Image = paint.skin_image(SIZE, SKIN, zones, {"lips_amount": 1.0, "lips_pick": 1.0, "lips_color": red})
+	_check(_distance(_at(chosen, mouth), red) < _distance(_at(natural, mouth), red), "PO.1: labios elegidos, más cerca del color elegido")
+	var counts := {}
+	var blue := {}  # elegido → media de (azul − rojo) en los píxeles con pecas
+	for case: Array in [[1.0, 1.0, 0.0], [2.0, 1.0, 0.0], [1.0, 2.0, 0.0], [0.5, 1.0, 0.0], [1.0, 1.0, 1.0]]:
+		var image: Image = paint.skin_image(SIZE, SKIN, zones, {"freckles": 5.0, "freckle_size": case[0],
+			"freckle_density": case[1], "freckle_pick": case[2], "freckle_color": Color(0.1, 0.2, 0.9)})
+		var changed := 0
+		var sum := 0.0
+		for y in range(0, SIZE, 2):
+			for x in range(0, SIZE, 2):
+				var p := image.get_pixel(x, y)
+				if _distance(p, SKIN) > 1:
+					changed += 1
+					sum += p.b - p.r
+		counts[case] = changed
+		if case[0] == 1.0 and case[1] == 1.0:
+			blue[case[2]] = sum / maxi(changed, 1)
+	print("MEDIDA PO.1 pecas (tamaño, cantidad, elegido): %s" % str(counts))
+	_check(counts[[2.0, 1.0, 0.0]] > counts[[1.0, 1.0, 0.0]] and counts[[0.5, 1.0, 0.0]] < counts[[1.0, 1.0, 0.0]],
+		"PO.1: más tamaño, más piel con pecas")
+	_check(counts[[1.0, 2.0, 0.0]] > counts[[1.0, 1.0, 0.0]], "PO.1: más cantidad, más pecas")
+	_check(blue[1.0] > blue[0.0] + 0.05, "PO.1: pecas elegidas, hacia el color elegido (azul)", str(blue))
 
 
 ## El .glb exportado en estilo anime lleva el rubor en su textura; en clásico, la piel lisa de siempre.

@@ -6,10 +6,25 @@
 		"width_px": 1.25
 	},
 	"colores": {
+		"blush_color": [
+			0.95,
+			0.45,
+			0.5
+		],
+		"freckle_color": [
+			0.45,
+			0.28,
+			0.18
+		],
 		"garment_color": [
 			0.2,
 			0.2,
 			0.23
+		],
+		"lips_color": [
+			0.8,
+			0.3,
+			0.35
 		],
 		"skin_color": [
 			0.8,
@@ -22,15 +37,21 @@
 	"nombre": "Masculino",
 	"piel": {
 		"blush_amount": 0.35,
+		"blush_pick": 0.0,
 		"edge_strength": 0.6,
 		"face_light": 0.15,
 		"face_line": 0.5,
 		"face_shadow_receive": 0.0,
 		"fill_strength": 0.3,
+		"freckle_density": 1.0,
+		"freckle_pick": 0.0,
+		"freckle_size": 1.0,
 		"freckles": 0.0,
 		"gloss_strength": 0.35,
 		"hair_band": 0.6,
 		"lips_amount": 0.45,
+		"lips_gloss": 0.25,
+		"lips_pick": 0.0,
 		"outline_tint": 0.8,
 		"rim_back": 0.5,
 		"rim_sharp": 0.0

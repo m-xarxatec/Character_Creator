@@ -93,7 +93,10 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var zones: Texture2D = (mesh.material_override as ShaderMaterial).get_shader_parameter("skin_zones")
 		var image: Image = zones.get_image() if zones != null else null
 		if image != null:
-			job["paint"] = {"zones": image, "params": BodyMaterial.get_skin(mesh)}
+			var params := BodyMaterial.get_skin(mesh)
+			for name: String in ["blush_color", "lips_color", "freckle_color"]:  # PO.1: los colores elegidos
+				params[name] = BodyMaterial.get_color(mesh, name)
+			job["paint"] = {"zones": image, "params": params}
 	return job
 
 
