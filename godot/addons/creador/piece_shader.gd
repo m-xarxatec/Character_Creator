@@ -7,12 +7,19 @@ extends RefCounted
 ## - Cada zona tiene su color y los valores de su material (MaterialLibrary.to_shader): arrays de ZONES entradas.
 ## - transparent: la copia que escribe ALPHA. MZ.2: la pasada opaca descarta las zonas transparentes y la transparente
 ##   («glass», un next_pass entre el material y su contorno) solo dibuja esas: lo opaco sigue opaco.
+## - MZ.7: pelaje con volumen. Las zonas con «capas» (material peluche) se dibujan otra vez en N pasadas («fur», entre el
+##   material y la transparente): cada una empuja la malla por la normal (shell_t de 1/N a 1 × zone_fur metros) y recorta
+##   el pelo con un ruido en 3D de la posición de la malla (más hueco hacia fuera). Cadena: material → capas → glass →
+##   contorno (link). Coste: cada capa es otra pasada de la malla entera (las otras zonas se descartan).
 ## Uso:
 ##   material.shader = PieceShader.get_shader(soft, transparent)
 ##   PieceShader.set_zone(material, 0, Color.RED, MaterialLibrary.to_shader(values))
 
 const ZONES := 8
-const ZONE_KEYS := ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft"]
+const ZONE_KEYS := ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft",
+	"zone_fur", "zone_fur_density", "zone_fur_layers"]  # MZ.7: las tres últimas, el pelaje
+const CAPAS_MAX := 12  # PROVISIONAL (MZ.7): capas de pelaje como mucho, por pieza
+const MOBILE_LAYERS := 0.5  # PROVISIONAL (MZ.7): con el renderizador Mobile, esta parte de las capas
 const SOFT_SHADER := preload("toon_soft.gdshader")
 const CLASSIC_SHADER := preload("toon.gdshader")
 
@@ -27,20 +34,31 @@ uniform float zone_rim[8];
 uniform float zone_alpha[8];
 uniform float zone_emission[8];
 uniform float zone_soft[8];
+uniform float zone_fur[8];  // MZ.7: metros de pelo (0: sin pelaje)
+uniform float zone_fur_density[8];  // MZ.7: pelos por metro
+uniform float zone_fur_layers[8];  // MZ.7: capas (las lee sync_fur, no el shader)
+uniform float shell_t = 0.0;  // MZ.7: capa de pelaje (0: la superficie; solo en las pasadas «fur»)
+varying vec3 fur_pos;
 varying float z_gloss;
 varying float z_gloss_size;
 varying float z_metal;
 varying float z_rim;
 varying float z_soft;
 
+int zone_of(vec4 c) {
+	return has_zones ? int(round(c.r)) + 2 * int(round(c.g)) + 4 * int(round(c.b)) : 0;
+}
+
+float fur_hash(vec3 p) {
+	return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+
 void vertex() {
+	fur_pos = VERTEX;
+	VERTEX += NORMAL * zone_fur[zone_of(COLOR)] * shell_t;
 	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	view.xyz -= normalize(view.xyz) * depth_pull;
 	POSITION = PROJECTION_MATRIX * view;
-}
-
-int zone_of(vec4 c) {
-	return has_zones ? int(round(c.r)) + 2 * int(round(c.g)) + 4 * int(round(c.b)) : 0;
 }
 
 """
@@ -58,17 +76,23 @@ const EXTRAS := """float z_spec = smoothstep(1.0 - z_gloss_size - 0.01 - 0.2 * z
 	vec3 z_reflect = reflect(-VIEW, NORMAL);
 	float z_bands = 0.3 + 0.6 * smoothstep(-0.06, 0.06, z_reflect.y) + 0.5 * smoothstep(0.5, 0.56, z_reflect.y);
 	"""
+## MZ.7: en una capa, solo el pelo: zona con pelaje, opaca, y un pelo (celda del ruido) que llega a esta altura; la raíz,
+## más oscura.
+const FUR_PICK := """
+	if (zone_alpha[zone_id] > 0.0 || zone_fur[zone_id] <= 0.0
+			|| fur_hash(floor(fur_pos * zone_fur_density[zone_id])) < shell_t) { discard; }
+	color *= mix(0.65, 1.0, shell_t);"""
 const EMISSION_SCALE := 3.0  # la emisión pasa de 1: la ve el resplandor de la vista (SL.2)
 
 static var _cache := {}
 
 
 ## El shader de pieza del estilo (soft: anime), opaco o transparente (en caché).
-static func get_shader(soft: bool, transparent := false) -> Shader:
-	var key := "%s_%s" % [soft, transparent]
+static func get_shader(soft: bool, transparent := false, fur := false) -> Shader:
+	var key := "%s_%s_%s" % [soft, transparent, fur]
 	if not _cache.has(key):
 		var shader := Shader.new()
-		shader.code = compose(soft, transparent)
+		shader.code = compose(soft, transparent, fur)
 		_cache[key] = shader
 	return _cache[key]
 
@@ -80,11 +104,15 @@ static func is_piece_shader(shader: Shader) -> bool:
 
 ## El código del shader de pieza: el del cuerpo con los reemplazos. Si un reemplazo no encuentra su texto, push_error
 ## (probar_materiales.gd lo vigila) y el resultado no lleva ese cambio.
-static func compose(soft: bool, transparent := false) -> String:
+## fur (MZ.7): la pasada de una capa de pelaje (solo las zonas con pelo; opaca, recortada por el ruido).
+static func compose(soft: bool, transparent := false, fur := false) -> String:
 	var code: String = (SOFT_SHADER if soft else CLASSIC_SHADER).code
 	code = _replace(code, "uniform vec3 skin_color :", UNIFORMS + "uniform vec3 skin_color :")
+	var keep := "\n\tif (zone_alpha[zone_id] <= 0.0) { discard; }" if transparent else "\n\tif (zone_alpha[zone_id] > 0.0) { discard; }"
+	if fur:
+		keep = FUR_PICK
 	code = _replace(code, "float garment = show_garment ? step(0.5, min(COLOR.r, COLOR.a)) : 0.0;\n\tvec3 color = mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb;",
-		PICK + ("\n\tif (zone_alpha[zone_id] <= 0.0) { discard; }" if transparent else "\n\tif (zone_alpha[zone_id] > 0.0) { discard; }"))
+		PICK + keep)
 	if soft:
 		code = _replace(code, "smoothstep(edge_from - softness, edge_from + softness,", "smoothstep(edge_from - softness - z_soft, edge_from + softness + z_soft,")
 		code = _replace(code, "rim_color * rim * rim_strength", "rim_color * rim * (rim_strength + z_rim)")
@@ -118,6 +146,7 @@ static func set_mesh_zone(mesh: MeshInstance3D, zone: int, color: Color, values:
 	var material := mesh.material_override as ShaderMaterial
 	set_zone(material, zone, color, values)
 	sync_glass(mesh)
+	sync_fur(mesh)  # MZ.7
 
 
 ## MZ.2: pone las zonas de partida en una malla de pieza: has_zones y todas las zonas con color y valores (tela).
@@ -133,6 +162,76 @@ static func init_zones(material: ShaderMaterial, color: Color, with_zones := fal
 		material.set_shader_parameter(key, list)
 
 
+## MZ.7: el orden de las pasadas: material → capas de pelaje → transparente → contorno (sin contorno, con unlit).
+static func link(material: ShaderMaterial) -> void:
+	var passes: Array = material.get_meta("fur", []).duplicate()
+	if material.has_meta("glass"):
+		passes.append(material.get_meta("glass"))
+	if material.get_shader_parameter("unlit") != true and material.has_meta("outline"):
+		passes.append(material.get_meta("outline"))
+	var previous: Material = material
+	for next: Material in passes:
+		previous.next_pass = next
+		previous = next
+	previous.next_pass = null
+
+
+## MZ.7: las pasadas extra de la pieza (capas y transparente), que llevan los mismos parámetros que el material.
+static func extra_passes(material: ShaderMaterial) -> Array:
+	var passes: Array = material.get_meta("fur", []).duplicate()
+	if material.has_meta("glass"):
+		passes.append(material.get_meta("glass"))
+	return passes
+
+
+## MZ.7: copia los parámetros del material a una de sus pasadas extra.
+static func copy_params(material: ShaderMaterial, target: ShaderMaterial) -> void:
+	var names: Array = ZONE_KEYS + ["zone_color", "has_zones", "skin_color", "garment_color", "unlit", "depth_pull", "base_tex"]
+	for uniform: Dictionary in material.shader.get_shader_uniform_list():  # sin ventana puede venir vacía
+		names.append(uniform["name"])
+	for name: String in names:
+		if name == "shell_t":
+			continue
+		var value: Variant = material.get_shader_parameter(name)
+		if value != null:
+			target.set_shader_parameter(name, value)
+
+
+## MZ.7: crea, actualiza o quita las capas de pelaje según las zonas (las de más capas mandan; CAPAS_MAX como mucho).
+static func sync_fur(mesh: MeshInstance3D) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null or not is_piece_shader(material.shader):
+		return
+	var count := fur_layers(material)
+	var shells: Array = []
+	var soft := material.shader == get_shader(true)
+	for i in count:
+		var shell := ShaderMaterial.new()
+		shell.shader = get_shader(soft, false, true)
+		copy_params(material, shell)
+		shell.set_shader_parameter("shell_t", float(i + 1) / count)
+		shells.append(shell)
+	if shells.is_empty():
+		material.remove_meta("fur")
+	else:
+		material.set_meta("fur", shells)
+	link(material)
+
+
+## MZ.7: cuántas capas lleva la pieza (0: sin pelaje). Con el renderizador Mobile, menos (MOBILE_LAYERS).
+static func fur_layers(material: ShaderMaterial) -> int:
+	var lengths := _floats(material, "zone_fur")
+	var layers := _floats(material, "zone_fur_layers")
+	var zones := ZONES if material.get_shader_parameter("has_zones") == true else 1
+	var count := 0
+	for zone in zones:
+		if lengths[zone] > 0.0:
+			count = maxi(count, roundi(layers[zone]))
+	if RenderingServer.get_current_rendering_method() == "mobile":
+		count = floori(count * MOBILE_LAYERS)
+	return mini(count, CAPAS_MAX)
+
+
 ## MZ.2: crea, actualiza o quita la pasada transparente según las zonas: material → glass → contorno.
 static func sync_glass(mesh: MeshInstance3D) -> void:
 	var material := mesh.material_override as ShaderMaterial
@@ -141,25 +240,16 @@ static func sync_glass(mesh: MeshInstance3D) -> void:
 	var alphas := _floats(material, "zone_alpha")
 	var used := alphas if material.get_shader_parameter("has_zones") == true else PackedFloat32Array([alphas[0]])
 	var needed := Array(used).any(func(alpha: float) -> bool: return alpha > 0.0)
-	var outline: Variant = material.get_meta("outline") if material.has_meta("outline") else null
-	var unlit: bool = material.get_shader_parameter("unlit") == true
 	if not needed:
 		if material.has_meta("glass"):
 			material.remove_meta("glass")
-			material.next_pass = null if unlit else outline
+			link(material)
 		return
 	var glass: ShaderMaterial = material.get_meta("glass") if material.has_meta("glass") else ShaderMaterial.new()
 	glass.shader = get_shader(material.shader == get_shader(true), true)
-	var names: Array = ZONE_KEYS + ["zone_color", "has_zones", "skin_color", "garment_color", "unlit", "depth_pull", "base_tex"]
-	for uniform: Dictionary in material.shader.get_shader_uniform_list():  # sin ventana puede venir vacía
-		names.append(uniform["name"])
-	for name: String in names:
-		var value: Variant = material.get_shader_parameter(name)
-		if value != null:
-			glass.set_shader_parameter(name, value)
-	glass.next_pass = null if unlit else outline
+	copy_params(material, glass)
 	material.set_meta("glass", glass)
-	material.next_pass = glass
+	link(material)
 
 
 ## MZ.2: la pasada transparente de la malla, o null.

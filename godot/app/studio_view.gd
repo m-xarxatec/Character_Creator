@@ -12,6 +12,7 @@ extends RefCounted
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
 const BodyView := preload("body_view.gd")
+const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
 
 var view: SubViewportContainer  # BodyView
 var character: Node3D  # horneado, o null fuera del estudio
@@ -110,10 +111,11 @@ static func _copy(material: ShaderMaterial) -> ShaderMaterial:
 	copy.set_meta("outline", outline)
 	copy.next_pass = outline if material.next_pass != null else null
 	if material.has_meta("glass"):  # MZ.2: la pasada transparente de la pieza, entre el material y el contorno
-		var glass := _clone(material.get_meta("glass"))
-		glass.next_pass = copy.next_pass
-		copy.set_meta("glass", glass)
-		copy.next_pass = glass
+		copy.set_meta("glass", _clone(material.get_meta("glass")))
+	if material.has_meta("fur"):  # MZ.7: las capas de pelaje
+		copy.set_meta("fur", material.get_meta("fur").map(func(shell: ShaderMaterial) -> ShaderMaterial: return _clone(shell)))
+	if PieceShader.is_piece_shader(material.shader):
+		PieceShader.link(copy)
 	return copy
 
 

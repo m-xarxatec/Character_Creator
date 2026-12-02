@@ -120,8 +120,8 @@ static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) ->
 static func _set_both(mesh: MeshInstance3D, name: String, value: Variant) -> void:
 	var material := mesh.material_override as ShaderMaterial
 	material.set_shader_parameter(name, value)
-	if material.has_meta("glass"):  # MZ.2: la pasada transparente de la pieza
-		(material.get_meta("glass") as ShaderMaterial).set_shader_parameter(name, value)
+	for extra: ShaderMaterial in PieceShader.extra_passes(material):  # MZ.2 y MZ.7: transparente y capas de pelaje
+		extra.set_shader_parameter(name, value)
 	if name in OUTLINE_SYNC and material.has_meta("outline"):
 		(material.get_meta("outline") as ShaderMaterial).set_shader_parameter(name, value)
 
@@ -160,6 +160,7 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false) -> void:
 	set_unlit(mesh, unlit)
 	if piece:
 		PieceShader.sync_glass(mesh)  # MZ.2: la pasada transparente, al estilo nuevo
+		PieceShader.sync_fur(mesh)  # MZ.7: y las capas de pelaje
 
 
 ## SH.7a: true si la malla lleva el estilo anime (toon_soft, del cuerpo o de pieza).
@@ -250,11 +251,10 @@ static func set_color(mesh: MeshInstance3D, name: String, color: Color) -> void:
 static func set_unlit(mesh: MeshInstance3D, unlit: bool) -> void:
 	var material := mesh.material_override as ShaderMaterial
 	material.set_shader_parameter("unlit", unlit)
-	if material.has_meta("glass"):  # MZ.2: material → transparente → contorno
-		var glass := material.get_meta("glass") as ShaderMaterial
-		glass.set_shader_parameter("unlit", unlit)
-		glass.next_pass = null if unlit else material.get_meta("outline")
-		material.next_pass = glass
+	if PieceShader.is_piece_shader(material.shader):  # MZ.2 y MZ.7: material → capas → transparente → contorno
+		for extra: ShaderMaterial in PieceShader.extra_passes(material):
+			extra.set_shader_parameter("unlit", unlit)
+		PieceShader.link(material)
 		return
 	material.next_pass = null if unlit else material.get_meta("outline")
 

@@ -19,6 +19,9 @@ const USER_DIR := "user://materiales"
 const FIELDS := ["formato", "version", "parametros", "materiales"]
 const MATERIAL_FIELDS := ["id", "nombre", "valores", "de"]
 const DEFAULT := "tela"
+const FUR_LENGTH := 0.02  # PROVISIONAL (MZ.7): metros de pelo con «Largo del pelo» = 1
+const FUR_DENSITY_MIN := 150.0  # PROVISIONAL (MZ.7): pelos por metro con «Densidad» = 0
+const FUR_DENSITY_MAX := 1000.0  # PROVISIONAL (MZ.7): y con «Densidad» = 1
 
 var parameters := {}  # nombre → {"min", "max", "defecto"} (color: solo "defecto")
 var materials := {}  # id → {"id", "nombre", "valores": {…completos}, "de": id de serie o "", "propio": bool}
@@ -165,7 +168,11 @@ static func to_shader(material_values: Dictionary) -> Dictionary:
 		"zone_gloss_size": 0.3 * float(material_values.get("brillo_tamano", 0.0)),
 		"zone_metal": float(material_values.get("metal", 0.0)), "zone_rim": float(material_values.get("borde", 0.0)),
 		"zone_alpha": float(material_values.get("transparencia", 0.0)), "zone_emission": float(material_values.get("emision", 0.0)),
-		"zone_soft": 0.4 * float(material_values.get("suavidad", 0.0))}
+		"zone_soft": 0.4 * float(material_values.get("suavidad", 0.0)),
+		# MZ.7: pelaje; sin capas, sin pelo (zone_fur = 0)
+		"zone_fur": FUR_LENGTH * float(material_values.get("pelo_largo", 0.0)) if roundi(material_values.get("capas", 0.0)) > 0 else 0.0,
+		"zone_fur_density": FUR_DENSITY_MIN + (FUR_DENSITY_MAX - FUR_DENSITY_MIN) * float(material_values.get("pelo_densidad", 0.0)),
+		"zone_fur_layers": float(roundi(material_values.get("capas", 0.0)))}
 
 
 ## ¿Necesita la superficie transparente (MZ.2)?

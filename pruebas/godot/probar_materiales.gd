@@ -4,6 +4,9 @@ extends SceneTree
 #   duplicar, cambiar (uno de serie se copia), renombrar y borrar los propios (en una carpeta de prueba de user://).
 # - Shader: todos los reemplazos entran en los dos estilos (anime y clásico), opaco y transparente.
 # - Con ventana (--ventana): la zona sale del color por vértice (r + 2g + 4b) y, con has_zones = false, todo es la 0.
+# - MZ.7: pelaje: el peluche lleva capas; sync_fur pone N capas entre el material y el contorno (y las quita con tela);
+#   con ventana, una capa a media altura dibuja parte del pelo y nada en una zona sin pelo.
+#   Que detecta el fallo: en PieceShader.FUR_PICK, quitar «|| fur_hash(…) < shell_t» -> «capa a media altura».
 # Uso:
 #   (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_materiales.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 #   (ulimit -v 8000000; timeout 120 godot --path pruebas/godot -s probar_materiales.gd -- --ventana 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
@@ -21,7 +24,9 @@ func _initialize() -> void:
 	repo = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 	_check_library()
 	_check_compose()
+	_check_fur_chain()
 	if "--ventana" in OS.get_cmdline_user_args():
+		await _check_fur_render()
 		await _check_render()
 		await _check_editor()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
@@ -42,7 +47,7 @@ func _check_library() -> void:
 	_check(warnings.is_empty(), "los de serie se leen sin avisos", str(warnings))
 	_check(library.ids() == NAMES, "los 10 de serie, en orden (D61)", str(library.ids()))
 	var tela: Dictionary = library.values("tela")
-	_check(tela.keys().size() == 8 and tela["metal"] == 0.0 and tela["color"] is Color, "tela: los 8 parámetros por defecto", str(tela))
+	_check(tela.keys().size() == 11 and tela["metal"] == 0.0 and tela["capas"] == 0.0 and tela["color"] is Color, "tela: los 11 parámetros por defecto (MZ.7: con los del pelaje, a 0)", str(tela))
 	_check(library.values("metal")["metal"] == 0.9, "metal: su valor")
 	_check(library.values("no_existe") == tela, "un id desconocido da la tela")
 	var complete: Dictionary = library.complete({"metal": 3.0, "nuevo": 1.0, "color": [1, 0, 0]})
@@ -87,6 +92,86 @@ func _check_compose() -> void:
 				and code.contains("void vertex()"), "%s: el shader lleva la zona del color y los parámetros" % label)
 			_check(code.contains("ALPHA = 1.0 - zone_alpha[zone_id]") == transparent and code.contains("blend_mix") == transparent,
 				"%s: transparencia solo en la copia transparente" % label)
+
+
+## MZ.7: el peluche lleva pelo; sync_fur pone las capas entre el material y el contorno, y las quita.
+func _check_fur_chain() -> void:
+	var piece = load(repo.path_join("godot/addons/creador/piece_shader.gd"))
+	var library = _library()
+	library.load_all()
+	var fur: Dictionary = library.to_shader(library.values("peluche"))
+	_check(fur["zone_fur"] > 0.0 and fur["zone_fur_layers"] == 8.0 and library.to_shader(library.values("tela"))["zone_fur"] == 0.0,
+		"MZ.7: el peluche lleva pelo (8 capas); la tela, no", str(fur))
+	for soft: bool in [true, false]:
+		var code: String = piece.compose(soft, false, true)
+		_check(code.contains("fur_hash(floor(fur_pos * zone_fur_density[zone_id])) < shell_t") and code.contains("VERTEX += NORMAL * zone_fur"),
+			"MZ.7: %s: la capa de pelo recorta con el ruido y sale por la normal" % ("anime" if soft else "clásico"))
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _quad(Color(0, 0, 0, 1))
+	var material := ShaderMaterial.new()
+	material.shader = piece.get_shader(true)
+	var outline := ShaderMaterial.new()
+	material.set_meta("outline", outline)
+	mesh.material_override = material
+	piece.init_zones(material, Color.WHITE)
+	piece.set_mesh_zone(mesh, 0, Color.WHITE, fur)
+	var shells: Array = material.get_meta("fur", [])
+	var chain: Array = []
+	var next: Material = material.next_pass
+	while next != null:
+		chain.append(next)
+		next = next.next_pass
+	_check(shells.size() == 8 and chain == shells + [outline] and is_equal_approx(shells[3].get_shader_parameter("shell_t"), 0.5),
+		"MZ.7: 8 capas entre el material y el contorno, de 1/8 a 1", "%d capas, cadena %d" % [shells.size(), chain.size()])
+	piece.set_mesh_zone(mesh, 0, Color.WHITE, library.to_shader(library.values("tela")))
+	_check(not material.has_meta("fur") and material.next_pass == outline, "MZ.7: con tela, sin capas")
+	mesh.free()
+
+
+## MZ.7 (con ventana): una capa a media altura dibuja parte del pelo; en una zona sin pelo, nada.
+func _check_fur_render() -> void:
+	var piece = load(repo.path_join("godot/addons/creador/piece_shader.gd"))
+	var port := SubViewport.new()
+	port.size = Vector2i(64, 64)
+	port.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	port.transparent_bg = true
+	root.add_child(port)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 0.2
+	camera.position.z = 3.0
+	port.add_child(camera)
+	var shell := ShaderMaterial.new()
+	shell.shader = piece.get_shader(true, false, true)
+	piece.init_zones(shell, Color(0, 1, 0))
+	shell.set_shader_parameter("unlit", true)
+	shell.set_shader_parameter("shell_t", 0.5)
+	var values := {"zone_fur": 0.01, "zone_fur_density": 150.0}
+	piece.set_zone(shell, 0, Color(0, 1, 0), values)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _quad(Color(0, 0, 0, 1))
+	mesh.material_override = shell
+	port.add_child(mesh)
+	for i in 10:
+		await process_frame
+	var drawn := _covered(port.get_texture().get_image())
+	_check(drawn > 0.25 and drawn < 0.75, "MZ.7: una capa a media altura dibuja parte del pelo", "%.2f" % drawn)
+	piece.set_zone(shell, 0, Color(0, 1, 0), {})
+	for i in 6:
+		await process_frame
+	drawn = _covered(port.get_texture().get_image())
+	_check(drawn == 0.0, "MZ.7: en una zona sin pelo, la capa no dibuja nada", "%.2f" % drawn)
+	port.queue_free()
+
+
+## Parte de los píxeles dibujados (no transparentes).
+func _covered(image: Image) -> float:
+	var count := 0
+	for y in image.get_height():
+		for x in image.get_width():
+			if image.get_pixel(x, y).a > 0.5:
+				count += 1
+	return float(count) / (image.get_width() * image.get_height())
 
 
 func _check_render() -> void:

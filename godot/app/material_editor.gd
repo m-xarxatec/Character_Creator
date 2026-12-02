@@ -15,12 +15,15 @@ signal deleted(id: String, replacement: String)
 const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")
 const MAIN := ["color", "brillo_tamano", "brillo_fuerza", "transparencia"]
-const MORE := ["metal", "borde", "emision", "suavidad"]
+const MORE := ["metal", "borde", "emision", "suavidad", "capas", "pelo_largo", "pelo_densidad"]  # MZ.7: pelaje
 const NAMES := {"color": "Color", "brillo_tamano": "Tamaño del brillo", "brillo_fuerza": "Fuerza del brillo",
-	"transparencia": "Transparencia", "metal": "Metal", "borde": "Borde de luz", "emision": "Emisión", "suavidad": "Suavidad"}
+	"transparencia": "Transparencia", "metal": "Metal", "borde": "Borde de luz", "emision": "Emisión", "suavidad": "Suavidad",
+	"capas": "Capas de pelo", "pelo_largo": "Largo del pelo", "pelo_densidad": "Densidad del pelo"}
 const HELP := {"brillo_tamano": "Lo grande que es el reflejo de la luz", "brillo_fuerza": "Lo fuerte que es ese reflejo",
 	"transparencia": "Cuánto se ve a través (gasa, cristal)", "metal": "Reflejo en franjas que se mueve al girar",
-	"borde": "Luz en el contorno", "emision": "Brilla sin luz (neón)", "suavidad": "Paso suave de la luz a la sombra"}
+	"borde": "Luz en el contorno", "emision": "Brilla sin luz (neón)", "suavidad": "Paso suave de la luz a la sombra",
+	"capas": "Pelo con volumen: cuántas capas (0, sin volumen; cada capa cuesta)", "pelo_largo": "Lo largo que es el pelo",
+	"pelo_densidad": "Pelos más finos y juntos"}
 const PREVIEW := Vector2i(300, 300)
 const HELMET := ["claude_cascos_felinos_v2", "casco_felino_v2"]
 const TURN_SPEED := 0.4  # radianes por segundo
@@ -259,7 +262,7 @@ func _add_control(name: String, parent: Container) -> void:
 		var limits: Dictionary = library.parameters.get(name, {"min": 0.0, "max": 1.0})
 		slider.min_value = limits.get("min", 0.0)
 		slider.max_value = limits.get("max", 1.0)
-		slider.step = 0.01
+		slider.step = 1.0 if name == "capas" else 0.01
 		slider.scrollable = false
 		slider.tooltip_text = HELP.get(name, "")
 		slider.value_changed.connect(func(value: float) -> void: set_value(name, value))
