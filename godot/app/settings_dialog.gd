@@ -11,6 +11,7 @@ signal reduce_motion_chosen(on: bool)
 signal grid_chosen(on: bool)
 signal touch_zones_chosen(on: bool)
 signal light_chosen(turn_degrees: float, energy: float)
+signal glow_chosen(strength: float)  # SL.2
 
 const SettingsFile := preload("settings_file.gd")
 ## Paso IU.7a: descripción breve que sale al encender la casilla (también va al manual).
@@ -27,6 +28,7 @@ var touch_box: CheckBox
 var touch_help: Label
 var light_turn: HSlider
 var light_energy: HSlider
+var glow_slider: HSlider  # SL.2
 
 
 func _init() -> void:
@@ -70,6 +72,11 @@ func refresh(dark: bool, scale: float, reduce: bool) -> void:
 	scale_warning.visible = scale > 1.0
 
 
+## Paso SL.2: pone el resplandor como está ahora, sin emitir la señal.
+func refresh_glow(strength: float) -> void:
+	glow_slider.set_value_no_signal(strength)
+
+
 ## Paso IU.3: pone la rejilla y la luz como están ahora, sin emitir señales.
 func refresh_view(grid_on: bool, turn_degrees: float, energy: float, touch: bool) -> void:
 	touch_box.set_pressed_no_signal(touch)
@@ -89,6 +96,14 @@ func _add_view_rows(grid: GridContainer) -> void:
 	_add_row(grid, "Giro de la luz", light_turn)
 	light_energy = _light_slider(0.5, 2.0, 0.1, 1.0, "Más o menos luz. Solo para mirar: no se guarda ni se exporta")
 	_add_row(grid, "Intensidad de la luz", light_energy)
+	glow_slider = HSlider.new()
+	glow_slider.min_value = 0.0
+	glow_slider.max_value = 1.0
+	glow_slider.step = 0.05
+	glow_slider.custom_minimum_size.x = 160
+	glow_slider.tooltip_text = "Halo suave en lo más brillante (brillos, bordes, neón). Solo para mirar: no se exporta"
+	glow_slider.value_changed.connect(func(value: float) -> void: glow_chosen.emit(value))
+	_add_row(grid, "Resplandor", glow_slider)
 	touch_box = CheckBox.new()
 	touch_box.text = "Elegir zona tocando el cuerpo"
 	touch_box.tooltip_text = "Apagado, las zonas se eligen solo en la silueta y en la lista"

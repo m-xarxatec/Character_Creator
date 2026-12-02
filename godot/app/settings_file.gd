@@ -16,6 +16,7 @@ extends RefCounted
 #   SettingsFile.hide_piece("base/halo"); var keys := SettingsFile.get_hidden_pieces(); SettingsFile.restore_pieces()
 
 const PATH := "user://ajustes.cfg"
+const GLOW_START := 0.5  # SL.2: provisional, por revisar
 const RECENT_MAX := 8  # paso PL.4: presets en «Recientes»
 const SCALES := [0.9, 1.0, 1.1, 1.25, 1.5]  # paso IU.9: lista fija (con un deslizador la ventana cambiaría al arrastrar)
 
@@ -72,6 +73,17 @@ static func get_hint_seen() -> bool:
 
 static func set_hint_seen(seen: bool) -> void:
 	_write("interfaz", "pista_vista", seen)
+
+
+## Paso SL.2: resplandor de la vista (0–1). Por defecto GLOW_START en PC y apagado con el renderizador Mobile (Android).
+static func get_glow() -> float:
+	var fallback := 0.0 if RenderingServer.get_current_rendering_method() == "mobile" else GLOW_START
+	var value: Variant = _read("vista", "resplandor", fallback)
+	return clampf(value, 0.0, 1.0) if typeof(value) in [TYPE_FLOAT, TYPE_INT] else fallback
+
+
+static func set_glow(strength: float) -> void:
+	_write("vista", "resplandor", clampf(strength, 0.0, 1.0))
 
 
 static func get_grid() -> bool:
