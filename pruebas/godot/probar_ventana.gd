@@ -3,6 +3,7 @@ extends SceneTree
 # TA.3c: edición de la espada con los controles reales, cotejada con el generador.
 # TA.4c: recorrido de «Desde imagen» con PNG de user://ta4c_ventana (carpeta de este proyecto de pruebas; se borra al final).
 # TA.5b: guardar y reabrir desde el Taller, con una biblioteca en user://ta5b_ventana (se borra al final).
+# SL.4: la pestaña Estilo tiene scroll (que detecta el fallo: en main.gd, poner finish_panel sin _scroll).
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_ventana.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 
 const EXPECTED := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Estilo"]  # IU.4: Exportar ya no es pestaña
@@ -73,6 +74,10 @@ func _check_top_tabs(main: Control) -> void:
 		and main.zone_picker.is_visible_in_tree())
 	bar.current_tab = 5
 	check("Estilo enseña el Acabado (IU.6c)", main.finish_panel.is_visible_in_tree() and not main.slider_panel.is_visible_in_tree())
+	main.finish_panel.set_anime(true)  # con la sección Piel, el Acabado es más alto que la ventana
+	check("Estilo tiene scroll: el Acabado no estira la página", main.tabs.get_current_tab_control() is ScrollContainer
+		and main.tabs.get_combined_minimum_size().y < main.finish_panel.get_combined_minimum_size().y,
+		"%.0f px de página, %.0f de Acabado" % [main.tabs.get_combined_minimum_size().y, main.finish_panel.get_combined_minimum_size().y])
 	main.zone_picker.zone_chosen.emit("Cabeza")
 	check("elegir una zona vuelve a la pestaña Cuerpo", bar.current_tab == 0 and main.slider_panel.is_visible_in_tree())
 
