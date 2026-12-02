@@ -3,7 +3,7 @@
 > Paso a paso. Un paso cada vez y siempre con aprobación (ver `CLAUDE.md`).
 > Lo que no es del MVP va a `IDEAS.md`.
 
-**Estado actual:** MVP preparado (build de Linux, README, licencias y paquete 0.1.0 de antes de la interfaz nueva). Nombre definitivo: GameMolde (D28). Pulido, Fase IU y PL.0–PL.0c hechos. Bloque 0 hecho (B0.3, B0.5, B0.4). PL.1 hecho (11 plantillas; el PL.10 deja Femenino, Masculino y Neutro, pestaña «Género»); PL.2 hecho; PL.3 hecho; PL.5 hecho; PL.6 descartado; PL.7 hecho. OPT.1 y OPT.2 hechos (soltar sin tirón si las formas ya se usaron; abrir 3,1 → 2,7 s). PL.8: sin Edad; la Altura baja hasta ×0,65. PL.9: sin chibi; Cabeza › Tamaño llega a ×2,5 (capturas en `pruebas/capturas/cabeza/`). PL.10: solo Femenino, Masculino y Neutro. 10.1–10.2 (`.gmolde`) hechos. Fase AB (pack base: mallas, prendas recortadas, faldas, melena, casquete, guantes, calcetines, botas, cuernos, orejas, halo) y 9.1 y 9.4 (ojos anime) hechos; falta tu juicio visual (`pruebas/capturas/piezas/`). RE.1a hecho (pelo y ropa de MakeHuman, 35 piezas en `godot/packs/makehuman/`). RE.1b hecho (5 peinados CC0 de Quaternius en `godot/packs/quaternius/`). RE.1c hecho (6 prendas CC0 de OverScore en `godot/packs/overscore/`). **Dónde seguir:** AB.13b cerrado (visto bueno del responsable el 2026-11-21; su revisión en casa de `pruebas/capturas/interfaz_limpia/` queda pendiente). AB.15 cerrado. AB.16 (prueba del `.glb` con piezas) cerrado. Build 0.2.0 revisado por el responsable el 2026-11-22 (interfaz y uso «perfectos»); sin publicar (`build/GameMolde-0.2.0-linux.zip`, 62,5 MB; capturas en `pruebas/capturas/build_020/`). Shader nuevo: plan revisado hacia anime tipo VRoid (Fase SH, D47). **Fase SH (2026-11-23, D49–D55): cerrada en el código.** El personaje nuevo es anime tipo VRoid (SH.7); el clásico se elige apagando «Estilo anime» en Acabado. Piel, cara, línea y pelo con deslizadores; el `.tres` lleva el shader y el `.glb`, el rubor y las pecas pintados. PC (2026-11-24): capturas, miniaturas y legibilidad aprobadas; falta el OK del coste de la sombra y el revisor-visual. 9.2a y 9.2b hechos (20 deslizadores de cara; el responsable los probó a mano el 2026-11-22: «muy bueno», de momento se deja así). IU.13 hecho (sin «Comparar»). SH.1 hecho (base: columna anime, D48). SH.2 hecho (shader anime en el núcleo, apagado). AC.0 cerrado (elegida c2). AC.4a cerrado (prototipo del ojo, aspecto aprobado; aún no está en el programa). AC.3 aprobado: forma nueva aceptada y AC.3b.0 cerrado; AC.3b.1 + AC.3c aplicados; AC.4 (iris) aplicado y aprobado el 2026-11-24 (queda para más adelante el ojo algo hundido en tres cuartos). AC.5 (brillos) y AC.6a (líneas, pestañas y pliegue) hechos el 2026-11-24, falta tu juicio. AC.6b (ojos en el `.glb`) hecho el 2026-11-24; falta tu juicio y el revisor-visual. Bloque AC, OPT.3 e integración cerrados (2026-11-25). Siguiente: lo elige el responsable (pendientes en `ruta/PENDIENTES.md`). Después del acabado, miniaturas; capturas y vídeo del README. Capturas y vídeo del README (7.2) y publicar (7.4): cuando lo pidas; si el `.zip` no sube a GitHub, enlace externo. Lista: `ruta/PENDIENTES.md`
+**Estado actual:** MVP preparado (build de Linux, README, licencias y paquete 0.1.0 de antes de la interfaz nueva). Nombre definitivo: GameMolde (D28). Pulido, Fase IU y PL.0–PL.0c hechos. Bloque 0 hecho (B0.3, B0.5, B0.4). PL.1 hecho (11 plantillas; el PL.10 deja Femenino, Masculino y Neutro, pestaña «Género»); PL.2 hecho; PL.3 hecho; PL.5 hecho; PL.6 descartado; PL.7 hecho. OPT.1 y OPT.2 hechos (soltar sin tirón si las formas ya se usaron; abrir 3,1 → 2,7 s). PL.8: sin Edad; la Altura baja hasta ×0,65. PL.9: sin chibi; Cabeza › Tamaño llega a ×2,5 (capturas en `pruebas/capturas/cabeza/`). PL.10: solo Femenino, Masculino y Neutro. 10.1–10.2 (`.gmolde`) hechos. Fase AB (pack base: mallas, prendas recortadas, faldas, melena, casquete, guantes, calcetines, botas, cuernos, orejas, halo) y 9.1 y 9.4 (ojos anime) hechos; falta tu juicio visual (`pruebas/capturas/piezas/`). RE.1a hecho (pelo y ropa de MakeHuman, 35 piezas en `godot/packs/makehuman/`). RE.1b hecho (5 peinados CC0 de Quaternius en `godot/packs/quaternius/`). RE.1c hecho (6 prendas CC0 de OverScore en `godot/packs/overscore/`). **Dónde seguir:** AB.13b cerrado (visto bueno del responsable el 2026-11-21; su revisión en casa de `pruebas/capturas/interfaz_limpia/` queda pendiente). AB.15 cerrado. AB.16 (prueba del `.glb` con piezas) cerrado. Build 0.2.0 revisado por el responsable el 2026-11-22 (interfaz y uso «perfectos»); sin publicar (`build/GameMolde-0.2.0-linux.zip`, 62,5 MB; capturas en `pruebas/capturas/build_020/`). Shader nuevo: plan revisado hacia anime tipo VRoid (Fase SH, D47). **Fase SH (2026-11-23, D49–D55): cerrada en el código.** El personaje nuevo es anime tipo VRoid (SH.7); el clásico se elige apagando «Estilo anime» en Acabado. Piel, cara, línea y pelo con deslizadores; el `.tres` lleva el shader y el `.glb`, el rubor y las pecas pintados. PC (2026-11-24): capturas, miniaturas y legibilidad aprobadas; falta el OK del coste de la sombra y el revisor-visual. 9.2a y 9.2b hechos (20 deslizadores de cara; el responsable los probó a mano el 2026-11-22: «muy bueno», de momento se deja así). IU.13 hecho (sin «Comparar»). SH.1 hecho (base: columna anime, D48). SH.2 hecho (shader anime en el núcleo, apagado). AC.0 cerrado (elegida c2). AC.4a cerrado (prototipo del ojo, aspecto aprobado; aún no está en el programa). AC.3 aprobado: forma nueva aceptada y AC.3b.0 cerrado; AC.3b.1 + AC.3c aplicados; AC.4 (iris) aplicado y aprobado el 2026-11-24 (queda para más adelante el ojo algo hundido en tres cuartos). AC.5 (brillos) y AC.6a (líneas, pestañas y pliegue) hechos el 2026-11-24, falta tu juicio. AC.6b (ojos en el `.glb`) hecho el 2026-11-24; falta tu juicio y el revisor-visual. Bloque AC, OPT.3 e integración cerrados (2026-11-25). Siguiente: lo elige el responsable (pendientes en `ruta/PENDIENTES.md`). Después del acabado, miniaturas; capturas y vídeo del README. Capturas y vídeo del README (7.2) y publicar (7.4): cuando lo pidas; si el `.zip` no sube a GitHub, enlace externo. Lista: `ruta/PENDIENTES.md`. **Siguiente: MZ.0** (fases MZ, SL y PO, 2026-12-02).
 **Fichas:** cada paso pendiente tiene la suya en `ruta/pasos/` (traspaso del 2026-11-16; decisiones en `ruta/DECISIONES.md`).
 **Leyenda:** `[ ]` pendiente · `[~]` en curso · `[x]` hecho · `[-]` descartado
 
@@ -406,6 +406,40 @@ Según `diseno/maqueta-pestana-cuerpo.html`.
   - [x] MP.3.3 Grupo 3 (`write` propio): función A con `bk.write`, función B (guanteletes y botas medievales) y alas con mapa; también el kigurumi; el eva, sin mapa (2026-11-29).
   - [x] MP.3.4 Grupo 4 (`write_glb` de cada módulo): sudadera, vestido y chaqueta del traje con mapa; el resto, sin mapa (2026-11-29).
   - [x] MP.3.5 Integración: los 35 packs `claude_*` en `godot/packs/`, con `.import`, créditos y pruebas; guía `assets_3d_codex/guia_assets_con_mapa.md` (2026-11-29).
+
+## Fase MZ — Material por zona y editor de materiales (ficha `ruta/pasos/mz_material_por_zona.md`, D61). Rama: `main`
+
+- [ ] MZ.0 (medio) Medir, sin cambiar nada: zonas reales de cada pieza, cómo se ven hoy y qué admite el renderizador.
+- [ ] MZ.1 (fuerte) Shader de pieza con zonas, `materiales.json` y el editor de materiales (versión sencilla); los 10 de serie.
+- [ ] MZ.2 (fuerte) Núcleo: campo `zonas` en `pack.json`; la pieza puesta con sus zonas (y las transparentes bien ordenadas).
+- [ ] MZ.3 (simple) `zonas` en todos los packs, escritas por sus generadores.
+- [ ] MZ.4 (medio) Panel de zonas en la pestaña de piezas; materiales propios; todo en el `.gmolde`.
+- [ ] MZ.5 (medio-fuerte) Exportación: una superficie y un material glTF por zona; MToon en el VRM.
+- [ ] MZ.6 (simple) La guía de assets explica las zonas y los materiales.
+- [ ] MZ.7 (fuerte) Pelaje con volumen (capas) para el material peluche.
+
+## Fase SL — Piel luminosa (ficha `ruta/pasos/sl_piel_luminosa.md`, D63). Rama: `main`
+
+- [ ] SL.0 (medio) Medir: capturas de referencia, FPS en Forward+ y Mobile; prueba de glow y de AgX en una copia.
+- [ ] SL.1 (fuerte) Relleno cálido y borde de luz (solo shader).
+- [ ] SL.2 (medio) Resplandor en la escena del editor y en el estudio.
+- [ ] SL.4 (medio) Rampa de 3 tonos.
+- [ ] SL.5 (medio) Exportación: `.tres`/`.tscn` con todo; MToon en el VRM.
+- [ ] SL.6 (medio) Iluminación de vista previa para el usuario.
+- [ ] SL.3 (fuerte) Brillos de cara y translucidez (máscaras nuevas). **Después de PO.2** (usa `maquillaje.png`).
+
+## Fase PO — Piel decorada y ojos con vida (ficha `ruta/pasos/po_piel_y_ojos.md`, D62). Rama: `main`
+
+- [ ] PO.0 (medio) Medir: texturas de zonas, cuánto ocupan, horneado de los ojos y coste de una capa de 2048².
+- [ ] PO.1 (medio) Colores propios de labios, rubor y pecas; tamaño y densidad de las pecas; brillo de labios.
+- [ ] OV.0 (fuerte) Hoja A/B de los ojos, en una copia.
+- [ ] OV.1 (fuerte) Mirada con los huesos de los ojos.
+- [ ] OV.2 (medio) Pupila, brillos, iris y cada ojo por separado.
+- [ ] OV.3 (medio) Ojos en el `.glb` y el VRM con mirada.
+- [ ] PO.2 (medio-fuerte) Mapas de regiones y de maquillaje, pecas por zona y maquillaje de ojos.
+- [ ] PO.3 (fuerte) Tatuajes (biblioteca, colocación, proyección y capa).
+- [ ] PO.4 (fuerte) Pieza rígida que sigue a un punto, y pack de piercings.
+- [ ] PO.5 (medio-fuerte) Horneado de la piel en el `.glb` y el VRM, `.gmolde` y preajustes.
 
 ---
 
