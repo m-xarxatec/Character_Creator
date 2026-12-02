@@ -1,0 +1,262 @@
+extends AcceptDialog
+# Paso MZ.1: editor de materiales (maqueta: diseno/maqueta_materiales.html, por revisar). Lista de materiales, vista
+# previa (esfera o casco felino, girando) y deslizadores: color, brillo y transparencia a la vista; el resto, en «Más»
+# (D61 P2). «Guardar» de uno de serie crea una copia propia «(mío)» (MaterialLibrary.set_values); en modo responsable
+# (--editar-serie) escribe en materiales.json. En esta versión solo guarda materiales: asignarlos a zonas llega en MZ.4.
+# Uso: var editor := MaterialEditor.new(); add_child(editor); editor.setup(material_library, pack_library); editor.open()
+
+const MaterialLibrary := preload("../addons/creador/material_library.gd")
+const PieceShader := preload("../addons/creador/piece_shader.gd")
+const MAIN := ["color", "brillo_tamano", "brillo_fuerza", "transparencia"]
+const MORE := ["metal", "borde", "emision", "suavidad"]
+const NAMES := {"color": "Color", "brillo_tamano": "Tamaño del brillo", "brillo_fuerza": "Fuerza del brillo",
+	"transparencia": "Transparencia", "metal": "Metal", "borde": "Borde de luz", "emision": "Emisión", "suavidad": "Suavidad"}
+const HELP := {"brillo_tamano": "Lo grande que es el reflejo de la luz", "brillo_fuerza": "Lo fuerte que es ese reflejo",
+	"transparencia": "Cuánto se ve a través (gasa, cristal)", "metal": "Reflejo en franjas que se mueve al girar",
+	"borde": "Luz en el contorno", "emision": "Brilla sin luz (neón)", "suavidad": "Paso suave de la luz a la sombra"}
+const PREVIEW := Vector2i(300, 300)
+const HELMET := ["claude_cascos_felinos_v2", "casco_felino_v2"]
+const TURN_SPEED := 0.4  # radianes por segundo
+
+var library: MaterialLibrary
+var packs  # PackLibrary, para la pieza de la vista previa
+var current := ""
+var working := {}  # los valores que se están editando
+var list: ItemList
+var controls := {}  # parámetro → HSlider o ColorPickerButton
+var more_box: VBoxContainer
+var mode_label: Label
+var preview_port: SubViewport
+var preview_root: Node3D
+var preview_material: ShaderMaterial
+var shape_option: OptionButton
+var restore_button: Button
+
+
+func setup(materials: MaterialLibrary, pack_library) -> void:
+	library = materials
+	packs = pack_library
+	title = "Materiales"
+	ok_button_text = "Cerrar"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	list = ItemList.new()
+	list.custom_minimum_size = Vector2(190, PREVIEW.y)
+	list.item_selected.connect(func(index: int) -> void: select(list.get_item_metadata(index)))
+	row.add_child(list)
+	row.add_child(_preview())
+	row.add_child(_sliders())
+	var column := VBoxContainer.new()
+	column.add_child(row)
+	mode_label = Label.new()
+	mode_label.theme_type_variation = "Pista"
+	column.add_child(mode_label)
+	column.add_child(_buttons())
+	add_child(column)
+
+
+func open() -> void:
+	refresh_list()
+	if current == "" or not library.has(current):
+		select(library.ids()[0] if not library.ids().is_empty() else "")
+	mode_label.text = "Modo responsable: «Guardar» escribe los materiales de serie (materiales.json)" if library.edit_builtin \
+		else "Los de serie no cambian: al guardar uno, se crea una copia tuya «(mío)»."
+	popup_centered()
+
+
+func refresh_list() -> void:
+	list.clear()
+	for id: String in library.ids():
+		var index := list.add_item(library.material_name(id) + ("  ·" if library.is_own(id) else ""))
+		list.set_item_metadata(index, id)
+		if id == current:
+			list.select(index)
+
+
+func select(id: String) -> void:
+	current = id
+	working = library.values(id)
+	_show_values()
+	for index in list.item_count:
+		if list.get_item_metadata(index) == id:
+			list.select(index)
+
+
+## Guarda lo editado. Devuelve el id guardado ("" si no se pudo).
+func save() -> String:
+	var saved := library.set_values(current, working)
+	if saved != "":
+		current = saved
+		refresh_list()
+		select(saved)
+	return saved
+
+
+func duplicate_current() -> String:
+	var copy := library.duplicate_material(current)
+	if copy != "":
+		library.set_values(copy, working)
+		refresh_list()
+		select(copy)
+	return copy
+
+
+## Vuelve a los valores de serie: los del material del que sale (si es propio) o los guardados (si es de serie).
+func restore() -> void:
+	var base: String = library.materials[current]["de"] if library.is_own(current) else current
+	working = library.values(base)
+	_show_values()
+	_apply_preview()
+
+
+func set_value(name: String, value: Variant) -> void:
+	working[name] = value
+	_apply_preview()
+
+
+func _preview() -> Control:
+	var box := VBoxContainer.new()
+	var container := SubViewportContainer.new()
+	container.custom_minimum_size = PREVIEW
+	preview_port = SubViewport.new()
+	preview_port.size = PREVIEW
+	preview_port.own_world_3d = true
+	preview_port.transparent_bg = true
+	container.add_child(preview_port)
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-40, 30, 0)
+	preview_port.add_child(light)
+	var camera := Camera3D.new()
+	camera.position = Vector3(0, 0, 3.0)
+	camera.fov = 35.0
+	preview_port.add_child(camera)
+	preview_root = Node3D.new()
+	preview_port.add_child(preview_root)
+	preview_material = ShaderMaterial.new()
+	preview_material.shader = PieceShader.get_shader(true)
+	box.add_child(container)
+	shape_option = OptionButton.new()
+	shape_option.add_item("Esfera")
+	shape_option.add_item("Casco felino")
+	shape_option.item_selected.connect(func(_index: int) -> void: _build_preview())
+	box.add_child(shape_option)
+	_build_preview()
+	return box
+
+
+func _build_preview() -> void:
+	for child in preview_root.get_children():
+		child.queue_free()
+	if shape_option.selected == 1 and packs != null:
+		var helmet: Node3D = packs.load_piece(HELMET[0], HELMET[1])
+		if helmet != null:
+			preview_root.add_child(helmet)
+			var bounds := AABB()
+			for mesh: MeshInstance3D in helmet.find_children("*", "MeshInstance3D", true, false):
+				mesh.material_override = preview_material
+				bounds = mesh.get_aabb() if bounds.size == Vector3.ZERO else bounds.merge(mesh.get_aabb())
+			var scale := 1.4 / maxf(bounds.get_longest_axis_size(), 0.01)
+			helmet.scale = Vector3.ONE * scale
+			helmet.position = -bounds.get_center() * scale
+			_apply_preview()
+			return
+	var sphere := MeshInstance3D.new()
+	sphere.mesh = SphereMesh.new()
+	sphere.material_override = preview_material
+	preview_root.add_child(sphere)
+	_apply_preview()
+
+
+## Todas las zonas con el material que se edita (la vista previa no distingue zonas).
+func _apply_preview() -> void:
+	var color: Color = working.get("color", Color(0.8, 0.8, 0.8))
+	var values := MaterialLibrary.to_shader(working)
+	var transparent := MaterialLibrary.is_transparent(working)
+	preview_material.shader = PieceShader.get_shader(true, transparent)
+	for zone in PieceShader.ZONES:
+		PieceShader.set_zone(preview_material, zone, color, values)
+	preview_material.set_shader_parameter("skin_color", color)
+	preview_material.set_shader_parameter("garment_color", color)
+
+
+func _process(delta: float) -> void:
+	if visible and preview_root != null:
+		preview_root.rotate_y(delta * TURN_SPEED)
+
+
+func _sliders() -> Control:
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 280
+	for name: String in MAIN:
+		_add_control(name, box)
+	var more_button := Button.new()
+	more_button.text = "Más ▸"
+	more_button.theme_type_variation = "BotonFantasma"
+	more_button.toggle_mode = true
+	box.add_child(more_button)
+	more_box = VBoxContainer.new()
+	more_box.visible = false
+	more_button.toggled.connect(func(on: bool) -> void:
+		more_box.visible = on
+		more_button.text = "Más ▾" if on else "Más ▸")
+	for name: String in MORE:
+		_add_control(name, more_box)
+	box.add_child(more_box)
+	return box
+
+
+func _add_control(name: String, parent: Container) -> void:
+	var line := HBoxContainer.new()
+	var label := Label.new()
+	label.text = NAMES[name]
+	label.custom_minimum_size.x = 130
+	line.add_child(label)
+	var control: Control
+	if name == "color":
+		var button := ColorPickerButton.new()
+		button.edit_alpha = false
+		button.color_changed.connect(func(color: Color) -> void: set_value(name, color))
+		control = button
+	else:
+		var slider := HSlider.new()
+		var limits: Dictionary = library.parameters.get(name, {"min": 0.0, "max": 1.0})
+		slider.min_value = limits.get("min", 0.0)
+		slider.max_value = limits.get("max", 1.0)
+		slider.step = 0.01
+		slider.scrollable = false
+		slider.tooltip_text = HELP.get(name, "")
+		slider.value_changed.connect(func(value: float) -> void: set_value(name, value))
+		control = slider
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls[name] = control
+	line.add_child(control)
+	parent.add_child(line)
+
+
+func _show_values() -> void:
+	for name: String in controls:
+		if not working.has(name):
+			continue
+		if controls[name] is ColorPickerButton:
+			controls[name].color = working[name]
+		else:
+			controls[name].set_value_no_signal(working[name])
+	_apply_preview()
+
+
+func _buttons() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	restore_button = Button.new()
+	restore_button.text = "Volver al de serie"
+	restore_button.pressed.connect(restore)
+	row.add_child(restore_button)
+	var copy_button := Button.new()
+	copy_button.text = "Duplicar"
+	copy_button.pressed.connect(func() -> void: duplicate_current())
+	row.add_child(copy_button)
+	var save_button := Button.new()
+	save_button.text = "Guardar"
+	save_button.pressed.connect(func() -> void: save())
+	row.add_child(save_button)
+	return row
