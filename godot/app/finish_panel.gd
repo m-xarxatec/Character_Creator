@@ -16,12 +16,18 @@ const HELP := {"softness": "Lo suave que es el paso de luz a sombra",
 	"rim_strength": "Luz en el contorno del cuerpo, vista a contraluz",
 	"rim_width": "Cuánto entra ese brillo hacia dentro", "width_px": "Grosor del contorno negro, en píxeles"}
 const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Brillo de piel", "blush_amount": "Rubor",
-	"lips_amount": "Color de labios", "freckles": "Pecas", "face_shadow_receive": "Sombra en la cara",
+	"blush_pick": "Rubor elegido", "lips_amount": "Color de labios", "lips_pick": "Labios elegidos", "lips_gloss": "Brillo de labios",
+	"freckles": "Pecas", "freckle_size": "Tamaño de pecas", "freckle_density": "Cantidad de pecas", "freckle_pick": "Pecas elegidas",
+	"face_shadow_receive": "Sombra en la cara",
 	"face_light": "Luz en la cara", "outline_tint": "Color de la línea", "face_line": "Línea en la cara",
 	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido"}
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
 	"gloss_strength": "Satinado suave donde da la luz", "blush_amount": "Color en mejillas, nariz, orejas, hombros, codos, rodillas y nudillos",
 	"lips_amount": "Color de los labios, sacado del de la piel", "freckles": "0: sin pecas; 1: pocas en la cara; 10: en todo el cuerpo",
+	"blush_pick": "0: color natural, sacado de la piel; 1: el color elegido abajo",
+	"lips_pick": "0: color natural, sacado de la piel; 1: el color elegido abajo", "lips_gloss": "Brillo de labial donde da la luz",
+	"freckle_size": "Más pequeñas o más grandes", "freckle_density": "Menos o más pecas en la misma zona",
+	"freckle_pick": "0: color natural, sacado de la piel; 1: el color elegido abajo",
 	"face_shadow_receive": "Sombra que otras partes proyectan en la cara (la de la nariz casi no se ve en anime)",
 	"face_light": "Más luz en la cara que en el cuerpo", "outline_tint": "0: línea negra; 1: del color de cada zona, más oscuro",
 	"face_line": "Grosor de la línea en la cara, respecto al del cuerpo",
@@ -32,6 +38,8 @@ const BROW_NAMES := {"brow_lift": "Altura", "brow_thickness": "Grosor", "brow_si
 const BROW_HELP := {"brow_lift": "Sube o baja la ceja (hasta 3 mm)", "brow_thickness": "De la mitad a cuatro veces más gruesa",
 	"brow_size": "Más corta o más larga, desde su centro"}
 const BROW := "brow_color"
+## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
+const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0
 const STEPS := 400.0  # SH.7: fino para que 1,25 px y 0,075 (los del estilo anime) caigan en un paso
 
@@ -43,6 +51,7 @@ var skin_sliders := {}  # SH.7a: clave de BodyMaterial.SKIN → HSlider
 var anime_button: CheckButton
 var skin_box: VBoxContainer  # SH.7a: la sección Piel, visible solo en estilo anime
 var brow_button: ColorPickerButton  # AC.6c.4b: color de la ceja (dentro de skin_box, con la sección Cejas)
+var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → ColorPickerButton
 var reset_button: Button
 
 
@@ -71,6 +80,8 @@ func setup(body_view: SubViewportContainer) -> void:
 	add_child(skin_box)
 	for key: String in SKIN_NAMES:
 		_add_skin_slider(key)
+		if PICK_COLORS.has(key):
+			_add_pick_color(PICK_COLORS[key])
 	var brow_title := Label.new()  # AC.6c.4b
 	brow_title.text = "Cejas"
 	skin_box.add_child(brow_title)
@@ -96,6 +107,8 @@ func setup(body_view: SubViewportContainer) -> void:
 func refresh() -> void:
 	skin_button.color = BodyMaterial.get_color(mesh, SKIN)
 	brow_button.color = BodyMaterial.get_color(mesh, BROW)
+	for name: String in pick_buttons:
+		pick_buttons[name].color = BodyMaterial.get_color(mesh, name)
 	var finish: Dictionary = BodyMaterial.get_finish(mesh)
 	for key: String in sliders:
 		sliders[key].set_value_no_signal(finish[key])
@@ -117,6 +130,8 @@ func set_anime(on: bool) -> void:
 func reset() -> void:
 	BodyMaterial.set_color(mesh, SKIN, BodyMaterial.DEFAULTS[SKIN])
 	BodyMaterial.set_color(mesh, BROW, BodyMaterial.EXTRA_COLORS[BROW])  # AC.6c.4b
+	for name: String in pick_buttons:  # PO.1
+		BodyMaterial.set_color(mesh, name, BodyMaterial.EXTRA_COLORS[name])
 	var anime := BodyMaterial.is_soft(mesh)
 	var finish: Dictionary = BodyMaterial.default_finish(anime)
 	for key: String in finish:
@@ -160,6 +175,17 @@ func _add_skin_slider(key: String) -> void:
 	slider.tooltip_text = BROW_HELP[key] if brow else SKIN_HELP[key]
 	skin_sliders[key] = slider
 	_add_row(BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, skin_box)
+
+
+## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra.
+func _add_pick_color(name: String) -> void:
+	var button := ColorPickerButton.new()
+	button.edit_alpha = false
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.tooltip_text = "El color elegido; se usa según la barra de arriba"
+	button.color_changed.connect(func(color: Color) -> void: BodyMaterial.set_color(mesh, name, color))
+	pick_buttons[name] = button
+	_add_row("Color", button, skin_box)
 
 
 func _add_row(text: String, control: Control, parent: Container = self) -> void:

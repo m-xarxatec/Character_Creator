@@ -14,6 +14,8 @@ const FRECKLE_OPACITY := 0.6
 const BLUSH := [0.97, 12.0, 1.45, 0.96]  # tint_of(color, hue, turn_degrees, saturation, value), = toon_soft
 const LIPS := [0.98, 14.0, 1.6, 0.85]
 const FRECKLE := [0.07, 10.0, 1.35, 0.72]
+const PICKED := {"blush_color": Color(0.95, 0.45, 0.50), "lips_color": Color(0.80, 0.30, 0.35),
+	"freckle_color": Color(0.45, 0.28, 0.18)}  # PO.1: = BodyMaterial.EXTRA_COLORS (sRGB)
 const MIN_AMOUNT := 0.002  # por debajo, el píxel se deja como está
 
 
@@ -33,19 +35,21 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary)
 	var freckles: float = params.get("freckles", 0.0)
 	var linear := skin.srgb_to_linear()
 	if blush > 0.0 or lips > 0.0:
-		_paint_blush(data, size, linear, source, blush, lips)
+		_paint_blush(data, size, linear, source, blush, lips, params)
 	if freckles >= 0.5:
-		_paint_freckles(data, size, source, freckles)
+		_paint_freckles(data, size, source, freckles, params)
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, data)
 
 
 ## Rubor y labios: cada píxel de piel.png cubre (size / su ancho)² píxeles de la imagen.
-static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones: Image, blush: float, lips: float) -> void:
+static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones: Image, blush: float, lips: float,
+		params: Dictionary) -> void:
 	var width := zones.get_width()
 	var bytes := zones.get_data()
 	var step := float(size) / width
-	var blush_color := tint_of(linear, BLUSH)
-	var lips_color := tint_of(linear, LIPS)
+	var blush_color := tint_of(linear, BLUSH).lerp(_picked(params, "blush_color"), params.get("blush_pick", 0.0))  # PO.1
+	var lips_pick: float = params.get("lips_pick", 0.0)
+	var lips_picked := _picked(params, "lips_color")
 	for zy in zones.get_height():
 		for zx in width:
 			var k := 4 * (zy * width + zx)
@@ -54,7 +58,7 @@ static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones:
 			if r < MIN_AMOUNT and b < MIN_AMOUNT:
 				continue
 			var color := linear.lerp(blush_color, r)
-			color = color.lerp(tint_of(color, LIPS), b) if b >= MIN_AMOUNT else color
+			color = color.lerp(tint_of(color, LIPS).lerp(lips_picked, lips_pick), b) if b >= MIN_AMOUNT else color
 			var out := color.linear_to_srgb()
 			for y in range(int(zy * step), int((zy + 1) * step)):
 				for x in range(int(zx * step), int((zx + 1) * step)):
@@ -65,7 +69,11 @@ static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones:
 
 
 ## Pecas: celda a celda (FRECKLE_CELLS por unidad de UV), como freckle_cover de toon_soft.
-static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, level: float) -> void:
+static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, level: float, params := {}) -> void:
+	var size_scale: float = params.get("freckle_size", 1.0)  # PO.1
+	var density_scale: float = params.get("freckle_density", 1.0)
+	var pick: float = params.get("freckle_pick", 0.0)
+	var picked := _picked(params, "freckle_color")
 	var reach := FRECKLE_FIRST * pow(1.0 / FRECKLE_FIRST, (level - 1.0) / 9.0)
 	var pixels_per_cell := size / FRECKLE_CELLS
 	for cy in int(FRECKLE_CELLS):
@@ -78,10 +86,10 @@ static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, leve
 				continue
 			var order := (1.0 - near) * (1.0 - near)
 			var zone := 1.0 - smoothstep(reach * 0.7, reach, order)
-			var density := lerpf(0.35, 0.12, clampf(order / reach, 0.0, 1.0)) * lerpf(0.5, 1.0, (level - 1.0) / 9.0)
+			var density := lerpf(0.35, 0.12, clampf(order / reach, 0.0, 1.0)) * lerpf(0.5, 1.0, (level - 1.0) / 9.0) * density_scale
 			if zone <= 0.0 or h.z >= density:
 				continue
-			var radius := lerpf(0.14, 0.28, fposmod(h.z * 17.0, 1.0)) * pixels_per_cell
+			var radius := lerpf(0.14, 0.28, fposmod(h.z * 17.0, 1.0)) * size_scale * pixels_per_cell
 			var opacity := lerpf(0.5, 1.0, fposmod(h.x * 7.0, 1.0)) * zone * FRECKLE_OPACITY
 			var middle := center * size
 			for y in range(int(middle.y - radius - 1.0), int(middle.y + radius + 2.0)):
@@ -93,10 +101,16 @@ static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, leve
 						continue
 					var i := 3 * (y * size + x)
 					var here := Color8(data[i], data[i + 1], data[i + 2]).srgb_to_linear()
-					var out := here.lerp(tint_of(here, FRECKLE), cover).linear_to_srgb()
+					var out := here.lerp(tint_of(here, FRECKLE).lerp(picked, pick), cover).linear_to_srgb()
 					data[i] = out.r8
 					data[i + 1] = out.g8
 					data[i + 2] = out.b8
+
+
+## PO.1: el color elegido (sRGB en params, como en el material) en lineal, como lo recibe toon_soft (source_color).
+static func _picked(params: Dictionary, name: String) -> Color:
+	var color: Color = params.get(name, PICKED.get(name, Color.WHITE))
+	return color.srgb_to_linear()
 
 
 ## tint_of de toon_soft: color lineal; tint = [matiz objetivo (vueltas), giro máximo (grados), saturación ×, valor ×].

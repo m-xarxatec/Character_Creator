@@ -33,6 +33,17 @@ uniform sampler2D skin_zones : hint_default_black, filter_linear_mipmap, repeat_
 uniform float blush_amount : hint_range(0.0, 1.0) = 0.0;  // rubor; su color sale de la piel
 uniform float lips_amount : hint_range(0.0, 1.0) = 0.0;  // labios; su color sale de la piel
 uniform float freckles : hint_range(0.0, 10.0, 1.0) = 0.0;  // SH.8b: 0 = sin pecas; 1 = pocas en la cara ... 10 = todo el cuerpo
+// PO.1: color elegido de rubor, labios y pecas (pick 0 = natural, sacado de la piel; 1 = el elegido), brillo de labial
+// y tamaño y densidad de las pecas (1 = como antes).
+uniform float blush_pick : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 blush_color : source_color = vec3(0.95, 0.45, 0.50);
+uniform float lips_pick : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 lips_color : source_color = vec3(0.80, 0.30, 0.35);
+uniform float lips_gloss : hint_range(0.0, 1.0) = 0.0;
+uniform float freckle_pick : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 freckle_color : source_color = vec3(0.45, 0.28, 0.18);
+uniform float freckle_size : hint_range(0.5, 2.5) = 1.0;
+uniform float freckle_density : hint_range(0.5, 2.5) = 1.0;
 uniform float shadow_receive : hint_range(0.0, 1.0) = 1.0;  // SH.4: sombra proyectada que recibe; 0 = ninguna
 uniform float face_shadow_receive : hint_range(0.0, 1.0) = 1.0;
 uniform float face_light : hint_range(0.0, 0.5) = 0.0;
@@ -63,6 +74,7 @@ const float EDGE_HUE_DEGREES = 8.0;  // y más girada hacia el rojo que la sombr
 varying vec3 shade_ratio;
 varying vec3 edge_ratio;  // SH.3c: edge_of(color) / color
 varying float gloss_mask;  // SH.3d: 1 donde puede haber brillo (piel con luces), 0 donde no
+varying float lips_shine;  // PO.1: brillo de labial aquí (0 fuera de los labios y en el ojo)
 varying float edge_from;  // X.7: umbral de la luz aquí (threshold; en la cara, threshold - face_light)
 varying float band_amount;  // SH.6b: banda de brillo del pelo aquí (0 fuera de ella y en todo lo que no es pelo)
 varying float receive;  // SH.4: cuánto oscurece la sombra proyectada aquí (0: nada; 1: hasta el color de sombra)
@@ -131,7 +143,7 @@ void light() {
 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
-		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * gloss_mask * gloss_strength;
+		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
 	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * gloss + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
@@ -175,7 +187,7 @@ float freckle_cover(vec2 uv, float near) {
 	if (zone * fade <= 0.0) {
 		return 0.0;
 	}
-	float density = mix(0.35, 0.12, clamp(order / reach, 0.0, 1.0)) * mix(0.5, 1.0, (freckles - 1.0) / 9.0);  // nivel 1: pocas
+	float density = mix(0.35, 0.12, clamp(order / reach, 0.0, 1.0)) * mix(0.5, 1.0, (freckles - 1.0) / 9.0) * freckle_density;  // nivel 1: pocas; PO.1: densidad
 	vec2 cell = floor(p);
 	float cover = 0.0;
 	for (int y = -1; y <= 1; y++) {
@@ -183,7 +195,7 @@ float freckle_cover(vec2 uv, float near) {
 			vec2 here = cell + vec2(float(x), float(y));
 			vec3 h = hash3(here);
 			if (h.z < density) {
-				float radius = mix(0.14, 0.28, fract(h.z * 17.0));
+				float radius = mix(0.14, 0.28, fract(h.z * 17.0)) * freckle_size;  // PO.1
 				float d = length(p - (here + 0.2 + 0.6 * h.xy));
 				float edge = max(fwidth(d), 0.02);
 				cover = max(cover, (1.0 - smoothstep(radius - edge, radius + edge, d)) * mix(0.5, 1.0, fract(h.x * 7.0)));
@@ -218,9 +230,9 @@ void fragment() {
 			hair_band_width + hair_band_softness, off)) * smoothstep(0.0, 0.35, dot(NORMAL, VIEW));
 	}
 	float skin = 1.0 - garment;
-	color = mix(color, tint_of(color, 0.97, 12.0, 1.45, 0.96), zones.r * blush_amount * skin);  // hacia el rosa
-	color = mix(color, tint_of(color, 0.98, 14.0, 1.6, 0.85), zones.b * lips_amount * skin);
-	color = mix(color, tint_of(color, 0.07, 10.0, 1.35, 0.72), freckle_cover(UV, zones.g) * skin);  // hacia el marrón
+	color = mix(color, mix(tint_of(color, 0.97, 12.0, 1.45, 0.96), blush_color, blush_pick), zones.r * blush_amount * skin);  // hacia el rosa
+	color = mix(color, mix(tint_of(color, 0.98, 14.0, 1.6, 0.85), lips_color, lips_pick), zones.b * lips_amount * skin);
+	color = mix(color, mix(tint_of(color, 0.07, 10.0, 1.35, 0.72), freckle_color, freckle_pick), freckle_cover(UV, zones.g) * skin);  // hacia el marrón
 	color = mix(color, mouth_color, (1.0 - COLOR.g) * skin);  // 9.8b (D58): el verde es 0 en la bolsa de la boca
 	if (detail_amount > 0.0) {
 		color *= mix(vec3(1.0), texture(detail_tex, UV).rgb / 0.266, detail_amount);
@@ -231,6 +243,7 @@ void fragment() {
 	shade_ratio = shade_of(color) / max(color, vec3(0.0001));
 	edge_ratio = edge_of(color) / max(color, vec3(0.0001));
 	gloss_mask = unlit ? 0.0 : 1.0 - garment;
+	lips_shine = unlit ? 0.0 : zones.b * lips_gloss * skin;  // PO.1
 	if (unlit) {
 		ALBEDO = vec3(0.0);
 		EMISSION = color;

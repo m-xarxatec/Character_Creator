@@ -68,6 +68,7 @@ const float EDGE_HUE_DEGREES = 8.0;  // y más girada hacia el rojo que la sombr
 varying vec3 shade_ratio;
 varying vec3 edge_ratio;  // SH.3c: edge_of(color) / color
 varying float gloss_mask;  // SH.3d: 1 donde puede haber brillo (piel con luces), 0 donde no
+varying float lips_shine;  // PO.1: brillo de labial aquí (0 fuera de los labios y en el ojo)
 varying float edge_from;  // X.7: umbral de la luz aquí (threshold; en la cara, threshold - face_light)
 varying float band_amount;  // SH.6b: banda de brillo del pelo aquí (0 fuera de ella y en todo lo que no es pelo)
 varying float receive;  // SH.4: cuánto oscurece la sombra proyectada aquí (0: nada; 1: hasta el color de sombra)
@@ -136,7 +137,7 @@ void light() {
 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
-		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * gloss_mask * gloss_strength;
+		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
 	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * gloss + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
@@ -204,6 +205,7 @@ void fragment() {
 	shade_ratio = shade_of(color) / max(color, vec3(0.0001));
 	edge_ratio = edge_of(color) / max(color, vec3(0.0001));
 	gloss_mask = 0.0;
+	lips_shine = 0.0;
 	receive = shadow_receive;
 	edge_from = threshold;
 	band_amount = 0.0;
