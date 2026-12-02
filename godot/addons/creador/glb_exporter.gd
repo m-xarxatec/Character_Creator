@@ -29,6 +29,8 @@ extends RefCounted
 ## Paso AC.6b: eyes (las mallas de EyeMesh) salen como piezas, con sus capas y líneas horneadas en texturas
 ## (eye_texture.gd) en vez de color plano; eye_data (ojos.json) dice qué vértices del cuerpo forman cada bolsa, que en
 ## la copia se hunde EYE_SINK detrás del ojo (sin depth_pull, dos superficies iguales parpadearían). El lazo no se mueve.
+## Paso MZ.5: una pieza con zonas sale con una superficie y un material glTF por zona (zone_export.gd); sin zonas, igual
+## que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -37,6 +39,7 @@ const GarmentTexture := preload("garment_texture.gd")
 const SkinPaint := preload("skin_paint.gd")  # SH.8c
 const StyleNormals := preload("style_normals.gd")
 const EyeTexture := preload("eye_texture.gd")  # AC.6b
+const ZoneExport := preload("zone_export.gd")  # MZ.5
 const MeshBaker := preload("mesh_baker.gd")  # paso 9.7.3
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
@@ -71,6 +74,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null) -> Dictionary:
 	var colors := {}  # paso AB.7 y AB.11: color del editor de cada pieza y accesorio, por nombre
 	var textures := {}  # paso 13.3h-c: textura de las que la tienen, por nombre
+	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
 	var colored: Array = pieces.duplicate()
 	for holder: Node in rigid:
 		colored.append_array(holder.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D))
@@ -79,13 +83,16 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var texture := BodyMaterial.get_base_texture(piece)
 		if texture != null:
 			textures[piece.name] = texture
+		var read_zones := ZoneExport.read(piece.material_override)
+		if not read_zones.is_empty():
+			piece_zones[piece.name] = read_zones
 	var eye_values := []  # AC.6b
 	for eye: MeshInstance3D in eyes:
 		var is_eye := String(eye.name).begins_with("ojo_")
 		eye_values.append({"name": eye.name, "is_eye": is_eye,
 			"values": EyeTexture.eye_values(eye) if is_eye else EyeTexture.line_values(eye)})
 	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose, pieces + eyes, rigid, cache),
-		"sockets": socket_names, "colors": colors, "textures": textures, "eye_values": eye_values, "eye_data": eye_data,
+		"sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
 		"garment_visible": BodyMaterial.is_garment_visible(mesh)}
@@ -124,6 +131,10 @@ static func after_bake(job: Dictionary) -> void:
 		return
 	_color_pieces(character, job["colors"], job["eye_values"].map(func(e: Dictionary) -> StringName: return e["name"]),
 		job["textures"])
+	for name: StringName in job["zones"]:  # MZ.5
+		var piece := character.find_child(String(name), true, false) as MeshInstance3D
+		if piece != null:
+			ZoneExport.split(piece, job["zones"][name], job["textures"].get(name))
 	var exported := character.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	job["arrays"] = exported.mesh.surface_get_arrays(0)
 	job["morphs"] = body_morphs  # paso 9.7.3: las expresiones (desplazamientos)
