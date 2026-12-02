@@ -25,9 +25,9 @@ const DECIMALS := 0.000001
 const MAX_TEXT := 5 * 1024 * 1024  # un proyecto es texto pequeño; por encima de esto no se intenta leer
 const MAX_THUMBNAIL := 400 * 1024  # caracteres de base64 (PNG de 256 px)
 const MAX_CHARACTERS := 8
-const FIELDS := ["formato", "version", "programa", "nombre", "miniatura", "personajes", "escena"]
+const FIELDS := ["formato", "version", "programa", "nombre", "miniatura", "personajes", "escena", "materiales"]  # MZ.4: materiales (opcional)
 const CHARACTER_FIELDS := ["id", "preset", "piezas", "pose", "capas", "posicion", "giro_y"]
-const PIECE_FIELDS := ["pack", "pieza", "sha256", "ranura", "hueso", "transform", "colores", "parametros"]
+const PIECE_FIELDS := ["pack", "pieza", "sha256", "ranura", "hueso", "transform", "colores", "parametros", "zonas"]  # MZ.4: zonas (opcional)
 const SCENE_FIELDS := ["fondo", "luces", "camaras", "camara_activa"]
 const LIGHT_TYPES := ["direccional", "omni", "foco"]
 const BACKGROUND_TYPES := ["color", "degradado"]
@@ -95,6 +95,9 @@ static func from_dict(source: Dictionary) -> Dictionary:
 		var error := _check_character(data["personajes"], i, ids, warnings)
 		if error:
 			return _fail("personaje %d: %s" % [i + 1, error])
+	if typeof(data.get("materiales", [])) != TYPE_ARRAY:  # MZ.4: opcional; mal escrito, se quita con aviso
+		data.erase("materiales")
+		warnings.append("'materiales' no es una lista (se ignora)")
 	if not data.has("escena"):
 		data["escena"] = default_scene()
 	var scene_error := _check_scene(data, warnings)
@@ -189,7 +192,21 @@ static func _check_piece(pieces: Array, index: int, warnings: Array[String]) -> 
 		if typeof(piece.get(field, {})) != TYPE_DICTIONARY:
 			return "'%s' no es un objeto" % field
 		piece[field] = piece.get(field, {})
+	if piece.has("zonas") and not _is_zones(piece["zonas"]):  # MZ.4: opcional; mal escrito, se quita con aviso
+		piece.erase("zonas")
+		warnings.append("la pieza %d: 'zonas' no es válido (se ignora)" % (index + 1))
 	return ""
+
+
+## MZ.4: [{"codigo": [0/1 ×3], "material": texto, "color": [r, g, b]}, …], de 1 a 8.
+static func _is_zones(zones: Variant) -> bool:
+	if typeof(zones) != TYPE_ARRAY or zones.is_empty() or zones.size() > 8:
+		return false
+	for zone: Variant in zones:
+		if typeof(zone) != TYPE_DICTIONARY or not _is_numbers(zone.get("codigo"), 3) or not _is_numbers(zone.get("color"), 3) \
+				or typeof(zone.get("material")) != TYPE_STRING:
+			return false
+	return true
 
 
 static func _check_scene(data: Dictionary, warnings: Array[String]) -> String:

@@ -1199,25 +1199,25 @@ func _check_hair_export(view, skeleton: Skeleton3D, key: String, base: int) -> v
 func _check_zones(view) -> void:
 	var source := ProjectSettings.globalize_path("res://").path_join("../../godot/packs/claude_cascos_felinos_v2").simplify_path()
 	var card: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source.path_join("pack.json")))["piezas"][0]
-	var plain_key: String = "claude_cascos_felinos_v2/" + card["id"]
-	check("MZ.2: sin «zonas», la pieza se pone", view.set_piece("claude_cascos_felinos_v2", card["id"], true))
-	var plain: Array = view.meshes_of(plain_key)
-	if not plain.is_empty():
-		var material: ShaderMaterial = plain[0].material_override
-		var color: Color = view.library.color_of(view.library.piece("claude_cascos_felinos_v2", card["id"]))
-		check("MZ.2: sin «zonas», una sola zona con el color de la pieza", material.get_shader_parameter("has_zones") == false
-			and PieceShader.get_zone_color(material, 0).is_equal_approx(color) and view.zones_of(plain_key).keys() == [0])
-	view.set_piece("claude_cascos_felinos_v2", card["id"], false)
+	card.erase("zonas")  # MZ.3: el pack de serie ya las trae; la copia de prueba, primero sin ellas
 	_clean_folder(ZONE_PACK)
 	DirAccess.make_dir_recursive_absolute(ZONE_PACK)
 	DirAccess.copy_absolute(source.path_join(card["archivo"]), ZONE_PACK.path_join(card["archivo"]))
+	_write_zone_pack(card)
+	view.rescan_packs()
+	var plain_key: String = "prueba_zonas/" + card["id"]
+	check("MZ.2: sin «zonas», la pieza se pone", view.set_piece("prueba_zonas", card["id"], true))
+	var plain: Array = view.meshes_of(plain_key)
+	if not plain.is_empty():
+		var material: ShaderMaterial = plain[0].material_override
+		var color: Color = view.library.color_of(view.library.piece("prueba_zonas", card["id"]))
+		check("MZ.2: sin «zonas», una sola zona con el color de la pieza", material.get_shader_parameter("has_zones") == false
+			and PieceShader.get_zone_color(material, 0).is_equal_approx(color) and view.zones_of(plain_key).keys() == [0])
+	view.set_piece("prueba_zonas", card["id"], false)
 	card["zonas"] = [{"codigo": [0, 0, 0], "nombre": "Carcasa", "material": "plastico", "color": [1, 0, 0]},
 		{"codigo": [1, 0, 0], "nombre": "Visor", "material": "cristal", "color": [0, 0, 1]},
 		{"codigo": [0, 1, 0], "nombre": "Neón", "material": "no_existe", "color": [0, 1, 0]}]
-	var file := FileAccess.open(ZONE_PACK.path_join("pack.json"), FileAccess.WRITE)
-	file.store_string(JSON.stringify({"formato": "gamemolde-pack", "version": 1, "id": "prueba_zonas", "nombre": "Prueba",
-		"autor": "Prueba", "licencia": "CC0-1.0", "piezas": [card]}))
-	file.close()
+	_write_zone_pack(card)
 	view.rescan_packs()
 	var key: String = "prueba_zonas/" + card["id"]
 	check("MZ.2: con «zonas», la pieza se pone", view.set_piece("prueba_zonas", card["id"], true))
@@ -1253,6 +1253,13 @@ func _check_zones(view) -> void:
 	check("MZ.2: al quitarla, sin zonas guardadas", view.zones_of(key).is_empty())
 	_clean_folder(ZONE_PACK)
 	view.rescan_packs()
+
+
+func _write_zone_pack(card: Dictionary) -> void:
+	var file := FileAccess.open(ZONE_PACK.path_join("pack.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify({"formato": "gamemolde-pack", "version": 1, "id": "prueba_zonas", "nombre": "Prueba",
+		"autor": "Prueba", "licencia": "CC0-1.0", "piezas": [card]}))
+	file.close()
 
 
 func _check_map_piece(main: Control, view) -> void:

@@ -5,7 +5,12 @@ extends ScrollContainer
 # (bloque «piezas»: siguiente paso).
 # Paso 13.1b: las filas de accesorio llevan «Colocar» (solo con la pieza puesta): abre debajo una PlaceRow, una a la vez;
 # quitar la pieza o cambiar de pestaña la cierra. Con la fila abierta, el botón dice «Aplicar».
+# Paso MZ.4 (maqueta: diseno/maqueta_zonas.html, por revisar): las piezas con «zonas» llevan «Zonas ▸» (solo puestas):
+# abre debajo una fila por zona con su color, su material (de serie o propio, «·») y «Editar» (edit_material).
 # Uso: panel.setup(body_view, "pelo")
+
+## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
+signal edit_material(key: String, code: int)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PlaceRow := preload("place_row.gd")
@@ -18,6 +23,8 @@ var pickers := {}  # "pack/pieza" → ColorPickerButton
 var place_buttons := {}  # paso 13.1b: "pack/pieza" → Button «Colocar» (solo accesorios)
 var place_row: PlaceRow  # la abierta, o null
 var placing := ""  # su "pack/pieza"
+var zone_buttons := {}  # MZ.4: "pack/pieza" → Button «Zonas»
+var zone_boxes := {}  # MZ.4: "pack/pieza" → VBoxContainer con sus zonas (solo las abiertas)
 
 
 func _init() -> void:
@@ -68,6 +75,16 @@ func _add_row(card: Dictionary) -> void:
 	row.add_child(picker)
 	if piece_type == "accesorio":
 		_add_place_button(row, key)
+	if card.has("zonas"):  # MZ.4
+		var zones_button := Button.new()
+		zones_button.toggle_mode = true
+		zones_button.text = "Zonas ▸"
+		zones_button.theme_type_variation = "BotonFantasma"
+		zones_button.tooltip_text = "Color y material de cada parte"
+		zones_button.disabled = not view.is_on(key)
+		zones_button.toggled.connect(func(on: bool) -> void: show_zones(key, on))
+		row.add_child(zones_button)
+		zone_buttons[key] = zones_button
 	list.add_child(row)
 	buttons[key] = button
 	pickers[key] = picker
@@ -117,6 +134,65 @@ func _paint(key: String) -> void:
 		picker.color = view.piece_color(key)
 		return
 	view.set_piece_color(key, picker.color)
+	if zone_boxes.has(key):  # MZ.4: la zona 0 es el color de la pieza
+		show_zones(key, true)
+
+
+## MZ.4: abre (o vuelve a hacer) o cierra la lista de zonas de una pieza puesta, debajo de su fila.
+func show_zones(key: String, on: bool) -> void:
+	if zone_boxes.has(key):
+		zone_boxes[key].queue_free()
+		list.remove_child(zone_boxes[key])
+		zone_boxes.erase(key)
+	zone_buttons[key].set_pressed_no_signal(on and view.is_on(key))
+	zone_buttons[key].text = "Zonas ▾" if zone_buttons[key].button_pressed else "Zonas ▸"
+	if not zone_buttons[key].button_pressed:
+		return
+	var box := VBoxContainer.new()
+	var zones: Dictionary = view.zones_of(key)
+	var codes := zones.keys()
+	codes.sort()
+	for code: int in codes:
+		box.add_child(_zone_row(key, code, zones[code]))
+	list.add_child(box)
+	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	zone_boxes[key] = box
+
+
+func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "    " + zone["nombre"]
+	label.custom_minimum_size.x = 120
+	label.clip_text = true
+	row.add_child(label)
+	var picker := ColorPickerButton.new()
+	picker.custom_minimum_size = Vector2(36, 0)
+	picker.edit_alpha = false
+	picker.color = zone["color"]
+	picker.tooltip_text = "Color de esta zona"
+	picker.color_changed.connect(func(color: Color) -> void:
+		view.set_zone_color(key, code, color)
+		if code == 0:
+			pickers[key].set_meta("elegido", true)
+			pickers[key].color = color)
+	row.add_child(picker)
+	var option := OptionButton.new()
+	option.size_flags_horizontal = SIZE_EXPAND_FILL
+	option.tooltip_text = "Material de esta zona"
+	for id: String in view.materials.ids():
+		option.add_item(view.materials.material_name(id) + ("  ·" if view.materials.is_own(id) else ""))
+		option.set_item_metadata(option.item_count - 1, id)
+		if id == zone["material"]:
+			option.select(option.item_count - 1)
+	option.item_selected.connect(func(index: int) -> void: view.set_zone_material(key, code, option.get_item_metadata(index)))
+	row.add_child(option)
+	var edit := Button.new()
+	edit.text = "Editar"
+	edit.tooltip_text = "Abrir este material en el editor de materiales"
+	edit.pressed.connect(func() -> void: edit_material.emit(key, code))
+	row.add_child(edit)
+	return row
 
 
 ## Marca las piezas puestas (otra pestaña o la regla de una por ranura pueden haber cambiado alguna).
@@ -125,6 +201,10 @@ func refresh() -> void:
 		buttons[key].set_pressed_no_signal(view.is_on(key))
 		if view.is_on(key):  # p. ej. al abrir un proyecto: el selector enseña su color
 			pickers[key].color = view.piece_color(key)
+	for key: String in zone_buttons:  # MZ.4: solo con la pieza puesta; abiertas, al día (materiales nuevos o borrados)
+		zone_buttons[key].disabled = not view.is_on(key)
+		if zone_boxes.has(key) or zone_buttons[key].button_pressed:
+			show_zones(key, view.is_on(key))
 	for key: String in place_buttons:  # paso 13.1b
 		place_buttons[key].disabled = not view.accessories.has(key)
 	if place_row != null and not view.accessories.has(placing):

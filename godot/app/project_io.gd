@@ -7,11 +7,13 @@ extends RefCounted
 #   var error := ProjectIO.write(path, project)
 #   var loaded := ProjectIO.read(path, body_view)  # {error, proyecto, preset (como Preset.from_dict), avisos}
 #   var icon := ProjectIO.thumbnail(path)          # Texture2D o null (para «Recientes»)
-#   var warnings := ProjectIO.wear_pieces(body_view, project["personajes"][0]["piezas"])  # paso AB.13, al abrir
+#   var warnings := ProjectIO.wear_pieces(body_view, project["personajes"][0]["piezas"], project.get("materiales", []))
 #   var places := ProjectIO.moved_places(body_view)  # paso 13.1b: para saber si hay cambios sin guardar
 # Paso AB.13: el bloque «piezas» guarda las piezas puestas (pack, pieza, sha256, ranura y color); las que este programa
 # no tiene se conservan tal cual. Paso 13.3e: también las que tiene pero no se pudieron poner (archivo roto o cambiado).
 # Paso 13.3g: y las ocultas de la biblioteca (con su propio aviso).
+# Paso MZ.4: cada pieza con zonas guarda las suyas (código, material y color) y el proyecto lleva completos los
+# materiales propios que usan («materiales»): al abrirlo en otro ordenador, los que falten se añaden a su biblioteca.
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -54,6 +56,11 @@ static func build(path: String, view: SubViewportContainer, values: Dictionary, 
 		return view.library == null or view.library.piece(piece["pack"], piece["pieza"]).is_empty() \
 				or ((view.library.is_hidden(piece["pack"], piece["pieza"]) or key in unbuilt) and not view.is_on(key)))
 	project["personajes"][0]["piezas"] = worn_pieces(view) + kept
+	project.erase("materiales")  # MZ.4: solo los propios en uso
+	if view.materials != null:
+		var used: Array = view.own_materials_used().map(func(id: String) -> Dictionary: return view.materials.to_project(id))
+		if not used.is_empty():
+			project["materiales"] = used
 	project["miniatura"] = _capture(view)
 	return project
 
@@ -102,16 +109,32 @@ static func worn_pieces(view: SubViewportContainer) -> Array:
 			"transform": ProjectFile.NO_TRANSFORM.duplicate() if holder == null
 				else RigidPiece.to_array(RigidPiece.get_place(holder)),
 			"colores": {} if own else {"principal": [color.r, color.g, color.b]}, "parametros": {}})
+		if card.has("zonas") and view.piece_zones.has(key):  # MZ.4
+			worn[-1]["zonas"] = worn_zones(view.zones_of(key))
 	return worn
+
+
+## MZ.4: las zonas de una pieza (código → {nombre, material, color}) como van en el proyecto, por código.
+static func worn_zones(zones: Dictionary) -> Array:
+	var codes := zones.keys()
+	codes.sort()
+	var list := []
+	for code: int in codes:
+		var color: Color = zones[code]["color"]
+		list.append({"codigo": [code & 1, (code >> 1) & 1, (code >> 2) & 1], "material": zones[code]["material"],
+			"color": [color.r, color.g, color.b]})
+	return list
 
 
 ## Paso AB.13: quita las piezas de la vista y pone las del proyecto, con su color y, en los accesorios, su hueso y
 ## colocación (13.1c; con «Root», el anclaje de serie). Devuelve avisos de las piezas o huesos que faltan y de las
 ## colocaciones no válidas (la pieza se queda en su anclaje de serie).
-static func wear_pieces(view: SubViewportContainer, pieces: Array) -> Array[String]:
+static func wear_pieces(view: SubViewportContainer, pieces: Array, project_materials: Array = []) -> Array[String]:
 	for key: String in view.pieces.keys() + view.accessories.keys():
 		view.set_piece(key.get_base_dir(), key.get_file(), false)
 	var warnings: Array[String] = []
+	for entry: Variant in project_materials:  # MZ.4: los propios que este ordenador no tiene
+		warnings.append_array(view.materials.add_from_project(entry))
 	var unbuilt: Array[String] = []
 	view.set_meta("unbuilt_pieces", unbuilt)
 	for piece: Dictionary in pieces:
@@ -127,12 +150,26 @@ static func wear_pieces(view: SubViewportContainer, pieces: Array) -> Array[Stri
 		var color: Variant = piece["colores"].get("principal")
 		if color is Array and color.size() == 3:
 			view.set_piece_color(key, PackLibrary.to_color(color))
+		warnings.append_array(_wear_zones(view, key, piece.get("zonas", [])))
 		if not view.accessories.has(key) or piece["hueso"] == "Root":
 			continue
 		if not _is_place(piece["transform"]):
 			warnings.append("la pieza %s tiene una colocación no válida: vuelve a su sitio" % piece["pieza"])
 		elif not RigidPiece.set_place(view.accessories[key], piece["hueso"], RigidPiece.to_place(piece["transform"])):
 			warnings.append("la pieza %s iba en el hueso %s, que no existe: vuelve a su sitio" % [piece["pieza"], piece["hueso"]])
+	return warnings
+
+
+## MZ.4: pone a una pieza puesta las zonas del proyecto. Una zona que la pieza ya no tiene, o un material que no
+## existe, se queda como viene en el pack (con aviso).
+static func _wear_zones(view: SubViewportContainer, key: String, zones: Array) -> Array[String]:
+	var warnings: Array[String] = []
+	for zone: Dictionary in zones:
+		var code := PackLibrary.zone_code(zone["codigo"])
+		if not view.set_zone_color(key, code, PackLibrary.to_color(zone["color"])):
+			warnings.append("la pieza %s ya no tiene la zona %s" % [key.get_file(), str(zone["codigo"])])
+		elif not view.set_zone_material(key, code, zone["material"]):
+			warnings.append("la pieza %s: falta el material «%s» (se queda el del pack)" % [key.get_file(), zone["material"]])
 	return warnings
 
 
