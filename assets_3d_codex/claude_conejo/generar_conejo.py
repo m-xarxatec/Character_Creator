@@ -2,7 +2,7 @@
 
 Uso:  python generar_conejo.py   (en Linux sin numpy: /snap/blender/current/*/python/bin/python3.13 generar_conejo.py)
 Reutiliza claude_orejas/generar_orejas.py (cráneo, tubo, formas y .glb) y cambia la forma de la oreja.
-Escribe en packs/claude_conejo/ dos piezas (un color cada una) y su pack.json:
+Escribe en godot/packs/claude_conejo/ dos piezas (un color cada una) y su pack.json:
   orejas_conejo            las dos orejas (fuera, lomo y borde), blancas
   orejas_conejo_interior   el interior rosa del cuenco
 - Ranura «accesorio»: conviven con cualquier peinado. 100 % del hueso Head.
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_orejas"))
 import generar_orejas as G
 
 D = math.radians
-G.OUT = Path(__file__).parent / "packs" / "claude_conejo"
+G.OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_conejo"
 
 # --- medidas (metros) ---
 G.OREJA_PHI = D(64)            # más juntas y más arriba que las de gato
@@ -82,7 +82,7 @@ def main():
              G.card("orejas_conejo_interior", "Orejas de conejo: interior",
                     G.export("orejas_conejo_interior", True, moves), [0.93, 0.6, 0.65])]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_conejo", "nombre": "Orejas de conejo (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (G.OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA bases de las orejas: x=±%.3f y=%.3f z=%.3f" % (bases[0, 0], bases[0, 1], bases[0, 2]))
     tips = [ear(side, False)[0][0] for side in (1, -1)]

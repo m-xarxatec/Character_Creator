@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_bikinis",
+ "nombre": "Bikinis (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "bikini_negro",
+   "nombre": "Bikini negro",
+   "archivo": "bikini_negro.glb",
+   "sha256": "994eef81d3a183634f2f97973734f549e34b30266d1293e1870d3779e68215c8",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "bikini_negro.mapa",
+    "sha256": "01ae1ed8e403abf309d332e3ed9d1ec2e8a5a2d03865791289a5799e7b48ec5b"
+   }
+  }
+ ]
+}

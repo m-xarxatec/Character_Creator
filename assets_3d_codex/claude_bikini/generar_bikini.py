@@ -1,7 +1,7 @@
 """Bikini negro liso (plano: planos/Ficha de diseño de bikini floral tradicional.webp, sin flores, borlas ni anillas).
 
 Uso:  python generar_bikini.py
-Escribe packs/claude_bikinis/: bikini_negro (una sola pieza: parte de arriba y braguita; ranura «ropa_torso»,
+Escribe godot/packs/claude_bikinis/: bikini_negro (una sola pieza: parte de arriba y braguita; ranura «ropa_torso»,
 cubre «ropa_piernas»).
 La tela es la piel del cuerpo recortada (copas triangulares, tira halter plana que rodea el cuello, banda bajo el
 pecho, braguita baja con tiras en la cadera: delante en V por el pliegue de la ingle, detrás tanga que acaba en hilo)
@@ -25,7 +25,7 @@ for d in ("claude_sudadera", "claude_traje"):
 import generar_sudadera as sud
 import generar_traje as tr
 
-OUT = HERE / "packs" / "claude_bikinis"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_bikinis"
 # paso MP.0: --mapa <carpeta> escribe además allí <id>.mapa y <id>_sin_formas.glb (ruta/pasos/mp_mapa_cuerpo.md §5.5)
 MAPA = Path(sys.argv[sys.argv.index("--mapa") + 1]) if "--mapa" in sys.argv else None
 P0, F0 = sud.P0, sud.F0
@@ -292,10 +292,13 @@ def normal_at(N, i, w):
     return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
 
-def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None):
+def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None, own=None):
     """Como kigurumi.write, pero la separación hgt (sobre la normal de la piel) gira con la piel en cada forma.
     min_move (por vértice, opcional): en cada forma, los vértices que se mueven menos se quedan quietos (piezas rígidas:
-    pesa menos)."""
+    pesa menos).
+    own (paso MP.2): None = sin mapa, todas las formas en el .glb (como siempre). Una lista (también vacía, ()) = escribe
+    además <pid>.mapa en OUT y deja en el .glb solo esas formas propias; el resto las calcula el núcleo al ponerla.
+    Devuelve (sha256 del .glb, formas calculadas, mapa): mapa = (archivo, sha256) del .mapa, o None sin own (MP.3.2)."""
     joints, weights = sud.blend_weights(si, sw)
     n0 = normal_at(SKIN_N, si, sw)
     lift = hgt[:, None]
@@ -315,23 +318,27 @@ def write(v, f, zc, si, sw, hgt, pid="bikini_negro", min_move=None):
     weights = np.where(jr < 0, 0, weights)
     weights /= weights.sum(1, keepdims=True)
     path = OUT / (pid + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights, targets, pid, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        pid, len(v), len(f), len(targets), path.stat().st_size / 1e6))
+    in_glb = targets if own is None else {k: d for k, d in targets.items() if k in own}
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights, in_glb, pid, zc)
+    mapa = None
+    if own is not None:
+        mapa = (pid + ".mapa", _write_map(OUT / (pid + ".mapa"), v, si, sw, hgt, min_move))
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas (%d en el .glb), %.2f MB" % (
+        pid, len(v), len(f), len(targets), len(in_glb), path.stat().st_size / 1e6))
     if MAPA:
-        write_map(v, f, zc, si, sw, hgt, pid, min_move, np.where(jr < 0, 0, jr), weights)
-    return sha, targets
+        MAPA.mkdir(parents=True, exist_ok=True)
+        _write_map(MAPA / (pid + ".mapa"), v, si, sw, hgt, min_move)
+        tr.write_glb(MAPA / (pid + "_sin_formas.glb"), v, sud.vertex_normals(v, f), f, np.where(jr < 0, 0, jr), weights,
+                     {}, pid, zc)
+    return sha, targets, mapa
 
 
-def write_map(v, f, zc, si, sw, hgt, pid, min_move, jr, weights):
-    """Paso MP.0: el mapa (write_map pasa si a índices del .glb del cuerpo) y la pieza sin formas, en MAPA."""
+def _write_map(path, v, si, sw, hgt, min_move):
+    """Pasos MP.0 y MP.2: el mapa del cuerpo (write_map pasa si a índices del .glb del cuerpo) con los umbrales de write."""
     sys.path.insert(0, str(HERE.parent / "herramientas"))
     import mapa
-    MAPA.mkdir(parents=True, exist_ok=True)
     minimos = None if min_move is None else np.broadcast_to(min_move, len(v))
-    mapa.write_map(MAPA / (pid + ".mapa"), v, si, sw, hgt, minimos, 0.0005,
-                   0.0002 if min_move is not None else 0.0)
-    tr.write_glb(MAPA / (pid + "_sin_formas.glb"), v, sud.vertex_normals(v, f), f, jr, weights, {}, pid, zc)
+    return mapa.write_map(path, v, si, sw, hgt, minimos, 0.0005, 0.0002 if min_move is not None else 0.0)
 
 
 def build():
@@ -380,7 +387,8 @@ def build():
         for part in bow(hp, hn, np.array([0, 1.0, 0])):
             add(*part, "cordon", mask=torso)
     v, f = np.concatenate(verts), np.concatenate(faces)
-    sha = write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w), np.concatenate(hgt))
+    sha = write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w), np.concatenate(hgt),
+                own=FORMAS_PROPIAS)
     return sha, O, F, loops, v, np.concatenate(zones), si, sw
 
 
@@ -418,13 +426,18 @@ def measure(O, F, v, zones, targets, si, sw, loops):
     print("MEDIDA bordes: %d lazos" % len(sud.boundary_loops(F)))
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    (sha, targets), O, F, loops, v, zones, si, sw = build()
+    (sha, targets, mapa), O, F, loops, v, zones, si, sw = build()
     measure(O, F, v, zones, targets, si, sw, loops)
-    cards = [tr.card("bikini_negro", "Bikini negro", sha, [0.10, 0.10, 0.11], "ropa", "ropa_torso", ["ropa_piernas"])]
+    cards = [tr.card("bikini_negro", "Bikini negro", sha, [0.10, 0.10, 0.11], "ropa", "ropa_torso", ["ropa_piernas"],
+                     mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_bikinis", "nombre": "Bikinis (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

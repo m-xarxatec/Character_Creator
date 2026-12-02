@@ -2,7 +2,7 @@
 
 Uso:  python generar_sudadera.py
 Lee godot/datos/humana/cuerpo.glb y el esqueleto de godot/packs/base/tights.glb; escribe
-packs/claude_sudaderas/sudadera_capucha.glb + pack.json.
+godot/packs/claude_sudaderas/sudadera_capucha.glb + pack.json.
 
 Cómo se construye:
 1. Tronco y mangas = copia de la piel (de la cadera al cuello y hasta la muñeca), hinchada y alisada.
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_sudaderas"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_sudaderas"
 
 # --- medidas (metros) ---
 Y_CUT = 1.012                 # donde acaba la piel copiada; debajo va la pretina
@@ -417,6 +417,10 @@ def blend_weights(idx, w):
     return top, tw
 
 
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     idx, shell, f_shell, loops = build_shell()
     part = Part()
@@ -506,15 +510,20 @@ def main():
             targets[name] = moved.astype(np.float32)
     nrm = vertex_normals(v, f)
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = write_glb(OUT / "sudadera_capucha.glb", v, nrm, f, joints, weights, targets, "sudadera_capucha")
+    in_glb = {k: d for k, d in targets.items() if k in FORMAS_PROPIAS}  # paso MP.3.3: el resto, en el mapa
+    sha = write_glb(OUT / "sudadera_capucha.glb", v, nrm, f, joints, weights, in_glb, "sudadera_capucha")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import mapa  # paso MP.3.3: mapa del cuerpo (los índices, de la piel soldada)
+    map_sha = mapa.write_map(OUT / "sudadera_capucha.mapa", v, si, sw, None, None, 0.0005, 0.0)
     pack = {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_sudaderas", "nombre": "Sudaderas (pruebas)",
-        "autor": "GameMolde", "licencia": "propia", "origen": "",
+        "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
         "piezas": [{
             "id": "sudadera_capucha", "nombre": "Sudadera oversize con capucha", "archivo": "sudadera_capucha.glb",
             "sha256": sha, "tipo": "ropa", "ranura": "ropa_exterior", "especies": ["humana"],
             "colores": ["principal"], "color": [0.27, 0.29, 0.33], "sigue_al_cuerpo": True, "fisica": [],
-            "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}],
+            "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]},
+            "mapa": {"archivo": "sudadera_capucha.mapa", "sha256": map_sha}}],
     }
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA %d vértices, %d triángulos, %d formas, %.2f MB; bajo a %.3f m" % (

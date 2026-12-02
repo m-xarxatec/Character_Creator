@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_chaqueta_negra",
+ "nombre": "Chaqueta negra (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "chaqueta_negra",
+   "nombre": "Chaqueta negra con forro rojo",
+   "archivo": "chaqueta_negra.glb",
+   "sha256": "24a30a63dbc0057d4e2c2a113b2b36ec5483e9ccbd55612b2bec498cbd2ed7f8",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "chaqueta_negra.mapa",
+    "sha256": "54b55c4247482e929dd1c1154ed62b68410378a6ba918dc9adb3deb334f73616"
+   }
+  }
+ ]
+}

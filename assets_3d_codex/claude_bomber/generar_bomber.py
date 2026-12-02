@@ -1,7 +1,7 @@
 """Bomber y shorts, pieza 1: bomber verde corta (plano: planos/bomber_verde_y_shorts.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_bomber.py
-Escribe packs/claude_bomber/bomber_verde.glb (ranura «ropa_exterior») y su ficha en el pack.json.
+Escribe godot/packs/claude_bomber/bomber_verde.glb (ranura «ropa_exterior») y su ficha en el pack.json.
 - Como el jersey rosa (claude_bodysuits/generar_jersey_rosa.py): la piel del tronco y los brazos, separada por la
   normal (ancha y abombada sobre la cinturilla: pedido por el responsable), alisada; delante cae recta desde el pecho. **Abierta delante como el plano**: los bordes de la
   abertura y el bajo, sueltos; el cuello, pegado. Mangas abullonadas hasta la muñeca, con puño de canalé; bajo con
@@ -228,6 +228,10 @@ def details(O, F):
 
 
 # ---------------- montaje ----------------
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     bk.OUT = pb.OUT
     pb.OUT.mkdir(parents=True, exist_ok=True)
@@ -245,9 +249,9 @@ def main():
         V.append(pv); I.append(ct.pad8(pi)); W.append(ct.pad8(pw))
         Z.append(np.tile(ZONES[zone], (len(pv), 1)))
         H.append(np.zeros(len(pv))); M.append(np.full(len(pv), REL_MIN_MOVE))
-    sha, _ = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
-                      np.concatenate(W), np.concatenate(H), PID, np.concatenate(M))
-    pb.save(tr.card(PID, "Bomber verde (bomber y shorts)", sha, [0.42, 0.48, 0.32], "ropa", "ropa_exterior"))
+    sha, _, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
+                      np.concatenate(W), np.concatenate(H), PID, np.concatenate(M), own=FORMAS_PROPIAS)
+    pb.save(tr.card(PID, "Bomber verde (bomber y shorts)", sha, [0.42, 0.48, 0.32], "ropa", "ropa_exterior", mapa=mapa))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,88 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_trajes",
+ "nombre": "Trajes (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "mono_rosa",
+   "nombre": "Mono rosa",
+   "archivo": "mono_rosa.glb",
+   "sha256": "e08f1964d7afec9cda5b8be98dee32dfb0d2ed765e2dfbfaf2c54ee41b2e9bfc",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.95,
+    0.62,
+    0.74
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ]
+  },
+  {
+   "id": "chaqueta_capucha",
+   "nombre": "Chaqueta corta con capucha",
+   "archivo": "chaqueta_capucha.glb",
+   "sha256": "8f73216e5e2c6d7a327708df91ce01d26252bff60d148ec168a1de3d8a0ed9cc",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.96,
+    0.94,
+    0.95
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "chaqueta_capucha.mapa",
+    "sha256": "2bece4d6d775b1c06e0932fd3170f4dbb0eeb3f6bc8f5cf47afbed2fb5093817"
+   }
+  }
+ ]
+}

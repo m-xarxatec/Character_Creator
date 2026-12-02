@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_bolero_luna",
+ "nombre": "Bolero con luna (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "bolero_luna",
+   "nombre": "Bolero negro con luna",
+   "archivo": "bolero_luna.glb",
+   "sha256": "3e50eff815aced4c8f7f515a7c7ba40802543ca737977f295e9dfcd44cdf8cca",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "bolero_luna.mapa",
+    "sha256": "4eb40605b358f188d27cda59255eb8d2d5a30fa742bdd3abe462ac298be911df"
+   }
+  }
+ ]
+}

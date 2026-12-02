@@ -3,7 +3,7 @@
 Uso:  python generar_gorra.py            (holgada: deja sitio al pelo)
       python generar_gorra.py ajustada   (sin pelo o rapado)
 Lee godot/datos/humana/cuerpo.glb (cabeza y formas) y godot/packs/base/tights.glb (esqueleto) y escribe
-sus .glb en packs/claude_gorras/ y añade o actualiza sus fichas en pack.json (las de la otra variante se quedan).
+sus .glb en godot/packs/claude_gorras/ y añade o actualiza sus fichas en pack.json (las de la otra variante se quedan).
 
 - Va a la ranura «accesorio»: convive con cualquier peinado.
 - La copa deja HOLGURA_* sobre el cuero cabelludo para el pelo (medido: el 90 % de los peinados abulta 1-3 cm).
@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_gorras"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_gorras"
 AJUSTADA = "ajustada" in sys.argv[1:]   # variante para sin pelo o rapado: casi pegada al cráneo
 
 # --- medidas (metros) ---
@@ -528,7 +528,7 @@ def main():
     path = OUT / "pack.json"
     pack = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_gorras", "nombre": "Gorras (pruebas)",
-        "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": []}
+        "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": []}
     new = [card(pid, nombre, sha_cap, [0.106, 0.137, 0.2]),
            card(pid + "_gm", nombre + ": monograma GM", sha_logo, [0.96, 0.96, 0.96])]
     ids = {c["id"] for c in new}

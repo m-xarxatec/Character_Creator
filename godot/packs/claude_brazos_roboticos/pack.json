@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_brazos_roboticos",
+ "nombre": "Brazos robóticos (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "brazos_roboticos",
+   "nombre": "Brazos robóticos",
+   "archivo": "brazos_roboticos.glb",
+   "sha256": "4af806c07ff73d6949c7a1e69014d9b03cbe8db1284773253f98dc6d3122030c",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.82,
+    0.39,
+    0.25
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "brazos_roboticos.mapa",
+    "sha256": "8986eaf178d1bb2dcf1ca747901f612eda834f46c217afef7f7d1dd2e4d0ce72"
+   }
+  }
+ ]
+}

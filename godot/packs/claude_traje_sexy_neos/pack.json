@@ -1,0 +1,128 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_traje_sexy_neos",
+ "nombre": "Conjunto neos: top, falda y braguita (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "top_neos",
+   "nombre": "Top naranja de cuello alto",
+   "archivo": "top_neos.glb",
+   "sha256": "f449c656b315bc528444ff7138329e6a93c3ead74cbbcec8ac70080cddb68ba6",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.99,
+    0.46,
+    0.17
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "top_neos.mapa",
+    "sha256": "3000c961efef322176111ae14ee9e787faa6efc6980ba17fed0003b8b7d20e11"
+   }
+  },
+  {
+   "id": "falda_neos",
+   "nombre": "Falda de vinilo lima",
+   "archivo": "falda_neos.glb",
+   "sha256": "a344a378b34180f712f78d403af7463d4f0f947fe532423a956df4dc921b309f",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.69,
+    0.86,
+    0.46
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "falda_neos.mapa",
+    "sha256": "fef1d460034f2bad8009e5424450ed3c5a3084c8da6a563a9f80a2437ac1f721"
+   }
+  },
+  {
+   "id": "braguita_neos",
+   "nombre": "Braguita gris oscuro",
+   "archivo": "braguita_neos.glb",
+   "sha256": "793de9de0f4902f4be334c9f3f21f8b3ca4fd38d383c51a92894c66e77210041",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.31,
+    0.27,
+    0.28
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "braguita_neos.mapa",
+    "sha256": "7f3b231a3eeeecf7c7906a28dee5c0d47956fdaba5c33cce50c7510643d99b45"
+   }
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_leotardos",
+ "nombre": "Leotardos (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "leotardo_negro",
+   "nombre": "Leotardo negro",
+   "archivo": "leotardo_negro.glb",
+   "sha256": "aedf8c47fb9c41b9901e4e5b7e6ee21b5ac68bdec2e60430a67e78be815b8c7a",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.1,
+    0.1,
+    0.11
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "leotardo_negro.mapa",
+    "sha256": "ed3d616f2c8a5b49622bd8898d0a1e63d8312b83b877950213a0713ae27aee9f"
+   }
+  }
+ ]
+}

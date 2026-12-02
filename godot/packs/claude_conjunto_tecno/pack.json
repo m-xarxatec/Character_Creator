@@ -1,0 +1,167 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_conjunto_tecno",
+ "nombre": "Conjunto tecno: chaqueta, arnés, body y mallas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "chaqueta_tecno",
+   "nombre": "Chaqueta corta blanca de cuello embudo",
+   "archivo": "chaqueta_tecno.glb",
+   "sha256": "c6b2f3f21b1bea70e85685c4d42db64e8c715edaf66bed6add0cf50e71e71a1b",
+   "tipo": "ropa",
+   "ranura": "ropa_exterior",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.95,
+    0.95,
+    0.98
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "chaqueta_tecno.mapa",
+    "sha256": "31231ec65028743d82499efbcc93496a61aa056f55d125476b465a864499c884"
+   }
+  },
+  {
+   "id": "arnes_tecno",
+   "nombre": "Arnés azul de tirantes",
+   "archivo": "arnes_tecno.glb",
+   "sha256": "a9e815f3d3eb1d0103b7a6f5a7452136b9eb57e62b2e70fef523e131dbb596a6",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.15,
+    0.16,
+    0.2
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "arnes_tecno.mapa",
+    "sha256": "f1dc0c1e082ce4975bc13cded8cd863e74e6a015be6f5ecdc070d16493326e3d"
+   }
+  },
+  {
+   "id": "body_tecno",
+   "nombre": "Body azul marino con líneas cian",
+   "archivo": "body_tecno.glb",
+   "sha256": "cfede3e0e5cd055a4a7c69edd5d8889351bd62cf4cee49bad1943f883823aa4f",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.15,
+    0.16,
+    0.2
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "body_tecno.mapa",
+    "sha256": "5427771a34a90868b271cdef7247bada0597277986169707d8613d243580df1f"
+   }
+  },
+  {
+   "id": "mallas_tecno",
+   "nombre": "Mallas azul marino de talle alto con líneas cian",
+   "archivo": "mallas_tecno.glb",
+   "sha256": "007612a18344c5b10f43442d16a7fd43fc625a4fa0981183d0025180bb234d7a",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.15,
+    0.16,
+    0.2
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "mallas_tecno.mapa",
+    "sha256": "b5bd7eb57b9ce731b78451f19f4e5b5e17e2d834fbcaa7980adb69d877596734"
+   }
+  }
+ ]
+}

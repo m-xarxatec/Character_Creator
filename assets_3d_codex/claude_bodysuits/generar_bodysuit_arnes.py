@@ -1,7 +1,7 @@
 """Bodysuit arnés negro (plano: planos/bodysuit_arnes_negro.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_bodysuit_arnes.py
-Escribe packs/claude_bodysuit_arnes/: bodysuit_arnes, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
+Escribe godot/packs/claude_bodysuit_arnes/: bodysuit_arnes, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
 Generador de maillots (cortes.py): la piel recortada, pegada al cuerpo.
 - Top corto sin mangas: cuello redondo alto, sisa honda en curva (el hombro queda de tirante de ~4 cm).
 - Abierto delante y detrás desde bajo el pecho (arco de y = 1,22 delante y 1,18 detrás): las aberturas se miden en
@@ -126,11 +126,15 @@ def extras(O, F):
     return out
 
 
+# Paso MP.3.1: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_round(*NECK), armhole, ct.sleeve("Left", 0.0), ct.sleeve("Right", 0.0), openings,
             ct.bottom(FRONT_HW, BACK_HW)]
-    ct.build(cuts, HERE / "packs" / "claude_bodysuit_arnes", "claude_bodysuit_arnes", "Bodysuit arnés (pruebas)",
-             "bodysuit_arnes", "Bodysuit arnés negro", [0.08, 0.08, 0.09], extras)
+    ct.build(cuts, HERE.resolve().parents[1] / "godot" / "packs" / "claude_bodysuit_arnes", "claude_bodysuit_arnes", "Bodysuit arnés (pruebas)",
+             "bodysuit_arnes", "Bodysuit arnés negro", [0.08, 0.08, 0.09], extras, own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":

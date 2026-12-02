@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_traje_top",
+ "nombre": "Body corsé negro con lazos (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "traje_top",
+   "nombre": "Body corsé negro con lazos",
+   "archivo": "traje_top.glb",
+   "sha256": "adf02caa9dd2a5fd87f887e5c0d8a7f4a2fe3ec77c43fb57506b459398f4f6d9",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.25,
+    0.25,
+    0.25
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "traje_top.mapa",
+    "sha256": "82330bbf3240527a7ee019e6ff10128e5e20625eb2a19f70b5606126d0e45c42"
+   }
+  }
+ ]
+}

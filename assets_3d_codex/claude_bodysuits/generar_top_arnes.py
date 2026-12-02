@@ -1,7 +1,7 @@
 """Top blanco con bodysuit arnés (plano: planos/top_blanco_bodysuit_arnes.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_top_arnes.py
-Escribe packs/claude_top_arnes/: top_arnes, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
+Escribe godot/packs/claude_top_arnes/: top_arnes, una sola pieza (ranura «ropa_torso», cubre «ropa_piernas»).
 Generador de maillots (cortes.py): la piel recortada, pegada al cuerpo, de una cara; todo en la misma tela.
 - Top corto blanco: cuello redondo de canalé negro; acaba bajo el pecho en arco, delante y detrás.
 - Mangas globo como el plano (decidido por el responsable): la misma tela, hinchada desde el eje del brazo (poco en el
@@ -373,11 +373,15 @@ def extras(O, F):
     return out
 
 
+# Paso MP.3.1: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     cuts = [ct.neck_round(*NECK), ct.sleeve("Left", SLEEVE_T), ct.sleeve("Right", SLEEVE_T), body_cut]
-    ct.build(cuts, HERE / "packs" / "claude_top_arnes", "claude_top_arnes", "Top arnés (pruebas)", "top_arnes",
+    ct.build(cuts, HERE.resolve().parents[1] / "godot" / "packs" / "claude_top_arnes", "claude_top_arnes", "Top arnés (pruebas)", "top_arnes",
              "Top blanco con bodysuit arnés", [0.92, 0.91, 0.90], extras, zone_of, 0.0005, thick=False, shape=shape,
-             refine=narrow)
+             refine=narrow, own=FORMAS_PROPIAS)
 
 
 if __name__ == "__main__":
