@@ -65,3 +65,30 @@ con 4 hilos.
   la referencia se regenera, no se copia del pack.
 - **Umbral distinto**: la cuenta del mapa corta por la componente mayor (no por la longitud) y con una sola mezcla
   por pieza; si el asset usa otra cosa, esas formas son propias o la pieza va sin mapa.
+
+## Zonas y materiales (fase MZ)
+
+Cada pieza puede tener hasta **8 zonas**, cada una con su color y su material (tela, metal, cristal…). El diseño
+está en `ruta/pasos/mz_material_por_zona.md`; aquí, cómo se hace.
+
+1. **Pinta las zonas** en `COLOR_0`: `r`, `g` y `b` a 0 o a 1 exactos, alfa 1, con bordes nítidos (`zonas.py`
+   corta el triángulo por la línea; nunca un degradado). Código = `r + 2g + 4b`; la zona `(0,0,0)` es la
+   principal y lleva el «color» de la pieza.
+2. **Lístalas** en `ZONES = {"nombre": (r, g, b, 1), …}`, con nombres en español y sin tildes (`puno`, `corpino`): la
+   ayuda les pone tilde y mayúscula (`ACCENTS`).
+3. **Escribe «zonas»** en el `pack.json` con `herramientas/zonas_pack.py`, justo antes de escribirlo:
+   `zonas_pack.poner(pack, OUT, ZONES)` (o `{id de pieza: ZONES}` si cada pieza tiene las suyas). En un pack que
+   juntan varios generadores, solo la ficha nueva: `zonas_pack.ficha(card, OUT, ZONES)` (o el `save(..., zones)` del
+   pack). Solo salen los códigos que el `.glb` tiene de verdad; un `.glb` sin `COLOR_0` es una sola zona.
+4. **Material de partida:** sale de las palabras del nombre (`MATERIAL`: `visor` → cristal, `hebilla` → metal,
+   `suela` → plástico…; si no, tela). Para cambiarlo, el cuarto argumento: `{"carcasa": "metal"}`. Los 10 materiales
+   y sus valores están en `godot/addons/creador/materiales.json` (no se inventan otros).
+5. **Color de partida:** la zona 0, el de la pieza; las demás, el de su nombre si es un color (`rojo`, `crema`…), si
+   no el de su material, y si no, el de la pieza.
+
+Comprobarlo: `~/.venvs/gamemolde_assets/bin/python herramientas/probar_zonas_packs.py` (cada pieza con justo las zonas
+de su `.glb`, material que existe, nombre y color) y `probar_packs`. «zonas» no cambia el `.glb`: su sha256 sigue igual.
+
+- **Más de 8 partes:** junta las que van igual (un mismo material y color) o parte la pieza en dos.
+- **El usuario** cambia color y material de cada zona en «Zonas ▸» (pestaña de piezas); al exportar, cada zona sale
+  como una superficie con su material glTF (`zone_export.gd`).

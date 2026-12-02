@@ -15,8 +15,9 @@ cuerpo llevan mapa del cuerpo: **sigue [la guía](guia_assets_con_mapa.md)**.
    del cuerpo con el mapa del cuerpo (receta y comprobación en [la guía](guia_assets_con_mapa.md)).
 5. **Siempre una sola pieza, con zonas de color** (decidido por el responsable): todo el asset va en un solo `.glb`,
    y cada parte que deba poder tener otro color (visor, logos, hebillas, ribetes…) se marca como zona en `COLOR_0`
-   (r, g, b, o sus mezclas), como el casco felino y el qipao. Hoy el shader lo pinta todo de un color; al integrarlo
-   (G), cada zona se podrá cambiar de color sin rehacer el asset. Nada de piezas aparte para los detalles.
+   (r, g, b, o sus mezclas), como el casco felino y el qipao. Cada zona lleva su color y su material, y el generador
+   las escribe en el `pack.json` con `zonas_pack` (receta en [la guía](guia_assets_con_mapa.md), «Zonas y
+   materiales»). Nada de piezas aparte para los detalles.
    Excepción (decidida por el responsable el 2026-11-28): un plano **modular** (prendas que se ponen por separado,
    como la armadura modular) va en un pack con una pieza por prenda, cada una con sus zonas.
    **Bordes de color nítidos**: el color por vértice sobre la piel sale en escalera; cortar la malla por la línea de
