@@ -36,6 +36,8 @@ const ThemeBuilder := preload("tema/theme_builder.gd")
 const CommandsDialog := preload("commands_dialog.gd")
 const SettingsDialog := preload("settings_dialog.gd")
 const SettingsFile := preload("settings_file.gd")
+const MaterialEditor := preload("material_editor.gd")  # MZ.1
+const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const StartScreen := preload("start_screen.gd")
 const Randomizer := preload("randomizer.gd")
 const TopBar := preload("top_bar.gd")
@@ -73,6 +75,9 @@ var theme_button: Button  # paso IU.1c
 var commands_button: Button  # paso P.8b
 var commands: AcceptDialog  # paso P.8b
 var settings_button: Button  # paso IU.9
+var materials_button: Button  # MZ.1: abre el editor de materiales
+var material_editor: AcceptDialog  # MZ.1: se crea al abrirlo por primera vez
+var materials: MaterialLibrary  # MZ.1
 var settings: AcceptDialog  # paso IU.9
 var start_screen: AcceptDialog  # paso PL.4: «Nuevo personaje»
 var new_button: Button
@@ -188,6 +193,13 @@ func _ready() -> void:
 	settings_button.pressed.connect(open_settings)
 	body_actions.add_child(settings_button)
 	body_actions.move_child(settings_button, commands_button.get_index())  # «Comandos» sigue junto al sol/luna (P.8b)
+	materials_button = Button.new()  # MZ.1
+	materials_button.text = "Materiales"
+	materials_button.theme_type_variation = "BotonFantasma"
+	materials_button.tooltip_text = "Editor de materiales para las piezas: tela, metal, cristal…"
+	materials_button.pressed.connect(open_materials)
+	body_actions.add_child(materials_button)
+	body_actions.move_child(materials_button, settings_button.get_index())
 	theme_button = Button.new()
 	theme_button.theme_type_variation = "BotonFantasma"
 	theme_button.pressed.connect(func() -> void: set_dark(not dark))
@@ -347,6 +359,26 @@ func _soon_page(text: String) -> Control:
 	label.theme_type_variation = "Pista"
 	page.add_child(label)
 	return page
+
+
+## MZ.1: abre el editor de materiales. Con --editar-serie (modo responsable), guarda en materiales.json.
+func open_materials() -> void:
+	if material_editor == null:
+		materials = get_materials()
+		material_editor = MaterialEditor.new()
+		add_child(material_editor)
+		material_editor.setup(materials, body_view.library)
+	material_editor.open()
+
+
+## MZ.1: la biblioteca de materiales (se lee una vez; los avisos van a la consola).
+func get_materials() -> MaterialLibrary:
+	if materials == null:
+		materials = MaterialLibrary.new()
+		materials.edit_builtin = "--editar-serie" in OS.get_cmdline_user_args()
+		for warning: String in materials.load_all():
+			push_warning(warning)
+	return materials
 
 
 ## Paso IU.9: abre «Ajustes» con los valores de ahora.

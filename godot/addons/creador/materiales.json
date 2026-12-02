@@ -1,0 +1,26 @@
+{
+	"formato": "gamemolde-materiales",
+	"version": 1,
+	"parametros": {
+		"color": {"defecto": [0.8, 0.8, 0.8]},
+		"brillo_tamano": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"brillo_fuerza": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"metal": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"borde": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"transparencia": {"min": 0.0, "max": 0.95, "defecto": 0.0},
+		"emision": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"suavidad": {"min": 0.0, "max": 1.0, "defecto": 0.0}
+	},
+	"materiales": [
+		{"id": "tela", "nombre": "Tela", "valores": {}},
+		{"id": "satinado", "nombre": "Satinado", "valores": {"brillo_tamano": 0.6, "brillo_fuerza": 0.25, "suavidad": 0.3}},
+		{"id": "cuero", "nombre": "Cuero", "valores": {"color": [0.25, 0.16, 0.11], "brillo_tamano": 0.15, "brillo_fuerza": 0.35, "borde": 0.15}},
+		{"id": "metal", "nombre": "Metal", "valores": {"color": [0.75, 0.76, 0.78], "metal": 0.9, "brillo_tamano": 0.1, "brillo_fuerza": 0.8, "borde": 0.1}},
+		{"id": "plastico", "nombre": "Plástico", "valores": {"brillo_tamano": 0.08, "brillo_fuerza": 0.6}},
+		{"id": "latex", "nombre": "Látex", "valores": {"color": [0.08, 0.08, 0.09], "brillo_tamano": 0.35, "brillo_fuerza": 0.9, "borde": 0.5}},
+		{"id": "gasa", "nombre": "Gasa", "valores": {"color": [0.9, 0.9, 0.92], "transparencia": 0.5, "borde": 0.3}},
+		{"id": "cristal", "nombre": "Cristal", "valores": {"color": [0.7, 0.85, 0.95], "transparencia": 0.85, "brillo_tamano": 0.1, "brillo_fuerza": 1.0, "borde": 0.6}},
+		{"id": "neon", "nombre": "Neón", "valores": {"color": [0.2, 0.9, 1.0], "emision": 1.0}},
+		{"id": "peluche", "nombre": "Peluche", "valores": {"color": [0.95, 0.93, 0.9], "suavidad": 1.0, "borde": 0.4}}
+	]
+}

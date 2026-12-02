@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Paso MZ.1: maqueta del editor de materiales (provisional, por revisar por el responsable). Mismos tokens que
+     maqueta-v2.html (tema oscuro). Solo forma: lista, vista previa y deslizadores; «Más» abre el resto (D61 P2). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GameMolde — Editor de materiales (maqueta MZ.1)</title>
+<style>
+  body { background: #1b1d22; color: #e6e6ea; font-family: Nunito, sans-serif; margin: 0; padding: 24px; }
+  .ventana { width: 860px; background: #24272e; border-radius: 10px; padding: 16px; display: grid;
+    grid-template-columns: 200px 1fr 260px; gap: 16px; }
+  h1 { grid-column: 1 / 4; font-size: 18px; margin: 0 0 4px; }
+  .lista div { padding: 6px 10px; border-radius: 6px; }
+  .lista .sel { background: #3a6df0; }
+  .lista .propio::after { content: " ·"; color: #9aa; }
+  .vista { background: radial-gradient(#3a3e48, #1f2127); border-radius: 8px; height: 320px; display: flex;
+    align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+  .esfera { width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 6%, #b8bcc4 7% 45%, #5d6270 46%); }
+  .fila { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .fila label { width: 110px; }
+  .fila input[type=range] { flex: 1; }
+  .mas { color: #9db4ff; cursor: pointer; margin-top: 10px; }
+  .botones { grid-column: 1 / 4; display: flex; gap: 8px; justify-content: flex-end; }
+  button { background: #343844; color: #e6e6ea; border: 0; border-radius: 6px; padding: 8px 14px; }
+  button.prim { background: #3a6df0; }
+</style>
+</head>
+<body>
+<div class="ventana">
+  <h1>Materiales</h1>
+  <div class="lista">
+    <div>Tela</div><div>Satinado</div><div>Cuero</div><div class="sel">Metal</div><div>Plástico</div><div>Látex</div>
+    <div>Gasa</div><div>Cristal</div><div>Neón</div><div>Peluche</div><div class="propio">Metal (mío)</div>
+  </div>
+  <div class="vista">
+    <div class="esfera"></div>
+    <select><option>Esfera</option><option>Casco felino</option></select>
+  </div>
+  <div>
+    <div class="fila"><label>Color</label><input type="color" value="#bfc2c7"></div>
+    <div class="fila"><label>Tamaño del brillo</label><input type="range"></div>
+    <div class="fila"><label>Fuerza del brillo</label><input type="range"></div>
+    <div class="fila"><label>Transparencia</label><input type="range"></div>
+    <div class="mas">▸ Más</div>
+    <div class="fila"><label>Metal</label><input type="range"></div>
+    <div class="fila"><label>Borde de luz</label><input type="range"></div>
+    <div class="fila"><label>Emisión</label><input type="range"></div>
+    <div class="fila"><label>Suavidad</label><input type="range"></div>
+  </div>
+  <div class="botones"><button>Volver al de serie</button><button>Duplicar</button><button class="prim">Guardar</button></div>
+</div>
+</body>
+</html>
