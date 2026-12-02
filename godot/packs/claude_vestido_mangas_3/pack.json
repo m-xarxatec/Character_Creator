@@ -47,7 +47,79 @@
    "mapa": {
     "archivo": "vestido_mangas_3.mapa",
     "sha256": "9ce1fed86f1244b4201379e458c29a6a691f5d90b491508f5d7f54c58e785323"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.23,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Mangas",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.23,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Ribetes",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.23,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Puños",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.23,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Bandas",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.23,
+      0.25
+     ]
+    }
+   ]
   }
  ]
 }

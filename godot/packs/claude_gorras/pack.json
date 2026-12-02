@@ -40,7 +40,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Gorra plana",
+     "material": "tela",
+     "color": [
+      0.106,
+      0.137,
+      0.2
+     ]
+    }
+   ]
   },
   {
    "id": "gorra_plana_ajustada",
@@ -75,7 +91,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Gorra plana ajustada",
+     "material": "tela",
+     "color": [
+      0.106,
+      0.137,
+      0.2
+     ]
+    }
+   ]
   },
   {
    "id": "gorra_plana_ajustada_gm",
@@ -110,7 +142,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Gorra plana ajustada: monograma GM",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.96,
+      0.96
+     ]
+    }
+   ]
   },
   {
    "id": "gorra_plana_gm",
@@ -145,7 +193,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Gorra plana: monograma GM",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.96,
+      0.96
+     ]
+    }
+   ]
   }
  ]
 }

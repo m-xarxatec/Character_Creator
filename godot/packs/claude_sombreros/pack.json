@@ -40,7 +40,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Sombrero de bruja",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.18,
+      0.22
+     ]
+    }
+   ]
   },
   {
    "id": "sombrero_bruja_cinta",
@@ -75,7 +91,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Sombrero de bruja: cinta",
+     "material": "tela",
+     "color": [
+      0.11,
+      0.1,
+      0.11
+     ]
+    }
+   ]
   },
   {
    "id": "sombrero_bruja_hebilla",
@@ -110,7 +142,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Sombrero de bruja: hebilla",
+     "material": "metal",
+     "color": [
+      0.66,
+      0.52,
+      0.3
+     ]
+    }
+   ]
   }
  ]
 }

@@ -664,6 +664,9 @@ def main():
     card = tr.card(PID, NAME, sha, [0.18, 0.62, 0.85], "ropa", "ropa_torso", ["ropa_piernas"], mapa)
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_traje_futurista", "nombre": "Traje futurista (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": [card]}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, ZONES, {"clara": "satinado"})
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / (PID + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

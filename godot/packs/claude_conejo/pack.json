@@ -40,7 +40,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Orejas de conejo",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.94,
+      0.93
+     ]
+    }
+   ]
   },
   {
    "id": "orejas_conejo_interior",
@@ -75,7 +91,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Orejas de conejo: interior",
+     "material": "peluche",
+     "color": [
+      0.93,
+      0.6,
+      0.65
+     ]
+    }
+   ]
   }
  ]
 }

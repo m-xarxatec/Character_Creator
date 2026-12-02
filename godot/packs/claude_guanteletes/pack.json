@@ -44,7 +44,51 @@
    "mapa": {
     "archivo": "guanteletes_dragon.mapa",
     "sha256": "23bc5ead446ab1036bae0d99c7b197fa5ed70f4a5409d6e49fb796af1a958c93"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.29,
+      0.24,
+      0.27
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Correas",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Garras",
+     "material": "satinado",
+     "color": [
+      0.29,
+      0.24,
+      0.27
+     ]
+    }
+   ]
   }
  ]
 }

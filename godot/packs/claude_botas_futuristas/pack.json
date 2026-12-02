@@ -44,7 +44,93 @@
    "mapa": {
     "archivo": "botas_futuristas.mapa",
     "sha256": "0aaf9f93bfcd7779dfe105d2e2cd3fffa796dcb5051affa013151ba677afc089"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Crema",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.87,
+      0.85
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Oscuro",
+     "material": "tela",
+     "color": [
+      0.15,
+      0.15,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Rosa",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.5,
+      0.7
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Puño",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.87,
+      0.85
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      1
+     ],
+     "nombre": "Suela",
+     "material": "plastico",
+     "color": [
+      0.9,
+      0.87,
+      0.85
+     ]
+    }
+   ]
   }
  ]
 }

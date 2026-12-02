@@ -44,7 +44,79 @@
    "mapa": {
     "archivo": "zapatillas_altas.mapa",
     "sha256": "4992d3b38c0f8835a625e4fd30708ec1852b7a5e5695273441176b4e1b762aec"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Lona",
+     "material": "tela",
+     "color": [
+      0.13,
+      0.13,
+      0.14
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Goma",
+     "material": "plastico",
+     "color": [
+      0.13,
+      0.13,
+      0.14
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cordones",
+     "material": "tela",
+     "color": [
+      0.13,
+      0.13,
+      0.14
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Ojales",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Franja",
+     "material": "tela",
+     "color": [
+      0.13,
+      0.13,
+      0.14
+     ]
+    }
+   ]
   }
  ]
 }

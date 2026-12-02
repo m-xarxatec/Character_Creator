@@ -165,6 +165,9 @@ def write(parts, pid, name, color, zones, pack_id, pack_name, ref=None):
         nv = sum(len(p[0]) for p in parts if p[2] == zone)
         print("   %-18s %-8s %6d vértices" % (pid, zone, nv))
     card = ns.write_piece(parts, pid, name, color, zones, "pelo", [])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.ficha(card, OUT, zones)
     card["tipo"] = "pelo"
     if ref:
         ca.reference(Path(ref), pid, parts, zones)

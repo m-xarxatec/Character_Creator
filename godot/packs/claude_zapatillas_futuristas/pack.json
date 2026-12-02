@@ -44,7 +44,79 @@
    "mapa": {
     "archivo": "zapatillas_futuristas.mapa",
     "sha256": "68a307b43e2e79911e378b867022ff09e6332ba229cfd3ea318c9afe1cb8c39c"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Negro",
+     "material": "tela",
+     "color": [
+      0.17,
+      0.16,
+      0.19
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Blanco",
+     "material": "tela",
+     "color": [
+      0.92,
+      0.92,
+      0.92
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Rosa",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.5,
+      0.7
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Cordones",
+     "material": "tela",
+     "color": [
+      0.17,
+      0.16,
+      0.19
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   }
  ]
 }

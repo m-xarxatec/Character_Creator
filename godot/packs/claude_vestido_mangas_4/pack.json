@@ -47,7 +47,107 @@
    "mapa": {
     "archivo": "vestido_mangas_4.mapa",
     "sha256": "689f2edfe925cfa27a6a163c56f016d2ff8214ed03099d73421694d09a715260"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Menta",
+     "material": "tela",
+     "color": [
+      0.64,
+      0.78,
+      0.75
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Mangas",
+     "material": "tela",
+     "color": [
+      0.64,
+      0.78,
+      0.75
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Puños",
+     "material": "tela",
+     "color": [
+      0.64,
+      0.78,
+      0.75
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Ribetes",
+     "material": "tela",
+     "color": [
+      0.64,
+      0.78,
+      0.75
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Pechera",
+     "material": "tela",
+     "color": [
+      0.64,
+      0.78,
+      0.75
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      1
+     ],
+     "nombre": "Fajin",
+     "material": "tela",
+     "color": [
+      0.64,
+      0.78,
+      0.75
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      1
+     ],
+     "nombre": "Gasa",
+     "material": "gasa",
+     "color": [
+      0.9,
+      0.9,
+      0.92
+     ]
+    }
+   ]
   }
  ]
 }

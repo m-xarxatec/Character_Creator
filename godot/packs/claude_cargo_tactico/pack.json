@@ -44,7 +44,65 @@
    "mapa": {
     "archivo": "cargo_tactico.mapa",
     "sha256": "f4e66954a88dccaa4d718a6b87fa8c2ee7f6640d6ac433b3806f654f218e4908"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.78,
+      0.69,
+      0.72
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Hebilla",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Oscura",
+     "material": "tela",
+     "color": [
+      0.78,
+      0.69,
+      0.72
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Negro",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    }
+   ]
   }
  ]
 }

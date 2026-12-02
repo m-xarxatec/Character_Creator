@@ -44,7 +44,65 @@
    "mapa": {
     "archivo": "mascara_gas.mapa",
     "sha256": "3d2086e7f0deb6d658f5335eb97d53f54c9e2be65adb3fcb965a7761cc34a3be"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Goma",
+     "material": "plastico",
+     "color": [
+      0.2,
+      0.2,
+      0.21
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cristal",
+     "material": "cristal",
+     "color": [
+      0.7,
+      0.85,
+      0.95
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Filtro",
+     "material": "plastico",
+     "color": [
+      0.2,
+      0.2,
+      0.21
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Correa",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
   }
  ]
 }

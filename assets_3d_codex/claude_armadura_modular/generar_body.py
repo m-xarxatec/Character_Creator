@@ -154,7 +154,7 @@ def main():
     ct.measure(O, F, loops, si, sw, targets)
     card = tr.card(PID, "Body azul con mallas (armadura modular)", sha, [0.20, 0.29, 0.40], "ropa", "ropa_torso",
                    ["ropa_piernas"], mapa=mapa)
-    pm.save(old, [card])
+    pm.save(old, [card], ct.ZONES)
 
 
 if __name__ == "__main__":

@@ -773,6 +773,9 @@ def main():
             reference(ref, pid, parts, zones)
     pack = {"formato": "gamemolde-pack", "version": 1, "id": PACK_ID, "nombre": PACK_NAME, "autor": "GameMolde",
             "licencia": "CC0-1.0", "origen": "", "piezas": cards}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, {"top_amarillo": Z_TOP, "mangas_amarillas": Z_SLV, "mallas_franja": Z_LEG})
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

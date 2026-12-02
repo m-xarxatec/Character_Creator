@@ -44,7 +44,79 @@
    "mapa": {
     "archivo": "short_cuero.mapa",
     "sha256": "a339e1c4622b4885734f472b642e82be1d9ce61979c11ce8e003244717e1d3af"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acabados",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Ligas",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Costuras",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   }
  ]
 }

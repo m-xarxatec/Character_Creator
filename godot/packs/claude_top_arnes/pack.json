@@ -47,7 +47,51 @@
    "mapa": {
     "archivo": "top_arnes.mapa",
     "sha256": "5209d8d13c0264dcbf11893f5fdb87bbe9d8038902178e2c720634d81e976e24"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.92,
+      0.91,
+      0.9
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Negro",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   }
  ]
 }

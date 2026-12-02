@@ -47,7 +47,37 @@
    "mapa": {
     "archivo": "bodysuit_dorado.mapa",
     "sha256": "26f7328c718abcd65bf643cb40eb40f78b8a42404cc696bab15bc79837d0775e"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Detalle",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    }
+   ]
   }
  ]
 }

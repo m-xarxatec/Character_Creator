@@ -44,7 +44,37 @@
    "mapa": {
     "archivo": "guanteletes_medievales.mapa",
     "sha256": "e8fe04e5859b20c16ffb41ff0891427dbef3ac03529c914e144f6b19ebc89f0a"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.66,
+      0.68,
+      0.72
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
   }
  ]
 }

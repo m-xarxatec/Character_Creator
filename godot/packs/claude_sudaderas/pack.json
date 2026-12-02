@@ -44,7 +44,23 @@
    "mapa": {
     "archivo": "sudadera_capucha.mapa",
     "sha256": "d56519f7b059de175089fa3c6a3545082504adedf01b187d9d1768df7a39b75f"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Sudadera oversize con capucha",
+     "material": "tela",
+     "color": [
+      0.27,
+      0.29,
+      0.33
+     ]
+    }
+   ]
   }
  ]
 }

@@ -44,7 +44,79 @@
    "mapa": {
     "archivo": "botas_medievales.mapa",
     "sha256": "df0e363ab568712af23d2cef5e40f5debfb20d46c4d2c7cdb129484dd8ca56c7"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.42,
+      0.27,
+      0.16
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Correas",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Hebillas",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Suela",
+     "material": "plastico",
+     "color": [
+      0.42,
+      0.27,
+      0.16
+     ]
+    }
+   ]
   }
  ]
 }

@@ -44,7 +44,37 @@
    "mapa": {
     "archivo": "cabello_trenza.mapa",
     "sha256": "897073bf0cf4dbad814327fbea6645a584f79c0e887639acda8431f2075330c3"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Pelo",
+     "material": "tela",
+     "color": [
+      0.78,
+      0.06,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Anillas",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   }
  ]
 }

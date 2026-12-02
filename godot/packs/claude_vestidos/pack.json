@@ -47,7 +47,51 @@
    "mapa": {
     "archivo": "vestido_qipao.mapa",
     "sha256": "857b24f2920f5fb6e5d3d4e664ad27b25694775514a72e375e17bbe4af37d924"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Vestido",
+     "material": "satinado",
+     "color": [
+      0.86,
+      0.12,
+      0.16
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Adornos",
+     "material": "satinado",
+     "color": [
+      0.86,
+      0.12,
+      0.16
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Alamares",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   }
  ]
 }

@@ -43,6 +43,22 @@
    },
    "cubre": [
     "pelo"
+   ],
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Casco de astronauta",
+     "material": "plastico",
+     "color": [
+      0.86,
+      0.85,
+      0.81
+     ]
+    }
    ]
   },
   {
@@ -78,7 +94,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Casco de astronauta: metal",
+     "material": "metal",
+     "color": [
+      0.56,
+      0.57,
+      0.6
+     ]
+    }
+   ]
   },
   {
    "id": "casco_astronauta_acolchado",
@@ -113,7 +145,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Casco de astronauta: acolchado",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.2,
+      0.22
+     ]
+    }
+   ]
   },
   {
    "id": "casco_astronauta_visor",
@@ -148,7 +196,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Casco de astronauta: visor (espejo)",
+     "material": "cristal",
+     "color": [
+      0.09,
+      0.1,
+      0.13
+     ]
+    }
+   ]
   }
  ]
 }

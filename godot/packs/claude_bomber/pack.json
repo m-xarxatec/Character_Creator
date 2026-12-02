@@ -44,7 +44,79 @@
    "mapa": {
     "archivo": "bomber_verde.mapa",
     "sha256": "046301b70c869b77d06abe74ce67c9f052f6380e5a7513fc7b31e08add2bc520"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Verde",
+     "material": "tela",
+     "color": [
+      0.42,
+      0.48,
+      0.32
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Oscuro",
+     "material": "tela",
+     "color": [
+      0.15,
+      0.15,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Forro",
+     "material": "tela",
+     "color": [
+      0.42,
+      0.48,
+      0.32
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Naranja",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.45,
+      0.1
+     ]
+    }
+   ]
   },
   {
    "id": "top_negro",
@@ -83,7 +155,23 @@
    "mapa": {
     "archivo": "top_negro.mapa",
     "sha256": "d0f9232d7195ed7828cfd0c5697ac85a0cf702d708032a35ec06f827bfe5172b"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.06,
+      0.06,
+      0.07
+     ]
+    }
+   ]
   },
   {
    "id": "shorts_negros",
@@ -122,7 +210,23 @@
    "mapa": {
     "archivo": "shorts_negros.mapa",
     "sha256": "ecff9a2cef20f7151b2697053a6f321ccad6803e624f7f0d95f0be9ff3c2e903"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.06,
+      0.06,
+      0.07
+     ]
+    }
+   ]
   }
  ]
 }

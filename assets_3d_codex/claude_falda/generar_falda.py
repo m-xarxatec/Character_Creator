@@ -267,6 +267,9 @@ def main():
             "colores": ["principal"], "color": [0.169, 0.169, 0.247], "sigue_al_cuerpo": True, "fisica": [],
             "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}],
     }
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, None)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     top = v[np.abs(v[:, 1] - Y_TOP) < 1e-6]
     hem = v[np.abs(v[:, 1] - Y_HEM) < 1e-6]

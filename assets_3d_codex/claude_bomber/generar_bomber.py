@@ -251,7 +251,7 @@ def main():
         H.append(np.zeros(len(pv))); M.append(np.full(len(pv), REL_MIN_MOVE))
     sha, _, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
                       np.concatenate(W), np.concatenate(H), PID, np.concatenate(M), own=FORMAS_PROPIAS)
-    pb.save(tr.card(PID, "Bomber verde (bomber y shorts)", sha, [0.42, 0.48, 0.32], "ropa", "ropa_exterior", mapa=mapa))
+    pb.save(tr.card(PID, "Bomber verde (bomber y shorts)", sha, [0.42, 0.48, 0.32], "ropa", "ropa_exterior", mapa=mapa), ZONES)
 
 
 if __name__ == "__main__":

@@ -44,7 +44,37 @@
    "mapa": {
     "archivo": "alas_demonio.mapa",
     "sha256": "0f3ab0905db4674e705613c860ea798eeae77da5860ab9017cffea1515c9bb04"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Membrana",
+     "material": "gasa",
+     "color": [
+      0.55,
+      0.13,
+      0.15
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Hueso",
+     "material": "satinado",
+     "color": [
+      0.55,
+      0.13,
+      0.15
+     ]
+    }
+   ]
   }
  ]
 }

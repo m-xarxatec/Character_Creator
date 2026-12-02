@@ -44,7 +44,93 @@
    "mapa": {
     "archivo": "top_amarillo.mapa",
     "sha256": "26ed5547a54f1c57774e1feb36313c55f292f7c043e70d0a9105e0e34a58e3d4"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.71,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Canalé",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.71,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Forro",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.71,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Correa",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      1
+     ],
+     "nombre": "Adorno",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   },
   {
    "id": "mangas_amarillas",
@@ -83,7 +169,65 @@
    "mapa": {
     "archivo": "mangas_amarillas.mapa",
     "sha256": "eaa18471547206e35eb52b587a5f1b018f5efe5a5f0b213396a3bf4b93791912"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.71,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Puño",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.71,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Adorno",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   },
   {
    "id": "mallas_franja",
@@ -122,7 +266,51 @@
    "mapa": {
     "archivo": "mallas_franja.mapa",
     "sha256": "d859b74d7995790d33b5f4c6b1dfe23271c83acd777699db03bdb6701283b64b"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.23,
+      0.23,
+      0.24
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cinturilla",
+     "material": "tela",
+     "color": [
+      0.23,
+      0.23,
+      0.24
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Franja",
+     "material": "tela",
+     "color": [
+      0.23,
+      0.23,
+      0.24
+     ]
+    }
+   ]
   }
  ]
 }

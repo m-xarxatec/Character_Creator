@@ -227,5 +227,8 @@ def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=
     cards = [tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"], mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": pack_id, "nombre": pack_name, "autor": "GameMolde",
             "licencia": "CC0-1.0", "origen": "", "piezas": cards}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, out, ZONES)
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     return O, F, loops

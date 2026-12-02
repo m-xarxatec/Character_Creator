@@ -40,7 +40,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Orejas de gato con cuenco",
+     "material": "tela",
+     "color": [
+      0.13,
+      0.13,
+      0.14
+     ]
+    }
+   ]
   },
   {
    "id": "orejas_gato_interior",
@@ -75,7 +91,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Orejas de gato: interior",
+     "material": "peluche",
+     "color": [
+      0.93,
+      0.6,
+      0.65
+     ]
+    }
+   ]
   }
  ]
 }
