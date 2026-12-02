@@ -52,6 +52,7 @@
 		"lips_amount": 0.45,
 		"lips_gloss": 0.25,
 		"lips_pick": 0.0,
+		"mid_strength": 0.5,
 		"outline_tint": 0.8,
 		"rim_back": 0.5,
 		"rim_sharp": 0.0

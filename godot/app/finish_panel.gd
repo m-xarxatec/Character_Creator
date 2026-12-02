@@ -20,7 +20,8 @@ const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Br
 	"freckles": "Pecas", "freckle_size": "Tamaño de pecas", "freckle_density": "Cantidad de pecas", "freckle_pick": "Pecas elegidas",
 	"face_shadow_receive": "Sombra en la cara",
 	"face_light": "Luz en la cara", "outline_tint": "Color de la línea", "face_line": "Línea en la cara",
-	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido"}
+	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido",
+	"mid_strength": "Tono medio"}
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
 	"gloss_strength": "Satinado suave donde da la luz", "blush_amount": "Color en mejillas, nariz, orejas, hombros, codos, rodillas y nudillos",
 	"lips_amount": "Color de los labios, sacado del de la piel", "freckles": "0: sin pecas; 1: pocas en la cara; 10: en todo el cuerpo",
@@ -33,7 +34,8 @@ const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, c
 	"face_line": "Grosor de la línea en la cara, respecto al del cuerpo",
 	"hair_band": "Anillo de brillo en el pelo, solo donde le da la luz",
 	"fill_strength": "Luz rebotada en la sombra: cálida desde abajo, fría desde arriba",
-	"rim_back": "Borde de luz cuando la luz viene de detrás", "rim_sharp": "0: borde suave; 1: corte nítido, estilo anime"}
+	"rim_back": "Borde de luz cuando la luz viene de detrás", "rim_sharp": "0: borde suave; 1: corte nítido, estilo anime",
+	"mid_strength": "Un tono medio cálido entre la luz y la sombra (3 tonos)"}
 const BROW_NAMES := {"brow_lift": "Altura", "brow_thickness": "Grosor", "brow_size": "Tamaño"}  # AC.6c.4b
 const BROW_HELP := {"brow_lift": "Sube o baja la ceja (hasta 3 mm)", "brow_thickness": "De la mitad a cuatro veces más gruesa",
 	"brow_size": "Más corta o más larga, desde su centro"}
