@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Paso MZ.4: maqueta del panel de zonas en la pestaña de piezas (provisional, por revisar por el responsable).
+     Mismos tokens que maqueta-v2.html y maqueta_materiales.html (tema oscuro). Cada pieza puesta con zonas lleva
+     «Zonas ▸»; al abrirlo, una fila por zona: nombre, color, material (de serie o propio, con «·») y «Editar». -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GameMolde — Panel de zonas (maqueta MZ.4)</title>
+<style>
+  body { background: #1b1d22; color: #e6e6ea; font-family: Nunito, sans-serif; margin: 0; padding: 24px; }
+  .panel { width: 360px; background: #24272e; border-radius: 10px; padding: 12px; }
+  .fila { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
+  .pieza { flex: 1; text-align: left; background: #343844; color: #e6e6ea; border: 0; border-radius: 6px; padding: 7px 10px; }
+  .pieza.on { background: #3a6df0; }
+  .color { width: 30px; height: 26px; border-radius: 6px; border: 1px solid #555; }
+  .mas { background: transparent; color: #9db4ff; border: 0; cursor: pointer; }
+  .zonas { margin: 0 0 10px 14px; padding-left: 10px; border-left: 2px solid #3a3e48; }
+  .zona { display: grid; grid-template-columns: 90px 30px 1fr 56px; gap: 6px; align-items: center; margin: 5px 0; }
+  .zona span { font-size: 13px; color: #c8c8d0; }
+  select, .editar { background: #343844; color: #e6e6ea; border: 0; border-radius: 6px; padding: 5px; font-size: 13px; }
+  .pista { color: #8b8f99; font-size: 12px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="fila"><button class="pieza on">Casco felino neón (v2)</button><div class="color" style="background:#241a21"></div><button class="mas">Zonas ▾</button></div>
+  <div class="zonas">
+    <div class="zona"><span>Carcasa</span><div class="color" style="background:#241a21"></div><select><option>Plástico</option></select><button class="editar">Editar</button></div>
+    <div class="zona"><span>Visor</span><div class="color" style="background:#b3d9f2"></div><select><option>Cristal</option></select><button class="editar">Editar</button></div>
+    <div class="zona"><span>Neón</span><div class="color" style="background:#33e6ff"></div><select><option>Neón</option></select><button class="editar">Editar</button></div>
+    <div class="zona"><span>Galón</span><div class="color" style="background:#bfc2c7"></div><select><option>Metal (mío) ·</option></select><button class="editar">Editar</button></div>
+    <div class="pista">«Editar» abre el editor de materiales; si guardas uno de serie, la zona pasa a tu copia «(mío)».</div>
+  </div>
+  <div class="fila"><button class="pieza">Bomber verde</button><div class="color" style="background:#6b7a52"></div><button class="mas">Zonas ▸</button></div>
+  <div class="fila"><button class="pieza">Gorra plana</button><div class="color" style="background:#1b2333"></div></div>
+</div>
+</body>
+</html>

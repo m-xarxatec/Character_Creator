@@ -841,6 +841,34 @@ func set_zone_material(key: String, code: int, material_id: String) -> bool:
 	return true
 
 
+## MZ.4: vuelve a pintar las zonas que usan ese material (tras cambiar sus valores en el editor).
+func refresh_material(material_id: String) -> void:
+	for key: String in piece_zones:
+		for code: int in piece_zones[key]:
+			if piece_zones[key][code]["material"] == material_id:
+				_paint_zone(key, code)
+
+
+## MZ.4: las zonas con old pasan a new (al borrar un material propio, el de serie del que salía).
+func replace_material(old: String, new: String) -> void:
+	for key: String in piece_zones:
+		for code: int in piece_zones[key]:
+			if piece_zones[key][code]["material"] == old:
+				piece_zones[key][code]["material"] = new
+				_paint_zone(key, code)
+
+
+## MZ.4: los materiales propios que usan las piezas puestas (van completos en el .gmolde).
+func own_materials_used() -> Array[String]:
+	var used: Array[String] = []
+	for key: String in piece_zones:
+		for code: int in piece_zones[key]:
+			var id: String = piece_zones[key][code]["material"]
+			if materials.is_own(id) and not id in used:
+				used.append(id)
+	return used
+
+
 ## MZ.2: las zonas de pack.json (o una sola, la 0, con el color de la pieza y «tela») en las mallas de la pieza. Las
 ## derivadas del cuerpo y las de generador son siempre una zona: su color por vértice no son zonas.
 func _set_zones(key: String, card: Dictionary, meshes: Array, color: Color) -> void:

@@ -77,6 +77,7 @@ var commands: AcceptDialog  # paso P.8b
 var settings_button: Button  # paso IU.9
 var materials_button: Button  # MZ.1: abre el editor de materiales
 var material_editor: AcceptDialog  # MZ.1: se crea al abrirlo por primera vez
+var editing_zone := []  # MZ.4: [clave de la pieza, código] de la zona que abrió el editor, o []
 var materials: MaterialLibrary  # MZ.1
 var settings: AcceptDialog  # paso IU.9
 var start_screen: AcceptDialog  # paso PL.4: «Nuevo personaje»
@@ -197,7 +198,7 @@ func _ready() -> void:
 	materials_button.text = "Materiales"
 	materials_button.theme_type_variation = "BotonFantasma"
 	materials_button.tooltip_text = "Editor de materiales para las piezas: tela, metal, cristal…"
-	materials_button.pressed.connect(open_materials)
+	materials_button.pressed.connect(func() -> void: open_materials())
 	body_actions.add_child(materials_button)
 	body_actions.move_child(materials_button, settings_button.get_index())
 	theme_button = Button.new()
@@ -349,7 +350,32 @@ func _zone_counts() -> Dictionary:
 
 func _piece_panel(tab_name: String) -> Control:
 	piece_panels[tab_name] = PiecesPanel.new()
+	piece_panels[tab_name].edit_material.connect(edit_zone_material)  # MZ.4
 	return piece_panels[tab_name]
+
+
+## MZ.4: «Editar» de una zona: el editor de materiales con el suyo; al guardar, la zona pasa al guardado.
+func edit_zone_material(key: String, code: int) -> void:
+	editing_zone = [key, code]
+	open_materials(body_view.get_zone_material(key, code))
+
+
+## MZ.4: tras guardar un material, las zonas que lo usan se pintan de nuevo (y la que abrió el editor pasa a él).
+func _on_material_saved(id: String) -> void:
+	if not editing_zone.is_empty():
+		body_view.set_zone_material(editing_zone[0], editing_zone[1], id)
+	body_view.refresh_material(id)
+	_refresh_piece_panels()
+
+
+func _on_material_deleted(id: String, replacement: String) -> void:
+	body_view.replace_material(id, replacement)
+	_refresh_piece_panels()
+
+
+func _refresh_piece_panels() -> void:
+	for panel: Control in piece_panels.values():
+		panel.refresh()
 
 
 func _soon_page(text: String) -> Control:
@@ -362,13 +388,18 @@ func _soon_page(text: String) -> Control:
 
 
 ## MZ.1: abre el editor de materiales. Con --editar-serie (modo responsable), guarda en materiales.json.
-func open_materials() -> void:
+func open_materials(id := "") -> void:
 	if material_editor == null:
 		materials = get_materials()
 		material_editor = MaterialEditor.new()
 		add_child(material_editor)
 		material_editor.setup(materials, body_view.library)
-	material_editor.open()
+		material_editor.saved.connect(_on_material_saved)  # MZ.4
+		material_editor.deleted.connect(_on_material_deleted)
+		material_editor.visibility_changed.connect(func() -> void:
+			if not material_editor.visible:
+				editing_zone = [])
+	material_editor.open(id)
 
 
 ## MZ.1: la biblioteca de materiales: la de la vista (MZ.2: la que usan las piezas puestas).

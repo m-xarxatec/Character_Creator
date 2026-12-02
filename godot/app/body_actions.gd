@@ -161,7 +161,8 @@ func open_preset(path: String) -> String:
 	PresetFile.apply(loaded["preset"] if is_project else loaded, view, editor)
 	project = loaded["proyecto"] if is_project else {}
 	if is_project:  # paso AB.13: sus piezas, en lugar de las puestas
-		loaded["avisos"].append_array(ProjectIO.wear_pieces(view, project["personajes"][0]["piezas"]))
+		loaded["avisos"].append_array(ProjectIO.wear_pieces(view, project["personajes"][0]["piezas"],
+				project.get("materiales", [])))
 		saved_places = ProjectIO.moved_places(view)
 	saved_text = _current_text()
 	current_path = path

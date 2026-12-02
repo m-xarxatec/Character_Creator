@@ -173,6 +173,24 @@ static func is_transparent(material_values: Dictionary) -> bool:
 	return float(material_values.get("transparencia", 0.0)) > 0.0
 
 
+## MZ.4: un material propio como va en el .gmolde (valores completos), para que se vea igual en otro ordenador.
+func to_project(id: String) -> Dictionary:
+	return _to_json(materials[id]) if materials.has(id) else {}
+
+
+## MZ.4: añade (y guarda) un material propio que trae un proyecto. Si ya hay uno con ese id, se queda el de aquí.
+## Devuelve los avisos.
+func add_from_project(entry: Variant) -> Array[String]:
+	var warnings: Array[String] = []
+	if typeof(entry) == TYPE_DICTIONARY and materials.has(str(entry.get("id", ""))):
+		return warnings
+	var before := order.size()
+	_add(entry, true, "el proyecto", warnings)
+	if order.size() > before and save(order[-1]) != OK:
+		warnings.append("no se pudo guardar el material «%s» del proyecto" % order[-1])
+	return warnings
+
+
 func _add(entry: Variant, own: bool, source: String, warnings: Array[String]) -> void:
 	if typeof(entry) != TYPE_DICTIONARY or typeof(entry.get("id")) != TYPE_STRING or entry["id"] == "":
 		warnings.append("%s: un material sin id" % source)

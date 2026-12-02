@@ -3,7 +3,14 @@ extends AcceptDialog
 # previa (esfera o casco felino, girando) y deslizadores: color, brillo y transparencia a la vista; el resto, en «Más»
 # (D61 P2). «Guardar» de uno de serie crea una copia propia «(mío)» (MaterialLibrary.set_values); en modo responsable
 # (--editar-serie) escribe en materiales.json. En esta versión solo guarda materiales: asignarlos a zonas llega en MZ.4.
+# MZ.4: los propios se renombran (campo del nombre) y se borran; «saved» y «deleted» avisan para que las zonas que los
+# usan se pinten de nuevo (y una zona que abrió el editor pase al guardado). open(id) abre con ese material elegido.
 # Uso: var editor := MaterialEditor.new(); add_child(editor); editor.setup(material_library, pack_library); editor.open()
+
+## MZ.4: se guardó un material (id: el guardado; puede ser la copia «(mío)» de uno de serie).
+signal saved(id: String)
+## MZ.4: se borró un material propio; replacement: el de serie del que salía.
+signal deleted(id: String, replacement: String)
 
 const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")
@@ -31,6 +38,8 @@ var preview_root: Node3D
 var preview_material: ShaderMaterial
 var shape_option: OptionButton
 var restore_button: Button
+var name_edit: LineEdit  # MZ.4: el nombre; solo se cambia en los propios
+var delete_button: Button  # MZ.4
 
 
 func setup(materials: MaterialLibrary, pack_library) -> void:
@@ -55,9 +64,11 @@ func setup(materials: MaterialLibrary, pack_library) -> void:
 	add_child(column)
 
 
-func open() -> void:
+func open(id := "") -> void:
 	refresh_list()
-	if current == "" or not library.has(current):
+	if library.has(id):
+		select(id)
+	elif current == "" or not library.has(current):
 		select(library.ids()[0] if not library.ids().is_empty() else "")
 	mode_label.text = "Modo responsable: «Guardar» escribe los materiales de serie (materiales.json)" if library.edit_builtin \
 		else "Los de serie no cambian: al guardar uno, se crea una copia tuya «(mío)»."
@@ -77,6 +88,10 @@ func select(id: String) -> void:
 	current = id
 	working = library.values(id)
 	_show_values()
+	if name_edit != null:  # MZ.4
+		name_edit.text = library.material_name(id)
+		name_edit.editable = library.is_own(id)
+		delete_button.disabled = not library.is_own(id)
 	for index in list.item_count:
 		if list.get_item_metadata(index) == id:
 			list.select(index)
@@ -84,12 +99,34 @@ func select(id: String) -> void:
 
 ## Guarda lo editado. Devuelve el id guardado ("" si no se pudo).
 func save() -> String:
-	var saved := library.set_values(current, working)
-	if saved != "":
-		current = saved
+	var saved_id := library.set_values(current, working)
+	if saved_id != "":
+		current = saved_id
 		refresh_list()
-		select(saved)
-	return saved
+		select(saved_id)
+		saved.emit(saved_id)
+	return saved_id
+
+
+## MZ.4: cambia el nombre de uno propio. false si es de serie o el nombre está vacío.
+func rename(new_name: String) -> bool:
+	if not library.rename_own(current, new_name):
+		return false
+	refresh_list()
+	saved.emit(current)
+	return true
+
+
+## MZ.4: borra uno propio y elige el de serie del que salía. Devuelve ese id ("" si no se borró).
+func delete_current() -> String:
+	var gone := current
+	var replacement := library.delete_own(gone)
+	if replacement == "":
+		return ""
+	refresh_list()
+	select(replacement)
+	deleted.emit(gone, replacement)
+	return replacement
 
 
 func duplicate_current() -> String:
@@ -247,6 +284,16 @@ func _show_values() -> void:
 func _buttons() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
+	name_edit = LineEdit.new()  # MZ.4
+	name_edit.custom_minimum_size.x = 180
+	name_edit.tooltip_text = "Nombre (solo en los tuyos); Intro para cambiarlo"
+	name_edit.text_submitted.connect(func(text: String) -> void: rename(text))
+	row.add_child(name_edit)
+	delete_button = Button.new()
+	delete_button.text = "Borrar"
+	delete_button.tooltip_text = "Borra este material tuyo; las zonas que lo usan vuelven al de serie"
+	delete_button.pressed.connect(func() -> void: delete_current())
+	row.add_child(delete_button)
 	restore_button = Button.new()
 	restore_button.text = "Volver al de serie"
 	restore_button.pressed.connect(restore)
