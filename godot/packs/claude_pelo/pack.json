@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_pelo",
+ "nombre": "Peinados (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "cabello_trenza",
+   "nombre": "Trenza larga con flequillo",
+   "archivo": "cabello_trenza.glb",
+   "sha256": "94253c742b9c955c80248b2d275a515336eebd5a94c04daa58f352a68039a2ec",
+   "tipo": "pelo",
+   "ranura": "pelo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.78,
+    0.06,
+    0.12
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "cabello_trenza.mapa",
+    "sha256": "897073bf0cf4dbad814327fbea6645a584f79c0e887639acda8431f2075330c3"
+   }
+  }
+ ]
+}
