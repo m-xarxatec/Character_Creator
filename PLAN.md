@@ -420,7 +420,7 @@ Según `diseno/maqueta-pestana-cuerpo.html`.
 
 ## Fase SL — Piel luminosa (ficha `ruta/pasos/sl_piel_luminosa.md`, D63). Rama: `main`
 
-- [ ] SL.0 (medio) Medir: capturas de referencia, FPS en Forward+ y Mobile; prueba de glow y de AgX en una copia.
+- [x] SL.0 (medio) Medir: capturas de referencia, FPS en Forward+ y Mobile; prueba de glow y de AgX en una copia (2026-12-02).
 - [ ] SL.1 (fuerte) Relleno cálido y borde de luz (solo shader).
 - [ ] SL.2 (medio) Resplandor en la escena del editor y en el estudio.
 - [ ] SL.4 (medio) Rampa de 3 tonos.
@@ -777,3 +777,4 @@ La [hoja de ruta del Taller](<taller assets/pasos_a_seguir.md>) recoge el alcanc
 | 2026-11-29 | Fase MP | Hecha: `BodyFit` y el campo `mapa`; 27 piezas con mapa del cuerpo. Guía para los agentes que modelan: `assets_3d_codex/guia_assets_con_mapa.md` (`AGENTS.md` y la receta de `plan_assets.md` remiten a ella). Pendiente: el repaso visual general del responsable y la prueba de tiempo del acero en el portátil. |
 | 2026-11-29 | MP.3.6 | Licencia de los 35 packs `claude_*`: `CC0-1.0` (autor GameMolde; decidido por el responsable), en los 29 generadores que escriben el `pack.json`, en los 35 `pack.json`, en `CREDITOS.md` y `godot/CREDITOS.txt`, en la guía y en `plan_assets.md`; `probar_licencias` vuelve a admitir solo CC0, MIT, Apache y GPL. Sin regenerar: ningún `.glb` ni `.mapa` cambia (jersey, bikini y top negro regenerados: el mismo `pack.json`). TODO BIEN: probar_licencias y probar_packs. |
 | 2026-12-02 | MZ.0 | Medido con `pruebas/godot/medir_zonas.gd`: 133 piezas, 67 con zonas en `COLOR_0` (todas exactas 0/1; códigos 000, r, g, rg, b, rb, gb), 66 sin color. **La fórmula de la boca del cuerpo deja casi negras las zonas 000 y b** (las 67 piezas; confirmado en capturas `pruebas/capturas/mz0/`): las piezas necesitan su propio shader. Forward+ y Mobile admiten arrays de `uniform`, transparencia sobre opaco y emisión (píxel medido). Tabla: `ruta/medidas/2026-12-02_3vil4n0n.md`. |
+| 2026-12-02 | SL.0 | `pruebas/godot/capturar_piel.gd`: referencia de 30 capturas (`pruebas/capturas/sl/referencia/`, repetible al 0,000 %). FPS sin límite: Forward+ 1379 → 785 con resplandor (+0,55 ms), Mobile 1937 → 1730 (+0,06 ms). Copias con resplandor (0–19,7 % de píxeles cambian) y AgX (5–35 %); se queda Linear (D63). Medidas en `ruta/medidas/2026-12-02_3vil4n0n.md`. |
