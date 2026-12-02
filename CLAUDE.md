@@ -17,6 +17,9 @@
 ## Reglas de oro (no negociables)
 
 1. **Nada sin mi aprobación.** Antes de crear, cambiar o borrar archivos, instalar algo, usar la red o ejecutar comandos que cambien el sistema: propón y espera mi "OK". Leer y ejecutar comandos de solo lectura sí está permitido.
+   **Excepción, modelado 3D de assets extra** (`assets_3d_codex/`, sus packs en `godot/packs/claude_*`, su fila en
+   `plan_assets.md`, créditos y `CLAUDE_MAX_BYTES`): trabaja en automático, sin pedir OK ni proponer: plano → ficha
+   (agente `ficha-a-plano-3d`) → generador → pruebas → abrir el editor para que lo pruebe yo. Git sigue siendo mío (regla 8).
 2. **Un paso cada vez.** Solo el paso actual de `PLAN.md`. Al terminarlo, para, informa y espera.
 3. **Si dudas, pregunta** (máximo 3 preguntas a la vez). No asumas decisiones pendientes: están en `ruta/DECISIONES.md` (nombre definitivo, renderizador, pose de exportación…). Plataformas ya decididas: Linux y Windows, editor completo; Android, solo estudio de poses (no exporta `.glb`).
 4. **No inventes.** Si no puedes comprobar una API, una versión o una licencia, dilo.

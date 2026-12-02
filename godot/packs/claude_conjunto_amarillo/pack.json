@@ -1,0 +1,128 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_conjunto_amarillo",
+ "nombre": "Conjunto amarillo: top, mangas y mallas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "top_amarillo",
+   "nombre": "Top amarillo de cuello embudo",
+   "archivo": "top_amarillo.glb",
+   "sha256": "78874ff26c0d5cb818a7f7976a546a64e1dc8a0d1b33afb5d35be940bc0a27e3",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.96,
+    0.71,
+    0.17
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "top_amarillo.mapa",
+    "sha256": "26ed5547a54f1c57774e1feb36313c55f292f7c043e70d0a9105e0e34a58e3d4"
+   }
+  },
+  {
+   "id": "mangas_amarillas",
+   "nombre": "Mangas amarillas abullonadas",
+   "archivo": "mangas_amarillas.glb",
+   "sha256": "5ed82c80bf5feb299b67a54199fe92d093a2db00cc6cdf577e4490a88a0740b0",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.96,
+    0.71,
+    0.17
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "mangas_amarillas.mapa",
+    "sha256": "eaa18471547206e35eb52b587a5f1b018f5efe5a5f0b213396a3bf4b93791912"
+   }
+  },
+  {
+   "id": "mallas_franja",
+   "nombre": "Mallas grises con franja blanca",
+   "archivo": "mallas_franja.glb",
+   "sha256": "0145f04842f4658169cfab0a7583b422590e836fc0a733254c665c5db8139006",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.23,
+    0.23,
+    0.24
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "mallas_franja.mapa",
+    "sha256": "d859b74d7995790d33b5f4c6b1dfe23271c83acd777699db03bdb6701283b64b"
+   }
+  }
+ ]
+}
