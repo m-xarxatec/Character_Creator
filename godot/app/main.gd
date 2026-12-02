@@ -571,8 +571,17 @@ func _body() -> Control:
 	slider_panel = SliderPanel.new()
 	finish_panel = FinishPanel.new()
 	for tab_name: String in TAB_NAMES:
-		var panel: Control = slider_panel if tab_name == "Cuerpo" else (finish_panel if tab_name == "Estilo"
+		var panel: Control = slider_panel if tab_name == "Cuerpo" else (_scroll(finish_panel) if tab_name == "Estilo"
 			else (_piece_panel(tab_name) if PIECE_TABS.has(tab_name) else _soon_page(SOON[tab_name])))
 		panel.name = tab_name  # el nombre de la página es el de la pestaña
 		tabs.add_child(panel)
 	return page
+
+
+## El panel dentro de un scroll vertical, como los de las otras pestañas: si no cabe, no estira la ventana.
+func _scroll(panel: Control) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(panel)
+	return scroll
