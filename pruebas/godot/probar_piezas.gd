@@ -73,6 +73,8 @@ const OS_CASES := {"complexión 0": {"gender": 0.0}, "complexión 1": {"gender":
 ## Paso MP.1b: una tela de mapa_fixtures.gd en un pack de user:// con su .glb (GLTFDocument) y su mapa. Mide cuánto cambia
 ## la distancia de cada vértice a la mezcla de sus anclas horneadas, de neutro a Complexión 1 y a Grasa 1.
 const MAP_PACK := "user://packs/prueba_mapa"
+const ZONE_PACK := "user://packs/prueba_zonas"  # MZ.2: el casco felino con «zonas» (borrado al acabar)
+const PieceShader := preload("res://../../godot/addons/creador/piece_shader.gd")  # MZ.2
 const MAP_GLB_DIR := "user://mapa_glb"  # el .glb exportado, para probar_glb.gd --piezas=1 --rigidas=0
 const MAP_CASES := {"Complexión 1": {"gender": 1.0}, "Grasa 1": {"weight": 1.0}}
 const MAP_FOLLOW_MAX_MM := 5.0  # PROVISIONAL (2026-11-29): con fit 0,0003 y 0,39 mm; sin fit_file 62,7 y 20,5 mm
@@ -99,6 +101,7 @@ func _initialize() -> void:
 	_check_export(view)
 	_check_project(main, view)
 	await _check_hair_physics(main, view)
+	_check_zones(view)  # MZ.2
 	_check_map_piece(main, view)  # paso MP.1b: al final, porque quita las demás piezas
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
@@ -1191,6 +1194,67 @@ func _check_hair_export(view, skeleton: Skeleton3D, key: String, base: int) -> v
 
 
 # ---------------- paso MP.1b: pieza con mapa ----------------
+## MZ.2: una pieza con «zonas» lleva el color y el material de cada zona; la transparente va en su pasada (glass);
+## sin «zonas», una sola zona con el color de la pieza, como antes.
+func _check_zones(view) -> void:
+	var source := ProjectSettings.globalize_path("res://").path_join("../../godot/packs/claude_cascos_felinos_v2").simplify_path()
+	var card: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(source.path_join("pack.json")))["piezas"][0]
+	var plain_key: String = "claude_cascos_felinos_v2/" + card["id"]
+	check("MZ.2: sin «zonas», la pieza se pone", view.set_piece("claude_cascos_felinos_v2", card["id"], true))
+	var plain: Array = view.meshes_of(plain_key)
+	if not plain.is_empty():
+		var material: ShaderMaterial = plain[0].material_override
+		var color: Color = view.library.color_of(view.library.piece("claude_cascos_felinos_v2", card["id"]))
+		check("MZ.2: sin «zonas», una sola zona con el color de la pieza", material.get_shader_parameter("has_zones") == false
+			and PieceShader.get_zone_color(material, 0).is_equal_approx(color) and view.zones_of(plain_key).keys() == [0])
+	view.set_piece("claude_cascos_felinos_v2", card["id"], false)
+	_clean_folder(ZONE_PACK)
+	DirAccess.make_dir_recursive_absolute(ZONE_PACK)
+	DirAccess.copy_absolute(source.path_join(card["archivo"]), ZONE_PACK.path_join(card["archivo"]))
+	card["zonas"] = [{"codigo": [0, 0, 0], "nombre": "Carcasa", "material": "plastico", "color": [1, 0, 0]},
+		{"codigo": [1, 0, 0], "nombre": "Visor", "material": "cristal", "color": [0, 0, 1]},
+		{"codigo": [0, 1, 0], "nombre": "Neón", "material": "no_existe", "color": [0, 1, 0]}]
+	var file := FileAccess.open(ZONE_PACK.path_join("pack.json"), FileAccess.WRITE)
+	file.store_string(JSON.stringify({"formato": "gamemolde-pack", "version": 1, "id": "prueba_zonas", "nombre": "Prueba",
+		"autor": "Prueba", "licencia": "CC0-1.0", "piezas": [card]}))
+	file.close()
+	view.rescan_packs()
+	var key: String = "prueba_zonas/" + card["id"]
+	check("MZ.2: con «zonas», la pieza se pone", view.set_piece("prueba_zonas", card["id"], true))
+	var meshes: Array = view.meshes_of(key)
+	if meshes.is_empty():
+		_clean_folder(ZONE_PACK)
+		return
+	var material: ShaderMaterial = meshes[0].material_override
+	check("MZ.2: cada zona con su color (0 rojo, 1 azul, 2 verde)", material.get_shader_parameter("has_zones") == true
+		and PieceShader.get_zone_color(material, 0).is_equal_approx(Color(1, 0, 0))
+		and PieceShader.get_zone_color(material, 1).is_equal_approx(Color(0, 0, 1))
+		and PieceShader.get_zone_color(material, 2).is_equal_approx(Color(0, 1, 0)))
+	check("MZ.2: un material que no existe pasa a «tela»; los demás, el suyo", view.get_zone_material(key, 2) == "tela"
+		and view.get_zone_material(key, 1) == "cristal" and view.get_zone_material(key, 0) == "plastico")
+	var glass: ShaderMaterial = PieceShader.glass_of(meshes[0])
+	check("MZ.2: el cristal va en la pasada transparente, antes del contorno", glass != null and material.next_pass == glass
+		and glass.next_pass == material.get_meta("outline") and glass.shader.code == PieceShader.compose(view.is_anime_style(), true))
+	check("MZ.2: set_zone_color cambia una zona", view.set_zone_color(key, 2, Color.WHITE)
+		and PieceShader.get_zone_color(material, 2).is_equal_approx(Color.WHITE) and not view.set_zone_color(key, 5, Color.WHITE))
+	view.set_piece_color(key, Color(1, 1, 0))
+	check("MZ.2: set_piece_color cambia la zona 0", PieceShader.get_zone_color(material, 0).is_equal_approx(Color(1, 1, 0))
+		and view.get_zone_color(key, 0).is_equal_approx(Color(1, 1, 0)))
+	var soft: bool = view.is_anime_style()
+	view.set_anime_style(not soft)
+	check("MZ.2: al cambiar de estilo se quedan las zonas y el cristal", material.get_shader_parameter("has_zones") == true
+		and PieceShader.get_zone_color(material, 1).is_equal_approx(Color(0, 0, 1)) and PieceShader.glass_of(meshes[0]) != null
+		and PieceShader.glass_of(meshes[0]).shader.code == PieceShader.compose(not soft, true))
+	view.set_anime_style(soft)
+	check("MZ.2: set_zone_material: el visor en tela quita la pasada transparente; uno que no existe, no",
+		view.set_zone_material(key, 1, "tela") and PieceShader.glass_of(meshes[0]) == null
+		and material.next_pass == material.get_meta("outline") and not view.set_zone_material(key, 1, "no_existe"))
+	view.set_piece("prueba_zonas", card["id"], false)
+	check("MZ.2: al quitarla, sin zonas guardadas", view.zones_of(key).is_empty())
+	_clean_folder(ZONE_PACK)
+	view.rescan_packs()
+
+
 func _check_map_piece(main: Control, view) -> void:
 	var fx = load("res://mapa_fixtures.gd").new(view.species.mesh)
 	var piece := _write_map_pack(view, fx, fx.cloth())

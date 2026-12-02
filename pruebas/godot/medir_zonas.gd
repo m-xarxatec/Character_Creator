@@ -7,7 +7,7 @@ extends SceneTree
 # 3) Con --capturas: ¿admite el renderizador arrays de uniform, transparencia sobre opaco y emisión? (píxel leído).
 # Uso:
 #   (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s medir_zonas.gd 2>&1 | grep -E 'MEDIDA|ZONAS|RESULTADO|ERROR')
-#   (ulimit -v 8000000; timeout 300 godot --path pruebas/godot -s medir_zonas.gd -- --capturas [--rendering-method mobile] ...)
+#   (ulimit -v 8000000; timeout 300 godot [--rendering-method mobile] --path pruebas/godot -s medir_zonas.gd -- --capturas [--salida=<carpeta>])
 # Es una medida: no tiene límites. Que detecta el fallo: con EXACT := -1.0 salen todos los códigos
 # con «exacto=no».
 
@@ -102,6 +102,9 @@ func _name(code: int) -> String:
 
 func _captures() -> void:
 	var out := repo.path_join(OUT_DIR)
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--salida="):  # MZ.2: otra carpeta, para no pisar las de MZ.0
+			out = repo.path_join(arg.trim_prefix("--salida="))
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(120, 90)
 	view = load(repo.path_join("godot/app/body_view.gd")).new()

@@ -371,13 +371,14 @@ func open_materials() -> void:
 	material_editor.open()
 
 
-## MZ.1: la biblioteca de materiales (se lee una vez; los avisos van a la consola).
+## MZ.1: la biblioteca de materiales: la de la vista (MZ.2: la que usan las piezas puestas).
 func get_materials() -> MaterialLibrary:
 	if materials == null:
-		materials = MaterialLibrary.new()
+		materials = body_view.materials if body_view.materials != null else MaterialLibrary.new()
+		if body_view.materials == null:
+			for warning: String in materials.load_all():
+				push_warning(warning)
 		materials.edit_builtin = "--editar-serie" in OS.get_cmdline_user_args()
-		for warning: String in materials.load_all():
-			push_warning(warning)
 	return materials
 
 

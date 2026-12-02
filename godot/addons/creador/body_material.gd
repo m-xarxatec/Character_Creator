@@ -24,6 +24,7 @@ extends RefCounted
 ## todos, y hacen falta aquí porque con --headless Godot no los lee del shader (probar_material.gd comprueba que coinciden).
 
 const SHADER := preload("toon.gdshader")
+const PieceShader := preload("piece_shader.gd")  # MZ.1–MZ.2: las piezas usan el shader con zonas
 const OUTLINE_SHADER := preload("outline.gdshader")
 const DEFAULTS := {
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true, "unlit": false,
@@ -90,7 +91,8 @@ const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Col
 	"lips_color": Color(0.80, 0.30, 0.35), "freckle_color": Color(0.45, 0.28, 0.18)}  # PO.1: los elegidos de rubor, labios y pecas
 const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la base aprobada en SH.1
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
-const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "brow_color", "blush_color", "lips_color", "freckle_color", "hide_mask", "base_tex"]
+const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "brow_color", "blush_color", "lips_color", "freckle_color", "has_zones", "zone_color", "zone_gloss",
+	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex"]
 
 
 static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) -> ShaderMaterial:
@@ -101,6 +103,7 @@ static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) ->
 		material.set_shader_parameter(name, defaults[name])
 	if piece:
 		material.set_shader_parameter("depth_pull", PIECE_PULL)
+		PieceShader.init_zones(material, defaults["skin_color"])  # MZ.2: una sola zona, como antes
 	var outline := ShaderMaterial.new()
 	outline.shader = OUTLINE_SHADER
 	for name: String in OUTLINE_DEFAULTS:
@@ -117,6 +120,8 @@ static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) ->
 static func _set_both(mesh: MeshInstance3D, name: String, value: Variant) -> void:
 	var material := mesh.material_override as ShaderMaterial
 	material.set_shader_parameter(name, value)
+	if material.has_meta("glass"):  # MZ.2: la pasada transparente de la pieza
+		(material.get_meta("glass") as ShaderMaterial).set_shader_parameter(name, value)
 	if name in OUTLINE_SYNC and material.has_meta("outline"):
 		(material.get_meta("outline") as ShaderMaterial).set_shader_parameter(name, value)
 
@@ -153,6 +158,8 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false) -> void:
 		for name: String in SKIN_START:
 			set_skin(mesh, name, SKIN_START[name])
 	set_unlit(mesh, unlit)
+	if piece:
+		PieceShader.sync_glass(mesh)  # MZ.2: la pasada transparente, al estilo nuevo
 
 
 ## SH.7a: true si la malla lleva el estilo anime (toon_soft, del cuerpo o de pieza).
@@ -229,14 +236,26 @@ static func get_color(mesh: MeshInstance3D, name: String) -> Color:
 
 
 ## name: "skin_color", "garment_color" o una clave de EXTRA_COLORS (AC.6c.4a).
+## MZ.2: en una pieza, skin_color y garment_color cambian también la zona 0 (set_piece_color, como antes).
 static func set_color(mesh: MeshInstance3D, name: String, color: Color) -> void:
 	_set_both(mesh, name, color)
+	var material := mesh.material_override as ShaderMaterial
+	if name in ["skin_color", "garment_color"] and material != null and PieceShader.is_piece_shader(material.shader):
+		var colors: PackedColorArray = PieceShader._colors(material)
+		colors[0] = color
+		_set_both(mesh, "zone_color", colors)
 
 
 ## Sin luces, sin rim y sin contorno: cada píxel con su color exacto. Al apagarlo vuelve el contorno con su grosor.
 static func set_unlit(mesh: MeshInstance3D, unlit: bool) -> void:
 	var material := mesh.material_override as ShaderMaterial
 	material.set_shader_parameter("unlit", unlit)
+	if material.has_meta("glass"):  # MZ.2: material → transparente → contorno
+		var glass := material.get_meta("glass") as ShaderMaterial
+		glass.set_shader_parameter("unlit", unlit)
+		glass.next_pass = null if unlit else material.get_meta("outline")
+		material.next_pass = glass
+		return
 	material.next_pass = null if unlit else material.get_meta("outline")
 
 
@@ -267,7 +286,7 @@ static func set_finish(mesh: MeshInstance3D, name: String, value: float) -> bool
 		return false
 	if name == "width_px":
 		return set_outline_width(mesh, value)
-	(mesh.material_override as ShaderMaterial).set_shader_parameter(name, clampf(value, FINISH[name][0], FINISH[name][1]))
+	_set_both(mesh, name, clampf(value, FINISH[name][0], FINISH[name][1]))  # MZ.2: también la pasada transparente
 	return true
 
 
@@ -357,16 +376,12 @@ static func _parameter(mesh: MeshInstance3D, name: String) -> Variant:
 	return SOFT_DEFAULTS[name] if (ours and is_soft(mesh) and SOFT_DEFAULTS.has(name)) or not DEFAULTS.has(name) else DEFAULTS[name]
 
 
-## Paso AB.6: toon.gdshader con PULL_CODE antes de fragment() (se hace una vez). soft: la copia de toon_soft.
+## MZ.1–MZ.2: ahora el de PieceShader (con zonas, depth_pull incluido), opaco.
 static func piece_shader(soft := soft_enabled) -> Shader:
 	if soft:
-		if _soft_piece_shader == null:
-			_soft_piece_shader = Shader.new()
-			_soft_piece_shader.code = SOFT_SHADER.code.replace("void fragment()", PULL_CODE + "void fragment()")
+		_soft_piece_shader = PieceShader.get_shader(true)
 		return _soft_piece_shader
-	if _piece_shader == null:
-		_piece_shader = Shader.new()
-		_piece_shader.code = SHADER.code.replace("void fragment()", PULL_CODE + "void fragment()")
+	_piece_shader = PieceShader.get_shader(false)
 	return _piece_shader
 
 

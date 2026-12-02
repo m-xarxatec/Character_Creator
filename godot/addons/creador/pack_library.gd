@@ -11,6 +11,8 @@ extends RefCounted
 ##   piel que tapa (A = oculta); lo da hide_image y lo une SkinHide.
 ## - Paso 13.3g: las piezas de «hidden» no salen en pieces() (piece, piece_file y load_piece sí las dan: un «corte» usa
 ##   su origen aunque esté oculto). Un pack propio (user://packs/propia_*) se borra con delete_own.
+## - Paso MZ.2: «zonas» (opcional): [{"codigo": [r, g, b] (0 o 1, sin repetir), "nombre", "material", "color": [r, g, b]}].
+##   Si falta, la pieza es una sola zona (0, 0, 0). Que el material exista lo mira quien la pone (si no, «tela» con aviso).
 ## - Paso MP.1b: una pieza que sigue al cuerpo puede traer «mapa»: {"archivo", "sha256"} (opcional): BodyFit calcula con él
 ##   sus formas al ponerla (ruta/pasos/mp_mapa_cuerpo.md). No vale con «corte», «derivada» ni «generador»; lo da map_file.
 ## Uso:
@@ -247,7 +249,38 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	if not _is_numbers(card.get("color", [0.8, 0.8, 0.8]), 3):
 		return "pieza %s: «color» no son 3 números" % id
 	card["color"] = card.get("color", [0.8, 0.8, 0.8])  # color de partida (RGB de 0 a 1)
+	return _check_zones(card, id)
+
+
+## Paso MZ.2: «zonas» bien escrito; pone «nombre», «material» y «color» por defecto donde falten.
+static func _check_zones(card: Dictionary, id: Variant) -> String:
+	var zones: Variant = card.get("zonas")
+	if zones == null:
+		return ""
+	if typeof(zones) != TYPE_ARRAY or zones.is_empty() or zones.size() > 8:
+		return "pieza %s: «zonas» debe ser una lista de 1 a 8 zonas" % id
+	var seen := {}
+	for zone: Variant in zones:
+		if typeof(zone) != TYPE_DICTIONARY or not _is_numbers(zone.get("codigo"), 3) \
+				or zone["codigo"].any(func(bit: Variant) -> bool: return bit != 0 and bit != 1):
+			return "pieza %s: una zona no tiene «codigo» de tres 0 o 1" % id
+		var code := zone_code(zone["codigo"])
+		if seen.has(code):
+			return "pieza %s: el código de zona %s está repetido" % [id, str(zone["codigo"])]
+		seen[code] = true
+		if zone.has("color") and not _is_numbers(zone["color"], 3):
+			return "pieza %s: el «color» de una zona no son 3 números" % id
+		if typeof(zone.get("material", "tela")) != TYPE_STRING or typeof(zone.get("nombre", "")) != TYPE_STRING:
+			return "pieza %s: «material» o «nombre» de una zona no son texto" % id
+		zone["nombre"] = zone.get("nombre", "Zona %d" % code)
+		zone["material"] = zone.get("material", "tela")
+		zone["color"] = zone.get("color", card["color"])
 	return ""
+
+
+## Paso MZ.2: el número de zona (0–7) de un código [r, g, b] (el de PieceShader: r + 2g + 4b).
+static func zone_code(bits: Array) -> int:
+	return int(bits[0]) + 2 * int(bits[1]) + 4 * int(bits[2])
 
 
 ## Borra la carpeta con todo, también lo oculto. De un enlace se borra el enlace, sin entrar en lo que señala.

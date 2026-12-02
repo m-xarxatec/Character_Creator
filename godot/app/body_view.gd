@@ -61,6 +61,8 @@ const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # paso AB.11
 const GarmentCut := preload("../addons/creador/garment_cut.gd")  # paso AB.5
 const SkinHide := preload("../addons/creador/skin_hide.gd")  # paso 12.1b
 const PieceImport := preload("../addons/creador/piece_import.gd")  # paso 13.3d
+const MaterialLibrary := preload("../addons/creador/material_library.gd")  # MZ.2
+const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.2
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
 	"cabeza": 3, "accesorio": 4}
@@ -90,6 +92,8 @@ var species  # SpeciesData
 var library  # PackLibrary (paso AB.4)
 var pieces := {}  # paso AB.4: "pack/pieza" → MeshInstance3D puesta
 var accessories := {}  # paso AB.11: "pack/pieza" → BoneAttachment3D de un accesorio rígido
+var materials  # MZ.2: MaterialLibrary (los de serie y los propios)
+var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–7: {"nombre", "material", "color"}}
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
@@ -515,6 +519,9 @@ func _load_character() -> String:
 	viewport.add_child(species.scene)
 	updater = CharacterUpdater.new(species)
 	library = PackLibrary.new()  # paso AB.4
+	materials = MaterialLibrary.new()  # MZ.2
+	for warning: String in materials.load_all():
+		push_warning(warning)
 	rescan_packs()
 	BodyMaterial.apply(species.mesh)
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)
@@ -592,6 +599,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 			else:
 				BodyPiece.detach(pieces[key])
 			pieces.erase(key)
+			piece_zones.erase(key)  # MZ.2
 			hair.erase(key)
 			_update_hide()
 			pieces_changed.emit()
@@ -637,6 +645,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 		BodyMaterial.set_finish(mesh, name, finish[name])
 	_copy_line(mesh)
 	pieces[key] = mesh
+	_set_zones(key, card, [mesh], color)  # MZ.2
 	if card["ranura"] == HAIR_SLOT:
 		hair[key] = mesh
 		_copy_band(mesh)
@@ -672,6 +681,7 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 			accessories[key].get_parent().remove_child(accessories[key])
 			accessories[key].free()
 			accessories.erase(key)
+			piece_zones.erase(key)  # MZ.2
 			pieces_changed.emit()
 		return true
 	if accessories.has(key):
@@ -690,6 +700,7 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 	if not parts.is_empty():
 		holder.set_meta("own_colors", true)  # cada malla con su color, hasta que se elija uno (set_piece_color)
 	accessories[key] = holder
+	_set_zones(key, card, meshes, library.color_of(card))  # MZ.2
 	pieces_changed.emit()
 	return true
 
@@ -790,8 +801,77 @@ func set_piece_color(key: String, color: Color) -> void:
 	if accessories.has(key):
 		accessories[key].remove_meta("own_colors")  # paso 13.3d: el color elegido manda sobre los de las partes
 	for mesh in meshes_of(key):
-		BodyMaterial.set_color(mesh, "skin_color", color)
+		BodyMaterial.set_color(mesh, "skin_color", color)  # MZ.2: también la zona 0
 		BodyMaterial.set_color(mesh, "garment_color", color)
+	if piece_zones.has(key) and piece_zones[key].has(0):
+		piece_zones[key][0]["color"] = color
+
+
+## MZ.2: las zonas de la pieza puesta: {código 0–7: {"nombre", "material", "color"}} (copia); {} si no está puesta.
+func zones_of(key: String) -> Dictionary:
+	return piece_zones.get(key, {}).duplicate(true)
+
+
+func get_zone_color(key: String, code: int) -> Color:
+	return piece_zones[key][code]["color"] if piece_zones.has(key) and piece_zones[key].has(code) else Color.WHITE
+
+
+## MZ.2: cambia el color de una zona de la pieza puesta. false si la pieza o la zona no están.
+func set_zone_color(key: String, code: int, color: Color) -> bool:
+	if not piece_zones.has(key) or not piece_zones[key].has(code):
+		return false
+	if code == 0:
+		set_piece_color(key, color)
+		return true
+	piece_zones[key][code]["color"] = color
+	_paint_zone(key, code)
+	return true
+
+
+func get_zone_material(key: String, code: int) -> String:
+	return piece_zones[key][code]["material"] if piece_zones.has(key) and piece_zones[key].has(code) else ""
+
+
+## MZ.2: cambia el material de una zona. Un material que no existe no se pone (false).
+func set_zone_material(key: String, code: int, material_id: String) -> bool:
+	if not piece_zones.has(key) or not piece_zones[key].has(code) or not materials.has(material_id):
+		return false
+	piece_zones[key][code]["material"] = material_id
+	_paint_zone(key, code)
+	return true
+
+
+## MZ.2: las zonas de pack.json (o una sola, la 0, con el color de la pieza y «tela») en las mallas de la pieza. Las
+## derivadas del cuerpo y las de generador son siempre una zona: su color por vértice no son zonas.
+func _set_zones(key: String, card: Dictionary, meshes: Array, color: Color) -> void:
+	var zones := {}
+	var declared: bool = card.has("zonas") and not card.has("derivada") and card.get("generador") == null
+	if declared:
+		for zone: Dictionary in card["zonas"]:
+			var material_id: String = zone["material"]
+			if not materials.has(material_id):
+				push_warning("pieza %s: el material «%s» no existe; va «tela»" % [key, material_id])
+				material_id = MaterialLibrary.DEFAULT
+			var bits: Array = zone["codigo"]
+			zones[PackLibrary.zone_code(bits)] = {"nombre": zone["nombre"], "material": material_id,
+				"color": Color(zone["color"][0], zone["color"][1], zone["color"][2])}
+	if not zones.has(0):
+		zones[0] = {"nombre": "Principal", "material": MaterialLibrary.DEFAULT, "color": color}
+	piece_zones[key] = zones
+	for mesh: MeshInstance3D in meshes:
+		(mesh.material_override as ShaderMaterial).set_shader_parameter("has_zones", declared)
+	if declared:  # sin zonas, la 0 ya lleva el color de la pieza (o el de cada parte de una importada)
+		for code: int in zones:
+			_paint_zone(key, code)
+
+
+func _paint_zone(key: String, code: int) -> void:
+	var zone: Dictionary = piece_zones[key][code]
+	var values := MaterialLibrary.to_shader(materials.values(zone["material"]))
+	var own: bool = code == 0 and accessories.has(key) and accessories[key].has_meta("own_colors")  # 13.3d
+	for mesh: MeshInstance3D in meshes_of(key):
+		var color: Color = PieceShader.get_zone_color(mesh.material_override, 0) if own else zone["color"]
+		PieceShader.set_mesh_zone(mesh, code, color, values)
 
 
 ## Paso AB.11: ¿está puesta? (pieza que sigue al cuerpo o accesorio rígido)
