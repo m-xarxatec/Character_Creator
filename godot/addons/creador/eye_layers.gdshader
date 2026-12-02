@@ -23,6 +23,14 @@ uniform float edge_strength : hint_range(0.0, 1.0) = 0.0;  // SH.3c: el blanco d
 uniform float gloss_strength : hint_range(0.0, 1.0) = 0.0;  // SH.3d: sin brillo (los brillos del ojo son su capa, AC.5)
 uniform float gloss_size : hint_range(0.0, 0.5) = 0.05;
 uniform float gloss_softness : hint_range(0.0, 0.5) = 0.05;
+// SL.1: relleno cálido (la sombra de la piel recibe luz rebotada: cálida desde abajo, fría desde arriba) y borde de
+// contraluz (más fuerte donde la luz viene de detrás, con color propio y corte nítido opcional). 0 = como antes.  // el ojo, sin relleno ni contraluz
+uniform float fill_strength : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 fill_warm : source_color = vec3(1.0, 0.72, 0.58);
+uniform vec3 fill_cool : source_color = vec3(0.70, 0.80, 1.0);
+uniform float rim_back : hint_range(0.0, 1.0) = 0.0;
+uniform float rim_sharp : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
 uniform vec3 gloss_color : source_color = vec3(1.0, 0.96, 0.94);
 uniform vec3 iris_color : source_color = vec3(0.55, 0.08, 0.10);
 uniform float iris_size = 1.0;  // escala el iris alrededor de su centro
@@ -118,12 +126,19 @@ void light() {
 	// SH.3c: la banda vale 1 a mitad del paso de luz a sombra (también en el borde de la sombra proyectada) y 0 fuera.
 	float band = 4.0 * lit * (1.0 - lit) * edge_strength;
 	vec3 base = mix(shade_ratio, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
+	// SL.1: relleno, solo en la piel (gloss_mask) y en la parte sin luz: acerca la sombra al color con luz, teñido.
+	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+	base += fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
+	// SL.1: borde de contraluz, solo en la piel: en el lado que mira a la luz, cuanto más detrás esté la luz, más fuerte.
+	float back_shape = smoothstep(1.0 - rim_width, mix(1.0, 1.0 - rim_width + 0.02, rim_sharp), 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	float back = back_shape * smoothstep(-0.1, 0.4, dot(NORMAL, LIGHT)) * clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0)
+		* rim_back * gloss_mask;
 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
 		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * gloss_mask * gloss_strength;
 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
-	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * gloss + hair_band_color * band_amount * lit) * reach;
+	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * gloss + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
 	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
 	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);

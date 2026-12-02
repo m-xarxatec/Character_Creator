@@ -18,14 +18,16 @@ const HELP := {"softness": "Lo suave que es el paso de luz a sombra",
 const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Brillo de piel", "blush_amount": "Rubor",
 	"lips_amount": "Color de labios", "freckles": "Pecas", "face_shadow_receive": "Sombra en la cara",
 	"face_light": "Luz en la cara", "outline_tint": "Color de la línea", "face_line": "Línea en la cara",
-	"hair_band": "Brillo del pelo"}
+	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido"}
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
 	"gloss_strength": "Satinado suave donde da la luz", "blush_amount": "Color en mejillas, nariz, orejas, hombros, codos, rodillas y nudillos",
 	"lips_amount": "Color de los labios, sacado del de la piel", "freckles": "0: sin pecas; 1: pocas en la cara; 10: en todo el cuerpo",
 	"face_shadow_receive": "Sombra que otras partes proyectan en la cara (la de la nariz casi no se ve en anime)",
 	"face_light": "Más luz en la cara que en el cuerpo", "outline_tint": "0: línea negra; 1: del color de cada zona, más oscuro",
 	"face_line": "Grosor de la línea en la cara, respecto al del cuerpo",
-	"hair_band": "Anillo de brillo en el pelo, solo donde le da la luz"}
+	"hair_band": "Anillo de brillo en el pelo, solo donde le da la luz",
+	"fill_strength": "Luz rebotada en la sombra: cálida desde abajo, fría desde arriba",
+	"rim_back": "Borde de luz cuando la luz viene de detrás", "rim_sharp": "0: borde suave; 1: corte nítido, estilo anime"}
 const BROW_NAMES := {"brow_lift": "Altura", "brow_thickness": "Grosor", "brow_size": "Tamaño"}  # AC.6c.4b
 const BROW_HELP := {"brow_lift": "Sube o baja la ceja (hasta 3 mm)", "brow_thickness": "De la mitad a cuatro veces más gruesa",
 	"brow_size": "Más corta o más larga, desde su centro"}

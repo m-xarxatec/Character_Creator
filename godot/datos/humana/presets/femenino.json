@@ -26,11 +26,14 @@
 		"face_light": 0.15,
 		"face_line": 0.5,
 		"face_shadow_receive": 0.0,
+		"fill_strength": 0.3,
 		"freckles": 0.0,
 		"gloss_strength": 0.35,
 		"hair_band": 0.6,
 		"lips_amount": 0.45,
-		"outline_tint": 0.8
+		"outline_tint": 0.8,
+		"rim_back": 0.5,
+		"rim_sharp": 0.0
 	},
 	"prenda_visible": true,
 	"valores": {
