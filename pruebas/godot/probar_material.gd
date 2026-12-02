@@ -236,6 +236,8 @@ func _check_standalone_anime() -> void:
 		and is_equal_approx(copy.get_shader_parameter("softness"), 0.14) and copy.get_shader_parameter("skin_color") == Color(0.3, 0.19, 0.14)
 		and copy.get_shader_parameter("edge_strength") == material.SKIN_START["edge_strength"]
 		and copy.get_shader_parameter("skin_zones") != null and species.skin_zones != null)
+	_check_standalone_skin()
+	copy = material.standalone(species.mesh)
 	var path := "user://probar_material_copia_anime.tres"
 	var saved := ResourceSaver.save(copy, path)
 	var text := FileAccess.get_file_as_string(path)
@@ -248,6 +250,25 @@ func _check_standalone_anime() -> void:
 		zones != null and zones.get_width() == expected_size and text.length() < 1500000, "%s, %d bytes" % [zones, text.length()])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	material.set_style(species.mesh, false)
+
+
+## SL.5: cada deslizador de Piel que es del shader (SL.1 relleno y contraluz, SL.4 tono medio…) viaja al .tres con su
+## valor. Que detecta el fallo: en BodyMaterial.SOFT_DEFAULTS, quitar "mid_strength" -> falla con su nombre.
+func _check_standalone_skin() -> void:
+	var expected := {}
+	for key: String in material.SKIN:
+		if material.BROW_SKIN.has(key) or material.OUTLINE_SKIN.has(key) or key == "hair_band":
+			continue  # van a las cejas, al contorno o al pelo, no al cuerpo
+		var limits: Array = material.SKIN[key]
+		expected[key] = lerpf(limits[0], limits[1], 0.37) if key != "freckles" else 4.0  # las pecas, de uno en uno
+		material.set_skin(species.mesh, key, expected[key])
+	var copy: ShaderMaterial = material.standalone(species.mesh)
+	var lost := expected.keys().filter(func(key: String) -> bool:
+		var value: Variant = copy.get_shader_parameter(key)
+		return value == null or not is_equal_approx(value, expected[key]))
+	check("SL.5: cada deslizador de Piel del cuerpo viaja al .tres (%d)" % expected.size(), lost.is_empty(), str(lost))
+	for key: String in expected:
+		material.set_skin(species.mesh, key, material.SKIN_START[key])
 
 
 ## Paso 12.1b-b3: máscara de piel oculta. Sin máscara no se descarta nada: el hint debe dar A = 0 (transparente; el

@@ -424,7 +424,7 @@ Según `diseno/maqueta-pestana-cuerpo.html`.
 - [x] SL.1 (fuerte) Relleno cálido y borde de luz (solo shader) (2026-12-02; valores por revisar).
 - [x] SL.2 (medio) Resplandor en la escena del editor y en el estudio (2026-12-02; valores por revisar).
 - [x] SL.4 (medio) Rampa de 3 tonos (2026-12-03).
-- [ ] SL.5 (medio) Exportación: `.tres`/`.tscn` con todo; MToon en el VRM.
+- [x] SL.5 (medio) Exportación: `.tres`/`.tscn` con todo; MToon en el VRM (2026-12-03; MToon, a `IDEAS.md`: no hay exportación VRM).
 - [ ] SL.6 (medio) Iluminación de vista previa para el usuario.
 - [ ] SL.3 (fuerte) Brillos de cara y translucidez (máscaras nuevas). **Después de PO.2** (usa `maquillaje.png`).
 
@@ -796,3 +796,4 @@ La [hoja de ruta del Taller](<taller assets/pasos_a_seguir.md>) recoge el alcanc
 | 2026-12-03 | SL.4 | Rampa de 3 tonos: `mid_strength` (deslizador «Tono medio» en Acabado) en el bloque «Común» de `toon_soft` y `eye_layers` (en el ojo, a 0): sombra → tono medio cálido (`MID_LIGHT` 0,55 entre sombra y luz, teñido con `edge_ratio`) → luz, que empieza `MID_GAP` 0,3 más allá del borde. A 0, igual que antes: las 30 capturas de referencia de SL.0 salen al 0,000 % (`sl/sl4_cero`). **Por revisar:** valor de partida 0,5 (`SKIN_START` y los tres presets, sha256 en el manifiesto); capturas en `pruebas/capturas/sl/sl4_0.5` y `sl4_1` (a 1, ~2 % de píxeles cambian en la cara anime; clásico, igual). Pasan `probar_base_ojo`, `probar_presets`, `probar_acabado`, `probar_toon_soft`, `probar_material` y la autoprueba. |
 | 2026-12-03 | Revisión | El responsable aprueba la rampa de 3 tonos de SL.4 (`mid_strength` 0,5). |
 | 2026-12-03 | Arreglo | La pestaña Estilo no hacía scroll: con los deslizadores de SL y PO, el Acabado era más alto que la ventana y estiraba la página (las dos columnas). Ahora va dentro de un `ScrollContainer` (`main._scroll`), como las demás. Prueba nueva en `probar_ventana` (detecta quitar el scroll: 924 px de página frente a 24). |
+| 2026-12-03 | SL.5 | El `.tres` ya llevaba toda la piel (`standalone` copia `SOFT_DEFAULTS`, donde están los de SL.1 y SL.4): prueba nueva en `probar_material` (los 17 deslizadores de Piel del cuerpo llegan a la copia con su valor; detecta quitar `mid_strength` de `SOFT_DEFAULTS`). El resplandor no viaja (D63 P2), anotado en la cabecera de `glb_exporter.gd`. Sin exportación VRM: MToon de la piel, a `IDEAS.md` (junto al de las zonas de MZ.5). No hay `.tscn` del cuerpo (solo el del pelo con física, sin cambios). |

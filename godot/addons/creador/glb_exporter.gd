@@ -23,6 +23,8 @@ extends RefCounted
 ## El estilo toon no viaja en el .glb: al lado se guarda heroe.tres (paso 3.11b), el material toon con el contorno y
 ## los shaders incrustados (BodyMaterial.standalone()), que funciona sin el addon. En el juego:
 ##   malla.material_override = load("res://heroe.tres")
+## SL.5: el .tres lleva toda la piel (los deslizadores de Piel del cuerpo: relleno, contraluz, tono medio…). El
+## resplandor (SL.2) es de la escena del editor y no viaja (D63 P2): en el juego, Environment.glow si se quiere.
 ## Color por vértice: en el archivo, `garment` va en el alfa y el RGB es blanco. La norma glTF multiplica el material
 ## por el color por vértice (Blender lo hace): con `garment` en el RGB, la piel saldría negra. 9.8b (D58): justo eso
 ## se usa para el interior de la boca: allí el RGB es MOUTH_DARK y la boca abierta se ve oscura en cualquier visor.
