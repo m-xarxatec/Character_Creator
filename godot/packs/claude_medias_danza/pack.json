@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_medias_danza",
+ "nombre": "Medias de danza (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "medias_danza",
+   "nombre": "Medias de danza con estribo",
+   "archivo": "medias_danza.glb",
+   "sha256": "9acbd340e492d1d0ffcb40957a6d8f0fa9415983ade846aa252da2dba6b81008",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.12,
+    0.12,
+    0.13
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "medias_danza.mapa",
+    "sha256": "6257b53b075c0c17b02c397e778ca4ee1bb6994b1e649aa4805ba3027fd84c7c"
+   }
+  }
+ ]
+}

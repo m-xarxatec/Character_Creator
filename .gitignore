@@ -36,3 +36,6 @@ godot/personaje.*
 
 # Recursos descargados sin revisar (propuestas/recursos_3d.md §2-3)
 recursos_externos/
+
+# Ajustes personales de Claude Code
+.claude/settings.local.json
