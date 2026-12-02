@@ -1,7 +1,7 @@
 """Máscara de gas (plano: planos/Imagen de ChatGPT 25 nov 2026, 00_54_07.webp).
 
 Uso:  python generar_mascara.py
-Escribe packs/claude_mascaras/: mascara_gas, **una sola pieza** en la ranura «accesorio» (convive con el peinado).
+Escribe godot/packs/claude_mascaras/: mascara_gas, **una sola pieza** en la ranura «accesorio» (convive con el peinado).
 - Máscara: la piel de la cara recortada (de la frente a bajo la barbilla), separada GAP y alisada («tela tensa»: pasa
   sobre la nariz y los ojos); en el borde baja hasta la piel, como un sello de goma.
 - Lentes con aro, filtro en la boca y válvulas en las mejillas: rígidas, cada una sigue al punto de la cara en que
@@ -24,7 +24,7 @@ import generar_bikini as bk
 import generar_casco as cs
 sud, tr = bk.sud, bk.tr
 
-OUT = HERE / "packs" / "claude_mascaras"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_mascaras"
 P0, F0 = bk.P0, bk.F0
 D = math.radians
 HEAD_W = sud.bone_weight(["Head"])
@@ -239,9 +239,9 @@ def build():
                          pad, pn, 32), "correa")], pad)
     v, f = np.concatenate(verts), np.concatenate(faces)
     bk.OUT = OUT
-    sha, targets = bk.write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w),
-                            np.concatenate(hgt), "mascara_gas")
-    return sha, O, F, targets
+    sha, targets, mapa = bk.write(v, f, np.concatenate(zones), np.concatenate(src_i), np.concatenate(src_w),
+                            np.concatenate(hgt), "mascara_gas", own=FORMAS_PROPIAS)
+    return sha, O, F, targets, mapa
 
 
 def measure(O, F, targets):
@@ -265,13 +265,17 @@ def measure(O, F, targets):
         "%.1f mm (%s)" % (a * 1000, b) for a, b in worst[:3]))
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha, O, F, targets = build()
+    sha, O, F, targets, mapa = build()
     measure(O, F, targets)
-    cards = [tr.card("mascara_gas", "Máscara de gas", sha, [0.20, 0.20, 0.21], "accesorio", "accesorio")]
+    cards = [tr.card("mascara_gas", "Máscara de gas", sha, [0.20, 0.20, 0.21], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_mascaras", "nombre": "Máscaras (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

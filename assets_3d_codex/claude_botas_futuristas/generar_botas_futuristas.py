@@ -1,7 +1,7 @@
 """Botas futuristas (plano: planos/Diseño conceptual de botas futuristas.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_botas_futuristas.py   (numpy y scipy)
-Escribe packs/claude_botas_futuristas/: botas_futuristas, el par en **una sola pieza**, ranura «ropa_pies» (no quita
+Escribe godot/packs/claude_botas_futuristas/: botas_futuristas, el par en **una sola pieza**, ranura «ropa_pies» (no quita
 nada, ver P en plan_assets.md). Método de calzado de plan_assets.md.
 - Cuero crema: horma propia (../claude_zapatillas_futuristas/horma.py), **no la piel**: botín con la caña hasta
   y = 0,205 a ~1,2 cm de la pierna (la pierna medida de las botas medievales) y puntera cuadrada y alta.
@@ -34,7 +34,7 @@ import generar_zapatillas_futuristas as zf
 import generar_zapatillas as za
 import horma
 
-OUT = HERE / "packs" / "claude_botas_futuristas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_botas_futuristas"
 PID = "botas_futuristas"
 P0, SIDES = sud.P0, sud.SIDES
 smooth, D = eva.smoothstep, np.radians
@@ -331,13 +331,17 @@ def check_fit(shell, ol, cuff_v):
     print("MEDIDA suela: la planta queda a ≥ %.1f mm de la pared de abajo" % (1000 * (wall - np.linalg.norm(d, axis=1)).min()))
 
 
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     zf.OUT, zf.PID = OUT, PID
-    sha = zf.write(*build())
-    cards = [tr.card(PID, "Botas futuristas", sha, [0.90, 0.87, 0.85], "ropa", "ropa_pies")]
+    sha, _, mapa = zf.write(*build(), own=FORMAS_PROPIAS)
+    cards = [tr.card(PID, "Botas futuristas", sha, [0.90, 0.87, 0.85], "ropa", "ropa_pies", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_botas_futuristas",
-            "nombre": "Botas futuristas (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Botas futuristas (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

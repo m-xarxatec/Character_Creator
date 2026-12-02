@@ -2,7 +2,7 @@
 
 Uso:  python generar_falda.py
 Lee godot/datos/humana/cuerpo.glb (forma del cuerpo) y godot/packs/base/tights.glb (esqueleto) y escribe
-packs/claude_faldas/falda_plisada.glb + pack.json.
+godot/packs/claude_faldas/falda_plisada.glb + pack.json.
 
 - Ranura «accesorio» (en «ropa_piernas» sustituiría a los shorts).
 - 100 % del hueso Hips (pesos de piernas pendientes, ver plan_assets.md).
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_faldas"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_faldas"
 
 # --- medidas (metros) ---
 Y_TOP, BAND_H, LENGTH = 0.975, 0.035, 0.25      # talle bajo, bajo el ombligo; 25 cm
@@ -260,7 +260,7 @@ def main():
     print("MEDIDA %d formas del cuerpo" % len(targets))
     pack = {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_faldas", "nombre": "Faldas (pruebas)",
-        "autor": "GameMolde", "licencia": "propia", "origen": "",
+        "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
         "piezas": [{
             "id": "falda_plisada", "nombre": "Falda corta plisada", "archivo": "falda_plisada.glb",
             "sha256": sha, "tipo": "accesorio", "ranura": "accesorio", "especies": ["humana"],

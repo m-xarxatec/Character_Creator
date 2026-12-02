@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_botas",
+ "nombre": "Botas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "botas_medievales",
+   "nombre": "Botas blindadas medievales",
+   "archivo": "botas_medievales.glb",
+   "sha256": "1ee89fb08b89905f6e8f0fda49faa12b4b1e1b3a7d6dd0373468d08a2e189baa",
+   "tipo": "ropa",
+   "ranura": "ropa_pies",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.42,
+    0.27,
+    0.16
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "botas_medievales.mapa",
+    "sha256": "df0e363ab568712af23d2cef5e40f5debfb20d46c4d2c7cdb129484dd8ca56c7"
+   }
+  }
+ ]
+}

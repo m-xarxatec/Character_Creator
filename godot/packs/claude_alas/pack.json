@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_alas",
+ "nombre": "Alas (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "alas_demonio",
+   "nombre": "Alas demoníacas",
+   "archivo": "alas_demonio.glb",
+   "sha256": "ae4e590a40036fd241b5e185ed014ad27d57c294752edd70e6ff33d8ffc5b868",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.55,
+    0.13,
+    0.15
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "alas_demonio.mapa",
+    "sha256": "0f3ab0905db4674e705613c860ea798eeae77da5860ab9017cffea1515c9bb04"
+   }
+  }
+ ]
+}

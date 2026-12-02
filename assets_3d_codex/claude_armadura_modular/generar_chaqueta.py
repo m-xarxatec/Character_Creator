@@ -1,7 +1,7 @@
 """Armadura modular, pieza 2: chaqueta corta de cuero con correas (plano: planos/armadura_modular.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_chaqueta.py
-Escribe packs/claude_armadura_modular/armadura_chaqueta.glb (ranura «ropa_exterior») y su ficha en el pack.json.
+Escribe godot/packs/claude_armadura_modular/armadura_chaqueta.glb (ranura «ropa_exterior») y su ficha en el pack.json.
 - Chaqueta corta (bolero): la piel del tronco y de los brazos copiada y separada EASE por la normal, alisada, con
   grosor (cuero). Abierta delante (deja sitio al peto): delante acaba sobre el pecho y baja hacia la axila; detrás, a
   media espalda. Manga corta. Cuello ancho.
@@ -128,6 +128,10 @@ def straps(O, F, loops):
     return out
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     old = pm.cards()
     bk.OUT = pm.OUT
@@ -142,9 +146,9 @@ def main():
         V.append(pv); I.append(ct.pad8(pi)); W.append(ct.pad8(pw))
         Z.append(np.tile(ZONES[zone], (len(pv), 1)))
         H.append(np.zeros(len(pv))); M.append(np.full(len(pv), MIN_MOVE if zone == "correas" else 0.004))
-    sha, _ = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
-                      np.concatenate(W), np.concatenate(H), PID, np.concatenate(M))
-    card = tr.card(PID, "Chaqueta corta de cuero (armadura modular)", sha, [0.30, 0.20, 0.17], "ropa", "ropa_exterior")
+    sha, _, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
+                      np.concatenate(W), np.concatenate(H), PID, np.concatenate(M), own=FORMAS_PROPIAS)
+    card = tr.card(PID, "Chaqueta corta de cuero (armadura modular)", sha, [0.30, 0.20, 0.17], "ropa", "ropa_exterior", mapa=mapa)
     pm.save(old, [card])
 
 

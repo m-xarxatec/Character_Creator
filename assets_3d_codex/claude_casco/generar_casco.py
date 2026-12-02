@@ -2,7 +2,7 @@
 
 Uso:  python generar_casco.py
 Lee godot/datos/humana/cuerpo.glb (cabeza, cuello, hombros y formas) y el esqueleto de godot/packs/base/tights.glb;
-escribe en packs/claude_cascos/ cuatro piezas (un color cada una) y su pack.json:
+escribe en godot/packs/claude_cascos/ cuatro piezas (un color cada una) y su pack.json:
   casco_astronauta            carcasa, en la ranura «pelo»: quita el peinado (y ponerse un peinado quita el casco)
   casco_astronauta_metal      anillo del cuello, orejeras, marco de la abertura, cierre y remaches
   casco_astronauta_acolchado  forro acolchado interior
@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(__file__).parent / "packs" / "claude_cascos"
+OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_cascos"
 D = math.radians
 
 # --- medidas (metros; ángulos: az 0 = delante, + = izquierda del personaje; el 0 = altura del centro) ---
@@ -429,10 +429,13 @@ def write_glb(path, pos, nrm, tris, targets, name):
 
 
 def card(pid, nombre, sha, color, ranura):
-    return {"id": pid, "nombre": nombre, "archivo": pid + ".glb", "sha256": sha,
+    c = {"id": pid, "nombre": nombre, "archivo": pid + ".glb", "sha256": sha,
             "tipo": "accesorio", "ranura": ranura, "especies": ["humana"], "colores": ["principal"],
             "color": color, "sigue_al_cuerpo": True, "fisica": [], "miniatura": "",
             "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}
+    if ranura == "cabeza":                # el casco quita el peinado (sin ser pelo: sin su física)
+        c["cubre"] = ["pelo"]
+    return c
 
 
 def main():
@@ -444,7 +447,7 @@ def main():
         metal.add(part)
     forro.add(padding())
     cristal.add(visor())
-    pieces = [("casco_astronauta", "Casco de astronauta", carcasa, [0.86, 0.85, 0.81], "pelo"),
+    pieces = [("casco_astronauta", "Casco de astronauta", carcasa, [0.86, 0.85, 0.81], "cabeza"),
               ("casco_astronauta_metal", "Casco de astronauta: metal", metal, [0.56, 0.57, 0.6], "accesorio"),
               ("casco_astronauta_acolchado", "Casco de astronauta: acolchado", forro, [0.2, 0.2, 0.22], "accesorio"),
               ("casco_astronauta_visor", "Casco de astronauta: visor (espejo)", cristal, [0.09, 0.1, 0.13], "accesorio")]
@@ -463,7 +466,7 @@ def main():
             pid, len(v), len(f), (OUT / (pid + ".glb")).stat().st_size / 1e6))
         cards.append(card(pid, nombre, sha, color, ranura))
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cascos", "nombre": "Cascos (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

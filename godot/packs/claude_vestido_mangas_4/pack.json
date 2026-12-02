@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_vestido_mangas_4",
+ "nombre": "Vestido menta y negro (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "vestido_mangas_4",
+   "nombre": "Vestido menta y negro con lazo y mangas abullonadas",
+   "archivo": "vestido_mangas_4.glb",
+   "sha256": "66a990263c5fb5f2b265b2eac9ed8bc1bf73cfe330132e762ae617bc65aa4901",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.64,
+    0.78,
+    0.75
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "vestido_mangas_4.mapa",
+    "sha256": "689f2edfe925cfa27a6a163c56f016d2ff8214ed03099d73421694d09a715260"
+   }
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_cascos_medievales",
+ "nombre": "Cascos medievales (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "casco_medieval",
+   "nombre": "Casco medieval de rejilla",
+   "archivo": "casco_medieval.glb",
+   "sha256": "16272568eb119d6ea3a1133b6374c86905be0ef1f4a4091c63b77e9e93b8a84f",
+   "tipo": "accesorio",
+   "ranura": "cabeza",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.17,
+    0.18,
+    0.19
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "pelo"
+   ]
+  }
+ ]
+}

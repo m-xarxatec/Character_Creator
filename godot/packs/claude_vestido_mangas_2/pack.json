@@ -1,0 +1,53 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_vestido_mangas_2",
+ "nombre": "Vestido blanco y negro (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "vestido_mangas_2",
+   "nombre": "Vestido blanco y negro con mangas abullonadas",
+   "archivo": "vestido_mangas_2.glb",
+   "sha256": "94ef7d75466b0c420595a0478ae33c9e1c9a11fc7d1bcf58d423ca149f4507eb",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.9,
+    0.89,
+    0.91
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "ropa_piernas"
+   ],
+   "mapa": {
+    "archivo": "vestido_mangas_2.mapa",
+    "sha256": "c46150c2683068ee929f618adf5581c7868ca6104261ae0f88564571e8e9a575"
+   }
+  }
+ ]
+}

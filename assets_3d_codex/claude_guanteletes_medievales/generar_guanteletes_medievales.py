@@ -1,7 +1,7 @@
 """Guanteletes medievales articulados (plano: planos/guantelete_medieval_articulado.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_guanteletes_medievales.py   (numpy y scipy)
-Escribe packs/claude_guanteletes_medievales/: guanteletes_medievales, el par en **una sola pieza**, ranura «accesorio».
+Escribe godot/packs/claude_guanteletes_medievales/: guanteletes_medievales, el par en **una sola pieza**, ranura «accesorio».
 - **Más grandes que la mano y que los de dragón** (pedido por el responsable).
 - Guante de cuero oscuro debajo: el de los guanteletes de dragón (la piel copiada e hinchada, con grosor), más holgado;
   se ve en la palma y entre las placas.
@@ -22,7 +22,7 @@ import generar_guanteletes as dg
 import generar_botas as bt
 
 sud, tr, eva = dg.sud, dg.tr, dg.eva
-OUT = HERE / "packs" / "claude_guanteletes_medievales"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_guanteletes_medievales"
 PID = "guanteletes_medievales"
 ZONES = {"acero": (0, 0, 0, 1), "cuero": (1, 0, 0, 1)}
 P0, SIDES, ARM, FINGERS = sud.P0, sud.SIDES, sud.ARM, dg.FINGERS
@@ -249,7 +249,7 @@ def build():
     v, f = np.concatenate(verts), np.concatenate(faces)
     dg.OUT, dg.PID = OUT, PID
     return dg.write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w),
-                    np.concatenate(bones))
+                    np.concatenate(bones), own=FORMAS_PROPIAS)
 
 
 def check(steel):
@@ -263,12 +263,16 @@ def check(steel):
         print("MEDIDA placas %s %s-%s: hueco %.1f mm" % (w[1], w[2], w[3], w[0]))
 
 
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = build()
-    cards = [tr.card(PID, "Guanteletes medievales", sha, [0.66, 0.68, 0.72], "accesorio", "accesorio")]
+    sha, _, mapa = build()
+    cards = [tr.card(PID, "Guanteletes medievales", sha, [0.66, 0.68, 0.72], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_guanteletes_medievales",
-            "nombre": "Guanteletes medievales (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Guanteletes medievales (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

@@ -1,0 +1,128 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_arnes_sexy",
+ "nombre": "Arnés: top de rejilla, braguita y tiras (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "top_rejilla",
+   "nombre": "Top corto de rejilla",
+   "archivo": "top_rejilla.glb",
+   "sha256": "d93a9ea160a5b31973dc95617489aa4c5cb5b99fb50e34aa51d9756896bf2b53",
+   "tipo": "ropa",
+   "ranura": "ropa_torso",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "top_rejilla.mapa",
+    "sha256": "216a4ca7a3bd121412c047a641ba70a907c47fe45c2e12459eb79ab44cd50b09"
+   }
+  },
+  {
+   "id": "braguita_arnes",
+   "nombre": "Braguita negra de talle alto",
+   "archivo": "braguita_arnes.glb",
+   "sha256": "38f6a3588159f9f600bf1a154e2880c269551c1fe0d4f301c0076ffe6d27a31d",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "braguita_arnes.mapa",
+    "sha256": "2ced79d02d2844079763cf45a5d90289f50b753c27756c934b023e023b613f0c"
+   }
+  },
+  {
+   "id": "arnes_tiras",
+   "nombre": "Arnés de tiras con ligas",
+   "archivo": "arnes_tiras.glb",
+   "sha256": "8d37e937e2e1d54edd803e9987ad02b9491f5d154c5d51016bea118fc165a4f6",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "arnes_tiras.mapa",
+    "sha256": "eb2a9d6e93ad7f28c52c3cf49158d2b6574f5f5ebb57cab66501c7529454db0e"
+   }
+  }
+ ]
+}

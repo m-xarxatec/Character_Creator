@@ -1,7 +1,7 @@
 """Armadura modular, pieza 3: el acero (plano: planos/armadura_modular.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_acero.py
-Escribe packs/claude_armadura_modular/armadura_acero.glb (ranura «accesorio») y su ficha en el pack.json.
+Escribe godot/packs/claude_armadura_modular/armadura_acero.glb (ranura «accesorio») y su ficha en el pack.json.
 **Asimétrica como el plano** (decidido por el responsable): hombrera y pierna blindada en el lado izquierdo del
 personaje (+x), como en las vistas de frente y espalda del plano; brazales en los dos brazos.
 - Peto: la piel del pecho copiada y separada, alisada, con grosor; de la chaqueta (por debajo de su borde) a bajo el
@@ -350,9 +350,9 @@ def build():
     v, f = np.concatenate(verts), np.concatenate(faces)
     check(v)
     bk.OUT = pm.OUT
-    sha, _ = bk.write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w),
-                      np.zeros(len(v)), PID, np.full(len(v), MIN_MOVE))
-    return sha
+    sha, _, mapa = bk.write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w),
+                      np.zeros(len(v)), PID, np.full(len(v), MIN_MOVE), own=FORMAS_PROPIAS)
+    return sha, mapa
 
 
 def check(v):
@@ -362,11 +362,15 @@ def check(v):
         1000 * d.min(), np.round(v[d.argmin()], 3), v[:, 1].min(), v[:, 1].max()))
 
 
+# Paso MP.3.2: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 def main():
     old = pm.cards()
     pm.OUT.mkdir(parents=True, exist_ok=True)
-    sha = build()
-    card = tr.card(PID, "Armadura de acero (armadura modular)", sha, [0.66, 0.67, 0.70], "accesorio", "accesorio")
+    sha, mapa = build()
+    card = tr.card(PID, "Armadura de acero (armadura modular)", sha, [0.66, 0.67, 0.70], "accesorio", "accesorio", mapa=mapa)
     pm.save(old, [card])
 
 

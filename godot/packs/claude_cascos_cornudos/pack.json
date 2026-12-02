@@ -1,0 +1,49 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_cascos_cornudos",
+ "nombre": "Cascos cornudos (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "casco_cornudo",
+   "nombre": "Casco cornudo medieval",
+   "archivo": "casco_cornudo.glb",
+   "sha256": "46c3129168e700846f860f41d39ec6c5ab3e0078e37e63c4b70ab4ee11b291b1",
+   "tipo": "accesorio",
+   "ranura": "cabeza",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.36,
+    0.38,
+    0.4
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "cubre": [
+    "pelo"
+   ]
+  }
+ ]
+}

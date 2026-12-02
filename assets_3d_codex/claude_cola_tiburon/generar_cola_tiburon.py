@@ -1,7 +1,7 @@
 """Cola de tiburón (plano: planos/cola_tiburon.png).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_cola_tiburon.py   (numpy y scipy)
-Escribe packs/claude_cola_tiburon/: cola_tiburon, **una sola pieza**, ranura «accesorio» (convive con todo).
+Escribe godot/packs/claude_cola_tiburon/: cola_tiburon, **una sola pieza**, ranura «accesorio» (convive con todo).
 - Mediana, ~65 cm por su eje (decidido por el responsable): nace en el coxis (raíz hundida 2 cm), sale hacia atrás y
   algo hacia arriba y se dobla hacia abajo en **curva en S como el plano** (decidido); la aleta del final, en media luna,
   cuelga a la altura de las corvas y se abre a los lados (de cara atrás, como las vistas de frente y espalda del plano).
@@ -25,7 +25,7 @@ import generar_sudadera as sud
 import generar_traje as tr
 import generar_colas as kit
 
-OUT = HERE / "packs" / "claude_cola_tiburon"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_cola_tiburon"
 PID = "cola_tiburon"
 P0 = sud.P0
 ZONES = {"lomo": (0, 0, 0, 1), "tripa": (1, 0, 0, 1), "branquias": (0, 1, 0, 1)}
@@ -243,7 +243,7 @@ def main():
     sha = write(*build())
     cards = [tr.card(PID, "Cola de tiburón", sha, [0.27, 0.33, 0.45], "accesorio", "accesorio")]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cola_tiburon", "nombre": "Cola de tiburón (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

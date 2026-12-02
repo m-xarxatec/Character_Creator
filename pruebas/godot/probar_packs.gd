@@ -3,6 +3,9 @@ extends SceneTree
 # rotos hechos aquí en user://packs_prueba. Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_packs.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Que detecta el fallo: en PackLibrary._add, quitar la comprobación de LICENSES -> falla «licencia CC-BY: rechazado».
+# Paso MP.1b: el campo «mapa» (válido, sha256 que no coincide, sin «sigue_al_cuerpo», con «corte», con «derivada» o
+# «generador»). Que detecta el fallo: en PackLibrary._check_map, quitar el bucle de «corte», «derivada» y «generador»
+# -> fallan «mapa con corte» y «mapa con derivada o generador».
 
 const BASE_PIECES := ["tights", "hair", "casquete", "melena", "cuernos", "halo"]
 
@@ -32,6 +35,58 @@ const OS_SLOTS := {"os_golf_shorts": "ropa_piernas", "os_short_shorts": "ropa_pi
 	"os_tank_top": "ropa_torso", "os_camisole_top": "ropa_torso"}
 const OS_MAX_BYTES := 12000000  # PROVISIONAL: aceptado hasta 12 MB; medido 1,32 MB
 
+## Paso MP.3 (integración): los packs claude_* hechos por nosotros (licencia propia). Tamaño de cada uno (.glb y .mapa)
+## PROVISIONAL: el límite es su medida real del 2026-11-29 (con el mapa del cuerpo donde cabe).
+const CLAUDE_MAX_BYTES := {
+	"claude_alas": 542752,
+	"claude_armadura_modular": 6091912,
+	"claude_arnes_sexy": 4895400,
+	"claude_bikinis": 1891448,
+	"claude_bodysuit_arnes": 1920368,
+	"claude_bodysuit_dorado": 2211144,
+	"claude_bodysuit_espalda": 1733988,
+	"claude_bomber": 2894880,
+	"claude_botas": 4099632,
+	"claude_botas_futuristas": 4792240,
+	"claude_cargo": 6405788,
+	"claude_cargo_tactico": 7724588,
+	"claude_cascos": 8326868,
+	"claude_chaqueta_cyber": 1758704,
+	"claude_cola_tiburon": 1800320,
+	"claude_colas": 10164520,
+	"claude_conejo": 1783924,
+	"claude_conjunto_amarillo": 5882024,
+	"claude_conjunto_tecno": 7046408,
+	"claude_pelo": 2202196,
+	"claude_corazas": 11456844,
+	"claude_evas": 14714004,
+	"claude_faldas": 4929640,
+	"claude_gorras": 8639148,
+	"claude_guanteletes": 1801272,
+	"claude_guanteletes_medievales": 3382884,
+	"claude_jersey_rosa": 3006812,
+	"claude_kigurumis": 2323992,
+	"claude_leotardo_mangas": 3452360,
+	"claude_leotardos": 1525276,
+	"claude_mascaras": 4632956,
+	"claude_medias_danza": 3950308,
+	"claude_mono": 6985092,
+	"claude_orejas": 1123984,
+	"claude_short_cuero": 2665128,
+	"claude_shorts": 1995473,
+	"claude_sombreros": 9517164,
+	"claude_sudaderas": 1279700,
+	"claude_tentaculos": 10941396,
+	"claude_top_arnes": 1978868,
+	"claude_traje_plumas": 2069728,
+	"claude_traje_sexy_neos": 3653404,
+	"claude_traje_top": 3768112,
+	"claude_trajes": 7378844,
+	"claude_vestidos": 5821680,
+	"claude_zapatillas": 4246516,
+	"claude_zapatillas_futuristas": 5492432,
+}  # PROVISIONAL
+
 var failures := 0
 var root_dir: String
 var library_script: GDScript
@@ -47,7 +102,9 @@ func _initialize() -> void:
 	_check_overscore()
 	_check_conflicts()
 	_check_hide()
+	_check_claude()
 	_check_rejected()
+	_check_map()
 	_clean()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -282,6 +339,91 @@ func _check_rejected() -> void:
 	check("sha256 que no coincide: load_piece da null", library.load_piece("bueno", "falda") == null)
 	check("sha256 de la máscara que no coincide: hide_image da null", library.hide_image("bueno", "falda") == null)
 	check("falta la máscara: el aviso lo dice", warnings.any(func(w: String) -> bool: return w.contains("«oculta»")))
+
+
+## Paso MP.3 (integración): los packs claude_* de godot/packs se leen sin avisos, cada pieza se abre (y su mapa, si lo
+## trae) y cada pack pesa lo medido (CLAUDE_MAX_BYTES).
+func _check_claude() -> void:
+	var library = library_script.new()
+	var warnings: Array = library.scan(PackedStringArray([root_dir.path_join("godot/packs")]))
+	check("packs de serie sin avisos (con los %d claude_*)" % CLAUDE_MAX_BYTES.size(), warnings.is_empty(), str(warnings))
+	var missing := []
+	var heavy := []
+	var broken := []
+	var maps := 0
+	for id: String in CLAUDE_MAX_BYTES:
+		if not library.packs.has(id):
+			missing.append(id)
+			continue
+		var folder: String = library.packs[id]["carpeta"]
+		var total := 0
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() in ["glb", "mapa"]:
+				total += FileAccess.get_file_as_bytes(folder.path_join(file)).size()
+		if total > CLAUDE_MAX_BYTES[id]:
+			heavy.append("%s %d > %d" % [id, total, CLAUDE_MAX_BYTES[id]])
+		for card: Dictionary in library.packs[id]["datos"]["piezas"]:
+			var node: Node3D = library.load_piece(id, card["id"])
+			var ok := node != null and node.find_children("*", "MeshInstance3D", true, false).size() == 1
+			if card.has("mapa"):
+				maps += 1
+				ok = ok and library.map_file(id, card["id"]) != ""
+			if not ok:
+				broken.append("%s/%s" % [id, card["id"]])
+			if node != null:
+				node.free()
+	print("  MEDIDA packs claude_*: %d, con %d piezas con mapa" % [CLAUDE_MAX_BYTES.size() - missing.size(), maps])
+	check("están los %d packs claude_*" % CLAUDE_MAX_BYTES.size(), missing.is_empty(), str(missing))
+	check("cada pack claude_* pesa como mucho lo medido", heavy.is_empty(), str(heavy))
+	check("cada pieza claude_* se abre con una malla (y su mapa, si lo trae)", broken.is_empty(), str(broken))
+
+
+## Paso MP.1b: el campo «mapa» de una pieza (PackLibrary.map_file).
+func _check_map() -> void:
+	_clean()
+	var glb := FileAccess.get_file_as_bytes(root_dir.path_join("godot/packs/base/hair.glb"))
+	var map := "GMMP de prueba".to_utf8_buffer()
+	var piece := {"id": "falda", "tipo": "ropa", "ranura": "ropa_piernas", "archivo": "falda.glb", "sigue_al_cuerpo": true}
+	var cases := {
+		"válido": {"mapa": {"archivo": "falda.mapa", "sha256": _sha(map)}},
+		"sha256 que no coincide": {"mapa": {"archivo": "falda.mapa", "sha256": "0".repeat(64)}},
+		"sin sigue_al_cuerpo": {"mapa": {"archivo": "falda.mapa", "sha256": _sha(map)}, "sigue_al_cuerpo": false},
+		"con corte": {"mapa": {"archivo": "falda.mapa", "sha256": _sha(map)}, "corte": {"de": "falda"}},
+		"con derivada": {"mapa": {"archivo": "falda.mapa", "sha256": _sha(map)},
+			"derivada": {"mascara": "torso", "separacion": 0.002}},
+		"con generador": {"mapa": {"archivo": "falda.mapa", "sha256": _sha(map)}, "generador": {"tipo": "halo"}},
+	}
+	var folders := {}
+	for label: String in cases:
+		var card := piece.duplicate(true)
+		card.merge(cases[label], true)
+		folders[label] = "m%d" % folders.size()
+		_write_pack(folders[label], {"formato": "gamemolde-pack", "version": 1, "id": folders[label], "nombre": label,
+			"autor": "Prueba", "licencia": "CC0-1.0", "piezas": [card]}, glb)
+		var file := FileAccess.open(test_root.path_join(folders[label]).path_join("falda.mapa"), FileAccess.WRITE)
+		file.store_buffer(map)
+		file.close()
+	var library = library_script.new()
+	var warnings: Array = library.scan(PackedStringArray([test_root]))
+	var has := func(label: String) -> bool: return library.packs.has(folders[label])
+	var said := func(text: String) -> bool: return warnings.any(func(w: String) -> bool: return w.contains(text))
+	check("mapa válido: map_file da su ruta", has.call("válido")
+		and library.map_file(folders["válido"], "falda").ends_with("falda.mapa"))
+	check("mapa con sha256 que no coincide: map_file da \"\"", has.call("sha256 que no coincide")
+		and library.map_file(folders["sha256 que no coincide"], "falda") == "")
+	check("mapa sin sigue_al_cuerpo: rechazado y el aviso lo dice", not has.call("sin sigue_al_cuerpo")
+		and said.call("«mapa» solo vale en una pieza que sigue al cuerpo"))
+	check("mapa con corte: rechazado y el aviso lo dice", not has.call("con corte") and said.call("no vale con «corte»"))
+	check("mapa con derivada o generador: rechazados y el aviso lo dice", not has.call("con derivada")
+		and not has.call("con generador") and said.call("no vale con «derivada»") and said.call("no vale con «generador»"))
+	check("una pieza sin mapa: map_file da \"\"", library.map_file("no_existe", "falda") == "")
+
+
+static func _sha(bytes: PackedByteArray) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(bytes)
+	return ctx.finish().hex_encode()
 
 
 func _write_pack(folder: String, data: Dictionary, glb: PackedByteArray) -> void:

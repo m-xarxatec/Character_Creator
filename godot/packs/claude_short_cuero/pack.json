@@ -1,0 +1,50 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_short_cuero",
+ "nombre": "Short de cuero (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "short_cuero",
+   "nombre": "Short de cuero con ligas",
+   "archivo": "short_cuero.glb",
+   "sha256": "00baee9f7d670ff5007c034eb190582302c7863bd56aae458924c7c71547d412",
+   "tipo": "ropa",
+   "ranura": "ropa_piernas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "mapa": {
+    "archivo": "short_cuero.mapa",
+    "sha256": "a339e1c4622b4885734f472b642e82be1d9ce61979c11ce8e003244717e1d3af"
+   }
+  }
+ ]
+}

@@ -11,6 +11,8 @@ extends RefCounted
 ##   piel que tapa (A = oculta); lo da hide_image y lo une SkinHide.
 ## - Paso 13.3g: las piezas de «hidden» no salen en pieces() (piece, piece_file y load_piece sí las dan: un «corte» usa
 ##   su origen aunque esté oculto). Un pack propio (user://packs/propia_*) se borra con delete_own.
+## - Paso MP.1b: una pieza que sigue al cuerpo puede traer «mapa»: {"archivo", "sha256"} (opcional): BodyFit calcula con él
+##   sus formas al ponerla (ruta/pasos/mp_mapa_cuerpo.md). No vale con «corte», «derivada» ni «generador»; lo da map_file.
 ## Uso:
 ##   var library := PackLibrary.new()
 ##   var warnings := library.scan(PackedStringArray(["res://packs", "user://packs"]))
@@ -22,7 +24,7 @@ const VERSION := 1
 const LICENSES := ["CC0-1.0", "propia"]  # CC-BY solo si se aprueba D19
 const TYPES := ["pelo", "ropa", "accesorio", "ojos", "cejas"]
 const SLOTS := ["pelo", "cejas", "ojos", "ropa_interior", "ropa_torso", "ropa_piernas", "ropa_pies", "ropa_exterior",
-	"accesorio"]
+	"cabeza", "accesorio"]  # cabeza: cascos (con «cubre» pelo quitan el peinado sin ser pelo: sin su física)
 const MULTI_SLOT := "accesorio"  # la única ranura que admite varias piezas a la vez
 const USER_ROOT := "user://packs"  # los del usuario
 const OWN_PREFIX := "propia_"  # carpeta de una pieza importada (PieceImport): la única que se borra
@@ -118,6 +120,17 @@ func piece_file(pack_id: String, piece_id: String) -> String:
 	return path
 
 
+## Paso MP.1b: la ruta del mapa del cuerpo de la pieza, o "" si no tiene, si falta o si su sha256 no coincide.
+func map_file(pack_id: String, piece_id: String) -> String:
+	var card := piece(pack_id, piece_id)
+	if card.get("mapa") == null:
+		return ""
+	var path: String = (packs[pack_id]["carpeta"] as String).path_join(card["mapa"]["archivo"])
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != card["mapa"]["sha256"]:
+		return ""
+	return path
+
+
 ## Paso 12.1b: la máscara de piel oculta de la pieza (RGBA8), o null si no tiene, si falta o si su sha256 no coincide.
 func hide_image(pack_id: String, piece_id: String) -> Image:
 	var card := piece(pack_id, piece_id)
@@ -165,6 +178,22 @@ func _add(folder: String) -> String:
 
 
 ## Comprueba una ficha de pieza y le pone los valores por defecto de lo que falte.
+## Paso MP.1b: «mapa» bien escrito, con su archivo, y solo en una pieza que sigue al cuerpo con su propio .glb.
+static func _check_map(card: Dictionary, folder: String, id: Variant) -> String:
+	var map: Variant = card.get("mapa")
+	if map == null:
+		return ""
+	if typeof(map) != TYPE_DICTIONARY or typeof(map.get("archivo")) != TYPE_STRING or typeof(map.get("sha256")) != TYPE_STRING \
+			or not FileAccess.file_exists(folder.path_join(map["archivo"])):
+		return "pieza %s: «mapa» no es válido o falta su archivo" % id
+	if not card["sigue_al_cuerpo"]:
+		return "pieza %s: «mapa» solo vale en una pieza que sigue al cuerpo" % id
+	for other: String in ["corte", "derivada", "generador"]:
+		if card.has(other):
+			return "pieza %s: «mapa» no vale con «%s»" % [id, other]
+	return ""
+
+
 func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	if typeof(item) != TYPE_DICTIONARY:
 		return "una pieza no es un objeto"
@@ -210,6 +239,9 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	card["miniatura"] = card.get("miniatura", "")
 	card["anclaje"] = {"hueso": anchor.get("hueso", ""), "transform": anchor.get("transform", [0, 0, 0, 0, 0, 0, 1, 1])}
 	card["sigue_al_cuerpo"] = card.get("sigue_al_cuerpo", false) == true
+	var error := _check_map(card, folder, id)
+	if error != "":
+		return error
 	card["fisica"] = card.get("fisica", [])
 	card["colores"] = card.get("colores", [])
 	if not _is_numbers(card.get("color", [0.8, 0.8, 0.8]), 3):

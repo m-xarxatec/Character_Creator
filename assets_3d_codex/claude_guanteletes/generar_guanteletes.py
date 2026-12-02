@@ -1,7 +1,7 @@
 """Guanteletes de garras de dragón (plano: planos/Guanteletes de garras de dragón segmentados.webp).
 
 Uso:  python generar_guanteletes.py   (en Linux: ~/.venvs/gamemolde_assets/bin/python generar_guanteletes.py)
-Escribe packs/claude_guanteletes/: guanteletes_dragon, el par en **una sola pieza**, ranura «accesorio» (va encima
+Escribe godot/packs/claude_guanteletes/: guanteletes_dragon, el par en **una sola pieza**, ranura «accesorio» (va encima
 de cualquier ropa, también del traje EVA).
 - Guante: la piel de la mano y del final del antebrazo copiada e hinchada (pesos y formas por índice: sigue a
   cualquier edición del cuerpo y crece con las manos), con grosor. **Más grande que la mano**: dorso y palma a 8 mm,
@@ -26,7 +26,7 @@ import generar_casco as casco
 import generar_eva as eva
 import generar_botas as bt
 
-OUT = HERE / "packs" / "claude_guanteletes"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_guanteletes"
 PID = "guanteletes_dragon"
 
 # --- medidas (metros); t: a lo largo del antebrazo, 0 codo y 1 muñeca ---
@@ -300,10 +300,11 @@ def build():
         add(*block, "correas", mask=arm, rigid=True)
     v, f = np.concatenate(verts), np.concatenate(faces)
     v, f = sud.bridge_open(v, f)                                     # boca del puño: fuera ↔ dentro
-    return write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w), np.concatenate(bones))
+    return write(v, f, np.concatenate(zones), np.concatenate(src_idx), np.concatenate(src_w), np.concatenate(bones), own=FORMAS_PROPIAS)
 
 
-def write(v, f, zc, si, sw, bones):
+def write(v, f, zc, si, sw, bones, own=None):
+    """Paso MP.3.3: own como en generar_bikini.write; devuelve (sha256 del .glb, formas, mapa)."""
     joints, weights = sud.blend_weights(si, sw)
     rigid = bones >= 0
     joints[rigid] = np.c_[bones[rigid], np.zeros((rigid.sum(), 3), int)]
@@ -318,18 +319,28 @@ def write(v, f, zc, si, sw, bones):
     weights = np.where(jr < 0, 0, weights); weights /= weights.sum(1, keepdims=True)
     jr = np.where(jr < 0, 0, jr)
     path = OUT / (PID + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, PID, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        PID, len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return sha
+    in_glb = targets if own is None else {k: d for k, d in targets.items() if k in own}
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, in_glb, PID, zc)
+    mapa_info = None
+    if own is not None:  # paso MP.3.3: mapa del cuerpo; en el .glb solo las formas propias
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+        import mapa  # paso MP.3.3: mapa del cuerpo (los índices, de la piel soldada)
+        mapa_info = (PID + ".mapa", mapa.write_map(OUT / (PID + ".mapa"), v, si, sw, None, None, 0.0005, 0.0))
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas (%d en el .glb), %.2f MB" % (
+        PID, len(v), len(f), len(targets), len(in_glb), path.stat().st_size / 1e6))
+    return sha, targets, mapa_info
+
+
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = build()
-    cards = [tr.card(PID, "Guanteletes de garras de dragón", sha, [0.29, 0.24, 0.27], "accesorio", "accesorio")]
+    sha, _, mapa = build()
+    cards = [tr.card(PID, "Guanteletes de garras de dragón", sha, [0.29, 0.24, 0.27], "accesorio", "accesorio", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_guanteletes", "nombre": "Guanteletes (pruebas)",
-            "autor": "GameMolde", "licencia": "propia", "origen": "", "piezas": cards}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

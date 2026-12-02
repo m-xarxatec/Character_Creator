@@ -242,6 +242,10 @@ def surface_point(v, x, y, front=True):
     return v[cand[i]].mean(0)
 
 
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
+
+
 # ---------------- 4. montaje ----------------
 def build(out_dir):
     """Genera chaqueta_capucha.glb en out_dir y devuelve su ficha para el pack.json."""
@@ -310,7 +314,12 @@ def build(out_dir):
     weights = np.where(jr < 0, 0, weights); weights /= weights.sum(1, keepdims=True)
     jr = np.where(jr < 0, 0, jr)
     path = out_dir / "chaqueta_capucha.glb"
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, "chaqueta_capucha", zc)
+    in_glb = {k: d for k, d in targets.items() if k in FORMAS_PROPIAS}  # paso MP.3.3: el resto, en el mapa
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, in_glb, "chaqueta_capucha", zc)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import mapa  # paso MP.3.3: mapa del cuerpo (los índices, de la piel soldada)
+    map_sha = mapa.write_map(out_dir / "chaqueta_capucha.mapa", v, si, sw, None, None, 0.0005, 0.0)
     print("MEDIDA chaqueta_capucha: %d vértices, %d triángulos, %d formas, %.2f MB" % (
         len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return tr.card("chaqueta_capucha", "Chaqueta corta con capucha", sha, [0.96, 0.94, 0.95], "ropa", "ropa_exterior")
+    return tr.card("chaqueta_capucha", "Chaqueta corta con capucha", sha, [0.96, 0.94, 0.95], "ropa", "ropa_exterior",
+                   mapa=("chaqueta_capucha.mapa", map_sha))

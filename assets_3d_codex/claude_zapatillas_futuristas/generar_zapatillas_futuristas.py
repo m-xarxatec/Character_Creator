@@ -1,7 +1,7 @@
 """Zapatillas futuristas (plano: planos/Ficha técnica de zapatillas futuristas.webp).
 
 Uso:  ~/.venvs/gamemolde_assets/bin/python generar_zapatillas_futuristas.py
-Escribe packs/claude_zapatillas_futuristas/: zapatillas_futuristas, el par en **una sola pieza**, ranura «ropa_pies».
+Escribe godot/packs/claude_zapatillas_futuristas/: zapatillas_futuristas, el par en **una sola pieza**, ranura «ropa_pies».
 La forma sale del plano, **no de la piel del pie**: una horma propia (caja del pie de sección supereléptica, con
 punta redonda y talón recto, unida en suave a una caña elíptica alrededor de la pierna), medida sobre el cuerpo solo
 para dejar holgura (pie a ≥ 1 cm, caña a 1,6 cm). La malla se saca con rayos desde un eje que baja por la pierna,
@@ -25,12 +25,14 @@ for d in ("claude_sudadera", "claude_traje", "claude_casco", "claude_eva", "clau
 sys.path.insert(0, str(HERE))
 import generar_sudadera as sud
 import generar_traje as tr
+sys.path.insert(0, str(HERE.parent / "claude_bikini"))
+import generar_bikini as bk  # paso MP.3.3: write
 import generar_casco as casco
 import generar_eva as eva
 import generar_botas as bt
 import horma
 
-OUT = HERE / "packs" / "claude_zapatillas_futuristas"
+OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_zapatillas_futuristas"
 PID = "zapatillas_futuristas"
 P0, SIDES = sud.P0, sud.SIDES
 smooth = eva.smoothstep
@@ -456,30 +458,24 @@ def check_fit(shell):
         len(skin), (~inside).sum(), 1000 * gap[k], np.round(skin[k], 3)))
 
 
-def write(v, f, zc, si, sw):
-    joints, weights = sud.blend_weights(si, sw)
-    targets = {}
-    for name, d in sud.B["targets"].items():
-        moved = (d[si] * sw[..., None]).sum(1)
-        if np.abs(moved).max() >= 0.0005:
-            targets[name] = moved.astype(np.float32)
-    to_rig = np.array([tr.RIG_JN.index(n) if n in tr.RIG_JN else -1 for n in sud.JN])
-    jr = to_rig[joints]
-    weights = np.where(jr < 0, 0, weights); weights /= weights.sum(1, keepdims=True)
-    jr = np.where(jr < 0, 0, jr)
-    path = OUT / (PID + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, PID, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        PID, len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return sha
+def write(v, f, zc, si, sw, own=None):
+    """Paso MP.3.3: la mezcla de piel de siempre (Σ w·d[si], formas que mueven ≥ 0,5 mm) es bk.write sin altura (el
+    mismo .glb: comprobado por sha256). own: None = sin mapa; una lista = con <pid>.mapa y solo esas formas en el .glb.
+    Devuelve (sha256 del .glb, formas calculadas, mapa)."""
+    bk.OUT = OUT
+    return bk.write(v, f, zc, si, sw, np.zeros(len(v)), PID, None, own)
+
+
+# Paso MP.3.3: con mapa del cuerpo; formas que se quedan en el .glb (las que el mapa no reproduce)
+FORMAS_PROPIAS = ()
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = write(*build())
-    cards = [tr.card(PID, "Zapatillas futuristas", sha, [0.17, 0.16, 0.19], "ropa", "ropa_pies")]
+    sha, _, mapa = write(*build(), own=FORMAS_PROPIAS)
+    cards = [tr.card(PID, "Zapatillas futuristas", sha, [0.17, 0.16, 0.19], "ropa", "ropa_pies", mapa=mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_zapatillas_futuristas",
-            "nombre": "Zapatillas futuristas (pruebas)", "autor": "GameMolde", "licencia": "propia", "origen": "",
+            "nombre": "Zapatillas futuristas (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

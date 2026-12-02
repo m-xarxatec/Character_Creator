@@ -191,7 +191,7 @@ def pad8(a):
 
 
 def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=None, min_move=0.0,
-          thick=True, shape=None, refine=1):
+          thick=True, shape=None, refine=1, own=None):
     """Escribe el .glb (una pieza, ranura «ropa_torso», cubre «ropa_piernas») y el pack.json.
     extras(O, F) → [((v, f), zona, (índices, pesos) de piel por vértice o una máscara de piel[, separación[, mín]])]:
     piezas añadidas (siguen a su piel por índice o a la piel más cercana de la máscara); la zona, un nombre o una por
@@ -199,7 +199,8 @@ def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=
     zone_of(si, sw) → zona (RGBA) de cada vértice de la tela, según su piel (p. ej. las mangas de otro color).
     min_move: en cada forma, la tela que se mueve menos se queda quieta (pesa menos).
     thick=False: tela de una cara (la mitad de vértices; los bordes ya bajan a la piel, el grosor no se ve).
-    shape(O, F, si, sw) → O: cambia la tela antes de escribirla (p. ej. mangas hinchadas o canalé)."""
+    shape(O, F, si, sw) → O: cambia la tela antes de escribirla (p. ej. mangas hinchadas o canalé).
+    own (paso MP.2): None = sin mapa; una lista (también vacía) = con <pid>.mapa y solo esas formas en el .glb."""
     out.mkdir(parents=True, exist_ok=True)
     bk.OUT = out
     O, F, loops, si, sw = sheet(cuts, refine=refine)
@@ -220,11 +221,11 @@ def build(cuts, out, pack_id, pack_name, pid, name, color, extras=None, zone_of=
         Z.append(np.tile(ZONES[zone], (len(pv), 1)) if isinstance(zone, str) else np.asarray(zone, float))
         H.append(item[3] if len(item) > 3 else np.zeros(len(pv)))
         M.append(np.full(len(pv), item[4] if len(item) > 4 else 0.0))
-    sha, targets = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
-                            np.concatenate(W), np.concatenate(H), pid, np.concatenate(M))
+    sha, targets, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
+                            np.concatenate(W), np.concatenate(H), pid, np.concatenate(M), own)
     measure(O, F, loops, si, sw, targets)
-    cards = [tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"])]
+    cards = [tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"], mapa)]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": pack_id, "nombre": pack_name, "autor": "GameMolde",
-            "licencia": "propia", "origen": "", "piezas": cards}
+            "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     return O, F, loops
