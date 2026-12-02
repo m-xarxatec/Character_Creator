@@ -5,7 +5,8 @@ extends SceneTree
 # Uso:
 #   (ulimit -v 8000000; timeout 600 godot --path pruebas/godot -s capturar_piel.gd -- <carpeta> [opciones] 2>&1 | grep -E 'MEDIDA|FALLO|RESULTADO|ERROR')
 #   <carpeta>: relativa a la raíz del repositorio (p. ej. pruebas/capturas/sl/referencia).
-#   --glow: con el resplandor de la escena (SL.0: prueba en una copia; SL.2: el de la vista).
+#   --glow: con el resplandor de la escena (SL.0: prueba en una copia).
+#   --resplandor=<0–1>: con el resplandor de la vista (SL.2: BodyView.set_glow).
 #   --agx: con el tonemap AgX (solo para comparar; D63: se queda Linear).
 #   --piel=clave:valor,...: valores de BodyMaterial.SKIN en el cuerpo (los demás, los de serie).
 #   --fps: además, FPS medios con la escena del cuerpo (vsync apagado, 1280 × 720).
@@ -38,7 +39,9 @@ func _initialize() -> void:
 	repo = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 	var paths: Array = []
 	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--piel="):
+		if arg.begins_with("--resplandor="):
+			options["resplandor"] = float(arg.trim_prefix("--resplandor="))
+		elif arg.begins_with("--piel="):
 			for pair: String in arg.trim_prefix("--piel=").split(","):
 				options[pair.get_slice(":", 0)] = float(pair.get_slice(":", 1))
 		elif arg.begins_with("--"):
@@ -101,6 +104,8 @@ func _environment() -> void:
 		world.environment.glow_hdr_threshold = 1.0
 		world.environment.glow_intensity = 0.8
 		world.environment.glow_bloom = 0.0
+	if options.has("resplandor"):
+		view.set_glow(options["resplandor"])
 	if options.has("--agx"):
 		world.environment.tonemap_mode = Environment.TONE_MAPPER_AGX
 

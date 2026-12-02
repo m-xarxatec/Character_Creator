@@ -74,6 +74,8 @@ const SPECIES := "humana"
 const DATA_RES := "res://datos"
 const ANIMATIONS := "humanoide"
 const ROM_ID := "rango_de_movimiento"
+const GLOW_THRESHOLD := 0.9  # SL.2: provisional, por revisar (con el traje blanco y el casco felino)
+const GLOW_MAX := 1.5  # intensidad con el deslizador a 1
 const LIGHT_ANGLES := Vector3(-40, 30, 0)  # desde arriba, delante y a un lado; set_light gira la Y
 ## SH.4: sombra proyectada de la luz del editor, solo en estilo anime (el clásico no la usa). Los de las hojas de SH.2.
 const SHADOW := {"max_distance": 6.0, "bias": 0.03, "normal_bias": 1.0, "blur": 1.0}
@@ -114,6 +116,7 @@ var hint: Label  # paso IU.10a (null si ya se vio)
 var background: TextureRect  # paso IU.3: degradado detrás de la imagen 3D
 var floor_shadow: MeshInstance3D  # FloorShadow
 var light: DirectionalLight3D
+var environment: Environment  # SL.2: el de la vista (resplandor)
 var touch_zones := false  # paso IU.7a (apagado por defecto: Ajustes)
 var zone_ray  # ZoneRay; se prepara al encender touch_zones (~190 ms, medido): así el primer clic no espera
 var press_at := Vector2.INF
@@ -453,6 +456,22 @@ func set_light(turn_degrees: float, energy: float) -> void:
 	light.light_energy = energy
 
 
+## Paso SL.2 (D63): resplandor de la vista (también en el estudio, que usa esta vista); 0 = apagado, como antes. Solo
+## brilla lo que pasa de GLOW_THRESHOLD (brillos de piel, borde, neón), sumado. No se guarda en el personaje ni se exporta.
+func set_glow(strength: float) -> void:
+	if environment == null:
+		return
+	environment.glow_enabled = strength > 0.0
+	environment.glow_intensity = clampf(strength, 0.0, 1.0) * GLOW_MAX
+	environment.glow_hdr_threshold = GLOW_THRESHOLD
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	environment.glow_bloom = 0.0
+
+
+func get_glow() -> float:
+	return environment.glow_intensity / GLOW_MAX if environment != null and environment.glow_enabled else 0.0
+
+
 func _add_background() -> void:
 	var texture := GradientTexture2D.new()
 	texture.gradient = Gradient.new()
@@ -471,7 +490,7 @@ func _add_background() -> void:
 
 
 func _add_world() -> void:
-	var environment := Environment.new()
+	environment = Environment.new()
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color.WHITE
 	environment.ambient_light_energy = 0.0  # SH.3b: toon_soft suma el ambiente; 0 mantiene el aspecto de SH.2

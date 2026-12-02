@@ -178,6 +178,7 @@ func _ready() -> void:
 	settings.reduce_motion_chosen.connect(set_reduce_motion)
 	settings.grid_chosen.connect(set_grid)  # paso IU.3
 	settings.light_chosen.connect(set_light)
+	settings.glow_chosen.connect(set_glow)  # SL.2
 	settings.touch_zones_chosen.connect(set_touch_zones)  # paso IU.7a
 	settings_button = Button.new()
 	settings_button.text = "Ajustes"
@@ -199,6 +200,7 @@ func _ready() -> void:
 		body_view.camera.instant = reduce_motion
 	body_view.set_touch_zones(SettingsFile.get_touch_zones())  # paso IU.7a
 	grid = SettingsFile.get_grid()  # paso IU.3
+	body_view.set_glow(SettingsFile.get_glow())  # SL.2
 	if body_view.floor_shadow:
 		body_view.floor_shadow.set_grid(grid)
 	if "--autoprueba" in OS.get_cmdline_user_args():
@@ -351,6 +353,7 @@ func _soon_page(text: String) -> Control:
 func open_settings() -> void:
 	settings.refresh(dark, ui_scale, reduce_motion)
 	settings.refresh_view(grid, light_turn, light_energy, body_view.touch_zones)
+	settings.refresh_glow(body_view.get_glow())
 	settings.popup_centered()
 
 
@@ -393,6 +396,12 @@ func set_light(turn_degrees: float, energy: float) -> void:
 	light_turn = turn_degrees
 	light_energy = energy
 	body_view.set_light(turn_degrees, energy)
+
+
+## Paso SL.2: resplandor de la vista; lo recuerda (preferencia del editor, no del personaje).
+func set_glow(strength: float) -> void:
+	body_view.set_glow(strength)
+	SettingsFile.set_glow(strength)
 
 
 ## Paso IU.1c: cambia el tema de toda la ventana y lo recuerda para la próxima vez.
