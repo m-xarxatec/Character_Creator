@@ -9,7 +9,10 @@
 		"borde": {"min": 0.0, "max": 1.0, "defecto": 0.0},
 		"transparencia": {"min": 0.0, "max": 0.95, "defecto": 0.0},
 		"emision": {"min": 0.0, "max": 1.0, "defecto": 0.0},
-		"suavidad": {"min": 0.0, "max": 1.0, "defecto": 0.0}
+		"suavidad": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"pelo_largo": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"pelo_densidad": {"min": 0.0, "max": 1.0, "defecto": 0.0},
+		"capas": {"min": 0.0, "max": 12.0, "defecto": 0.0}
 	},
 	"materiales": [
 		{"id": "tela", "nombre": "Tela", "valores": {}},
@@ -21,6 +24,6 @@
 		{"id": "gasa", "nombre": "Gasa", "valores": {"color": [0.9, 0.9, 0.92], "transparencia": 0.5, "borde": 0.3}},
 		{"id": "cristal", "nombre": "Cristal", "valores": {"color": [0.7, 0.85, 0.95], "transparencia": 0.85, "brillo_tamano": 0.1, "brillo_fuerza": 1.0, "borde": 0.6}},
 		{"id": "neon", "nombre": "Neón", "valores": {"color": [0.2, 0.9, 1.0], "emision": 1.0}},
-		{"id": "peluche", "nombre": "Peluche", "valores": {"color": [0.95, 0.93, 0.9], "suavidad": 1.0, "borde": 0.4}}
+		{"id": "peluche", "nombre": "Peluche", "valores": {"color": [0.95, 0.93, 0.9], "suavidad": 1.0, "borde": 0.4, "pelo_largo": 0.5, "pelo_densidad": 0.5, "capas": 8}}
 	]
 }
