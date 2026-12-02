@@ -55,6 +55,7 @@ const SOFT_DEFAULTS := {
 	"edge_strength": 0.0, "gloss_strength": 0.0, "gloss_size": 0.05, "gloss_softness": 0.05,
 	"gloss_color": Color(1.0, 0.96, 0.94), "fill_strength": 0.0, "fill_warm": Color(1.0, 0.72, 0.58),
 	"fill_cool": Color(0.70, 0.80, 1.0), "rim_back": 0.0, "rim_sharp": 0.0, "rim_back_color": Color(1.0, 0.86, 0.74),  # SL.1
+	"mid_strength": 0.0,  # SL.4
 	"blush_amount": 0.0, "lips_amount": 0.0, "freckles": 0.0,
 	"blush_pick": 0.0, "blush_color": Color(0.95, 0.45, 0.50), "lips_pick": 0.0, "lips_color": Color(0.80, 0.30, 0.35),  # PO.1
 	"lips_gloss": 0.0, "freckle_pick": 0.0, "freckle_color": Color(0.45, 0.28, 0.18), "freckle_size": 1.0, "freckle_density": 1.0,
@@ -72,6 +73,7 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"face_shadow_receive": [0.0, 1.0], "face_light": [0.0, 0.5],
 	"outline_tint": [0.0, 1.0], "face_line": [0.0, 1.0], "hair_band": [0.0, 2.0],
 	"fill_strength": [0.0, 1.0], "rim_back": [0.0, 1.0], "rim_sharp": [0.0, 1.0],  # SL.1
+	"mid_strength": [0.0, 1.0],  # SL.4
 	"brow_lift": [-0.003, 0.003], "brow_thickness": [0.5, 4.0], "brow_size": [0.6, 1.5]}
 const OUTLINE_SKIN := ["outline_tint", "face_line"]  # SH.4b: van al material del contorno
 ## Al pasar el cuerpo al estilo anime: banda y brillo elegidos (D52); rubor y labios, la propuesta de la hoja de SH.8.
@@ -83,6 +85,7 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"lips_pick": 0.0, "lips_gloss": 0.25, "freckles": 0.0, "freckle_size": 1.0, "freckle_density": 1.0, "freckle_pick": 0.0,  # PO.1: lips_gloss por revisar
 	"face_shadow_receive": 0.0, "face_light": 0.15, "outline_tint": 0.8, "face_line": 0.5, "hair_band": 0.6,
 	"fill_strength": 0.3, "rim_back": 0.5, "rim_sharp": 0.0,  # SL.1: provisionales, por revisar
+	"mid_strength": 0.5,  # SL.4: provisional, por revisar
 	"brow_lift": 0.0, "brow_thickness": 1.0, "brow_size": 1.0}
 const BROW_SKIN := ["brow_lift", "brow_thickness", "brow_size"]
 ## AC.6c.4a: colores que no son uniform del cuerpo pero viven en su material (get_color y set_color), con su valor de
