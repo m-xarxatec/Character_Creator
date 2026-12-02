@@ -47,7 +47,79 @@
    "mapa": {
     "archivo": "mono_corto.mapa",
     "sha256": "e6b6bffdc487eec0bc4df8367adfebb9834f0dcb06d9942366b165e07bea53b2"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.17,
+      0.17,
+      0.18
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Rojo",
+     "material": "tela",
+     "color": [
+      0.75,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Verde",
+     "material": "tela",
+     "color": [
+      0.25,
+      0.4,
+      0.2
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Gris",
+     "material": "tela",
+     "color": [
+      0.5,
+      0.5,
+      0.52
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      1
+     ],
+     "nombre": "Correa",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
   },
   {
    "id": "mono_largo",
@@ -89,7 +161,65 @@
    "mapa": {
     "archivo": "mono_largo.mapa",
     "sha256": "cbe4b0060fb9b0f952d372ab910a4980b2ec0066005ff5bc178cd1f04b2f1c5a"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.3,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Naranja",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.45,
+      0.1
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Claro",
+     "material": "tela",
+     "color": [
+      0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Blanco",
+     "material": "tela",
+     "color": [
+      0.92,
+      0.92,
+      0.92
+     ]
+    }
+   ]
   }
  ]
 }

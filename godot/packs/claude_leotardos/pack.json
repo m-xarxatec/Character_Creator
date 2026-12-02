@@ -47,7 +47,23 @@
    "mapa": {
     "archivo": "leotardo_negro.mapa",
     "sha256": "ed3d616f2c8a5b49622bd8898d0a1e63d8312b83b877950213a0713ae27aee9f"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.1,
+      0.1,
+      0.11
+     ]
+    }
+   ]
   }
  ]
 }

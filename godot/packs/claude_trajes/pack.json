@@ -43,6 +43,50 @@
    },
    "cubre": [
     "ropa_piernas"
+   ],
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Mono",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.62,
+      0.74
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Franjas",
+     "material": "tela",
+     "color": [
+      0.95,
+      0.62,
+      0.74
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cremallera",
+     "material": "tela",
+     "color": [
+      0.93,
+      0.88,
+      0.76
+     ]
+    }
    ]
   },
   {
@@ -82,7 +126,51 @@
    "mapa": {
     "archivo": "chaqueta_capucha.mapa",
     "sha256": "2bece4d6d775b1c06e0932fd3170f4dbb0eeb3f6bc8f5cf47afbed2fb5093817"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Chaqueta",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.94,
+      0.95
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Puños",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.94,
+      0.95
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Logos",
+     "material": "tela",
+     "color": [
+      0.96,
+      0.94,
+      0.95
+     ]
+    }
+   ]
   }
  ]
 }

@@ -44,7 +44,37 @@
    "mapa": {
     "archivo": "medias_danza.mapa",
     "sha256": "6257b53b075c0c17b02c397e778ca4ee1bb6994b1e649aa4805ba3027fd84c7c"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.12,
+      0.13
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Puño",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.12,
+      0.13
+     ]
+    }
+   ]
   }
  ]
 }

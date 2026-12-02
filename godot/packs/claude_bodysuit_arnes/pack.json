@@ -47,7 +47,51 @@
    "mapa": {
     "archivo": "bodysuit_arnes.mapa",
     "sha256": "95371e710e5412f1097f8a31e3c8863c084e9a71fa9638d2a0d110e9e226eb44"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Detalle",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cinta",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.09
+     ]
+    }
+   ]
   }
  ]
 }

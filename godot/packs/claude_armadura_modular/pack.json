@@ -47,7 +47,51 @@
    "mapa": {
     "archivo": "armadura_body.mapa",
     "sha256": "7bacd97b6784a1b9d1daafbade48a52a55c32faef5b9d8a34e0334654078b9ba"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Azul",
+     "material": "tela",
+     "color": [
+      0.2,
+      0.29,
+      0.4
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Marrón",
+     "material": "tela",
+     "color": [
+      0.4,
+      0.25,
+      0.15
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   },
   {
    "id": "armadura_chaqueta",
@@ -86,7 +130,51 @@
    "mapa": {
     "archivo": "armadura_chaqueta.mapa",
     "sha256": "1c577cdf791caa06b662d75a323401830419a333c06f10026718ab3a1ef70663"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.3,
+      0.2,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Correas",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
   },
   {
    "id": "armadura_acero",
@@ -125,7 +213,37 @@
    "mapa": {
     "archivo": "armadura_acero.mapa",
     "sha256": "ec13e38a312da65956b86e35bb3feee7de1d982d328a72989dd805853d7f3821"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.66,
+      0.67,
+      0.7
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
   }
  ]
 }

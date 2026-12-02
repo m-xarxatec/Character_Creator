@@ -53,7 +53,7 @@ def main():
     sha, _, mapa = bk.write(O, F, np.tile(ct.ZONES["tela"], (len(O), 1)), ct.pad8(si), ct.pad8(sw), h, PID,
                       np.full(len(O), MIN_MOVE), own=FORMAS_PROPIAS)
     pb.save(tr.card(PID, "Shorts de ciclista negros (bomber y shorts)", sha, [0.06, 0.06, 0.07], "ropa",
-                    "ropa_piernas", mapa=mapa))
+                    "ropa_piernas", mapa=mapa), ct.ZONES)
 
 
 if __name__ == "__main__":

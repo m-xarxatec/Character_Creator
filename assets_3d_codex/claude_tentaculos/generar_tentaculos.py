@@ -239,6 +239,9 @@ def main():
             "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]}}
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_tentaculos", "nombre": "Tentáculos (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": [card]}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, None)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

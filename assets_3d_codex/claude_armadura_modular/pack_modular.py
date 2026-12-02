@@ -1,6 +1,9 @@
 """Pack de varias piezas (armadura modular): cada generador escribe su pieza y deja las demás en pack.json."""
 import json
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+import zonas_pack                                        # MZ.3: «zonas» de cada pieza
 
 OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_armadura_modular"
 ORDER = ["armadura_body", "armadura_chaqueta", "armadura_acero"]
@@ -11,8 +14,11 @@ def cards():
     return json.loads(p.read_text(encoding="utf-8"))["piezas"] if p.exists() else []
 
 
-def save(old, new):
-    """Junta las piezas de antes (old) con las nuevas (new, mismo id: la sustituye) y escribe pack.json."""
+def save(old, new, zones=None):
+    """Junta las piezas de antes (old) con las nuevas (new, mismo id: la sustituye) y escribe pack.json.
+    zones: el ZONES del generador de las nuevas (MZ.3: pone su «zonas»)."""
+    for card in new:
+        zonas_pack.ficha(card, OUT, zones)
     by_id = {c["id"]: c for c in old}
     by_id.update({c["id"]: c for c in new})
     piezas = sorted(by_id.values(), key=lambda c: ORDER.index(c["id"]) if c["id"] in ORDER else 99)

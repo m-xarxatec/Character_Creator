@@ -47,7 +47,23 @@
    "mapa": {
     "archivo": "bodysuit_espalda.mapa",
     "sha256": "0118998a89c2890fc53a138e43694d10755c22c981d63ee5cdf596c2a8beb9fa"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.12,
+      0.1,
+      0.13
+     ]
+    }
+   ]
   }
  ]
 }

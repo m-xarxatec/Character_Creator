@@ -47,7 +47,79 @@
    "mapa": {
     "archivo": "kigurumi_conejo.mapa",
     "sha256": "8dbe8d9f9d105d4262189ad4ce5312148cb6e2a2a27218c74b32938207da9f3b"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Kigurumi",
+     "material": "tela",
+     "color": [
+      0.93,
+      0.45,
+      0.62
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Puños",
+     "material": "tela",
+     "color": [
+      0.93,
+      0.45,
+      0.62
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Franjas",
+     "material": "tela",
+     "color": [
+      0.93,
+      0.45,
+      0.62
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Cremallera",
+     "material": "tela",
+     "color": [
+      0.93,
+      0.88,
+      0.76
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Pompones",
+     "material": "peluche",
+     "color": [
+      0.95,
+      0.93,
+      0.9
+     ]
+    }
+   ]
   }
  ]
 }

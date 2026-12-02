@@ -477,6 +477,9 @@ def main():
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_zapatillas_futuristas",
             "nombre": "Zapatillas futuristas (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, ZONES)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

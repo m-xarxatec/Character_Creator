@@ -525,6 +525,9 @@ def main():
             "miniatura": "", "anclaje": {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]},
             "mapa": {"archivo": "sudadera_capucha.mapa", "sha256": map_sha}}],
     }
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, None)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA %d vértices, %d triángulos, %d formas, %.2f MB; bajo a %.3f m" % (
         len(v), len(f), len(targets), (OUT / "sudadera_capucha.glb").stat().st_size / 1e6, v[:, 1].min()))

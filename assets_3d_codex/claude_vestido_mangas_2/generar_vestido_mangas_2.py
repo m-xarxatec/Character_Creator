@@ -631,6 +631,9 @@ def write(body, arms, out, pid, pack_id, pack_name, name, color, zones):
     card = tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"], mapa=info)
     pack = {"formato": "gamemolde-pack", "version": 1, "id": pack_id, "nombre": pack_name, "autor": "GameMolde",
             "licencia": "CC0-1.0", "origen": "", "piezas": [card]}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, out, zones)
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / (pid + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

@@ -83,6 +83,9 @@ def main():
                     G.export("orejas_conejo_interior", True, moves), [0.93, 0.6, 0.65])]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_conejo", "nombre": "Orejas de conejo (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, G.OUT, None)
     (G.OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA bases de las orejas: x=±%.3f y=%.3f z=%.3f" % (bases[0, 0], bases[0, 1], bases[0, 2]))
     tips = [ear(side, False)[0][0] for side in (1, -1)]

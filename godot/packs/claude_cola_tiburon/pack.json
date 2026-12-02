@@ -40,7 +40,51 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Lomo",
+     "material": "tela",
+     "color": [
+      0.27,
+      0.33,
+      0.45
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Tripa",
+     "material": "tela",
+     "color": [
+      0.27,
+      0.33,
+      0.45
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Branquias",
+     "material": "tela",
+     "color": [
+      0.27,
+      0.33,
+      0.45
+     ]
+    }
+   ]
   }
  ]
 }

@@ -47,7 +47,37 @@
    "mapa": {
     "archivo": "jersey_rosa.mapa",
     "sha256": "3a375b4b99b554f598045f79de6215d9f3e4aeabd479ea947f1a4faca9725fd1"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.8,
+      0.47,
+      0.52
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Crema",
+     "material": "tela",
+     "color": [
+      0.93,
+      0.88,
+      0.76
+     ]
+    }
+   ]
   }
  ]
 }

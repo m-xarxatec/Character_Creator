@@ -34,7 +34,7 @@ def main():
     h = ((O - (P0[si] * sw[..., None]).sum(1)) * bk.normal_at(bk.SKIN_N, si, sw)).sum(1)
     sha, targets, mapa = bk.write(O, F, np.tile(ct.ZONES["tela"], (len(O), 1)), i, w, h, PID, np.full(len(O), MIN_MOVE), own=FORMAS_PROPIAS)
     ct.measure(O, F, loops, si, sw, targets)
-    pb.save(tr.card(PID, "Top corto negro (bomber y shorts)", sha, [0.06, 0.06, 0.07], "ropa", "ropa_torso", mapa=mapa))
+    pb.save(tr.card(PID, "Top corto negro (bomber y shorts)", sha, [0.06, 0.06, 0.07], "ropa", "ropa_torso", mapa=mapa), ct.ZONES)
 
 
 if __name__ == "__main__":

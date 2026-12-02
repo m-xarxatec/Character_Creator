@@ -40,7 +40,23 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Falda corta plisada",
+     "material": "tela",
+     "color": [
+      0.169,
+      0.169,
+      0.247
+     ]
+    }
+   ]
   }
  ]
 }

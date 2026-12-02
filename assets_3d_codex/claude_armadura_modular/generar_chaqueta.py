@@ -149,7 +149,7 @@ def main():
     sha, _, mapa = bk.write(np.concatenate(V), np.concatenate(Fs), np.concatenate(Z), np.concatenate(I),
                       np.concatenate(W), np.concatenate(H), PID, np.concatenate(M), own=FORMAS_PROPIAS)
     card = tr.card(PID, "Chaqueta corta de cuero (armadura modular)", sha, [0.30, 0.20, 0.17], "ropa", "ropa_exterior", mapa=mapa)
-    pm.save(old, [card])
+    pm.save(old, [card], ZONES)
 
 
 if __name__ == "__main__":

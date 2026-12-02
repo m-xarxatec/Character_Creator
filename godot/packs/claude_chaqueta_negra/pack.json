@@ -44,7 +44,65 @@
    "mapa": {
     "archivo": "chaqueta_negra.mapa",
     "sha256": "54b55c4247482e929dd1c1154ed62b68410378a6ba918dc9adb3deb334f73616"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Negro",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Rojo",
+     "material": "tela",
+     "color": [
+      0.75,
+      0.12,
+      0.12
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Cintas",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    }
+   ]
   }
  ]
 }

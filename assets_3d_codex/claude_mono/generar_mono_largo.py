@@ -322,4 +322,4 @@ def main():
 
 
 if __name__ == "__main__":
-    mc.save(main())
+    mc.save(main(), ZONES)

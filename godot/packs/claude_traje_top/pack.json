@@ -47,7 +47,93 @@
    "mapa": {
     "archivo": "traje_top.mapa",
     "sha256": "82330bbf3240527a7ee019e6ff10128e5e20625eb2a19f70b5606126d0e45c42"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Copas",
+     "material": "tela",
+     "color": [
+      0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Ribetes",
+     "material": "tela",
+     "color": [
+      0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Costuras",
+     "material": "tela",
+     "color": [
+      0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      1
+     ],
+     "nombre": "Cordones",
+     "material": "tela",
+     "color": [
+      0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
   }
  ]
 }

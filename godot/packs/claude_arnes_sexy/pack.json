@@ -44,7 +44,37 @@
    "mapa": {
     "archivo": "top_rejilla.mapa",
     "sha256": "216a4ca7a3bd121412c047a641ba70a907c47fe45c2e12459eb79ab44cd50b09"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Rejilla",
+     "material": "metal",
+     "color": [
+      0.09,
+      0.09,
+      0.09
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Ribetes",
+     "material": "tela",
+     "color": [
+      0.09,
+      0.09,
+      0.09
+     ]
+    }
+   ]
   },
   {
    "id": "braguita_arnes",
@@ -83,7 +113,37 @@
    "mapa": {
     "archivo": "braguita_arnes.mapa",
     "sha256": "2ced79d02d2844079763cf45a5d90289f50b753c27756c934b023e023b613f0c"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cantos",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    }
+   ]
   },
   {
    "id": "arnes_tiras",
@@ -122,7 +182,65 @@
    "mapa": {
     "archivo": "arnes_tiras.mapa",
     "sha256": "eb2a9d6e93ad7f28c52c3cf49158d2b6574f5f5ebb57cab66501c7529454db0e"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tiras",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Bandas",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Ligas",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Pespuntes",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    }
+   ]
   }
  ]
 }

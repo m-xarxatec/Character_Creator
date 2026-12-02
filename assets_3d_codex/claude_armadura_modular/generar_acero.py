@@ -371,7 +371,7 @@ def main():
     pm.OUT.mkdir(parents=True, exist_ok=True)
     sha, mapa = build()
     card = tr.card(PID, "Armadura de acero (armadura modular)", sha, [0.66, 0.67, 0.70], "accesorio", "accesorio", mapa=mapa)
-    pm.save(old, [card])
+    pm.save(old, [card], ZONES)
 
 
 if __name__ == "__main__":

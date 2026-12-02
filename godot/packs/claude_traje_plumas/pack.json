@@ -47,7 +47,65 @@
    "mapa": {
     "archivo": "traje_plumas.mapa",
     "sha256": "d668f16b790421ecde15c8aef832b7e34a80025ec743365f32c6843f1a83da13"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.62,
+      0.08,
+      0.1
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Mangas",
+     "material": "tela",
+     "color": [
+      0.62,
+      0.08,
+      0.1
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Medias",
+     "material": "tela",
+     "color": [
+      0.62,
+      0.08,
+      0.1
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Plumas",
+     "material": "tela",
+     "color": [
+      0.62,
+      0.08,
+      0.1
+     ]
+    }
+   ]
   }
  ]
 }

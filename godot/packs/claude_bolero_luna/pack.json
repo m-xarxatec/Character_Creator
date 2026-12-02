@@ -44,7 +44,65 @@
    "mapa": {
     "archivo": "bolero_luna.mapa",
     "sha256": "4eb40605b358f188d27cda59255eb8d2d5a30fa742bdd3abe462ac298be911df"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Herrajes",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Correa",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Puños",
+     "material": "tela",
+     "color": [
+      0.08,
+      0.08,
+      0.08
+     ]
+    }
+   ]
   }
  ]
 }

@@ -44,7 +44,65 @@
    "mapa": {
     "archivo": "brazos_roboticos.mapa",
     "sha256": "8986eaf178d1bb2dcf1ca747901f612eda834f46c217afef7f7d1dd2e4d0ce72"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Naranja",
+     "material": "tela",
+     "color": [
+      0.82,
+      0.39,
+      0.25
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Gris",
+     "material": "tela",
+     "color": [
+      0.5,
+      0.5,
+      0.52
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Tornillos",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Líneas",
+     "material": "tela",
+     "color": [
+      0.82,
+      0.39,
+      0.25
+     ]
+    }
+   ]
   }
  ]
 }

@@ -47,7 +47,79 @@
    "mapa": {
     "archivo": "vestido_mangas_2.mapa",
     "sha256": "c46150c2683068ee929f618adf5581c7868ca6104261ae0f88564571e8e9a575"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Falda",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.91
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Mangas",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.91
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Volantes",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.91
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Ribetes",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.91
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Corpiño",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.91
+     ]
+    }
+   ]
   }
  ]
 }

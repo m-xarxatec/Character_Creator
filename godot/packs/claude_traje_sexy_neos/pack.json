@@ -44,7 +44,51 @@
    "mapa": {
     "archivo": "top_neos.mapa",
     "sha256": "3000c961efef322176111ae14ee9e787faa6efc6980ba17fed0003b8b7d20e11"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.99,
+      0.46,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Vivos",
+     "material": "tela",
+     "color": [
+      0.99,
+      0.46,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Adorno",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    }
+   ]
   },
   {
    "id": "falda_neos",
@@ -83,7 +127,51 @@
    "mapa": {
     "archivo": "falda_neos.mapa",
     "sha256": "fef1d460034f2bad8009e5424450ed3c5a3084c8da6a563a9f80a2437ac1f721"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Vinilo",
+     "material": "latex",
+     "color": [
+      0.69,
+      0.86,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cinturilla",
+     "material": "tela",
+     "color": [
+      0.69,
+      0.86,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cordón",
+     "material": "tela",
+     "color": [
+      0.69,
+      0.86,
+      0.46
+     ]
+    }
+   ]
   },
   {
    "id": "braguita_neos",
@@ -122,7 +210,23 @@
    "mapa": {
     "archivo": "braguita_neos.mapa",
     "sha256": "7f3b231a3eeeecf7c7906a28dee5c0d47956fdaba5c33cce50c7510643d99b45"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.31,
+      0.27,
+      0.28
+     ]
+    }
+   ]
   }
  ]
 }

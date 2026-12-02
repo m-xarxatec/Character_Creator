@@ -47,7 +47,93 @@
    "mapa": {
     "archivo": "leotardo_mangas.mapa",
     "sha256": "820799937c5192f713f549600b5641ea6f237b09960d4e725de5a2dc749fe3e1"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.93
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Gasa",
+     "material": "gasa",
+     "color": [
+      0.9,
+      0.9,
+      0.92
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cinta",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.93
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Forro",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.93
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Cuello",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.93
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      1
+     ],
+     "nombre": "Costuras",
+     "material": "tela",
+     "color": [
+      0.9,
+      0.89,
+      0.93
+     ]
+    }
+   ]
   }
  ]
 }

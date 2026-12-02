@@ -40,7 +40,37 @@
      1,
      1
     ]
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Blanco",
+     "material": "peluche",
+     "color": [
+      0.96,
+      0.92,
+      0.92
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Rojo",
+     "material": "peluche",
+     "color": [
+      0.75,
+      0.12,
+      0.12
+     ]
+    }
+   ]
   }
  ]
 }

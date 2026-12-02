@@ -258,7 +258,11 @@ def build(pid=PID, name=NAME, sleeve_t=SLEEVE_T, leg_t=LEG_T, y_low=0.62):
     return tr.card(pid, name, sha, [0.17, 0.17, 0.18], "ropa", "ropa_torso", ["ropa_piernas"], mapa)
 
 
-def save(card):
+def save(card, zones=ZONES):
+    """zones: el ZONES del generador de la pieza (MZ.3: pone su «zonas»)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3
+    zonas_pack.ficha(card, OUT, zones)
     p = OUT / "pack.json"
     old = json.loads(p.read_text(encoding="utf-8"))["piezas"] if p.exists() else []
     piezas = [c for c in old if c["id"] != card["id"]] + [card]

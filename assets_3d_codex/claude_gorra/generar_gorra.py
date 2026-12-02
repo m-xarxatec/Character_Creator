@@ -533,6 +533,9 @@ def main():
            card(pid + "_gm", nombre + ": monograma GM", sha_logo, [0.96, 0.96, 0.96])]
     ids = {c["id"] for c in new}
     pack["piezas"] = sorted([c for c in pack["piezas"] if c["id"] not in ids] + new, key=lambda c: c["id"])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+    import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    zonas_pack.poner(pack, OUT, None)
     path.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA copa %.1f cm de alto; gorra %.1f cm de ancho y %.1f cm de fondo" % (
         H_CROWN * 100, np.ptp(v[:, 0]) * 100, np.ptp(v[:, 2]) * 100))

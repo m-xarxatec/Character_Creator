@@ -47,7 +47,37 @@
    "mapa": {
     "archivo": "bikini_negro.mapa",
     "sha256": "01ae1ed8e403abf309d332e3ed9d1ec2e8a5a2d03865791289a5799e7b48ec5b"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Tela",
+     "material": "tela",
+     "color": [
+      0.1,
+      0.1,
+      0.11
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cordón",
+     "material": "tela",
+     "color": [
+      0.1,
+      0.1,
+      0.11
+     ]
+    }
+   ]
   }
  ]
 }

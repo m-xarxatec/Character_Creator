@@ -44,7 +44,65 @@
    "mapa": {
     "archivo": "armadura_hombro.mapa",
     "sha256": "e4baf284fe2edf30401a67deb3f3b747322e58e303dd244befaacdb79290669f"
-   }
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.56,
+      0.58,
+      0.6
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Ribete",
+     "material": "tela",
+     "color": [
+      0.56,
+      0.58,
+      0.6
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Remaches",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
   }
  ]
 }
