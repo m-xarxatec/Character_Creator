@@ -30,6 +30,7 @@ const SliderPanel := preload("slider_panel.gd")
 const BodyEditor := preload("body_editor.gd")
 const BodyActions := preload("body_actions.gd")
 const FinishPanel := preload("finish_panel.gd")
+const EyesPanel := preload("eyes_panel.gd")  # OV.2
 const ReportSection := preload("report_section.gd")
 const LicensesDialog := preload("licenses_dialog.gd")
 const ThemeBuilder := preload("tema/theme_builder.gd")
@@ -52,9 +53,7 @@ const TAB_NAMES := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Esti
 const WORKSHOP := "Taller de Assets"
 const TAB_ICONS := ["cuerpo", "cara", "pelo", "ropa", "accesorios", "estilo"]  # paso IU.2
 ## Paso IU.4: pestañas que aún no existen → qué llegará (dicen «Pronto», se pueden abrir y lo cuentan).
-const SOON := {
-	"Cara y ojos": "ojos, cejas y expresiones.",
-}
+const SOON := {}  # OV.2: Cara y ojos ya existe
 const FILE_REFRESH := 0.3  # s: cada cuánto se mira si hay cambios sin guardar (el • de la barra)
 const ACTIVE_TAB := 0
 
@@ -65,6 +64,7 @@ var body_view: SubViewportContainer
 var slider_panel: ScrollContainer
 var body_actions: HBoxContainer
 var finish_panel: VBoxContainer
+var eyes_panel: ScrollContainer  # OV.2: pestaña Cara y ojos
 var piece_panels := {}  # paso AB.13: pestaña → PiecesPanel
 var report_panel: ScrollContainer  # ReportPanel, dentro de report_section
 var report_section: VBoxContainer
@@ -150,6 +150,7 @@ func _ready() -> void:
 		body_view.zone_touched.connect(_on_zone_touched)  # paso IU.7a: igual que elegirla en la silueta
 		body_actions.setup(body_view, editor)
 		finish_panel.setup(body_view)
+		eyes_panel.setup(body_view)  # OV.2
 		for tab_name: String in piece_panels:  # paso AB.13
 			piece_panels[tab_name].setup(body_view, PIECE_TABS[tab_name])
 		body_actions.test_changed.connect(update_report)
@@ -572,8 +573,9 @@ func _body() -> Control:
 	page.add_child(tabs)
 	slider_panel = SliderPanel.new()
 	finish_panel = FinishPanel.new()
+	eyes_panel = EyesPanel.new()  # OV.2
 	for tab_name: String in TAB_NAMES:
-		var panel: Control = slider_panel if tab_name == "Cuerpo" else (_scroll(finish_panel) if tab_name == "Estilo"
+		var panel: Control = slider_panel if tab_name == "Cuerpo" else eyes_panel if tab_name == "Cara y ojos" else (_scroll(finish_panel) if tab_name == "Estilo"
 			else (_piece_panel(tab_name) if PIECE_TABS.has(tab_name) else _soon_page(SOON[tab_name])))
 		panel.name = tab_name  # el nombre de la página es el de la pestaña
 		tabs.add_child(panel)

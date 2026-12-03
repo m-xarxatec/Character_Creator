@@ -48,6 +48,17 @@ uniform float iris_depth = 0.0;  // metros del iris por detrás de la córnea: s
 uniform float shine_follow = 0.0;  // 0: brillos fijos al iris (AC.5); 1: el reflejo de la luz en la córnea
 uniform vec3 light_world = vec3(0.0, 0.0, 1.0);  // hacia la luz principal, en el mundo (para shine_follow)
 uniform float lid_shade = 0.0;  // sombra suave del párpado de arriba sobre el blanco y el iris
+// OV.2: estilo del ojo (eye_style.gd). Los de serie dejan el ojo como antes.
+uniform vec3 iris_color2 : source_color = vec3(0.95, 0.75, 0.25);  // segundo color del iris
+uniform float iris_mix : hint_range(0.0, 1.0) = 0.0;  // cuánto segundo color (0: nada)
+uniform int iris_mode = 0;  // 0: anillo exterior; 1: degradado desde abajo
+uniform float iris_lines : hint_range(0.0, 24.0, 1.0) = 0.0;  // rayas del dibujo radial (0: ninguna)
+uniform float pupil_size : hint_range(0.4, 1.8) = 1.0;  // dilatada (> 1) o contraída (< 1)
+uniform int pupil_shape = 0;  // 0 redonda, 1 de gato, 2 estrella, 3 corazón
+uniform int shine_style = 0;  // brillo grande: 0 punto, 1 ventana, 2 estrella
+uniform float shine_count : hint_range(0.0, 3.0, 1.0) = 2.0;  // brillos: el grande, el punto y otro punto
+uniform float shine_size : hint_range(0.5, 2.0) = 1.0;
+uniform float tear : hint_range(0.0, 1.0) = 0.0;  // humedad: brillo sobre el párpado de abajo
 
 // AC.4: iris y pupila
 const float IRIS_TOP_DARK = 0.12;  // arriba casi negro: iris × este valor
@@ -168,6 +179,25 @@ void vertex() {
 	POSITION = PROJECTION_MATRIX * view;
 }
 
+// OV.2: cuánto tapa la pupila en q (unidades de la pupila: 1 = su borde redondo). La redonda, como antes.
+float pupil_cover(vec2 q) {
+	if (pupil_shape == 0) {
+		return 1.0 - smoothstep(1.0 - PUPIL_SOFT, 1.0, length(q));
+	}
+	float d;
+	if (pupil_shape == 1) {  // de gato: rendija vertical
+		d = length(q * vec2(3.2, 0.85));
+	} else if (pupil_shape == 2) {  // estrella de 5 puntas
+		float turn = atan(q.x, q.y);
+		d = length(q) / mix(0.55, 1.15, pow(abs(cos(2.5 * turn)), 3.0));
+	} else {  // corazón, con la punta abajo
+		vec2 h = q * 1.15 + vec2(0.0, 0.15);
+		d = length(vec2(h.x, h.y - sqrt(abs(h.x)) * 0.75)) / 0.9;
+	}
+	float aa = max(fwidth(d), 0.001);
+	return 1.0 - smoothstep(1.0 - 0.12 - aa, 1.0, d);
+}
+
 // Color y cobertura del iris: abajo, media elipse de semieje fijo; arriba, otra hasta lo alto del iris entero.
 vec4 iris_layer(vec2 p) {
 	vec2 axes = iris_axes * iris_size;
@@ -185,7 +215,12 @@ vec4 iris_layer(vec2 p) {
 	float moon_in = 1.0 - smoothstep(0.80, 0.94, length((q - vec2(0.0, 0.32)) / vec2(0.92, 1.0)));
 	float moon = (1.0 - smoothstep(0.86, 0.97, r)) * (1.0 - moon_in) * smoothstep(0.05, -0.45, q.y);
 	c = mix(c, min(bright * 1.2 + vec3(0.06), vec3(1.0)), moon * IRIS_MOON);
-	float pupil = 1.0 - smoothstep(1.0 - PUPIL_SOFT, 1.0, length((p - iris_center) / axes / PUPIL_SIZE));
+	// OV.2: segundo color (anillo exterior o degradado desde abajo) y dibujo radial.
+	float second = iris_mode == 0 ? smoothstep(0.55, 0.92, r) : 1.0 - smoothstep(0.0, 0.75, t);
+	c = mix(c, iris_color2 * mix(1.0, 0.7, smoothstep(0.08, 0.55, t)), second * iris_mix);
+	float rays = smoothstep(0.55, 1.0, 0.5 + 0.5 * cos(atan(q.y, q.x) * iris_lines)) * smoothstep(0.32, 0.55, r) * (1.0 - smoothstep(0.82, 0.95, r));
+	c = mix(c, c * 0.55, rays * 0.6 * step(0.5, iris_lines));
+	float pupil = pupil_cover((p - iris_center) / axes / (PUPIL_SIZE * pupil_size));
 	c = mix(c, iris_color * PUPIL_SHADE, pupil);
 	c = mix(c, iris_color * IRIS_TOP_DARK, smoothstep(IRIS_DARK_FROM, 0.98, s));
 	c = mix(c, iris_color * 0.30, smoothstep(0.88, 1.0, r) * 0.7);
@@ -199,13 +234,36 @@ float disc(vec2 p, vec2 center, float radius) {
 	return 1.0 - smoothstep(radius - aa, radius + aa, d);
 }
 
+// OV.2: el brillo grande con su estilo (0 punto: igual que disc; 1 ventana de 4 cristales; 2 estrella de 4 puntas).
+float shine_shape(vec2 p, vec2 center, float radius) {
+	if (shine_style == 0) {
+		return disc(p, center, radius);
+	}
+	vec2 d = abs(p - center) / radius;
+	float aa = max(fwidth(d.x), 0.001);
+	if (shine_style == 1) {
+		float box = (1.0 - smoothstep(1.1 - aa, 1.1 + aa, d.x)) * (1.0 - smoothstep(0.85 - aa, 0.85 + aa, d.y));
+		float cross = max(1.0 - smoothstep(0.12 - aa, 0.12 + aa, d.x), 1.0 - smoothstep(0.12 - aa, 0.12 + aa, d.y));
+		return box * (1.0 - cross);
+	}
+	return 1.0 - smoothstep(1.0 - aa * 2.0, 1.0 + aa * 2.0, sqrt(d.x) + sqrt(d.y));
+}
+
+// OV.2: el brillo grande y, según shine_count, el punto y otro punto más (entre los dos), con shine_size.
+float shine_spots(vec2 p, vec2 big_at, vec2 dot_at, float a) {
+	float big = shine_count >= 0.5 ? shine_shape(p, big_at, SHINE_MAIN.z * a * shine_size) : 0.0;
+	float small = shine_count >= 1.5 ? disc(p, dot_at, SHINE_DOT.z * a * shine_size) : 0.0;
+	float third = shine_count >= 2.5 ? disc(p, mix(big_at, dot_at, 0.5) + vec2(0.35 * a, 0.0), 0.04 * a * shine_size) : 0.0;
+	return max(max(big, small), third);
+}
+
 // AC.5: un brillo grande arriba, hacia la luz, y un punto pequeño abajo, al otro lado. Crecen con el iris.
 float shine_layer(vec2 p) {
 	float a = iris_axes.x * iris_size;
 	float span = y_line - y_bottom;
 	vec2 big_at = vec2(iris_center.x + shine_side * SHINE_MAIN.x * a, y_bottom + SHINE_MAIN.y * span);
 	vec2 dot_at = vec2(iris_center.x + shine_side * SHINE_DOT.x * a, y_bottom + SHINE_DOT.y * span);
-	return max(disc(p, big_at, SHINE_MAIN.z * a), disc(p, dot_at, SHINE_DOT.z * a));
+	return shine_spots(p, big_at, dot_at, a);
 }
 
 // OV.1: el reflejo de la luz en una córnea de radio CORNEA_R (en at) y un punto pequeño al otro lado.
@@ -213,7 +271,7 @@ float light_shine(vec2 p, vec2 at) {
 	float a = iris_axes.x * iris_size;
 	vec2 center = iris_center + gaze;
 	vec2 dot_at = center - 0.8 * (at - center) - vec2(0.0, 0.25 * a);
-	return max(disc(p, at, SHINE_MAIN.z * a), disc(p, dot_at, SHINE_DOT.z * a));
+	return shine_spots(p, at, dot_at, a);
 }
 
 void fragment() {
@@ -232,6 +290,7 @@ void fragment() {
 	vec3 color = mix(white_color, white_shadow, smoothstep(white_shadow_from, 1.0, UV2.x));
 #endif
 	color *= mix(1.0, 1.0 - lid_shade, smoothstep(0.5, 1.0, UV2.x));  // OV.1: sombra del párpado
+	color = mix(color, shine_color, tear * 0.85 * (1.0 - smoothstep(0.0, 0.16, UV2.x)));  // OV.2: humedad
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	shade_ratio = shade_of(color) / max(color, vec3(0.0001));

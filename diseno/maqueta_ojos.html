@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Paso OV.2: maqueta de la pestaña «Cara y ojos» (godot/app/eyes_panel.gd; provisional, por revisar por el responsable).
+     Mismos tokens que maqueta-v2.html (tema oscuro). «Ojos iguales» encendido cambia los dos; apagado, la lista elige
+     el ojo (heterocromía) y al volver a encenderlo el derecho copia al izquierdo. Aún no se guarda (PO.5) ni se exporta (OV.3). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GameMolde — Cara y ojos (maqueta OV.2)</title>
+<style>
+  body { background: #1b1d22; color: #e6e6ea; font-family: Nunito, sans-serif; margin: 0; padding: 24px; }
+  .panel { width: 340px; background: #24272e; border-radius: 10px; padding: 14px; }
+  .fila { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+  .titulo { font-size: 15px; margin-bottom: 6px; }
+  .grupo { color: #8b8f99; font-size: 12px; margin: 12px 0 2px; }
+  select, button { background: #343844; color: #e6e6ea; border: 0; border-radius: 6px; padding: 5px 8px; font-size: 13px; }
+  input[type=range] { width: 100%; }
+  .color { width: 100%; height: 22px; border-radius: 6px; border: 1px solid #555; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="titulo">Ojos</div>
+  <div><label><input type="checkbox" checked> Ojos iguales</label> <select disabled><option>Izquierdo</option><option>Derecho</option></select></div>
+  <div class="grupo">Iris</div>
+  <div class="fila"><span>Color</span><div class="color" style="background:#8c141a"></div></div>
+  <div class="fila"><span>Segundo color</span><div class="color" style="background:#f2bf40"></div></div>
+  <div class="fila"><span>Cantidad</span><input type="range" value="0"></div>
+  <div class="fila"><span>Cómo</span><select><option>Anillo</option><option>Degradado</option></select></div>
+  <div class="fila"><span>Dibujo</span><input type="range" value="0" max="24"></div>
+  <div class="fila"><span>Tamaño</span><input type="range" value="50"></div>
+  <div class="grupo">Pupila</div>
+  <div class="fila"><span>Tamaño</span><input type="range" value="43"></div>
+  <div class="fila"><span>Forma</span><select><option>Redonda</option><option>De gato</option><option>Estrella</option><option>Corazón</option></select></div>
+  <div class="grupo">Brillos</div>
+  <div class="fila"><span>Estilo</span><select><option>Puntos</option><option>Ventana</option><option>Estrella</option></select></div>
+  <div class="fila"><span>Cantidad</span><input type="range" value="2" max="3"></div>
+  <div class="fila"><span>Tamaño</span><input type="range" value="33"></div>
+  <div class="grupo">Humedad</div>
+  <div class="fila"><span>Humedad</span><input type="range" value="0"></div>
+  <p><button>Restablecer ojos</button></p>
+</div>
+</body>
+</html>
