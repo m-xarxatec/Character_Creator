@@ -58,6 +58,8 @@ const HairChains := preload("../addons/creador/hair_chains.gd")  # paso PE.4b
 const HairPhysics := preload("../addons/creador/hair_physics.gd")  # paso PE.4b
 const BodyDerived := preload("../addons/creador/body_derived.gd")  # paso AB.9a
 const EyeMesh := preload("../addons/creador/eye_mesh.gd")  # paso AC.3c
+const EyeGaze := preload("../addons/creador/eye_gaze.gd")  # OV.1
+const GAZE_MODES := ["camara", "raton", "frente"]  # OV.1: a la cámara, al ratón o al frente
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # paso AB.11
 const GarmentCut := preload("../addons/creador/garment_cut.gd")  # paso AB.5
 const SkinHide := preload("../addons/creador/skin_hide.gd")  # paso 12.1b
@@ -98,6 +100,7 @@ var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–7: {"nombre", "mate
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
+var gaze_mode := "camara"  # OV.1: uno de GAZE_MODES (preferencia del editor: settings_file.gd)
 var updater  # CharacterUpdater
 var values: Dictionary
 var expression := ""  # paso 9.7.2: la expresión que se prueba («happy»…); "" = ninguna
@@ -251,6 +254,36 @@ func _process(delta: float) -> void:
 	elif clip != "" and pose_turns.is_empty():
 		animations.advance(delta)
 		retarget.apply()
+	_update_gaze()
+
+
+## Paso OV.1: los ojos miran según gaze_mode (como mucho EyeGaze.MIRADA_MAX), el iris sigue a sus huesos y el reflejo,
+## a la luz principal de la vista.
+func _update_gaze() -> void:
+	if species == null or species.eyes.is_empty() or eyes.is_empty() or camera == null:
+		return
+	var skeleton: Skeleton3D = species.skeleton
+	match gaze_mode:
+		"camara":
+			EyeGaze.aim(skeleton, species.eyes, camera.global_position)
+		"raton":
+			EyeGaze.aim(skeleton, species.eyes, _mouse_target())
+		_:
+			EyeGaze.rest(skeleton)
+	EyeGaze.apply(skeleton, species.eyes, eyes)
+	var toward := light.global_transform.basis.z
+	for mesh: MeshInstance3D in eyes:
+		if String(mesh.name).begins_with("ojo_") and mesh.material_override != null and mesh.material_override.next_pass != null:
+			(mesh.material_override.next_pass as ShaderMaterial).set_shader_parameter("light_world", toward)
+
+
+## Paso OV.1: el punto del mundo bajo el ratón, a la distancia de la cámara al personaje (fuera de la vista: la cámara).
+func _mouse_target() -> Vector3:
+	var at := get_local_mouse_position()
+	if not Rect2(Vector2.ZERO, size).has_point(at):
+		return camera.global_position
+	var scale := Vector2(viewport.size) / size
+	return camera.project_position(at * scale, camera.global_position.distance_to(camera.target))
 
 
 ## Exporta en pose T, sea cual sea la pose de la vista (el exportador la fija), con el .tres al lado.

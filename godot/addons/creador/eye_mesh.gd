@@ -11,6 +11,7 @@ extends RefCounted
 ## Una malla por ojo: el blanco es su material y el iris (con los brillos, AC.5), su `next_pass`.
 ## AC.6a: detrás de los dos ojos, tres tiras por ojo (`linea_*`, `linea_inferior_*` y `pliegue_*`, eye_line.gdshader).
 ## AC.6c: y la ceja (`ceja_*`, modo 3), si ojos.json trae `ceja`.
+## OV.1: las capas con profundidad (DEPTH_VALUES); la mirada la pone EyeGaze.
 ## Cada vértice de una tira es la mezcla baricéntrica de 3 vértices del cuerpo más un desplazamiento fijo (de Blender).
 
 const MeshBaker := preload("mesh_baker.gd")
@@ -28,6 +29,9 @@ const IRIS_LOW := 1.15  # semieje vertical de la mitad de abajo, en unidades de 
 const IRIS_GAP := 0.0006  # metros: del párpado de abajo al iris
 const IRIS_COVER := 0.30  # parte del iris tapada por el párpado de arriba (AC.4a)
 const LID_LINE := 0.0018156  # metros: lo que la línea entra en el ojo, 85 % de w = 2,136 mm (AC.4a); no depende de la cobertura
+
+## OV.1 (la A de OV.0): profundidad, reflejo de la luz y sombra del párpado de los ojos del editor (a 0 en el shader).
+const DEPTH_VALUES := {"iris_depth": 0.0015, "shine_follow": 1.0, "lid_shade": 0.28}  # PROVISIONAL, por revisar
 
 static var _iris_shader: Shader
 
@@ -80,6 +84,8 @@ static func layer_material(layer: int, values: Dictionary) -> ShaderMaterial:
 	material.shader = SHADER if layer == 0 else _transparent_shader()
 	material.render_priority = layer
 	material.set_shader_parameter("depth_pull", PULLS[layer])
+	for key: String in DEPTH_VALUES:  # OV.1
+		material.set_shader_parameter(key, DEPTH_VALUES[key])
 	for key: String in values:
 		material.set_shader_parameter(key, values[key])
 	return material
