@@ -1,4 +1,6 @@
 """Paso SH.8: genera piel.png, el mapa de zonas de la piel sobre las UV de cuerpo.glb (FORMATO.md).
+Paso PO.2: y regiones.png (region del cuerpo de cada triangulo, para las pecas por zona) y maquillaje.png (mascaras del
+maquillaje de ojos), las dos de 1024 x 1024 RGBA.
 
 Uso (desde la raiz del repositorio; solo necesita numpy, que viene con Blender):
     blender -b -P blender/generar_zonas_piel.py -- godot/datos/humana
@@ -10,6 +12,11 @@ G = cercania para las pecas, 1 - raiz cuadrada de la distancia normalizada desde
 mejillas, 0 = nunca: ojos, labios, palmas, plantas y fuera de la piel; asi, sin textura no hay pecas); B = labios;
 A (SH.4) = fuera de la cara: 0 en la cara (delante de la cabeza, sin orejas ni nuca), 1 en el resto; al reves para que
 sin textura (negro opaco) todo cuente como fuera de la cara.
+regiones.png: R = numero de region x REGION_STEP (0 = ninguna); G, B = 0; A = 255. Regiones (REGIONS): 1 cara, 2 nariz
+y mejillas, 3 cuello, 4 hombros, 5 pecho y vientre, 6 espalda, 7 brazos, 8 manos, 9 piernas y pies. Sin mezclar: cada
+triangulo, la de su hueso dominante; se lee sin filtro.
+maquillaje.png: R = parpado movil, G = bajo el ojo, B = rabillo (rampa de 1 junto al ojo a 0 lejos: el shader la recorta
+con el difuminado); A = 0 (libre, SL.3). Desde el lazo y los arcos del ojo (ojos.json); 0 dentro del ojo (bolsa).
 Las zonas salen de la geometria (puntos de referencia y distancias), sin pintar nada a mano: el mapa es nuestro (CC0).
 Imprime los puntos de referencia encontrados para revisarlos.
 """
@@ -24,6 +31,14 @@ import numpy as np
 SIZE = 1024
 PAD = 6  # pixeles que cada isla de UV se extiende hacia fuera (para que el filtro no mezcle con el fondo)
 FILE = "piel.png"
+REGIONS_FILE = "regiones.png"
+MAKEUP_FILE = "maquillaje.png"
+REGION_STEP = 25  # regiones.png: R = region x REGION_STEP
+REGIONS = ["cara", "nariz_mejillas", "cuello", "hombros", "pecho", "espalda", "brazos", "manos", "piernas"]
+LID_REACH = 0.010  # m: el parpado movil se apaga a esta distancia sobre la linea de pestanas
+UNDER_REACH = 0.007  # m: bajo el ojo
+WING_REACH = 0.008  # m: el rabillo, alrededor de un punto fuera y arriba de la esquina exterior
+CHEEK_REACH = 0.03  # m: region «nariz y mejillas» alrededor de la nariz y de cada mejilla
 FRECKLE_REACH = 1.7  # metros: distancia desde el centro de la cara que vale 1 en el orden de las pecas
 
 
@@ -143,6 +158,73 @@ def freckle_near(points, normals, head, marks, lip, bones):
     return 1.0 - np.sqrt(order)
 
 
+# --- Regiones (PO.2) ---
+
+def regions(mesh, joints, marks):
+    """Region (1..9) de cada triangulo: la del grupo de huesos con mas peso en sus tres vertices."""
+    def group(names):
+        return sum(bone_weight(mesh, joints, n) for n in joints if any(n.endswith(x) or n == x for x in names))
+    hand_parts = ("Hand", "Thumb", "Index", "Middle", "Ring", "Little")
+    hands = sum(bone_weight(mesh, joints, n) for n in joints
+        if (n.startswith("Left") or n.startswith("Right")) and any(part in n for part in hand_parts))
+    trunk = group(["Hips", "Spine", "Chest", "UpperChest"])
+    front = mesh["NORMAL"][:, 2] > 0.0
+    weights = np.stack([group(["Head", "Jaw"]), np.zeros(len(trunk)), group(["Neck"]), group(["Shoulder"]),
+        trunk * front, trunk * ~front, group(["UpperArm", "LowerArm"]), hands,
+        group(["UpperLeg", "LowerLeg", "Foot", "Toes"])], 1)
+    face = mesh["INDEX"]
+    total = weights[face].sum(1)
+    region = np.argmax(total, 1) + 1
+    centers = mesh["POSITION"][face].mean(1)
+    near = np.linalg.norm(centers - marks["nariz"], axis=1) < CHEEK_REACH
+    for cheek in marks["mejillas"]:
+        near |= np.linalg.norm(centers - cheek, axis=1) < CHEEK_REACH
+    region[(region == 1) & near] = 2
+    return region
+
+
+# --- Maquillaje de ojos (PO.2) ---
+
+def polyline_distance(points, line):
+    """Distancia (en el plano XY, de frente) de cada punto a la polilinea, y la altura del punto sobre ella."""
+    best = np.full(len(points), np.inf)
+    above = np.zeros(len(points))
+    for a, b in zip(line[:-1], line[1:]):
+        ab = b[:2] - a[:2]
+        t = np.clip(((points[:, :2] - a[:2]) @ ab) / max(ab @ ab, 1e-12), 0, 1)
+        closest = a[:2] + t[:, None] * ab
+        d = np.linalg.norm(points[:, :2] - closest, axis=1)
+        closer = d < best
+        best[closer] = d[closer]
+        above[closer] = points[closer, 1] - closest[closer, 1]
+    return best, above
+
+
+def makeup(points, normals, head, eyes):
+    value = np.zeros((len(points), 3))
+    front = (head > 0.3) & (normals[:, 2] > 0.0)
+    for side in ("l", "r"):
+        eye = eyes[side]
+        loop = points[np.array(eye["lazo"])]
+        upper = loop[np.array(eye["arco_superior"])]
+        lower = loop[np.array(eye["arco_inferior"])]
+        corners = loop[np.array(eye["esquinas"])]
+        outer = corners[np.argmax(np.abs(corners[:, 0]))]
+        sign = 1.0 if outer[0] > 0 else -1.0
+        near = front & (np.abs(points[:, 2] - eye["centro"][2]) < 0.03)
+        d, up = polyline_distance(points, upper)
+        lid = np.clip(1.0 - d / LID_REACH, 0, 1) * (up > 0)
+        d, up = polyline_distance(points, lower)
+        under = np.clip(1.0 - d / UNDER_REACH, 0, 1) * (up < 0)
+        wing_at = outer + np.array([sign * 0.004, 0.002, 0.0])
+        wing = np.clip(1.0 - np.linalg.norm((points - wing_at)[:, :2] / np.array([1.0, 0.6]), axis=1) / WING_REACH, 0, 1)
+        wing *= sign * (points[:, 0] - outer[0]) > -0.002  # solo hacia fuera de la esquina
+        part = np.stack([lid, under, wing], 1) * near[:, None]
+        part[np.array(eye["bolsa"])] = 0.0
+        value = np.maximum(value, part)
+    return value
+
+
 # --- Rasterizado en UV ---
 
 def rasterize(uv, index, values):
@@ -204,13 +286,13 @@ def write_png(path, rgba):
         file.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
-def update_manifest(folder):
+def update_manifest(folder, name=FILE):
     import hashlib
     path = os.path.join(folder, "manifiesto.json")
     with open(path, encoding="utf-8") as file:
         manifest = json.load(file)
-    with open(os.path.join(folder, FILE), "rb") as file:
-        manifest["files"][FILE] = {"sha256": hashlib.sha256(file.read()).hexdigest()}
+    with open(os.path.join(folder, name), "rb") as file:
+        manifest["files"][name] = {"sha256": hashlib.sha256(file.read()).hexdigest()}
     with open(path, "w", encoding="utf-8") as file:
         json.dump(manifest, file, ensure_ascii=False, indent=1, sort_keys=True)
         file.write("\n")
@@ -245,6 +327,41 @@ def main(folder):
     write_png(os.path.join(folder, FILE), np.round(np.clip(image, 0, 1) * 255).astype(np.uint8))
     update_manifest(folder)
     print("GUARDADO", os.path.join(folder, FILE), "pixeles con piel: %.1f %%" % (100.0 * filled.mean()))
+    write_regions(folder, mesh, joints, marks)
+    write_makeup(folder, mesh, head, eyes)
+
+
+def write_regions(folder, mesh, joints, marks):
+    """PO.2: cada triangulo con su region, sin mezclar (vertices propios por triangulo; relleno con el vecino)."""
+    face = mesh["INDEX"]
+    region = regions(mesh, joints, marks)
+    uv = mesh["TEXCOORD_0"][face].reshape(-1, 2)
+    flat = np.repeat(region * REGION_STEP / 255.0, 3)[:, None]
+    image, filled = rasterize(uv, np.arange(len(uv)).reshape(-1, 3), flat)
+    for _ in range(PAD):  # relleno sin promediar: el valor de un vecino ya relleno
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            grow = (~filled) & np.roll(np.roll(filled, dy, 0), dx, 1)
+            image[grow] = np.roll(np.roll(image, dy, 0), dx, 1)[grow]
+            filled = filled | grow
+    rgba = np.zeros((SIZE, SIZE, 4), np.uint8)
+    rgba[..., 0] = np.round(image[..., 0] * 255).astype(np.uint8)
+    rgba[..., 3] = 255
+    write_png(os.path.join(folder, REGIONS_FILE), rgba)
+    update_manifest(folder, REGIONS_FILE)
+    counts = {REGIONS[i]: int((region == i + 1).sum()) for i in range(len(REGIONS))}
+    print("GUARDADO", os.path.join(folder, REGIONS_FILE), "triangulos por region:", counts)
+
+
+def write_makeup(folder, mesh, head, eyes):
+    """PO.2: mascaras del maquillaje de ojos; A = 0."""
+    values = makeup(mesh["POSITION"], mesh["NORMAL"], head, eyes)
+    image, filled = rasterize(mesh["TEXCOORD_0"], mesh["INDEX"], values)
+    image = pad(image, filled)
+    rgba = np.zeros((SIZE, SIZE, 4), np.uint8)
+    rgba[..., :3] = np.round(np.clip(image, 0, 1) * 255).astype(np.uint8)
+    write_png(os.path.join(folder, MAKEUP_FILE), rgba)
+    update_manifest(folder, MAKEUP_FILE)
+    print("GUARDADO", os.path.join(folder, MAKEUP_FILE), "pixeles con maquillaje: R %d, G %d, B %d" % tuple((rgba[..., :3] > 0).sum((0, 1))))
 
 
 if __name__ == "__main__":

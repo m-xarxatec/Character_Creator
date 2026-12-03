@@ -572,6 +572,7 @@ func _load_character() -> String:
 	rescan_packs()
 	BodyMaterial.apply(species.mesh)
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)
+	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup)  # PO.2
 	Preset.apply_look(species.mesh, loaded)
 	_set_shadow(BodyMaterial.is_soft(species.mesh))
 	set_values(loaded["valores"])
@@ -791,6 +792,8 @@ func sync_lines() -> void:
 	for mesh: MeshInstance3D in eyes:  # AC.6c.4a: las cejas
 		if String(mesh.name).begins_with("ceja_"):
 			_copy_brow(mesh)
+		elif String(mesh.name).begins_with("linea_") and not String(mesh.name).begins_with("linea_inferior_"):
+			_copy_liner(mesh)  # PO.2
 
 
 func _copy_band(mesh: MeshInstance3D) -> void:
@@ -805,6 +808,14 @@ func _copy_brow(mesh: MeshInstance3D) -> void:
 	for key: String in BodyMaterial.BROW_SKIN:
 		material.set_shader_parameter(key, skin[key])
 	material.set_shader_parameter("brow_color", BodyMaterial.get_color(species.mesh, "brow_color"))
+
+
+## PO.2: el delineado (grosor y color) del material del cuerpo a la línea de arriba del ojo.
+func _copy_liner(mesh: MeshInstance3D) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	for key: String in BodyMaterial.LINER_SKIN:
+		material.set_shader_parameter(key, BodyMaterial.get_skin(species.mesh)[key])
+	material.set_shader_parameter("line_color", BodyMaterial.get_color(species.mesh, "liner_color"))
 
 
 ## SH.6b: mundo → cabeza, con origen en su centro (para la banda del pelo).

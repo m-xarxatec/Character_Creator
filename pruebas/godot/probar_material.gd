@@ -257,8 +257,8 @@ func _check_standalone_anime() -> void:
 func _check_standalone_skin() -> void:
 	var expected := {}
 	for key: String in material.SKIN:
-		if material.BROW_SKIN.has(key) or material.OUTLINE_SKIN.has(key) or key == "hair_band":
-			continue  # van a las cejas, al contorno o al pelo, no al cuerpo
+		if material.BROW_SKIN.has(key) or material.LINER_SKIN.has(key) or material.OUTLINE_SKIN.has(key) or key == "hair_band":
+			continue  # van a las cejas, al delineado (PO.2), al contorno o al pelo, no al cuerpo
 		var limits: Array = material.SKIN[key]
 		expected[key] = lerpf(limits[0], limits[1], 0.37) if key != "freckles" else 4.0  # las pecas, de uno en uno
 		material.set_skin(species.mesh, key, expected[key])

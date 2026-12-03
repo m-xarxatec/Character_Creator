@@ -6,6 +6,9 @@ extends VBoxContainer
 # SH.7a: interruptor «Estilo anime (beta)» (cuerpo y piezas a toon_soft) y, solo con él, la sección Piel (BodyMaterial.SKIN).
 # AC.6c.4b: y la sección Cejas (Altura, Grosor, Tamaño: BodyMaterial.BROW_SKIN; Color: brow_color). Van al material del
 # cuerpo y la vista los copia a las cejas (sync_lines). Sus barras no tienen paso: así el valor de serie es exacto.
+# PO.2: secciones «Pecas por zona» (BodyMaterial.FRECKLE_REGIONS) y «Maquillaje de ojos» (sombra: párpado, bajo el ojo,
+# rabillo, difuminado y color; delineado: grosor y color, que la vista copia a la línea del ojo). Maqueta:
+# diseno/maqueta_piel.html.
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
@@ -40,6 +43,18 @@ const BROW_NAMES := {"brow_lift": "Altura", "brow_thickness": "Grosor", "brow_si
 const BROW_HELP := {"brow_lift": "Sube o baja la ceja (hasta 3 mm)", "brow_thickness": "De la mitad a cuatro veces más gruesa",
 	"brow_size": "Más corta o más larga, desde su centro"}
 const BROW := "brow_color"
+## PO.2: [título, {clave: [nombre, ayuda]}, colores tras las barras {clave de color: [nombre, ayuda]}]
+const SECTIONS := [
+	["Pecas por zona", {"freckle_face": ["Cara", ""], "freckle_cheeks": ["Nariz y mejillas", ""], "freckle_neck": ["Cuello", ""],
+		"freckle_shoulders": ["Hombros", ""], "freckle_chest": ["Pecho y vientre", ""], "freckle_back": ["Espalda", ""],
+		"freckle_arms": ["Brazos", ""], "freckle_hands": ["Manos", ""], "freckle_legs": ["Piernas y pies", ""]}, {}],
+	["Maquillaje de ojos", {"shadow_amount": ["Sombra de ojos", "Color en el párpado móvil"],
+		"shadow_under": ["Bajo el ojo", "La misma sombra bajo el ojo"], "shadow_wing": ["Rabillo", "La sombra se alarga hacia fuera"],
+		"shadow_soft": ["Difuminado", "0: borde marcado; 1: muy difuminado"],
+		"liner_thickness": ["Delineado", "Grosor de la línea de arriba del ojo"]},
+		{"shadow_color": ["Color de sombra", "El color de la sombra de ojos"], "liner_color": ["Color del delineado", "El color de la línea de arriba del ojo"]}]]
+const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
+const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_color"]  # la vista los copia a otras mallas
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0
@@ -97,6 +112,14 @@ func setup(body_view: SubViewportContainer) -> void:
 		BodyMaterial.set_color(mesh, BROW, color)
 		view.sync_lines())
 	_add_row("Color", brow_button, skin_box)
+	for section: Array in SECTIONS:  # PO.2
+		var label := Label.new()
+		label.text = section[0]
+		skin_box.add_child(label)
+		for key: String in section[1]:
+			_add_skin_slider(key, section[1][key][0], section[1][key][1] if section[1][key][1] != "" else REGION_HELP)
+		for color: String in section[2]:
+			_add_pick_color(color, section[2][color][0], section[2][color][1])
 	reset_button = Button.new()
 	reset_button.text = "Restablecer acabado"
 	reset_button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -160,7 +183,7 @@ func _add_slider(key: String) -> void:
 	_add_row(NAMES[key], slider)
 
 
-func _add_skin_slider(key: String) -> void:
+func _add_skin_slider(key: String, title := "", help := "") -> void:
 	var limits: Array = BodyMaterial.SKIN[key]
 	var slider := HSlider.new()
 	slider.min_value = limits[0]
@@ -174,20 +197,23 @@ func _add_skin_slider(key: String) -> void:
 		BodyMaterial.set_skin(mesh, key, value)
 		if key in ["outline_tint", "hair_band"] or brow:
 			view.sync_lines())
-	slider.tooltip_text = BROW_HELP[key] if brow else SKIN_HELP[key]
+	slider.tooltip_text = help if help != "" else BROW_HELP[key] if brow else SKIN_HELP[key]
 	skin_sliders[key] = slider
-	_add_row(BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, skin_box)
+	_add_row(title if title != "" else BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, skin_box)
 
 
-## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra.
-func _add_pick_color(name: String) -> void:
+## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra. PO.2: y los del maquillaje de ojos.
+func _add_pick_color(name: String, title := "Color", help := "El color elegido; se usa según la barra de arriba") -> void:
 	var button := ColorPickerButton.new()
 	button.edit_alpha = false
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.tooltip_text = "El color elegido; se usa según la barra de arriba"
-	button.color_changed.connect(func(color: Color) -> void: BodyMaterial.set_color(mesh, name, color))
+	button.tooltip_text = help
+	button.color_changed.connect(func(color: Color) -> void:
+		BodyMaterial.set_color(mesh, name, color)
+		if name in SYNC_KEYS:
+			view.sync_lines())
 	pick_buttons[name] = button
-	_add_row("Color", button, skin_box)
+	_add_row(title, button, skin_box)
 
 
 func _add_row(text: String, control: Control, parent: Container = self) -> void:

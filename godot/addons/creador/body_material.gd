@@ -59,6 +59,9 @@ const SOFT_DEFAULTS := {
 	"blush_amount": 0.0, "lips_amount": 0.0, "freckles": 0.0,
 	"blush_pick": 0.0, "blush_color": Color(0.95, 0.45, 0.50), "lips_pick": 0.0, "lips_color": Color(0.80, 0.30, 0.35),  # PO.1
 	"lips_gloss": 0.0, "freckle_pick": 0.0, "freckle_color": Color(0.45, 0.28, 0.18), "freckle_size": 1.0, "freckle_density": 1.0,
+	"shadow_color": Color(0.55, 0.32, 0.42), "freckle_face": 1.0, "freckle_cheeks": 1.0, "freckle_neck": 1.0,  # PO.2
+	"freckle_shoulders": 1.0, "freckle_chest": 1.0, "freckle_back": 1.0, "freckle_arms": 1.0, "freckle_hands": 1.0,
+	"freckle_legs": 1.0, "shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5,
 	"shadow_receive": 1.0, "face_shadow_receive": 1.0, "face_light": 0.0, "hair_band_strength": 0.0, "hair_band_height": 0.55,
 	"hair_band_width": 0.07, "hair_band_softness": 0.05, "hair_band_color": Color(1.0, 0.98, 0.95),
 	"hair_head": Transform3D.IDENTITY}
@@ -74,7 +77,12 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"outline_tint": [0.0, 1.0], "face_line": [0.0, 1.0], "hair_band": [0.0, 2.0],
 	"fill_strength": [0.0, 1.0], "rim_back": [0.0, 1.0], "rim_sharp": [0.0, 1.0],  # SL.1
 	"mid_strength": [0.0, 1.0],  # SL.4
-	"brow_lift": [-0.003, 0.003], "brow_thickness": [0.5, 4.0], "brow_size": [0.6, 1.5]}
+	"brow_lift": [-0.003, 0.003], "brow_thickness": [0.5, 4.0], "brow_size": [0.6, 1.5],
+	"freckle_face": [0.0, 2.0], "freckle_cheeks": [0.0, 2.0], "freckle_neck": [0.0, 2.0], "freckle_shoulders": [0.0, 2.0],  # PO.2
+	"freckle_chest": [0.0, 2.0], "freckle_back": [0.0, 2.0], "freckle_arms": [0.0, 2.0], "freckle_hands": [0.0, 2.0],
+	"freckle_legs": [0.0, 2.0],
+	"shadow_amount": [0.0, 1.0], "shadow_under": [0.0, 1.0], "shadow_wing": [0.0, 1.0], "shadow_soft": [0.0, 1.0],  # PO.2
+	"liner_thickness": [0.5, 2.5]}
 const OUTLINE_SKIN := ["outline_tint", "face_line"]  # SH.4b: van al material del contorno
 ## Al pasar el cuerpo al estilo anime: banda y brillo elegidos (D52); rubor y labios, la propuesta de la hoja de SH.8.
 ## D54: sin sombra proyectada en la cara (la A); luz en la cara, línea teñida y línea en la cara, propuestas de SH.4b y X.7.
@@ -86,15 +94,24 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"face_shadow_receive": 0.0, "face_light": 0.15, "outline_tint": 0.8, "face_line": 0.5, "hair_band": 0.6,
 	"fill_strength": 0.3, "rim_back": 0.5, "rim_sharp": 0.0,  # SL.1: provisionales, por revisar
 	"mid_strength": 0.5,  # SL.4: provisional, por revisar
-	"brow_lift": 0.0, "brow_thickness": 1.0, "brow_size": 1.0}
+	"brow_lift": 0.0, "brow_thickness": 1.0, "brow_size": 1.0,
+	"freckle_face": 1.0, "freckle_cheeks": 1.0, "freckle_neck": 1.0, "freckle_shoulders": 1.0, "freckle_chest": 1.0,  # PO.2
+	"freckle_back": 1.0, "freckle_arms": 1.0, "freckle_hands": 1.0, "freckle_legs": 1.0,
+	"shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5, "liner_thickness": 1.0}  # PO.2: por revisar
 const BROW_SKIN := ["brow_lift", "brow_thickness", "brow_size"]
+## PO.2: pecas por región (× la cantidad del nivel; 1 = como el nivel, 2 = toda la región aunque el nivel no llegue).
+## En el orden de las regiones de regiones.png (1 a 9).
+const FRECKLE_REGIONS := ["freckle_face", "freckle_cheeks", "freckle_neck", "freckle_shoulders", "freckle_chest",
+	"freckle_back", "freckle_arms", "freckle_hands", "freckle_legs"]
+const LINER_SKIN := ["liner_thickness"]  # PO.2: la vista lo copia a las líneas de arriba (linea_*), con liner_color
 ## AC.6c.4a: colores que no son uniform del cuerpo pero viven en su material (get_color y set_color), con su valor de
 ## serie. brow_color: el de la ceja (D-a), que la vista copia a ceja_l y ceja_r; vale en los dos estilos.
 const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Color(0.95, 0.45, 0.50),
-	"lips_color": Color(0.80, 0.30, 0.35), "freckle_color": Color(0.45, 0.28, 0.18)}  # PO.1: los elegidos de rubor, labios y pecas
+	"lips_color": Color(0.80, 0.30, 0.35), "freckle_color": Color(0.45, 0.28, 0.18),  # PO.1: los elegidos de rubor, labios y pecas
+	"shadow_color": Color(0.55, 0.32, 0.42), "liner_color": Color(0.18, 0.07, 0.08)}  # PO.2: sombra de ojos (por revisar) y delineado (el de eye_line)
 const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la base aprobada en SH.1
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
-const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "brow_color", "blush_color", "lips_color", "freckle_color", "has_zones", "zone_color", "zone_gloss",
+const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "has_zones", "zone_color", "zone_gloss",
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex"]
 
 
@@ -201,6 +218,12 @@ static func get_skin(mesh: MeshInstance3D) -> Dictionary:
 ## Paso SH.8: el mapa de zonas de la piel (SpeciesData.skin_zones). Solo lo usa toon_soft; con null no hay zonas.
 static func set_skin_zones(mesh: MeshInstance3D, zones: Texture2D) -> void:
 	_set_both(mesh, "skin_zones", zones)
+
+
+## Paso PO.2: los mapas de regiones (pecas por zona) y de maquillaje de ojos (SpeciesData). Con null, ni zonas ni maquillaje.
+static func set_skin_maps(mesh: MeshInstance3D, regions: Texture2D, makeup: Texture2D) -> void:
+	_set_both(mesh, "skin_regions", regions)
+	_set_both(mesh, "skin_makeup", makeup)
 
 
 ## Paso 12.1b: máscara de piel oculta (PNG RGBA sobre las UV del cuerpo; A > 0,5 = no se dibuja, tampoco el contorno).
