@@ -7,6 +7,7 @@ extends SceneTree
 #   <carpeta>: relativa a la raíz del repositorio (p. ej. pruebas/capturas/sl/referencia).
 #   --glow: con el resplandor de la escena (SL.0: prueba en una copia).
 #   --resplandor=<0–1>: con el resplandor de la vista (SL.2: BodyView.set_glow).
+#   --luz=<id>: con un estilo de luz de vista previa (SL.6: PreviewLight.PRESETS; la toma «contraluz» no mueve la luz).
 #   --agx: con el tonemap AgX (solo para comparar; D63: se queda Linear).
 #   --piel=clave:valor,...: valores de BodyMaterial.SKIN en el cuerpo (los demás, los de serie).
 #   --fps: además, FPS medios con la escena del cuerpo (vsync apagado, 1280 × 720).
@@ -41,6 +42,8 @@ func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--resplandor="):
 			options["resplandor"] = float(arg.trim_prefix("--resplandor="))
+		elif arg.begins_with("--luz="):
+			options["luz"] = arg.trim_prefix("--luz=")
 		elif arg.begins_with("--piel="):
 			for pair: String in arg.trim_prefix("--piel=").split(","):
 				options[pair.get_slice(":", 0)] = float(pair.get_slice(":", 1))
@@ -88,7 +91,7 @@ func _run(out: String) -> void:
 		for tone: String in TONES:
 			body_material.set_color(view.species.mesh, "skin_color", TONES[tone])
 			for shot: Array in SHOTS:
-				view.light.rotation_degrees = BACK_LIGHT if shot[5] else front
+				view.light.rotation_degrees = BACK_LIGHT if shot[5] and not options.has("luz") else front
 				var image: Image = await _capture(shot)
 				image.save_png(out.path_join("%s_%s_%s.png" % [shot[0], tone, "anime" if anime else "clasico"]))
 	view.light.rotation_degrees = front
@@ -104,6 +107,8 @@ func _environment() -> void:
 		world.environment.glow_hdr_threshold = 1.0
 		world.environment.glow_intensity = 0.8
 		world.environment.glow_bloom = 0.0
+	if options.has("luz"):
+		view.set_preview_light(load(repo.path_join("godot/app/preview_light.gd")).preset(options["luz"]))
 	if options.has("resplandor"):
 		view.set_glow(options["resplandor"])
 	if options.has("--agx"):
