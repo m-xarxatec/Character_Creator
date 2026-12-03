@@ -4,6 +4,10 @@ extends SceneTree
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_ajustes.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Que detecta el fallo: quitar «if instant: snap()» de orbit_camera.gd -> falla la 5; no buscar el más cercano de
 # SCALES en get_ui_scale -> falla la 4.
+# Paso SL.6 (las 7): luz de vista previa. Sin ajuste, «estudio» = la luz de antes (LIGHT_ANGLES, energía 1, sin
+# contraluz ni ambiente); un estilo de serie desde el diálogo se aplica (color, contraluz, relleno, resplandor) y se
+# recuerda al reiniciar; un deslizador pasa a «Personalizado»; «Volver al de serie»; valores rotos se recortan.
+# Que detecta el fallo: en BodyView.set_preview_light, quitar «back_light.visible = …» -> falla la 7 del contraluz.
 
 var failures := 0
 var Main: GDScript
@@ -58,6 +62,10 @@ func _initialize() -> void:
 	camera.frame(AABB(Vector3(-0.5, 0, 0), Vector3(1, 1, 1)), 1.0)
 	check("5 sin Reducir, la cámara llega poco a poco", not camera.target.is_equal_approx(camera.goal_target))
 
+	# 7. SL.6: luz de vista previa.
+	main = await _check_light(main)
+	main.set_reduce_motion(true)
+
 	# 6. El sol/luna y el diálogo van a la par.
 	main.theme_button.pressed.emit()
 	main.open_settings()
@@ -84,6 +92,45 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(file)  # otras pruebas suponen oscuro y 100 %
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## Paso SL.6: la luz de vista previa (de serie, desde el diálogo, recordada y recortada).
+func _check_light(main: Control) -> Control:
+	var view = main.body_view
+	check("7 sin ajuste, «estudio»: la luz de antes", view.light.rotation_degrees.is_equal_approx(view.LIGHT_ANGLES)
+		and is_equal_approx(view.light.light_energy, 1.0) and not view.back_light.visible
+		and view.environment.ambient_light_energy == 0.0, str(view.light.rotation_degrees))
+	var dialog = main.settings
+	main.open_settings()
+	dialog.light_option.select(2)
+	dialog.light_option.item_selected.emit(2)
+	var sunset: Dictionary = load(ProjectSettings.globalize_path("res://").path_join("../../godot/app/preview_light.gd")).preset("atardecer")
+	check("7 «Atardecer» se aplica: color, contraluz, relleno y resplandor", view.light.light_color.is_equal_approx(sunset["color"])
+		and view.back_light.visible and is_equal_approx(view.back_light.light_energy, sunset["contraluz"])
+		and is_equal_approx(view.environment.ambient_light_energy, sunset["relleno"])
+		and is_equal_approx(view.get_glow(), sunset["resplandor"]), str(main.preview_light))
+	check("7 y se guarda", Settings.get_preview_light()["color"].is_equal_approx(sunset["color"]))
+	(dialog.light_controls["altura"] as HSlider).value = 70.0
+	check("7 un deslizador cambia la luz y pasa a «Personalizado»", is_equal_approx(view.light.rotation_degrees.x, -70.0)
+		and dialog.light_option.selected == dialog.light_option.item_count - 1)
+	dialog.hide()
+	await process_frame
+	main.free()
+	main = await _start()
+	view = main.body_view
+	check("7 al reiniciar, la misma luz", is_equal_approx(view.light.rotation_degrees.x, -70.0) and view.back_light.visible)
+	main.open_settings()
+	check("7 el diálogo la enseña", is_equal_approx((main.settings.light_controls["altura"] as HSlider).value, 70.0))
+	for child in main.settings.find_children("*", "Button", true, false):
+		if child.text == "Volver al de serie":
+			child.pressed.emit()
+	check("7 «Volver al de serie»: «estudio»", view.light.rotation_degrees.is_equal_approx(view.LIGHT_ANGLES)
+		and not view.back_light.visible and main.settings.light_option.selected == 0)
+	main.settings.hide()
+	await process_frame
+	var clean: Dictionary = Settings.PreviewLight.clean({"altura": 500, "color": "rojo", "contraluz": -3})
+	check("7 valores rotos: al rango o de serie", clean["altura"] == 85.0 and clean["color"] == Color(1, 1, 1) and clean["contraluz"] == 0.0)
+	return main
 
 
 func _start() -> Control:

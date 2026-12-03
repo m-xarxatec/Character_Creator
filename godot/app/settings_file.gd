@@ -13,8 +13,10 @@ extends RefCounted
 #   var seen := SettingsFile.get_hint_seen()  # false si no hay ajuste
 #   var grid := SettingsFile.get_grid()       # false si no hay ajuste
 #   var touch := SettingsFile.get_touch_zones()  # false si no hay ajuste (apagado por defecto)
+#   var light := SettingsFile.get_preview_light()  # SL.6: «estudio» si no hay ajuste
 #   SettingsFile.hide_piece("base/halo"); var keys := SettingsFile.get_hidden_pieces(); SettingsFile.restore_pieces()
 
+const PreviewLight := preload("preview_light.gd")  # SL.6
 const PATH := "user://ajustes.cfg"
 const GLOW_START := 0.5  # SL.2: provisional, por revisar
 const RECENT_MAX := 8  # paso PL.4: presets en «Recientes»
@@ -84,6 +86,16 @@ static func get_glow() -> float:
 
 static func set_glow(strength: float) -> void:
 	_write("vista", "resplandor", clampf(strength, 0.0, 1.0))
+
+
+## Paso SL.6: la iluminación de vista previa (PreviewLight.clean): sin guardar, «estudio» con el resplandor de get_glow.
+static func get_preview_light() -> Dictionary:
+	return PreviewLight.clean(_read("vista", "luz", null), get_glow())
+
+
+static func set_preview_light(values: Dictionary) -> void:
+	_write("vista", "luz", PreviewLight.clean(values))
+	set_glow(values["resplandor"])
 
 
 static func get_grid() -> bool:

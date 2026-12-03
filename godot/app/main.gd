@@ -86,8 +86,7 @@ var rng := RandomNumberGenerator.new()  # paso PL.5: «Aleatorio»
 var ui_scale := 1.0  # paso IU.9
 var reduce_motion := false  # paso IU.9
 var grid := false  # paso IU.3: rejilla en el suelo de la vista
-var light_turn := 0.0  # paso IU.3: luz de vista previa, solo en esta sesión
-var light_energy := 1.0
+var preview_light := {}  # SL.6: iluminación de vista previa (preview_light.gd); se recuerda
 var dark := true  # paso IU.1c: tema en uso
 var top_bar: PanelContainer  # paso IU.4
 var undo_button: Button  # paso IU.4
@@ -183,8 +182,7 @@ func _ready() -> void:
 	settings.scale_chosen.connect(set_ui_scale)
 	settings.reduce_motion_chosen.connect(set_reduce_motion)
 	settings.grid_chosen.connect(set_grid)  # paso IU.3
-	settings.light_chosen.connect(set_light)
-	settings.glow_chosen.connect(set_glow)  # SL.2
+	settings.light_chosen.connect(set_light)  # SL.6
 	settings.touch_zones_chosen.connect(set_touch_zones)  # paso IU.7a
 	settings_button = Button.new()
 	settings_button.text = "Ajustes"
@@ -213,7 +211,8 @@ func _ready() -> void:
 		body_view.camera.instant = reduce_motion
 	body_view.set_touch_zones(SettingsFile.get_touch_zones())  # paso IU.7a
 	grid = SettingsFile.get_grid()  # paso IU.3
-	body_view.set_glow(SettingsFile.get_glow())  # SL.2
+	preview_light = SettingsFile.get_preview_light()  # SL.6 (con el resplandor de SL.2)
+	body_view.set_preview_light(preview_light)
 	if body_view.floor_shadow:
 		body_view.floor_shadow.set_grid(grid)
 	if "--autoprueba" in OS.get_cmdline_user_args():
@@ -416,8 +415,8 @@ func get_materials() -> MaterialLibrary:
 ## Paso IU.9: abre «Ajustes» con los valores de ahora.
 func open_settings() -> void:
 	settings.refresh(dark, ui_scale, reduce_motion)
-	settings.refresh_view(grid, light_turn, light_energy, body_view.touch_zones)
-	settings.refresh_glow(body_view.get_glow())
+	settings.refresh_view(grid, body_view.touch_zones)
+	settings.refresh_light(preview_light)
 	settings.popup_centered()
 
 
@@ -455,17 +454,11 @@ func set_grid(on: bool) -> void:
 		body_view.floor_shadow.set_grid(on)
 
 
-## Paso IU.3: luz de vista previa (no se guarda ni se exporta).
-func set_light(turn_degrees: float, energy: float) -> void:
-	light_turn = turn_degrees
-	light_energy = energy
-	body_view.set_light(turn_degrees, energy)
-
-
-## Paso SL.2: resplandor de la vista; lo recuerda (preferencia del editor, no del personaje).
-func set_glow(strength: float) -> void:
-	body_view.set_glow(strength)
-	SettingsFile.set_glow(strength)
+## Paso SL.6: iluminación de vista previa; la recuerda (preferencia del editor: no va al personaje ni se exporta).
+func set_light(values: Dictionary) -> void:
+	preview_light = values.duplicate()
+	body_view.set_preview_light(preview_light)
+	SettingsFile.set_preview_light(preview_light)
 
 
 ## Paso IU.1c: cambia el tema de toda la ventana y lo recuerda para la próxima vez.

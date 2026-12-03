@@ -2,7 +2,9 @@ extends AcceptDialog
 # Paso IU.9: ventana «Ajustes» con el tema, el tamaño de la interfaz y «Reducir animaciones». Solo avisa con señales:
 # main.gd los aplica al momento y los guarda (settings_file.gd). La abre el botón «Ajustes» de la barra de abajo.
 # Paso IU.7a: «Elegir zona tocando el cuerpo» (apagado por defecto) con su descripción breve al encenderlo.
-# Paso IU.3: «Vista 3D»: rejilla (se guarda) y luz de vista previa (giro e intensidad; no se guarda: refresh_view).
+# Paso IU.3: «Vista 3D»: rejilla (se guarda).
+# Paso SL.6: «Luz de vista previa» (preview_light.gd): estilo de serie o personalizado, «Volver al de serie», luz
+# principal, contraluz, relleno y resplandor. Cada cambio emite light_chosen con todos los valores; main.gd la guarda.
 # Uso: var dialog := SettingsDialog.new(); add_child(dialog); dialog.refresh(dark, scale, reduce); dialog.popup_centered()
 
 signal dark_chosen(dark: bool)
@@ -10,10 +12,22 @@ signal scale_chosen(scale: float)
 signal reduce_motion_chosen(on: bool)
 signal grid_chosen(on: bool)
 signal touch_zones_chosen(on: bool)
-signal light_chosen(turn_degrees: float, energy: float)
-signal glow_chosen(strength: float)  # SL.2
+signal light_chosen(values: Dictionary)  # SL.6: PreviewLight
 
 const SettingsFile := preload("settings_file.gd")
+const PreviewLight := preload("preview_light.gd")  # SL.6
+## SL.6: deslizadores de la luz: clave de PreviewLight → [texto, paso, ayuda].
+const LIGHT_SLIDERS := {
+	"giro": ["Giro", 15.0, "Gira la luz alrededor del personaje"], "altura": ["Altura", 5.0, "Más baja (como al atardecer) o más alta"],
+	"intensidad": ["Intensidad", 0.05, "Más o menos luz"],
+	"contraluz": ["Intensidad", 0.05, "Luz por detrás: luce el borde. 0: apagada"], "contraluz_giro": ["Giro", 15.0, "De dónde viene el contraluz"],
+	"relleno": ["Intensidad", 0.05, "Luz que llega a todo, también a la sombra"],
+	"resplandor": ["Resplandor", 0.05, "Halo suave en lo más brillante (brillos, bordes, neón)"]}
+## SL.6: los grupos del panel, en orden: [título, claves] (los colores, con «_color» o «color»).
+const LIGHT_GROUPS := [["Luz principal", ["giro", "altura", "intensidad", "color"]],
+	["Contraluz", ["contraluz", "contraluz_giro", "contraluz_color"]], ["Relleno", ["relleno", "relleno_color"]],
+	["Ambiente", ["resplandor"]]]
+const LIGHT_HELP := "Solo para mirar: no se guarda en el personaje ni se exporta"
 ## Paso IU.7a: descripción breve que sale al encender la casilla (también va al manual).
 const TOUCH_HELP := "Haz clic en el cuerpo para abrir su zona. Al pasar el ratón, la zona se ilumina."
 ## Aviso a más del 100 %: la vista 3D se dibuja a tamaño lógico (se amplía) y los paneles no se estrechan (medido en IU.9).
@@ -26,9 +40,9 @@ var scale_warning: Label
 var grid_box: CheckBox
 var touch_box: CheckBox
 var touch_help: Label
-var light_turn: HSlider
-var light_energy: HSlider
-var glow_slider: HSlider  # SL.2
+var light_values := {}  # SL.6: los valores de la luz de ahora
+var light_option: OptionButton  # SL.6: estilo de serie (o «Personalizado», el último)
+var light_controls := {}  # SL.6: clave → HSlider o ColorPickerButton
 
 
 func _init() -> void:
@@ -72,18 +86,24 @@ func refresh(dark: bool, scale: float, reduce: bool) -> void:
 	scale_warning.visible = scale > 1.0
 
 
-## Paso SL.2: pone el resplandor como está ahora, sin emitir la señal.
-func refresh_glow(strength: float) -> void:
-	glow_slider.set_value_no_signal(strength)
+## Paso SL.6: pone la luz como está ahora, sin emitir la señal.
+func refresh_light(values: Dictionary) -> void:
+	light_values = values.duplicate()
+	for key: String in light_controls:
+		var control: Control = light_controls[key]
+		if control is HSlider:
+			control.set_value_no_signal(values[key])
+		else:
+			control.color = values[key]
+	var id := PreviewLight.match_preset(values)
+	light_option.select(PreviewLight.NAMES.keys().find(id) if id != "" else light_option.item_count - 1)
 
 
-## Paso IU.3: pone la rejilla y la luz como están ahora, sin emitir señales.
-func refresh_view(grid_on: bool, turn_degrees: float, energy: float, touch: bool) -> void:
+## Paso IU.3: pone la rejilla y las zonas como están ahora, sin emitir señales.
+func refresh_view(grid_on: bool, touch: bool) -> void:
 	touch_box.set_pressed_no_signal(touch)
 	touch_help.visible = touch
 	grid_box.set_pressed_no_signal(grid_on)
-	light_turn.set_value_no_signal(turn_degrees)
-	light_energy.set_value_no_signal(energy)
 
 
 func _add_view_rows(grid: GridContainer) -> void:
@@ -92,18 +112,7 @@ func _add_view_rows(grid: GridContainer) -> void:
 	grid_box.tooltip_text = "Líneas cada 50 cm para ver el tamaño y la postura"
 	grid_box.toggled.connect(func(on: bool) -> void: grid_chosen.emit(on))
 	_add_row(grid, "Vista 3D", grid_box)
-	light_turn = _light_slider(-180.0, 180.0, 15.0, 0.0, "Gira la luz alrededor del personaje. Solo para mirar: no se guarda ni se exporta")
-	_add_row(grid, "Giro de la luz", light_turn)
-	light_energy = _light_slider(0.5, 2.0, 0.1, 1.0, "Más o menos luz. Solo para mirar: no se guarda ni se exporta")
-	_add_row(grid, "Intensidad de la luz", light_energy)
-	glow_slider = HSlider.new()
-	glow_slider.min_value = 0.0
-	glow_slider.max_value = 1.0
-	glow_slider.step = 0.05
-	glow_slider.custom_minimum_size.x = 160
-	glow_slider.tooltip_text = "Halo suave en lo más brillante (brillos, bordes, neón). Solo para mirar: no se exporta"
-	glow_slider.value_changed.connect(func(value: float) -> void: glow_chosen.emit(value))
-	_add_row(grid, "Resplandor", glow_slider)
+	_add_light_rows(grid)
 	touch_box = CheckBox.new()
 	touch_box.text = "Elegir zona tocando el cuerpo"
 	touch_box.tooltip_text = "Apagado, las zonas se eligen solo en la silueta y en la lista"
@@ -120,16 +129,63 @@ func _on_touch_toggled(on: bool) -> void:
 	touch_zones_chosen.emit(on)
 
 
-func _light_slider(low: float, high: float, step: float, value: float, help: String) -> HSlider:
+## Paso SL.6: estilo de luz con «Volver al de serie» y, por grupos, los controles de PreviewLight.
+func _add_light_rows(grid: GridContainer) -> void:
+	var row := HBoxContainer.new()
+	light_option = OptionButton.new()
+	for id: String in PreviewLight.NAMES:
+		light_option.add_item(PreviewLight.NAMES[id])
+	light_option.add_item("Personalizado")
+	light_option.set_item_disabled(light_option.item_count - 1, true)
+	light_option.tooltip_text = "Luces de serie para ver al personaje. " + LIGHT_HELP
+	light_option.item_selected.connect(func(index: int) -> void: _choose_light(PreviewLight.preset(PreviewLight.NAMES.keys()[index])))
+	row.add_child(light_option)
+	var reset := Button.new()
+	reset.text = "Volver al de serie"
+	reset.tooltip_text = "La luz «Estudio», la de siempre"
+	reset.pressed.connect(func() -> void: _choose_light(PreviewLight.preset("estudio")))
+	row.add_child(reset)
+	_add_row(grid, "Luz de vista previa", row)
+	for group: Array in LIGHT_GROUPS:
+		var title := Label.new()
+		title.text = group[0]
+		title.theme_type_variation = "Pista"
+		grid.add_child(title)
+		grid.add_child(Control.new())
+		for key: String in group[1]:
+			var control: Control = _light_color(key) if PreviewLight.COLORS.has(key) else _light_slider(key)
+			light_controls[key] = control
+			_add_row(grid, "Color" if PreviewLight.COLORS.has(key) else LIGHT_SLIDERS[key][0], control)
+
+
+func _light_slider(key: String) -> HSlider:
 	var slider := HSlider.new()
-	slider.min_value = low
-	slider.max_value = high
-	slider.step = step
-	slider.value = value
+	slider.min_value = PreviewLight.RANGES[key][0]
+	slider.max_value = PreviewLight.RANGES[key][1]
+	slider.step = LIGHT_SLIDERS[key][1]
 	slider.custom_minimum_size.x = 160
-	slider.tooltip_text = help
-	slider.value_changed.connect(func(_value: float) -> void: light_chosen.emit(light_turn.value, light_energy.value))
+	slider.tooltip_text = LIGHT_SLIDERS[key][2] + ". " + LIGHT_HELP
+	slider.value_changed.connect(func(value: float) -> void: _set_light_value(key, value))
 	return slider
+
+
+func _light_color(key: String) -> ColorPickerButton:
+	var button := ColorPickerButton.new()
+	button.edit_alpha = false
+	button.custom_minimum_size = Vector2(160, 24)
+	button.tooltip_text = "Color de la luz. " + LIGHT_HELP
+	button.color_changed.connect(func(color: Color) -> void: _set_light_value(key, color))
+	return button
+
+
+func _set_light_value(key: String, value: Variant) -> void:
+	light_values[key] = value
+	_choose_light(light_values)
+
+
+func _choose_light(values: Dictionary) -> void:
+	refresh_light(values)
+	light_chosen.emit(light_values.duplicate())
 
 
 func _on_scale_selected(index: int) -> void:

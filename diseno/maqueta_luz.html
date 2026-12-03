@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Paso SL.6: maqueta de «Luz de vista previa» en la ventana Ajustes (provisional, por revisar por el responsable).
+     Mismos tokens que maqueta-v2.html (tema oscuro). Va en Ajustes (no en Acabado: es del editor, no del personaje).
+     Se recuerda entre sesiones; no va al .gmolde ni a la exportación (D63 P2). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GameMolde — Luz de vista previa (maqueta SL.6)</title>
+<style>
+  body { background: #1b1d22; color: #e6e6ea; font-family: Nunito, sans-serif; margin: 0; padding: 24px; }
+  .dialogo { width: 420px; background: #24272e; border-radius: 10px; padding: 14px; }
+  .fila { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+  .grupo { color: #8b8f99; font-size: 12px; margin: 12px 0 2px; }
+  select, button { background: #343844; color: #e6e6ea; border: 0; border-radius: 6px; padding: 5px 8px; font-size: 13px; }
+  input[type=range] { width: 100%; }
+  .color { width: 100%; height: 22px; border-radius: 6px; border: 1px solid #555; }
+  .pista { color: #8b8f99; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="dialogo">
+  <div class="fila"><span>Luz de vista previa</span><span><select><option>Estudio</option><option>Día</option><option selected>Atardecer</option><option>Noche</option><option>Neón</option><option disabled>Personalizado</option></select> <button>Volver al de serie</button></span></div>
+  <div class="grupo">Luz principal</div>
+  <div class="fila"><span>Giro</span><input type="range" value="60" min="-180" max="180"></div>
+  <div class="fila"><span>Altura</span><input type="range" value="15" min="5" max="85"></div>
+  <div class="fila"><span>Intensidad</span><input type="range" value="50"></div>
+  <div class="fila"><span>Color</span><div class="color" style="background:#ffb880"></div></div>
+  <div class="grupo">Contraluz</div>
+  <div class="fila"><span>Intensidad</span><input type="range" value="35"></div>
+  <div class="fila"><span>Giro</span><input type="range" value="200" min="-180" max="180"></div>
+  <div class="fila"><span>Color</span><div class="color" style="background:#ff8c59"></div></div>
+  <div class="grupo">Relleno</div>
+  <div class="fila"><span>Intensidad</span><input type="range" value="12"></div>
+  <div class="fila"><span>Color</span><div class="color" style="background:#9980cc"></div></div>
+  <div class="grupo">Ambiente</div>
+  <div class="fila"><span>Resplandor</span><input type="range" value="60"></div>
+  <div class="pista">Solo para mirar: no se guarda en el personaje ni se exporta. Mover un control pasa a «Personalizado».</div>
+</div>
+</body>
+</html>

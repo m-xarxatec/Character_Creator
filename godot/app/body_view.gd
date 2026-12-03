@@ -12,7 +12,7 @@ extends SubViewportContainer
 # la animación y al cambiar el tamaño de la vista); no en cada fotograma.
 # Paso IU.10a: la primera vez, una pista abajo de la vista (HINT); se oculta al primer giro y no vuelve (settings_file.gd).
 # Paso IU.3: fondo degradado del tema detrás (set_dark), sombra de suelo y rejilla (floor_shadow.gd) y luz de vista
-# previa (set_light; no se guarda ni se exporta).
+# previa (SL.6: set_preview_light, preview_light.gd; no va al personaje ni se exporta).
 # Paso IU.7a: con touch_zones, un clic sin arrastrar en el cuerpo emite zone_touched (zone_ray.gd).
 # Paso IU.7b: con touch_zones, al dejar quieto el ratón HOVER_WAIT s sobre el cuerpo, su zona se tiñe (tema/zona.gdshader,
 # material_overlay: no va al .glb) y una etiqueta dice «Zona · clic para editar».
@@ -29,6 +29,7 @@ signal zone_touched(zone: String)
 signal pieces_changed  # paso AB.13: se puso o se quitó una pieza
 signal packs_changed  # paso 13.3d: se volvió a leer la biblioteca (rescan_packs)
 
+const PreviewLight := preload("preview_light.gd")  # SL.6
 const SpeciesData := preload("../addons/creador/species_data.gd")
 const CharacterUpdater := preload("../addons/creador/character_updater.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -120,6 +121,7 @@ var hint: Label  # paso IU.10a (null si ya se vio)
 var background: TextureRect  # paso IU.3: degradado detrás de la imagen 3D
 var floor_shadow: MeshInstance3D  # FloorShadow
 var light: DirectionalLight3D
+var back_light: DirectionalLight3D  # SL.6: contraluz de vista previa (oculto con intensidad 0)
 var environment: Environment  # SL.2: el de la vista (resplandor)
 var touch_zones := false  # paso IU.7a (apagado por defecto: Ajustes)
 var zone_ray  # ZoneRay; se prepara al encender touch_zones (~190 ms, medido): así el primer clic no espera
@@ -454,10 +456,19 @@ func set_dark(dark: bool) -> void:
 	zone_material.set_shader_parameter("tint", colors["acento"])  # paso IU.7b
 
 
-## Paso IU.3: luz de vista previa: giro en grados alrededor del personaje y energía. Solo se ve aquí.
-func set_light(turn_degrees: float, energy: float) -> void:
-	light.rotation_degrees = LIGHT_ANGLES + Vector3(0, turn_degrees, 0)
-	light.light_energy = energy
+## Paso SL.6: luz de vista previa (preview_light.gd): principal, contraluz, relleno (ambiente) y resplandor. Solo se ve
+## aquí y en el estudio.
+func set_preview_light(values: Dictionary) -> void:
+	light.rotation_degrees = PreviewLight.rotation(values["giro"], values["altura"])
+	light.light_energy = values["intensidad"]
+	light.light_color = values["color"]
+	back_light.rotation_degrees = PreviewLight.rotation(values["contraluz_giro"], PreviewLight.BACK_HEIGHT)
+	back_light.light_energy = values["contraluz"]
+	back_light.light_color = values["contraluz_color"]
+	back_light.visible = values["contraluz"] > 0.0
+	environment.ambient_light_energy = values["relleno"]
+	environment.ambient_light_color = values["relleno_color"]
+	set_glow(values["resplandor"])
 
 
 ## Paso SL.2 (D63): resplandor de la vista (también en el estudio, que usa esta vista); 0 = apagado, como antes. Solo
@@ -504,6 +515,9 @@ func _add_world() -> void:
 	light = DirectionalLight3D.new()
 	light.rotation_degrees = LIGHT_ANGLES
 	viewport.add_child(light)
+	back_light = DirectionalLight3D.new()  # SL.6: sin sombra; apagado hasta que se le da intensidad
+	back_light.visible = false
+	viewport.add_child(back_light)
 	camera = OrbitCamera.new()
 	viewport.add_child(camera)
 
