@@ -45,6 +45,25 @@ uniform float freckle_pick : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 freckle_color : source_color = vec3(0.45, 0.28, 0.18);
 uniform float freckle_size : hint_range(0.5, 2.5) = 1.0;
 uniform float freckle_density : hint_range(0.5, 2.5) = 1.0;
+// PO.2: pecas por región (regiones.png: R = región × 25, sin filtro; sin mapa, todas 1): × la cantidad del nivel;
+// por encima de 1, la región se llena aunque el nivel no llegue (2: entera).
+uniform sampler2D skin_regions : hint_default_black, filter_nearest, repeat_disable;
+uniform float freckle_face : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_cheeks : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_neck : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_shoulders : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_chest : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_back : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_arms : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_hands : hint_range(0.0, 2.0) = 1.0;
+uniform float freckle_legs : hint_range(0.0, 2.0) = 1.0;
+// PO.2: sombra de ojos (maquillaje.png: R párpado móvil, G bajo el ojo, B rabillo; rampa que recorta el difuminado).
+uniform sampler2D skin_makeup : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform vec3 shadow_color : source_color = vec3(0.55, 0.32, 0.42);
+uniform float shadow_amount : hint_range(0.0, 1.0) = 0.0;  // párpado móvil
+uniform float shadow_under : hint_range(0.0, 1.0) = 0.0;  // bajo el ojo
+uniform float shadow_wing : hint_range(0.0, 1.0) = 0.0;  // rabillo
+uniform float shadow_soft : hint_range(0.0, 1.0) = 0.5;  // difuminado: 0 borde duro, 1 degradado entero
 uniform float shadow_receive : hint_range(0.0, 1.0) = 1.0;  // SH.4: sombra proyectada que recibe; 0 = ninguna
 uniform float face_shadow_receive : hint_range(0.0, 1.0) = 1.0;
 uniform float face_light : hint_range(0.0, 0.5) = 0.0;
@@ -184,19 +203,30 @@ vec3 hash3(vec2 p) {
 // Cuánto tapa una peca este punto (0–1). near: canal G de skin_zones. El nivel N llega hasta la distancia
 // FRECKLE_FIRST · (1 / FRECKLE_FIRST)^((N - 1) / 9): 1 = nariz y mejillas, 3 = la cara, 5 = cuello y pecho, 10 = todo.
 // Más lejos del centro, menos pecas, y el nivel 1 lleva la mitad que el 10. Cuando una peca ocupa menos de un píxel, se apaga en vez de parpadear.
+// PO.2: la cantidad de la región de este punto (1 fuera de toda región).
+float freckle_region(vec2 uv) {
+	int id = int(round(texture(skin_regions, uv).r * 255.0 / 25.0));
+	float amounts[9] = float[9](freckle_face, freckle_cheeks, freckle_neck, freckle_shoulders, freckle_chest,
+		freckle_back, freckle_arms, freckle_hands, freckle_legs);
+	return id >= 1 && id <= 9 ? amounts[id - 1] : 1.0;
+}
+
 float freckle_cover(vec2 uv, float near) {
-	if (freckles < 0.5 || near <= 0.0) {
+	float region = freckle_region(uv);  // PO.2
+	if ((freckles < 0.5 && region <= 1.0) || near <= 0.0 || region <= 0.0) {
 		return 0.0;
 	}
+	float level = max(freckles, 1.0);  // PO.2: con el nivel a 0, una región por encima de 1 usa el nivel 1
 	float order = (1.0 - near) * (1.0 - near);
-	float reach = FRECKLE_FIRST * pow(1.0 / FRECKLE_FIRST, (freckles - 1.0) / 9.0);
+	float reach = FRECKLE_FIRST * pow(1.0 / FRECKLE_FIRST, (level - 1.0) / 9.0);
 	float zone = 1.0 - smoothstep(reach * 0.7, reach, order);
+	zone = region <= 1.0 ? zone * region : mix(zone, 1.0, region - 1.0);  // PO.2
 	vec2 p = uv * FRECKLE_CELLS;
 	float fade = 1.0 - smoothstep(0.3, 0.6, max(fwidth(p.x), fwidth(p.y)));
 	if (zone * fade <= 0.0) {
 		return 0.0;
 	}
-	float density = mix(0.35, 0.12, clamp(order / reach, 0.0, 1.0)) * mix(0.5, 1.0, (freckles - 1.0) / 9.0) * freckle_density;  // nivel 1: pocas; PO.1: densidad
+	float density = mix(0.35, 0.12, clamp(order / reach, 0.0, 1.0)) * mix(0.5, 1.0, (level - 1.0) / 9.0) * freckle_density;  // nivel 1: pocas; PO.1: densidad
 	vec2 cell = floor(p);
 	float cover = 0.0;
 	for (int y = -1; y <= 1; y++) {
@@ -242,6 +272,12 @@ void fragment() {
 	color = mix(color, mix(tint_of(color, 0.97, 12.0, 1.45, 0.96), blush_color, blush_pick), zones.r * blush_amount * skin);  // hacia el rosa
 	color = mix(color, mix(tint_of(color, 0.98, 14.0, 1.6, 0.85), lips_color, lips_pick), zones.b * lips_amount * skin);
 	color = mix(color, mix(tint_of(color, 0.07, 10.0, 1.35, 0.72), freckle_color, freckle_pick), freckle_cover(UV, zones.g) * skin);  // hacia el marrón
+	if (shadow_amount + shadow_under + shadow_wing > 0.0) {  // PO.2: sombra de ojos
+		vec3 mask = texture(skin_makeup, UV).rgb;
+		vec3 cut = smoothstep(vec3(0.5 - 0.5 * shadow_soft), vec3(0.5 + 0.5 * shadow_soft + 0.001), mask);
+		float shadow = max(max(cut.r * shadow_amount, cut.g * shadow_under), cut.b * shadow_wing);
+		color = mix(color, shadow_color, shadow * skin);
+	}
 	color = mix(color, mouth_color, (1.0 - COLOR.g) * skin);  // 9.8b (D58): el verde es 0 en la bolsa de la boca
 	if (detail_amount > 0.0) {
 		color *= mix(vec3(1.0), texture(detail_tex, UV).rgb / 0.266, detail_amount);

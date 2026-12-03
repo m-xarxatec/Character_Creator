@@ -34,6 +34,7 @@ uniform float rim_sharp : hint_range(0.0, 1.0) = 0.0;
 uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
 uniform vec3 line_color : source_color = vec3(0.18, 0.07, 0.08);  // burdeos muy oscuro
+uniform float liner_thickness : hint_range(0.5, 2.5) = 1.0;  // PO.2: delineado; × la parte que sale sobre el párpado
 uniform float arc_length = 0.0374;  // m: para que las pestañas tengan forma en metros (EyeMesh lo pone por tira)
 uniform float w_inner = 0.00015;  // grosor de la línea de arriba en la esquina interior (m)
 uniform float w_peak = 0.0030;  // y en su pico
@@ -220,7 +221,7 @@ void fragment() {
 	vec3 color = line_color;
 	if (mode == 0) {
 		float w = line_width(u);
-		alpha = band(d, -inward * w, (1.0 - inward) * w) * smoothstep(fade_u * 0.3, fade_u, u);
+		alpha = band(d, -inward * w, (1.0 - inward) * w * liner_thickness) * smoothstep(fade_u * 0.3, fade_u, u);
 		for (int i = 0; i < 3; i++) {
 			alpha = max(alpha, lash(u, d, lash_u[i], lash_length[i]));
 		}

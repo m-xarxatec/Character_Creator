@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Paso PO.2: maqueta de las secciones nuevas de Acabado › Piel (godot/app/finish_panel.gd; provisional, por revisar).
+     Mismos tokens que maqueta-v2.html (tema oscuro). Van tras «Cejas»; solo en estilo anime, como el resto de Piel. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GameMolde — Pecas por zona y maquillaje de ojos (maqueta PO.2)</title>
+<style>
+  body { background: #1b1d22; color: #e6e6ea; font-family: Nunito, sans-serif; margin: 0; padding: 24px; }
+  .panel { width: 340px; background: #24272e; border-radius: 10px; padding: 14px; }
+  .fila { display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; margin: 6px 0; font-size: 14px; }
+  .grupo { font-size: 14px; margin: 12px 0 2px; }
+  input[type=range] { width: 100%; }
+  .color { width: 100%; height: 22px; border-radius: 6px; border: 1px solid #555; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="grupo">Pecas por zona</div>
+  <div class="fila"><span>Cara</span><input type="range" value="50"></div>
+  <div class="fila"><span>Nariz y mejillas</span><input type="range" value="50"></div>
+  <div class="fila"><span>Cuello</span><input type="range" value="50"></div>
+  <div class="fila"><span>Hombros</span><input type="range" value="50"></div>
+  <div class="fila"><span>Pecho y vientre</span><input type="range" value="50"></div>
+  <div class="fila"><span>Espalda</span><input type="range" value="50"></div>
+  <div class="fila"><span>Brazos</span><input type="range" value="50"></div>
+  <div class="fila"><span>Manos</span><input type="range" value="50"></div>
+  <div class="fila"><span>Piernas y pies</span><input type="range" value="50"></div>
+  <div class="grupo">Maquillaje de ojos</div>
+  <div class="fila"><span>Sombra de ojos</span><input type="range" value="0"></div>
+  <div class="fila"><span>Bajo el ojo</span><input type="range" value="0"></div>
+  <div class="fila"><span>Rabillo</span><input type="range" value="0"></div>
+  <div class="fila"><span>Difuminado</span><input type="range" value="50"></div>
+  <div class="fila"><span>Delineado</span><input type="range" value="25"></div>
+  <div class="fila"><span>Color de sombra</span><div class="color" style="background:#8c526b"></div></div>
+  <div class="fila"><span>Color del delineado</span><div class="color" style="background:#2e1214"></div></div>
+</div>
+</body>
+</html>
