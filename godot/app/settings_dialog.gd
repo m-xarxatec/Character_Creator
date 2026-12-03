@@ -2,7 +2,7 @@ extends AcceptDialog
 # Paso IU.9: ventana «Ajustes» con el tema, el tamaño de la interfaz y «Reducir animaciones». Solo avisa con señales:
 # main.gd los aplica al momento y los guarda (settings_file.gd). La abre el botón «Ajustes» de la barra de abajo.
 # Paso IU.7a: «Elegir zona tocando el cuerpo» (apagado por defecto) con su descripción breve al encenderlo.
-# Paso IU.3: «Vista 3D»: rejilla (se guarda).
+# Paso IU.3: «Vista 3D»: rejilla (se guarda). OV.1: «Mirada» de los ojos (se guarda).
 # Paso SL.6: «Luz de vista previa» (preview_light.gd): estilo de serie o personalizado, «Volver al de serie», luz
 # principal, contraluz, relleno y resplandor. Cada cambio emite light_chosen con todos los valores; main.gd la guarda.
 # Uso: var dialog := SettingsDialog.new(); add_child(dialog); dialog.refresh(dark, scale, reduce); dialog.popup_centered()
@@ -13,6 +13,7 @@ signal reduce_motion_chosen(on: bool)
 signal grid_chosen(on: bool)
 signal touch_zones_chosen(on: bool)
 signal light_chosen(values: Dictionary)  # SL.6: PreviewLight
+signal gaze_chosen(mode: String)  # OV.1: "camara", "raton" o "frente"
 
 const SettingsFile := preload("settings_file.gd")
 const PreviewLight := preload("preview_light.gd")  # SL.6
@@ -27,6 +28,7 @@ const LIGHT_SLIDERS := {
 const LIGHT_GROUPS := [["Luz principal", ["giro", "altura", "intensidad", "color"]],
 	["Contraluz", ["contraluz", "contraluz_giro", "contraluz_color"]], ["Relleno", ["relleno", "relleno_color"]],
 	["Ambiente", ["resplandor"]]]
+const GAZE := {"camara": "A la cámara", "raton": "Al ratón", "frente": "Al frente"}  # OV.1
 const LIGHT_HELP := "Solo para mirar: no se guarda en el personaje ni se exporta"
 ## Paso IU.7a: descripción breve que sale al encender la casilla (también va al manual).
 const TOUCH_HELP := "Haz clic en el cuerpo para abrir su zona. Al pasar el ratón, la zona se ilumina."
@@ -41,6 +43,7 @@ var grid_box: CheckBox
 var touch_box: CheckBox
 var touch_help: Label
 var light_values := {}  # SL.6: los valores de la luz de ahora
+var gaze_option: OptionButton  # OV.1
 var light_option: OptionButton  # SL.6: estilo de serie (o «Personalizado», el último)
 var light_controls := {}  # SL.6: clave → HSlider o ColorPickerButton
 
@@ -99,6 +102,11 @@ func refresh_light(values: Dictionary) -> void:
 	light_option.select(PreviewLight.NAMES.keys().find(id) if id != "" else light_option.item_count - 1)
 
 
+## Paso OV.1: pone la mirada como está ahora, sin emitir la señal.
+func refresh_gaze(mode: String) -> void:
+	gaze_option.select(maxi(GAZE.keys().find(mode), 0))
+
+
 ## Paso IU.3: pone la rejilla y las zonas como están ahora, sin emitir señales.
 func refresh_view(grid_on: bool, touch: bool) -> void:
 	touch_box.set_pressed_no_signal(touch)
@@ -112,6 +120,12 @@ func _add_view_rows(grid: GridContainer) -> void:
 	grid_box.tooltip_text = "Líneas cada 50 cm para ver el tamaño y la postura"
 	grid_box.toggled.connect(func(on: bool) -> void: grid_chosen.emit(on))
 	_add_row(grid, "Vista 3D", grid_box)
+	gaze_option = OptionButton.new()  # OV.1
+	for mode: String in GAZE:
+		gaze_option.add_item(GAZE[mode])
+	gaze_option.tooltip_text = "A dónde miran los ojos en la vista (como mucho 25°). Solo para mirar: no se exporta"
+	gaze_option.item_selected.connect(func(index: int) -> void: gaze_chosen.emit(GAZE.keys()[index]))
+	_add_row(grid, "Mirada", gaze_option)
 	_add_light_rows(grid)
 	touch_box = CheckBox.new()
 	touch_box.text = "Elegir zona tocando el cuerpo"

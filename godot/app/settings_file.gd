@@ -14,6 +14,7 @@ extends RefCounted
 #   var grid := SettingsFile.get_grid()       # false si no hay ajuste
 #   var touch := SettingsFile.get_touch_zones()  # false si no hay ajuste (apagado por defecto)
 #   var light := SettingsFile.get_preview_light()  # SL.6: «estudio» si no hay ajuste
+#   var gaze := SettingsFile.get_gaze()  # OV.1: "camara" si no hay ajuste
 #   SettingsFile.hide_piece("base/halo"); var keys := SettingsFile.get_hidden_pieces(); SettingsFile.restore_pieces()
 
 const PreviewLight := preload("preview_light.gd")  # SL.6
@@ -86,6 +87,16 @@ static func get_glow() -> float:
 
 static func set_glow(strength: float) -> void:
 	_write("vista", "resplandor", clampf(strength, 0.0, 1.0))
+
+
+## Paso OV.1: a dónde miran los ojos en la vista: "camara" (por defecto), "raton" o "frente".
+static func get_gaze() -> String:
+	var value: Variant = _read("vista", "mirada", "camara")
+	return value if value in ["camara", "raton", "frente"] else "camara"
+
+
+static func set_gaze(mode: String) -> void:
+	_write("vista", "mirada", mode)
 
 
 ## Paso SL.6: la iluminación de vista previa (PreviewLight.clean): sin guardar, «estudio» con el resplandor de get_glow.

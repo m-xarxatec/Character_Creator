@@ -42,6 +42,12 @@ uniform float y_bottom = -0.007;  // borde inferior visible (m)
 uniform float y_line = 0.006;  // borde de abajo de la línea en el eje (m)
 uniform float shine_side = 1.0;  // AC.5: lado de los brillos en x (+1: la luz de la vista, LIGHT_ANGLES de body_view.gd)
 uniform vec3 shine_color : source_color = vec3(0.98, 0.99, 1.0);
+// OV.1 (la A de OV.0): ojo con profundidad y mirada. A 0, como antes (el horneado del .glb, eye_texture.gd, no los usa).
+uniform vec2 gaze = vec2(0.0);  // desplazamiento del iris por la mirada (m; EyeGaze.apply)
+uniform float iris_depth = 0.0;  // metros del iris por detrás de la córnea: se desplaza con el ángulo de la cámara
+uniform float shine_follow = 0.0;  // 0: brillos fijos al iris (AC.5); 1: el reflejo de la luz en la córnea
+uniform vec3 light_world = vec3(0.0, 0.0, 1.0);  // hacia la luz principal, en el mundo (para shine_follow)
+uniform float lid_shade = 0.0;  // sombra suave del párpado de arriba sobre el blanco y el iris
 
 // AC.4: iris y pupila
 const float IRIS_TOP_DARK = 0.12;  // arriba casi negro: iris × este valor
@@ -55,6 +61,7 @@ const float PUPIL_SHADE = 0.35;
 // AC.5: brillos (AC.4a): x / a hacia la luz, altura visible s y radio / a (como mucho 12 %)
 const vec3 SHINE_MAIN = vec3(0.40, 0.70, 0.12);
 const vec3 SHINE_DOT = vec3(-0.32, 0.18, 0.06);
+const float CORNEA_R = 0.009;  // OV.1: radio de la córnea del reflejo (m)
 
 // ==== Común (SH.2b): idéntico en toon_soft.gdshader y eye_layers.gdshader; lo vigila probar_base_ojo.gd ====
 const float SHADE_VALUE_LIGHT = 0.78;  // cuánto oscurece un color claro
@@ -201,14 +208,30 @@ float shine_layer(vec2 p) {
 	return max(disc(p, big_at, SHINE_MAIN.z * a), disc(p, dot_at, SHINE_DOT.z * a));
 }
 
+// OV.1: el reflejo de la luz en una córnea de radio CORNEA_R (en at) y un punto pequeño al otro lado.
+float light_shine(vec2 p, vec2 at) {
+	float a = iris_axes.x * iris_size;
+	vec2 center = iris_center + gaze;
+	vec2 dot_at = center - 0.8 * (at - center) - vec2(0.0, 0.25 * a);
+	return max(disc(p, at, SHINE_MAIN.z * a), disc(p, dot_at, SHINE_DOT.z * a));
+}
+
 void fragment() {
 #ifdef EYE_IRIS
-	vec4 iris = iris_layer(UV);
-	vec3 color = mix(iris.rgb, shine_color, shine_layer(UV));
+	// OV.1: ejes del plano del ojo en la vista (x hacia +X del modelo), para el paralaje y el reflejo.
+	vec3 n = normalize(NORMAL);
+	vec3 tx = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * vec3(1.0, 0.0, 0.0));
+	tx = normalize(tx - n * dot(tx, n));
+	vec3 ty = cross(n, tx);
+	vec4 iris = iris_layer(UV - iris_depth * vec2(dot(VIEW, tx), dot(VIEW, ty)) / max(dot(VIEW, n), 0.2) - gaze);
+	vec3 h = normalize(normalize((VIEW_MATRIX * vec4(light_world, 0.0)).xyz) + VIEW);
+	float shine = mix(shine_layer(UV - gaze), light_shine(UV, iris_center + gaze + CORNEA_R * vec2(dot(h, tx), dot(h, ty))), shine_follow);
+	vec3 color = mix(iris.rgb, shine_color, shine);
 	ALPHA = iris.a;
 #else
 	vec3 color = mix(white_color, white_shadow, smoothstep(white_shadow_from, 1.0, UV2.x));
 #endif
+	color *= mix(1.0, 1.0 - lid_shade, smoothstep(0.5, 1.0, UV2.x));  // OV.1: sombra del párpado
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	shade_ratio = shade_of(color) / max(color, vec3(0.0001));
