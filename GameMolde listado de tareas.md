@@ -1,0 +1,179 @@
+# GameMolde: listado de tareas
+
+Dec 6, 2026 · @Michael Díez
+
+## Cómo usar este documento
+
+Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. La interfaz va al final.
+
+- Cada tarea tiene un código fijo: F (fácil), M (media), D (difícil), L (muy difícil) e I (interfaz). Si falta un número, es una tarea quitada.
+- La dificultad es una estimación, sacada de lo que dicen los documentos del repo.
+- Nada se cambia en el repo sin tu OK, y git lo haces tú.
+- Este listado es la única lista de tareas e ideas del proyecto. Las ideas nuevas se apuntan aquí.
+- Lo hecho está en el registro de `PLAN.md` y en `REGISTRO.md`; las fichas, en `ruta/pasos/`; los assets extra, en `assets_3d_codex/plan_assets.md`.
+
+## Fáciles
+
+Cada una cabe en un paso corto. Hay 36.
+
+| Código | Tarea | Qué es |
+| --- | --- | --- |
+| F1 | Ideas sueltas en las fichas | Traer a este listado las ideas que están sueltas en las fichas de `ruta/pasos/`. |
+| F2 | Arreglar la documentación | Corregir los enlaces a archivos que no están en main. |
+| F3 | Archivos .uid | Hay 68 sin seguimiento en git. Decidir si se guardan o se ignoran. |
+| F4 | TA.5c Taller | Borrar piezas, exportar un .glb suelto y avisar si sales sin guardar. |
+| F5 | Medidas en cm | La barra ya muestra altura y cabezas. Añadir envergadura y otras medidas junto a los deslizadores. |
+| F6 | Aleatorio con candados | Bloquear zonas para que el azar no las cambie, elegir lo atrevido que es y repetir una tirada. |
+| F7 | Autoguardado | Guardar una copia sola y recuperarla si el programa se cierra de golpe. |
+| F8 | Código de personaje | Un texto corto que copias y pegas para compartir un personaje sin archivos. |
+| F10 | Simetría relativa | Al mover un lado, el otro se mueve lo mismo y conserva la diferencia que ya tenían. |
+| F11 | Exportar en lote | Sacar muchos personajes aleatorios de una vez. |
+| F12 | Física por peinado | Que cada peinado tenga su rigidez y su gravedad. Hoy todos usan los mismos valores. |
+| F13 | Cámara | Vistas rápidas (frente, perfil, espalda, 3/4), zoom hacia el ratón, espejo de la vista, cámaras guardadas y doble clic para centrar. |
+| F14 | Presets de espada | En el Taller: corta, larga, daga, mandoble y hoja rota. |
+| F15 | Gorra ajustada | Está hecha (para cabezas sin pelo o rapadas), pero falta probarla. |
+| F16 | Presets de luz | Día, atardecer, mazmorra, neón y vela. |
+| F18 | Más medidas | Contorno de cintura y volumen del cuerpo. |
+| F22 | Límites al posar | Que una articulación no se doble hacia donde no puede. Va con el estudio de poses (M11). |
+| F24 | Texto a personaje sin IA | Palabras como «alto», «orco» o «cuernos» eligen presets y piezas. |
+| F25 | Cámara de la prueba del ojo | `probar_pecas_maquillaje` pide la cámara a 0,12 m, pero no baja de 1 m: sus pruebas del ojo miden poco. Acercar con el campo de visión, como `probar_brillo_translucidez`. |
+| F26 | Sombra elegida a mano | Elegir a mano el color de la sombra, en un apartado «avanzado». Hoy se calcula desde el color (D48). |
+| F27 | Tono medio de la cara | Poder ajustar el umbral del tono medio de la cara como un valor más del acabado. |
+| F28 | Cuelgue de GLTFDocument | Preparar un ejemplo mínimo del cuelgue al leer un glTF con BoneAttachment y sin malla, y quizá avisar a Godot. |
+| F29 | Capturas y vídeo del README (7.2) | Elegir 3 o 4 capturas y grabar el vídeo cuando el editor esté como quieres. |
+| F30 | Publicar la 0.2.0 (7.4) | Subirla a GitHub como versión preliminar y que la pruebe otra persona sin ayuda. Si el .zip no cabe, con un enlace externo. |
+| F31 | Pack base suelto (AB.14) | Decidir si lo nuestro sale CC0 y se publica también como pack aparte (D36). |
+| F32 | Descargar armas CC0 | Decidir si se bajan armas CC0 (Quaternius, Micket, KayKit) una a una, con la licencia comprobada (D39). Necesita tu permiso de red. |
+| F33 | Pelo exportado en un proyecto vacío | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
+| F34 | Reservas viejas del revisor | Mirar si siguen: 762 caras de la cabeza con la normal al revés, `TANGENT` en el .glb y dedos que entran en el muslo al sentarse. |
+| F35 | Ojo hundido en tres cuartos | En tres cuartos el ojo se curvaba hacia dentro (AC.4). Mirar si sigue con los ojos nuevos. |
+| F36 | Revisor-visual del shader anime (SH.7) | Quedó pendiente, junto con tu OK del coste de la sombra. |
+| F37 | Temporizador de poses | Para practicar dibujo: la pose cambia sola cada 30 s, 1, 2 o 5 min. Va con el estudio de poses (M11). |
+| F38 | Modo presentación | El personaje gira solo en la vista. |
+| F39 | Personajes de ejemplo | Unos proyectos .gmolde ya hechos para empezar desde ellos. |
+| F40 | Proyecto de ejemplo de Godot | Una escena lista junto al .glb, con el material y una animación. |
+| F41 | Perfil para Blender | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
+| F42 | Taller: duplicar y variar | Duplicar una receta, simetría en X e Y, y sacar en lote variantes de color o tamaño. |
+
+## Medias
+
+Cada una lleva varios pasos. Hay 54. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+
+| Código | Tarea | Qué es |
+| --- | --- | --- |
+| M1 | OV.2 Ojos (listo) | Pupila (tamaño y forma), brillos, iris de dos colores y cada ojo por separado. |
+| M2 | OV.3 Ojos exportados | Que los ojos y la mirada salgan en el .glb. |
+| M3 | PO.2 Maquillaje (listo) | Pecas por zona del cuerpo y maquillaje de ojos (sombra y delineado, hasta 3 mm). |
+| M4 | PO.5 Hornear la piel | Que toda la piel decorada salga en el .glb y se guarde en el proyecto. |
+| M5 | Rehacer expresiones y visemas | Se quitaron porque se veían mal. Se rehacen con los ojos nuevos. |
+| M6 | Boca que se abre | Dar pesos al hueso de la mandíbula, o una boca con dientes y lengua. |
+| M7 | Ojos más extremos | Más recorrido en los deslizadores de ojos, y separación de los ojos. |
+| M8 | Estilo como archivo | Sombras, contorno y luz guardados en un archivo. Un estilo nuevo sería un archivo nuevo. |
+| M9 | Contorno por zona | Más fino en la cara, sin grumos en los dedos y con color propio. |
+| M10 | Windows | Build, paquete .zip y pruebas con rutas que tienen tildes. |
+| M11 | Estudio de poses | La parte interna ya está. Falta la pestaña para girar huesos, guardar la pose y sacar un PNG transparente. |
+| M12 | Poses | Biblioteca de poses, pose en espejo, mezcla de dos poses, partes bloqueadas y gestos de mano. |
+| M13 | Foto del estudio | Lente, vista ortográfica, alta resolución, hoja de giro y modos de dibujo (silueta, contorno, color plano, facetado, maniquí de cajas, normales y profundidad). |
+| M14 | Borrar la piel tapada al exportar | Un .glb más ligero y sin piel que asome bajo la ropa. |
+| M15 | Largo de manga, pernera y falda | Como deslizadores de cada prenda. |
+| M16 | Deshacer con piezas | Hoy no se puede deshacer poner o quitar una pieza. |
+| M17 | Assets con deslizadores | Tamaño y posición de alas, colas, tentáculos y cola de tiburón. |
+| M18 | Arreglos de assets | Falda con pesos de piernas, kigurumi sin rasgarse y juntar piezas sueltas en una sola. |
+| M19 | Visor transparente | Cristal en el casco (piezas con transparencia). |
+| M20 | Taller: más objetos | Escudos, hachas, mazas, bastones y puntos de agarre (mano, espalda, cadera). |
+| M21 | Memoria | Investigar los 0,48 GB de RAM de más al arrancar. |
+| M22 | Pelo de varios colores | Mechas, puntas de otro color y degradado. Idea nueva. |
+| M23 | Cicatrices, lunares y marcas | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
+| M24 | Maquillaje completo | Maquillaje de toda la cara y pintura facial. |
+| M25 | Piel con sudor o mojada | Más brillo por zonas. |
+| M26 | Materiales para la piel | El editor de materiales de las piezas, también para la piel (brillante, metálico…). |
+| M27 | Texturas en la ropa | Trama de tela, metal rayado y escamas, como opción de cada material. |
+| M29 | Ojos de serie | Estilos completos de ojo (anime brillante, mate, chibi) con un clic. |
+| M30 | Más deslizadores de cuerpo | Pies, dedos y orejas. |
+| M31 | Más animaciones | Más clips en la lista y poder cargar las tuyas. |
+| M32 | Estilos semirrealista y pixel art | Dos estilos nuevos. El pixel art es para imágenes del estudio, no para el .glb. |
+| M33 | Piezas que crecen | Cuernos, púas, placas y cristales con un deslizador de largo. |
+| M34 | Vida en la vista | Parpadeo automático y pequeños movimientos de ojos. |
+| M36 | Zonas de daño | Exportar una forma de choque por hueso, para el daño por zonas en el juego. |
+| M38 | La mano agarra sola | La mano se cierra según el tipo de arma. |
+| M39 | Luces como pieza | Antorcha, linterna y orbe que dan luz. |
+| M40 | Exportar optimizado para juego | Todo en una sola malla y una sola textura. |
+| M41 | Deslizador «Exageración» | Lleva todos los valores más lejos de golpe. |
+| M42 | Delineado abajo y rabillo | Engordar también la línea de abajo del ojo y añadir una punta de rabillo anime, con filas en la tira como la de arriba. Pintarlo en la piel se probó y se descartó: se notaba el corte. |
+| M43 | Guardar el .glb en un hilo | Quita unos 180 ms al final de exportar. Antes hay que resolver qué pasa si se cierra la ventana a mitad (OPT.3c). |
+| M44 | Pelo con la cabeza muy grande | Con Cabeza › Tamaño ×2,5 la nuca del pelo se hunde en cuello y hombros en el .glb. En el editor no pasa. |
+| M45 | Hombros de la mujer musculada | `shoulder_height_decr` invierte 4 triángulos con mujer, músculo y grasa al máximo. |
+| M46 | Varios personajes a la vez | Compartir la caché del mapa del cuerpo por especie, para no rehacerla al pasar de uno a otro. |
+| M47 | Piezas rígidas más ligeras | Colas, cascos, gorras y orejas guardan el mismo movimiento en cada vértice. Con uno por forma se ahorran unos 61 MB. |
+| M48 | Exportar con 8 influencias | Opción de exportar con 8 influencias por vértice. Godot lo admite; otros motores solo leen 4. |
+| M49 | Prendas por rehacer | Las 18 del 12.1b (lista `REMAKE` de `probar_ropa_extremos.gd`) y las 7 de OverScore que no pasaron en RE.1c. |
+| M50 | La ventana según la plataforma (15.2b) | La ventana consulta la tabla de funciones por plataforma. Necesita el Estudio (10.3). |
+| M51 | TA.10 y TA.11 Cerrar el Taller | Mensajes de error claros, límites, documentación y el informe final del Taller. |
+| M52 | Luces del estudio | Varias luces de color que se mueven arrastrando, y luces animadas (órbita, parpadeo, pulso). |
+| M53 | Escena del estudio | Varios personajes, objetos de apoyo (cubo, silla, escalera), fondos y efectos de foto (niebla, desenfoque, viñeteado). |
+| M54 | Salidas para dibujantes | Capas en PNG o `.ora`, rejilla de perspectiva, imagen de referencia de fondo, formatos de viñeta, hoja de expresiones y giro en GIF o vídeo. |
+| M55 | Efectos | Auras, fuego, humo y chispas en la vista. No viajan en el .glb. |
+| M56 | Taller desde imagen: ayudas | Máscara hecha a mano, separar zonas por color y poner el dibujo como textura de la pieza. |
+| M57 | Taller: calidad | Silueta encima para comparar, número de lados, contador de triángulos, recentrar el pivote, miniaturas automáticas, historial de recetas y exportar a OBJ. |
+
+## Difíciles
+
+Cada una es una fase entera. Hay 27. De D1 a D3 son de las Fases PO y SL.
+
+| Código | Tarea | Qué es |
+| --- | --- | --- |
+| D1 | PO.3 Tatuajes (pospuesto) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
+| D2 | PO.4 Piercings | Piezas que siguen un punto de la piel (oreja, nariz, labio, ombligo). |
+| D3 | SL.3 Brillos de cara (listo) | Brillos en la cara y piel que deja pasar un poco la luz. |
+| D4 | TA.6 Equipar la espada del Taller | Ponerla en la mano y exportarla con el personaje. |
+| D5 | TA.7 a TA.9 Camiseta del Taller | Que siga al cuerpo y se exporte junto con la espada. |
+| D6 | Física en lo que cuelga | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |
+| D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. |
+| D8 | Contorno en el borde de la ropa pegada | Hoy sale dentado o se cuela el color de la piel. |
+| D9 | Pies al suelo | Que los pies no floten al animar con las rodillas dobladas. |
+| D10 | Posar arrastrando manos y pies | En el estudio, mover la mano y que el brazo la siga. |
+| D11 | Hombro con el brazo arriba | La piel se hunde. Hace falta una forma que lo corrija. |
+| D12 | Peinados propios | La solución de verdad para que el pelo largo no atraviese la espalda. |
+| D14 | Huesos largos y gruesos | Brazos o piernas más largos o más gruesos, y un lado distinto del otro. |
+| D15 | Especies sencillas | Elfo, orco, enano y gigante con presets y piezas. Necesita D14. |
+| D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
+| D17 | Grado de realismo | De anime a semirrealista. |
+| D18 | Taller desde imagen | Varios contornos, bisel, relieve y volumen abombado. |
+| D19 | Manchas, rayas y escamas en la piel | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
+| D20 | Pieles especiales | Piedra, metal, cristal, fantasma, y runas o venas que brillan. |
+| D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
+| D22 | Ropa holgada | Que no copie cada bulto de la piel. |
+| D23 | Sombra de cara limpia | La técnica del anime para la sombra de la nariz y las mejillas. |
+| D25 | Armaduras por piezas | Placas que siguen al cuerpo, y capas con física. |
+| D26 | Ojos extra y cuatro brazos | Ojos y extremidades extra, con física. |
+| D27 | Genitales | Aprobado | seleccionador (no solo por el genenero del personaje | deslizador par tamaño: pieza aparte, apagada por defecto
+| D28 | Taller: más familias | Piezas por revolución (jarrones, botellas, copas), vóxeles desde pixel art, piezas por capas de PNG, y cofres y cajas. |
+| D29 | Taller: más ropa | Mangas y cuello como ajustes de la camiseta, y después guantes, calcetines, botas, pantalón y falda. |
+
+## Muy difíciles
+
+Son de largo plazo y cada una cambia mucho el programa. Hay 15. De L8 a L11 son los animales y monstruos.
+
+| Código | Tarea | Qué es |
+| --- | --- | --- |
+| L1 | Exportar a VRM 1.0 | El formato de los programas de VTuber. Necesita tu permiso de red. |
+| L2 | Android | El estudio de poses en el móvil o la tablet. Empieza con un APK de prueba y decide qué hacer con las 40 formas de cara (9.2c). |
+| L3 | Base chibi y especies no humanas | Cuerpos con otra malla, no solo el humano. También una base de caricatura. |
+| L4 | Plugin para Godot | El editor dentro de Godot, como una pestaña más. |
+| L5 | NPC en el juego | Crear multitudes variadas mientras se juega. |
+| L6 | Comunidad | Catálogo de packs, guía para crear piezas y traducciones. |
+| L7 | Taller avanzado | 3D a partir de varias vistas, y un agente con skill de diseño 3D. |
+| L8 | Monstruos con el cuerpo humano | Demonio (cuernos, cola, alas), gólem, robot y esqueleto. |
+| L9 | Animales humanoides | Felino, lobo y reptil, con cabeza y pelaje nuevos. |
+| L10 | Piernas de animal | Con el talón elevado. |
+| L11 | Criaturas raras | Insectoide. |
+| L12 | Escultura libre | Moldear la malla con pinceles. Necesita guardar formas dispersas. |
+| L13 | Rig automático con IA | Poner huesos a mallas importadas (UniRig). Solo con una GPU de más de 8 GB. |
+| L14 | Versión web | Con la exportación web de Godot, sin reescribir el núcleo en otro lenguaje. |
+| L15 | Pincel de pelo | Dibujar mechones con un pincel, como en VRoid. La hoja de ruta lo veía muy caro. |
+
+
+
+## Interfaz
+
+Por decidir: la interfaz la trabajaré yo al final.

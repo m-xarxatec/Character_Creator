@@ -71,7 +71,7 @@ Todo va en un solo archivo: no hace falta instalar Godot.
 | `scripts/` | Utilidades: instalar la orden `gamemolde`. |
 | `diseno/` | Dibujo de cómo se verá el programa. Ábrelo con el navegador. |
 
-Documentos: `PLAN.md` (los pasos), `IDEAS.md` (lo que viene después), `CREDITOS.md` (lo que no hicimos nosotros).
+Documentos: `GameMolde listado de tareas.md` (las tareas e ideas), `PLAN.md` (el historial), `CREDITOS.md` (lo que no hicimos nosotros).
 
 ## Licencias y créditos
 
