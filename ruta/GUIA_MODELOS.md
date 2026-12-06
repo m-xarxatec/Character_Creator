@@ -10,7 +10,7 @@
 
 Siempre en este orden. No se salta ninguno.
 
-1. **Leer.** `CLAUDE.md` entero. La línea «Estado actual» de `PLAN.md` y las 5 últimas filas del registro. La ficha del paso en `ruta/pasos/`. De la ficha, el apartado 3 («Contexto mínimo») dice qué más leer: **eso y nada más**.
+1. **Leer.** `CLAUDE.md` entero. La tarea en `GameMolde listado de tareas.md` y las 5 últimas filas del registro de `PLAN.md`. La ficha del paso en `ruta/pasos/`. De la ficha, el apartado 3 («Contexto mínimo») dice qué más leer: **eso y nada más**.
 2. **Comprobar el nivel.** El apartado 2 de la ficha dice simple, medio o fuerte. Si el nivel es más alto que el tuyo, **dilo y para** (§2 de esta guía).
 3. **Comprobar las decisiones.** Si la ficha cita una decisión (`D…`) que en `ruta/DECISIONES.md` no está decidida ni tiene «supuesto», pregunta antes de proponer.
 4. **Proponer.** Con el formato de `CLAUDE.md`: `PROPUESTA — Paso X.Y` / Archivos / Qué hace / Cómo se prueba / Riesgos / ¿Apruebas? Máximo 10 líneas. Si la ficha parte el paso en subpasos (a, b, c), una propuesta por subpaso.
@@ -21,7 +21,7 @@ Siempre en este orden. No se salta ninguno.
    - **Que la prueba detecta el fallo:** romper el código a propósito como dice la ficha, ver que la prueba falla, y deshacer el cambio. Decir en el informe qué se rompió y qué línea de `FALLO` salió.
    - Todas las pruebas sin ventana (§5 de esta guía). Las que necesitan ventana, dar el comando al responsable.
 8. **Juicio visual**, si la ficha lo pide (apartado 8): generar las capturas, dar **solo la ruta** y las preguntas. No describirlas ni valorarlas. Esperar.
-9. **Cerrar.** Marcar el paso en `PLAN.md`, actualizar «Estado actual» y añadir **una fila** al registro (fecha, paso, qué se hizo, medidas, pruebas que pasan). Informe de 3 líneas: **hecho / cómo se probó / qué sigue**.
+9. **Cerrar.** Marcar la tarea en el listado y añadir **una fila** al registro de `PLAN.md` (fecha, paso, qué se hizo, medidas, pruebas que pasan). Informe de 3 líneas: **hecho / cómo se probó / qué sigue**.
 10. **Parar.** No empezar el paso siguiente. El commit lo hace el responsable.
 
 Si el paso cambia el aspecto, la malla, los huesos o la exportación: proponer pasar el revisor-visual antes de seguir (`.claude/agents/revisor-visual.md`).
@@ -78,7 +78,7 @@ Cuando aparezca una, se para. Se escribe qué pasó, en 3 líneas, y se espera.
 4. **Una prueba pasa «a veces».** Una prueba que falla 1 de cada 10 veces está rota o ha encontrado un fallo real. No se relanza hasta que pase.
 5. **Te sales de la ficha:** un archivo de «No se toca», una función que no está en el diseño, una mejora «ya que estoy».
 6. **Una prueba que pasaba deja de pasar** y el motivo no es evidente en tu cambio.
-7. **Dos documentos se contradicen** (ficha y `PLAN.md`, ficha y código). No elijas: pregunta.
+7. **Dos documentos se contradicen** (ficha y listado, ficha y código). No elijas: pregunta.
 8. **El código real no coincide con lo que dice la ficha** (una función con otra firma, un archivo que no existe). Las fichas se escribieron el 2026-11-16 sobre el commit `61aaee9`; el código puede haber cambiado.
 9. **Vas a escribir más de unas 150 líneas** en un paso que la ficha describe como pequeño.
 10. **Algo toca los límites del proyecto:** edades de 5 a 60 años (D42), sin detalle anatómico bajo la prenda base, assets solo CC0 o propios, nada de `referencias/` en operaciones geométricas.

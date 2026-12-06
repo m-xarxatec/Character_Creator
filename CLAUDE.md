@@ -4,14 +4,13 @@
 
 ## Dónde está cada cosa (léelo allí, no lo copies aquí)
 
-- `PLAN.md` — pasos, estado actual y registro de lo hecho y decidido.
+- `GameMolde listado de tareas.md` — **la** lista de tareas e ideas.
+- `PLAN.md` — registro de lo hecho (historial).
 - `REGISTRO.md` — registro de las Fases 0 a 3 (búscalo con `grep`, no lo leas entero).
-- `IDEAS.md` — lo que no es del MVP.
-- `ruta/` — el mapa después del traspaso. Antes de cada paso lee **su ficha** en `ruta/pasos/` y `ruta/GUIA_MODELOS.md` (protocolo y señales de alarma). El resto de `ruta/` solo si la ficha lo cita. No sustituye a `PLAN.md`.
+- `ruta/` — el mapa después del traspaso. Antes de cada paso lee **su ficha** en `ruta/pasos/` y `ruta/GUIA_MODELOS.md` (protocolo y señales de alarma). El resto de `ruta/` solo si la ficha lo cita. No sustituye al listado.
 - `README.md` — qué es, para qué sirve cada carpeta y licencias.
 - `CREDITOS.md` — material de terceros.
 - `diseno/GUIA_INTERFAZ.md` y `diseno/maqueta-v2.html` — cómo es la interfaz.
-- `propuestas/expansion_v2.md` — fases después del Pulido.
 - Cabecera de cada script — su uso y sus argumentos.
 
 ## Reglas de oro (no negociables)
@@ -20,24 +19,25 @@
    **Excepción, modelado 3D de assets extra** (`assets_3d_codex/`, sus packs en `godot/packs/claude_*`, su fila en
    `plan_assets.md`, créditos y `CLAUDE_MAX_BYTES`): trabaja en automático, sin pedir OK ni proponer: plano → ficha
    (agente `ficha-a-plano-3d`) → generador → pruebas → abrir el editor para que lo pruebe yo. Git sigue siendo mío (regla 8).
-2. **Un paso cada vez.** Solo el paso actual de `PLAN.md`. Al terminarlo, para, informa y espera.
+2. **Una tarea cada vez:** solo la tarea actual del listado. Al terminarla, para, informa y espera.
 3. **Si dudas, pregunta** (máximo 3 preguntas a la vez). No asumas decisiones pendientes: están en `ruta/DECISIONES.md` (nombre definitivo, renderizador, pose de exportación…). Plataformas ya decididas: Linux y Windows, editor completo; Android, solo estudio de poses (no exporta `.glb`).
 4. **No inventes.** Si no puedes comprobar una API, una versión o una licencia, dilo.
 5. **Licencias limpias.** Solo CC0, MIT, Apache 2.0 o GPL (y SIL OFL 1.1 solo para fuentes, D30). Nada de MB-Lab, VRoid ni SMPL. El editor es MIT: no copies código de MPFB2 (GPL), reimplementa desde su documentación. Solo `blender/` es GPL-3.0+. Todo lo de terceros va a `CREDITOS.md`.
-6. **Las ideas nuevas no se construyen:** se apuntan en `IDEAS.md`.
+6. **Las ideas nuevas no se construyen:** se apuntan en el listado.
 7. **Simple y corto.** Código, documentos y este archivo: lo mínimo que funcione. Aquí no se repite lo que ya está en otro archivo o se ve leyendo el código; si algo ya no sirve, bórralo.
 8. **Git lo ejecuto yo.** Claude puede usar git solo de lectura (`status`, `diff`, `log`); nunca comandos que cambien el repositorio. Commits: uno por paso, mensaje corto en español, sin autoría ni `Co-Authored-By`.
 9. **Los límites de las pruebas no se tocan solos.** Cambiar el límite de una prueba requiere propuesta y aprobación, con el motivo y la medida real.
-10. **Sin ficha no hay paso.** Cada paso se hace con su ficha de `ruta/pasos/`: solo los archivos que lista y con el diseño que da. Si aparece una señal de alarma de `ruta/GUIA_MODELOS.md` §3, para y dilo.
+10. **Sin ficha no hay tarea.** Cada tarea se hace con su ficha de `ruta/pasos/`: solo los archivos que lista y con el diseño que da. Si no la tiene, el subagente la escribe primero (con el formato de las fichas que ya hay) y luego trabaja con ella. Si aparece una señal de alarma de `ruta/GUIA_MODELOS.md` §3, para y dilo.
 
 ## Modo ligero (ahorro de tokens)
 
 - Respuestas de unas 10 líneas, salvo que pida detalle. Muestra solo lo que cambia.
+- Un subagente por tarea: él prepara la ficha y trabaja; yo (Claude principal) reviso, verifico, registro en `PLAN.md` y abro el editor.
 - Lee solo los archivos y las líneas que necesitas.
 - Soy junior: cada decisión importante, en **una frase sencilla**.
 - Cada ficha dice su nivel (simple, medio o fuerte). Usa Opus 5.5 en high para lo fuerte; si un paso es sencillo, avísame para cambiar a un modelo más barato.
 - Propuesta: `PROPUESTA — Paso X.Y` / Archivos / Qué hace / Cómo se prueba / Riesgos / ¿Apruebas?
-- Al cerrar un paso: ejecuta **solo las pruebas de lo que se hizo** (lo demás lo pruebo yo a mano), marca el paso y añade una línea al registro de `PLAN.md`, e informa en 3 líneas (**hecho / cómo se probó / qué sigue**).
+- Al cerrar un paso: ejecuta **solo las pruebas de lo que se hizo** (lo demás lo pruebo yo a mano), marca la tarea en el listado y añade una línea al registro de `PLAN.md`, e informa en 3 líneas (**hecho / cómo se probó / qué sigue**).
 - La **batería completa** no se lanza sin que yo lo diga: sugiérela cuando llevemos varios pasos hechos. Esto manda sobre `ruta/GUIA_MODELOS.md` §1.7.
 - Antes de cerrar: comprueba que la prueba nueva **detecta el fallo** (rompe el código a propósito, mira que salta, deshaz el cambio).
 - Al cerrar un paso que cambie el aspecto, la malla, los huesos o la exportación, propón pasar el revisor-visual antes de seguir.
@@ -46,8 +46,8 @@
 ## Entorno y comandos
 
 - Godot 4.7.2 estable (no .NET), GDScript: `godot`. Blender 5.2.2 LTS + MPFB 2.0.18 (`bl_ext.blender_org.mpfb`), sin ventana: `blender -b -P script.py -- args`.
-- Blender 5.2.2 fijo (snap retenido con `snap refresh --hold`): sin actualizaciones automáticas; cambiar de versión solo con un paso del PLAN.
-- Renderizador fijado en `project.godot`: Forward+ en PC y Mobile en Android. No cambiarlo sin un paso del PLAN.
+- Blender 5.2.2 fijo (snap retenido con `snap refresh --hold`): sin actualizaciones automáticas; cambiar de versión solo con una tarea del listado.
+- Renderizador fijado en `project.godot`: Forward+ en PC y Mobile en Android. No cambiarlo sin una tarea del listado.
 - Sin dependencias nuevas sin aprobación.
 - Lanzar siempre Godot y Blender con límite de tiempo y memoria: `(ulimit -v 4000000; timeout 120 ...)`.
 - Abrir el editor para probarlo a mano: `(ulimit -v 8000000; timeout 900 godot --path godot)` (con 120 s se cierra a medio probar; con ventana el driver ya reserva 3,5 GB y con 4 GB se cerraba sin memoria).
