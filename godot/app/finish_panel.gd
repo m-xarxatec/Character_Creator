@@ -189,7 +189,7 @@ func _add_skin_slider(key: String, title := "", help := "") -> void:
 	slider.min_value = limits[0]
 	slider.max_value = limits[1]
 	var brow := key in BROW_NAMES  # AC.6c.4b
-	slider.step = 1.0 if key == "freckles" else 0.0 if brow else (limits[1] - limits[0]) / STEPS
+	slider.step = 1.0 if key == "freckles" else 0.0 if brow or key == "liner_thickness" else (limits[1] - limits[0]) / STEPS  # PO.2: sin paso, el 1 de serie exacto
 	slider.scrollable = false
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER

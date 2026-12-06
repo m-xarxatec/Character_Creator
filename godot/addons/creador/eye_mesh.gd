@@ -18,6 +18,11 @@ const MeshBaker := preload("mesh_baker.gd")
 const BodyPiece := preload("body_piece.gd")
 const SHADER := preload("eye_layers.gdshader")
 const LINE_SHADER := preload("eye_line.gdshader")
+const LINER_ROWS := [0.0016]  # PO.2: m sobre el lazo; fila de más de la línea de arriba (delineado grueso). Desde 1,8 mm, con eye_corner al máximo, la piel la tapa (probar_linea_ojo)
+const LINER_SKIN_RADIUS := 0.025  # PO.2: como en cara_anime.py: SKIN_RADIUS, RAY_FROM, MAX_SNAP y STRIP_LIFT
+const LINER_RAY_FROM := 0.005
+const LINER_SNAP := 0.0045
+const LINER_LIFT := 0.00012
 const STRIPS := {"tira_superior": ["linea", 0], "tira_inferior": ["linea_inferior", 2], "pliegue": ["pliegue", 1],
 	"ceja": ["ceja", 3]}  # nodo, modo. AC.6c: la ceja, si ojos.json la trae
 const LINE_PULL := 0.00018  # metros: las líneas, por delante de las capas
@@ -58,7 +63,10 @@ static func build(body: MeshInstance3D, skeleton: Skeleton3D, eyes: Dictionary) 
 			if eyes[side].has(key):
 				var strip := MeshInstance3D.new()
 				strip.name = "%s_%s" % [STRIPS[key][0], side]
-				strip.mesh = _strip_mesh(body, arrays, shapes, eyes[side], eyes[side][key])
+				var data: Dictionary = eyes[side][key]
+				if key == "tira_superior":  # PO.2: sitio para el delineado grueso
+					data = _with_liner_rows(data, arrays, eyes[side])
+				strip.mesh = _strip_mesh(body, arrays, shapes, eyes[side], data)
 				strip.skin = body.skin.duplicate()
 				strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				strip.material_override = line_material(STRIPS[key][1], eyes[side][key]["largo"])
@@ -159,6 +167,87 @@ static func _eye_mesh(body: MeshInstance3D, arrays: Array, shapes: Array, eye: D
 		mesh.add_blend_shape(body.mesh.get_blend_shape_name(s))
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, kept)
 	return mesh
+
+
+## PO.2: la línea de arriba con LINER_ROWS filas de más por columna, más allá de la última en la dirección del lazo a
+## ella, apoyadas en la piel como las de serie (cara_anime.py: rayo por la normal del ojo, STRIP_LIFT por encima;
+## sin piel a menos de LINER_SNAP, en el triángulo de la última fila). Transparentes salvo con el delineado grueso.
+static func _with_liner_rows(strip: Dictionary, arrays: Array, eye: Dictionary) -> Dictionary:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normal := Vector3(eye["normal"][0], eye["normal"][1], eye["normal"][2]).normalized()
+	var skin := _skin_near(arrays, Vector3(eye["centro"][0], eye["centro"][1], eye["centro"][2]))
+	var rows := int(strip["filas"])
+	var out := {"ids": [], "bary": [], "offset": [], "uv": [], "filas": rows + LINER_ROWS.size(), "largo": strip["largo"]}
+	for column: int in strip["ids"].size() / rows:
+		for row in rows:
+			for key: String in ["ids", "bary", "offset", "uv"]:
+				out[key].append(strip[key][column * rows + row])
+		var last: int = column * rows + rows - 1
+		var zero: int = column * rows + _zero_row(strip, rows)
+		var start := _point(strip, last, vertices)
+		var along := (start - _point(strip, zero, vertices)).normalized()
+		for height: float in LINER_ROWS:
+			var target := start + along * (height - float(strip["uv"][last][1]))
+			var hit := _support(target, normal, skin, vertices)
+			if hit.is_empty():
+				var offset := target - _point(strip, last, vertices) + Vector3(strip["offset"][last][0], strip["offset"][last][1], strip["offset"][last][2])
+				hit = {"ids": strip["ids"][last], "bary": strip["bary"][last], "offset": [offset.x, offset.y, offset.z]}
+			out["ids"].append(hit["ids"])
+			out["bary"].append(hit["bary"])
+			out["offset"].append(hit["offset"])
+			out["uv"].append([strip["uv"][last][0], height])
+	return out
+
+
+## Triángulos del cuerpo a menos de LINER_SKIN_RADIUS del centro del ojo (índices de vértice, de tres en tres).
+static func _skin_near(arrays: Array, center: Vector3) -> PackedInt32Array:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var out := PackedInt32Array()
+	for t in range(0, indices.size(), 3):
+		if vertices[indices[t]].distance_to(center) < LINER_SKIN_RADIUS:
+			out.append_array([indices[t], indices[t + 1], indices[t + 2]])
+	return out
+
+
+## El primer triángulo de piel que corta el rayo desde target + normal · RAY_FROM hacia atrás, a menos de LINER_SNAP de
+## target: {ids, bary, offset (la normal de la cara · STRIP_LIFT)}; vacío si no hay.
+static func _support(target: Vector3, normal: Vector3, skin: PackedInt32Array, vertices: PackedVector3Array) -> Dictionary:
+	var origin := target + normal * LINER_RAY_FROM
+	var best := INF
+	var found := {}
+	for t in range(0, skin.size(), 3):
+		var a := vertices[skin[t]]
+		var b := vertices[skin[t + 1]]
+		var c := vertices[skin[t + 2]]
+		var at: Variant = Geometry3D.ray_intersects_triangle(origin, -normal, a, b, c)
+		if at == null:
+			continue
+		var distance := origin.distance_to(at)
+		if distance >= best or absf(distance - LINER_RAY_FROM) > LINER_SNAP:
+			continue
+		best = distance
+		var weights := Geometry3D.get_triangle_barycentric_coords(at, a, b, c)
+		var face := (b - a).cross(c - a).normalized()
+		if face.dot(normal) < 0.0:
+			face = -face
+		var lift := face * LINER_LIFT
+		found = {"ids": [skin[t], skin[t + 1], skin[t + 2]], "bary": [weights.x, weights.y, weights.z], "offset": [lift.x, lift.y, lift.z]}
+	return found
+
+
+static func _zero_row(strip: Dictionary, rows: int) -> int:
+	for r in rows:
+		if is_zero_approx(float(strip["uv"][r][1])):
+			return r
+	return 0
+
+
+static func _point(strip: Dictionary, n: int, vertices: PackedVector3Array) -> Vector3:
+	var point := Vector3(strip["offset"][n][0], strip["offset"][n][1], strip["offset"][n][2])
+	for k in 3:
+		point += vertices[int(strip["ids"][n][k])] * float(strip["bary"][n][k])
+	return point
 
 
 ## Malla de una tira: rejilla de columnas × `filas`, con los huesos y pesos mezclados (los 4 mayores, suman 1) y las

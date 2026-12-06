@@ -31,6 +31,7 @@ var mesh_baker
 var values: Dictionary
 var pieces: Array[MeshInstance3D] = []
 var checked_winding := false
+const LINER_EXTRA := 1  # PO.2: filas de más de la línea de arriba (EyeMesh.LINER_ROWS)
 var head_turn := Basis.IDENTITY
 var view: Dictionary  # la vista de la línea de abajo (se crea una vez: mover mallas con esqueleto de viewport las deja sin dibujar)  # giro de la cabeza respecto al reposo (solo al doblarla)
 var failures := 0
@@ -145,7 +146,7 @@ func _follow(baked: Dictionary) -> float:
 		for key: String in ["tira_superior", "tira_inferior"]:
 			var strip: Dictionary = eye[key]
 			var arc: Array = eye["arco_superior" if key == "tira_superior" else "arco_inferior"]
-			var rows := int(strip["filas"])
+			var rows := int(strip["filas"]) + (LINER_EXTRA if key == "tira_superior" else 0)  # PO.2: filas de más
 			var zero := _row_index(strip, 0.0)
 			var line: PackedVector3Array = baked["%s_%s" % [STRIPS[key], side]]["vertices"]
 			for k in arc.size():
