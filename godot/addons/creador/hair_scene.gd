@@ -4,7 +4,7 @@ extends RefCounted
 ## hereda del .glb (ruta relativa) y cuelga del esqueleto el simulador de HairPhysics, puesto otra vez sobre el personaje
 ## exportado (en pose T los huesos tienen otros ejes y los anclajes ya no son huesos) con las escalas del editor.
 ## Uso (body_view.gd):
-##   var hair := HairScene.read(simulator)                  # al empezar a exportar: cadenas y escalas del editor
+##   var hair := HairScene.read(simulator)                  # al empezar a exportar: cadenas, escalas y ajustes (F12)
 ##   var copy := HairScene.measure(hair, character)          # tras GlbExporter.finish y antes de GlbExporter.write
 ##   HairScene.save(copy, "…/heroe.glb", skeleton_path)      # tras write; skeleton_path = "Armature/" + nombre del esqueleto
 ##   copy.free()
@@ -30,7 +30,7 @@ static func read(simulator: SpringBoneSimulator3D) -> Dictionary:
 			chain.insert(0, skeleton.get_bone_name(bone))
 			bone = skeleton.get_bone_parent(bone)
 		chains.append(chain)
-	return {"chains": chains, "escalas": scales}
+	return {"chains": chains, "escalas": scales, "ajustes": simulator.get_meta("ajustes", {})}  # F12: los del peinado
 
 
 ## El simulador puesto y medido en el personaje que se exporta (su cuerpo es el primer hijo del esqueleto), fuera de él.
@@ -40,7 +40,9 @@ static func measure(hair: Dictionary, character: Node3D) -> SpringBoneSimulator3
 	var tree := (Engine.get_main_loop() as SceneTree).root if not character.is_inside_tree() else null
 	if tree:
 		tree.add_child(character)
-	var simulator := HairPhysics.attach(skeleton, hair["chains"], skeleton.get_child(0) as MeshInstance3D, {"escalas": hair["escalas"]})
+	var settings: Dictionary = hair.get("ajustes", {}).duplicate()
+	settings["escalas"] = hair["escalas"]
+	var simulator := HairPhysics.attach(skeleton, hair["chains"], skeleton.get_child(0) as MeshInstance3D, settings)
 	for shape in simulator.get_children():
 		shape.bone = skeleton.find_bone(shape.bone_name)
 	for i in simulator.setting_count:

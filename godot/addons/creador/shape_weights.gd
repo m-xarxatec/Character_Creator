@@ -28,14 +28,18 @@ static func neutral_values(sliders: Array) -> Dictionary:
 
 
 ## Guarda un valor recortado a [0, 1]; con simetría, también en el otro lado.
+## relative (F10, solo con simetría): el otro lado no copia el valor, suma lo que se movió este (nuevo − viejo) y se
+## recorta a [0, 1]; así conserva la diferencia (izq. 0,6 y der. 0,5; izq. a 0,7 → der. 0,6). Si choca con el límite,
+## se queda en él y esa diferencia se pierde.
 ## Rechaza NaN e infinito (devuelve false y no cambia nada).
-static func set_value(values: Dictionary, key: String, value: float, symmetry: bool) -> bool:
+static func set_value(values: Dictionary, key: String, value: float, symmetry: bool, relative := false) -> bool:
 	if not is_finite(value) or not values.has(key):
 		return false
+	var old: float = values[key]
 	values[key] = clampf(value, 0.0, 1.0)
 	var other := _other_side(key)
 	if symmetry and values.has(other):
-		values[other] = values[key]
+		values[other] = clampf(values[other] + values[key] - old, 0.0, 1.0) if relative else values[key]
 	return true
 
 

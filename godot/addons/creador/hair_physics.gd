@@ -6,9 +6,12 @@ extends RefCounted
 ## su holgura quieta (con tope).
 ## Uso:
 ##   var simulator := HairPhysics.attach(skeleton, HairChains.build(mesh, skeleton), body)   # null si no hay cadenas
+##   HairPhysics.attach(skeleton, chains, body, HairPhysics.settings_of(card))   # F12: con los valores del peinado
 ##   HairPhysics.refit(simulator, body)   # tras cambiar el cuerpo: mide otra vez y reinicia
 ## Comprobado en Godot 4.7.2: las colisiones no escalan con su hueso (refit pone medidas reales) y Godot prueba el
 ## choque de cada hueso en su punta a la longitud SIN la escala de Proporción (por eso `_tail`).
+## Paso F12: cada choque crece hacia la piel mientras no toque el pelo quieto (la esfera de la cabeza, a su caja) y
+## cada peinado puede traer sus valores (`settings_of`, campo «fisica» de pack.json).
 ## Paso PE.5: con el ajuste «escalas» ({hueso: escala}, de HairScene), refit usa esas (en el .glb todas son 1).
 
 const MeshBaker := preload("mesh_baker.gd")
@@ -21,11 +24,16 @@ const DEFAULTS := {  # PROVISIONAL
 	"radio": 0.005,  # metros: radio mínimo de una articulación, con la cabeza a ×1 (crece con ella)
 	"percentil": 0.25,  # radio de cada colisión, de la distancia de la piel al eje (con 0,4 el pelo ya chocaba)
 }
+## F12: claves de «fisica» en pack.json (ARQUITECTURA §6) → claves de DEFAULTS, con su mínimo y su máximo.
+const PACK_KEYS := {"rigidez": ["rigidez", 0.01, 10.0], "rigidez_punta": ["rigidez_punta", 0.0, 10.0],
+	"arrastre": ["freno", 0.0, 1.0], "gravedad": ["gravedad", 0.0, 1.0]}
 ## Hueso, forma y eje de la cápsula ("ancho" = izquierda-derecha: el tronco es más ancho que hondo).
 const COLLIDERS := [
 	["Head", "esfera", ""], ["Neck", "capsula", "hueso"], ["LeftShoulder", "capsula", "hueso"],
 	["RightShoulder", "capsula", "hueso"], ["UpperChest", "capsula", "ancho"], ["Chest", "capsula", "ancho"],
+	["LeftUpperArm", "capsula", "hueso"], ["RightUpperArm", "capsula", "hueso"],  # F12
 ]
+const INFLATE := 0.6  # F12, PROVISIONAL: percentil hasta el que crece cada choque si el pelo quieto lo deja
 const EXTENT := 0.05  # fracción de puntos que se deja fuera en cada extremo del eje
 ## Tiras: hueso, dirección de las franjas, cara que toca la piel y, si no es la de STRIP, su «piel» con la cabeza a ×1
 ## (lo alto de los hombros: con 0,9 quedaba 2–6 cm bajo la piel; con la cabeza a ×1,5 vuelve a 0,9).
@@ -36,6 +44,19 @@ const STRIPS := [
 const STRIP := {"paso": 0.04, "radio": 0.045, "piel": 0.9}  # PROVISIONAL; metros × la escala del hueso
 const HOLGURA := {"margen": 0.002, "tope": 0.04, "tope_cabeza": 0.015}  # PROVISIONAL; tope_cabeza: sobre el cuello
 const DIRECTIONS := {"arriba": Vector3.UP, "ancho": Vector3.RIGHT, "atras": Vector3.FORWARD}  # mira a +Z
+
+
+## F12: los valores de un peinado, de la primera entrada de su «fisica» sin «raiz» (vale para todas sus cadenas):
+## {"rigidez": 1.0, "rigidez_punta": 0.4, "arrastre": 0.4, "gravedad": 0.0}. Lo que no diga sale de DEFAULTS.
+static func settings_of(card: Dictionary) -> Dictionary:
+	var out := {}
+	for entry: Variant in card.get("fisica", []):
+		if entry is Dictionary and not entry.has("raiz"):
+			for key: String in PACK_KEYS:
+				if typeof(entry.get(key)) in [TYPE_FLOAT, TYPE_INT]:
+					out[PACK_KEYS[key][0]] = clampf(entry[key], PACK_KEYS[key][1], PACK_KEYS[key][2])
+			break
+	return out
 
 
 static func attach(skeleton: Skeleton3D, chains: Array[PackedStringArray], body: MeshInstance3D,
@@ -49,6 +70,7 @@ static func attach(skeleton: Skeleton3D, chains: Array[PackedStringArray], body:
 	simulator.set_meta("percentil", config["percentil"])
 	simulator.set_meta("radio", config["radio"])
 	simulator.set_meta("escalas", config.get("escalas", {}))
+	simulator.set_meta("ajustes", settings)  # F12: los del peinado, para HairScene.read
 	skeleton.add_child(simulator)
 	for entry: Array in COLLIDERS:
 		if skeleton.find_bone(entry[0]) >= 0:
@@ -93,10 +115,11 @@ static func refit(simulator: SpringBoneSimulator3D, body: MeshInstance3D) -> voi
 			if mine.size() >= 4:
 				_fit(shape, mine, frame, simulator.get_meta("percentil"))
 	var grow := _scale(simulator, skeleton, globals, skeleton.find_bone(simulator.get_root_bone_name(0)))  # crece con la cabeza
+	var base: float = simulator.get_meta("radio") * grow
+	_inflate(simulator, skeleton, globals, base + HOLGURA["margen"])
 	for entry: Array in STRIPS:
 		if skeleton.find_bone(entry[0]) >= 0:
 			_strip(simulator, skeleton, entry, points, owners, globals, grow)
-	var base: float = simulator.get_meta("radio") * grow
 	_retreat(simulator, skeleton, globals, base + HOLGURA["margen"])
 	_joint_radii(simulator, skeleton, globals, base)
 	simulator.reset()
@@ -145,21 +168,46 @@ static func _strip(simulator: SpringBoneSimulator3D, skeleton: Skeleton3D, entry
 		h += step
 
 
+## F12: cada choque crece hacia la piel (su radio «piel») sin acercarse a menos de «gap» de lo que Godot prueba quieto.
+static func _inflate(simulator: SpringBoneSimulator3D, skeleton: Skeleton3D, globals: Array[Transform3D], gap: float) -> void:
+	var tested := _tested(simulator, globals)
+	for shape: Node in simulator.get_children():
+		if shape is SpringBoneCollision3D and shape.has_meta("piel"):
+			if shape.has_meta("centro"):  # la esfera pasa al centro de la caja solo si el pelo quieto lo deja
+				var before: Vector3 = shape.position_offset
+				shape.position_offset = shape.get_meta("centro")
+				if _overlap(skeleton, shape, globals, tested, gap) > 0.0:
+					shape.position_offset = before
+			var slack := INF
+			for p in tested:
+				slack = minf(slack, _distance(skeleton, shape, globals, p) - gap)
+			var radius: float = minf(shape.get_meta("piel"), shape.radius + maxf(slack, 0.0))
+			if shape is SpringBoneCollisionCapsule3D:
+				shape.height = maxf(shape.height, 2.0 * radius)
+			shape.radius = radius
+
+
 ## Retira cada tira hasta que ningún punto que Godot prueba quede, quieto, a menos de «gap» (si tocara, el pelo se
 ## movería solo); si aun así toca (el punto le queda de lado), se quita (con Cabeza ×0,8 se movía quieto 27 mm).
 static func _retreat(simulator: SpringBoneSimulator3D, skeleton: Skeleton3D, globals: Array[Transform3D], gap: float) -> void:
-	var tested := PackedVector3Array()
-	for i in simulator.setting_count:
-		for j in simulator.get_joint_count(i):
-			tested.append(globals[simulator.get_joint_bone(i, j)].origin)
-			if j + 1 < simulator.get_joint_count(i):
-				tested.append(_tail(simulator, globals, i, j))
+	var tested := _tested(simulator, globals)
 	for shape: Node in simulator.get_children():
 		if shape.name.begins_with("Tira"):
 			shape.position_offset -= (shape.get_meta("cara") as Vector3) * _overlap(skeleton, shape, globals, tested, gap)
 			if _overlap(skeleton, shape, globals, tested, gap) > HOLGURA["margen"]:
 				simulator.remove_child(shape)
 				shape.free()
+
+
+## Los puntos que Godot prueba, quietos: cada articulación y la punta de su hueso.
+static func _tested(simulator: SpringBoneSimulator3D, globals: Array[Transform3D]) -> PackedVector3Array:
+	var tested := PackedVector3Array()
+	for i in simulator.setting_count:
+		for j in simulator.get_joint_count(i):
+			tested.append(globals[simulator.get_joint_bone(i, j)].origin)
+			if j + 1 < simulator.get_joint_count(i):
+				tested.append(_tail(simulator, globals, i, j))
+	return tested
 
 
 ## Cuánto se mete la tira, como mucho, en la distancia «gap» de los puntos.
@@ -268,6 +316,18 @@ static func _fit(shape: SpringBoneCollision3D, points: PackedVector3Array, frame
 			distances.append(p.distance_to(center))
 		shape.position_offset = center
 		shape.radius = _percentile(distances, percentile)
+		# F12: su «piel», la esfera que cabe en la caja de la cabeza (la media se va a la cara, con más vértices)
+		var low := Vector3.ZERO
+		var high := Vector3.ZERO
+		for axis in 3:
+			var values := PackedFloat32Array()
+			for p in points:
+				values.append(p[axis])
+			low[axis] = _percentile(values, 0.0)  # los extremos: lo alto del cráneo tiene pocos vértices
+			high[axis] = _percentile(values, 1.0)
+		var half := (high - low) * 0.5
+		shape.set_meta("centro", (low + high) * 0.5)
+		shape.set_meta("piel", minf(half.x, minf(half.y, half.z)))
 		return
 	var axis := Vector3.UP if shape.get_meta("eje") == "hueso" else (frame.basis.inverse() * Vector3.RIGHT).normalized()
 	var along := PackedFloat32Array()
@@ -288,6 +348,7 @@ static func _fit(shape: SpringBoneCollision3D, points: PackedVector3Array, frame
 	capsule.height = maxf(high - low, 2.0 * radius) + 2.0 * radius  # primero cabe el radio; luego la altura buena
 	capsule.radius = radius
 	capsule.height = maxf(high - low, 2.0 * radius)
+	shape.set_meta("piel", _percentile(radial, INFLATE))
 
 
 static func _percentile(values: PackedFloat32Array, fraction: float) -> float:

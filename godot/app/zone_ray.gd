@@ -27,6 +27,7 @@ var to_world := Transform3D.IDENTITY
 var bind_zones: Array[String] = []  # índice de bind del Skin → zona ("" sin zona)
 var refresh_ms := 0
 var pick_ms := 0
+var hit_world := Vector3.INF  # paso F13: dónde tocó el último rayo (en el mundo); INF si no tocó
 
 
 func _init(mesh: MeshInstance3D) -> void:
@@ -89,6 +90,7 @@ func nearest_vertex(from: Vector3, direction: Vector3) -> int:
 				best = distance
 				hit_at = hit
 				hit_triangle = t
+	hit_world = to_world * hit_at if hit_triangle >= 0 else Vector3.INF
 	if hit_triangle < 0:
 		return -1
 	var nearest := triangles[hit_triangle]

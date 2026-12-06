@@ -7,6 +7,7 @@ extends RefCounted
 #   editor.begin_change(); editor.set_value(…); …; editor.end_change()   # un arrastre entero = un solo cambio
 #   editor.undo(); editor.redo()
 # Con simetría, mover un lado pone el mismo valor en el otro (ShapeWeights.set_value del núcleo).
+# Con relative (F10, y simetría), el otro lado suma lo que se movió este y conserva la diferencia.
 # Deshacer solo deshace valores (no la simetría) y guarda hasta MAX_HISTORY cambios.
 
 signal changed  ## los valores han cambiado: deslizador, deshacer, rehacer, igualar o restablecer
@@ -17,6 +18,7 @@ const SIDES := ["_l", "_r"]
 
 var values: Dictionary
 var symmetry := true
+var relative := false  ## F10: con simetría, el otro lado conserva su diferencia en vez de copiar
 var rows: Array  ## filas de deslizadores.csv
 var _undo: Array[Dictionary] = []
 var _redo: Array[Dictionary] = []
@@ -43,7 +45,7 @@ func end_change() -> void:
 func set_value(key: String, value: float) -> bool:
 	var alone := _before.is_empty()
 	begin_change()
-	var ok := ShapeWeights.set_value(values, key, value, symmetry)
+	var ok := ShapeWeights.set_value(values, key, value, symmetry, relative)
 	if alone:
 		end_change()
 	if ok:
