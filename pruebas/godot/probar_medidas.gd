@@ -25,6 +25,11 @@ const SPAN := [1.5, 2.1]  # metros de envergadura del neutro (mide casi como la 
 const LEG := [0.7, 1.1]  # metros de la cadera al suelo del neutro
 const SHOULDERS := [0.25, 0.5]  # metros entre articulaciones de hombro del neutro
 const SPAN_CM := 3.0  # envergadura de los huesos frente a la de toda la malla horneada en pose T
+# Paso F18: body_girth.gd (contorno de cintura y volumen).
+const WAIST_GIRTH := [0.4, 1.1]  # PROVISIONAL: metros de contorno de la cintura del neutro
+const VOLUME_L := [40.0, 100.0]  # PROVISIONAL: litros del neutro (un adulto ronda 60–80; el neutro de MakeHuman es delgado)
+const GIRTH_MS := 30.0  # PROVISIONAL: milisegundos de horneado + cintura + volumen (aviso del encargo: > 30 ms)
+const BOX_EPS := 1e-6  # caja conocida: volumen y perímetro exactos (los vértices son float32)
 const PRESETS := ["godot/datos/humana/presets/anime.json", "pruebas/fase_3/estilo/anime_femenino.json",
 	"pruebas/fase_3/estilo/anime_masculino.json"]
 
@@ -47,6 +52,7 @@ func _initialize() -> void:
 	check("cabezas rápidas = exactas (± %.2f)" % HEADS, absf(fast["heads"] - exact["heads"]) <= HEADS)
 	_check_proportions(main, exact)
 	_check_lengths(main, fast)
+	_check_girth(main)
 
 	main.editor.set_value("height", 1.0)
 	var tall: Dictionary = main.measures.measure(mesh, skeleton)
@@ -158,7 +164,60 @@ func _check_lengths(main: Control, fast: Dictionary) -> void:
 	main.refresh_measures()
 	var text: String = main.status_bar.lengths_label.text
 	check("la barra dice envergadura, pierna y hombros en cm", text.contains("envergadura %d cm" % roundi(fast["span"] * 100.0))
-		and text.contains("pierna") and text.ends_with(" cm"), text)
+		and text.contains("pierna") and text.contains("hombros"), text)
+
+
+## Paso F18: BodyGirth con una caja conocida, y las medidas del neutro y de los deslizadores. Vuelve al neutro.
+func _check_girth(main: Control) -> void:
+	var BodyGirth: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../../godot/addons/creador/body_girth.gd").simplify_path())
+	var box := _box(0.4, 1.0, 0.2)  # 0,4 × 1 × 0,2 m, con la base en y = 0
+	check("caja 0,4×1×0,2: volumen exacto 0,08 m³", absf(BodyGirth.volume(box[0], box[1]) - 0.08) < BOX_EPS,
+		"%.9f" % BodyGirth.volume(box[0], box[1]))
+	var around: float = BodyGirth.waist_girth(box[0], box[1], 0.5)
+	check("caja: el corte a media altura mide 2·(0,4+0,2) = 1,2 m", absf(around - 1.2) < BOX_EPS, "%.9f" % around)
+	check("un corte fuera de la caja mide 0", BodyGirth.waist_girth(box[0], box[1], 2.0) == 0.0)
+	var mask := PackedByteArray([1, 1, 1, 1, 0, 0, 0, 0])  # solo la base: ningún triángulo entero del torso a media altura
+	check("con la máscara sin los vértices de arriba no hay corte", BodyGirth.waist_girth(box[0], box[1], 0.5, mask) == 0.0)
+	var mesh: MeshInstance3D = main.body_view.species.mesh
+	var skeleton: Skeleton3D = main.body_view.species.skeleton
+	var neutral: Dictionary = main.editor.values.duplicate()
+	var start := Time.get_ticks_usec()
+	var g: Dictionary = main.measures.girth(mesh, skeleton)
+	var ms := (Time.get_ticks_usec() - start) / 1000.0
+	var waist: float = g["waist_girth"] * 100.0
+	var litres: float = g["volume"] * 1000.0
+	print("  MEDIDA neutro: cintura %.1f cm (a %.3f m), volumen %.1f L, tiempo %.1f ms" % [waist, g["waist_y"], litres, ms])
+	check("contorno de cintura del neutro entre %.1f y %.1f m" % WAIST_GIRTH, g["waist_girth"] >= WAIST_GIRTH[0]
+		and g["waist_girth"] <= WAIST_GIRTH[1], "%.1f cm" % waist)
+	check("volumen del neutro entre %.0f y %.0f L" % VOLUME_L, litres >= VOLUME_L[0] and litres <= VOLUME_L[1], "%.1f L" % litres)
+	check("horneado + cintura + volumen en menos de %.0f ms" % GIRTH_MS, ms < GIRTH_MS, "%.1f ms" % ms)
+	for pair: Array in [["waist_width", "waist_girth"], ["weight", "waist_girth"], ["weight", "volume"], ["height", "volume"]]:
+		main.editor.load_values(neutral)
+		main.editor.set_value(pair[0], 0.0)
+		var a: float = main.measures.girth(mesh, skeleton)[pair[1]]
+		main.editor.set_value(pair[0], 1.0)
+		var b: float = main.measures.girth(mesh, skeleton)[pair[1]]
+		check("%s de 0 a 1 sube %s" % [pair[0], pair[1]], b > a, "%.4f -> %.4f" % [a, b])
+	main.editor.load_values(neutral)
+	main.refresh_measures()
+	var text: String = main.status_bar.lengths_label.text
+	check("la barra dice la cintura en cm y el volumen en L", text.contains("cintura %d cm" % roundi(waist))
+		and text.ends_with(" L") and text.contains("volumen %d L" % roundi(litres)), text)
+
+
+## Caja cerrada de ancho w, alto h y fondo d con la base en y = 0: 8 vértices, 12 triángulos.
+func _box(w: float, h: float, d: float) -> Array:
+	var v := PackedVector3Array()
+	for y in [0.0, h]:
+		for z in [-d / 2.0, d / 2.0]:
+			for x in [-w / 2.0, w / 2.0]:
+				v.append(Vector3(x, y, z))
+	# Índice = x + 2·z + 4·y. Seis caras, dos triángulos cada una, con el giro de Godot (horario visto desde fuera).
+	var quads := [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
+	var idx := PackedInt32Array()
+	for q: Array in quads:
+		idx.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
+	return [v, idx]
 
 
 func _print_proportions(label: String, p: Dictionary) -> void:

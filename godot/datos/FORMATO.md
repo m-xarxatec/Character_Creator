@@ -236,6 +236,9 @@ Carpeta aparte de las especies: un juego de animaciones vale para todas las que 
   personaje (X a su izquierda, Y arriba, Z al frente), desde la pose T; el giro de un hueso arrastra a sus hijos y se
   suma al de ellos. `feet`: los huesos que se apoyan en el suelo (`static_pose.gd` baja la cadera hasta que tocan).
 - El reposo del `.glb` debe ser una **pose T**: es la referencia (`pose_retarget.gd`). `hips` es el único hueso que se desplaza.
+- `limites.json` (paso F22, versión 1): límites al posar de la especie humana (`joint_limits.gd`). `limites`: filas
+  `{"huesos": [nombre sin lado], "lados": 1|2, "giro": "x"|"y"|"z", "x": [mín, máx], "y": […], "z": […]}`, en grados,
+  con los mismos ejes que `poses`, para el lado izquierdo (el derecho en espejo: x, −y, −z). `giro` es el eje del hueso.
 
 ## Pesos de los huesos
 

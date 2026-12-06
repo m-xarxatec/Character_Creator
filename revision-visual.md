@@ -118,3 +118,33 @@ Qué es: la luz de la vista previa (no del personaje) se elige en Ajustes, «Luz
 - [ ] Vela y Mazmorra: la cara se distingue (ojos, nariz, boca) aunque haya poca luz.
 - [ ] Vuelvo a «Estudio»: queda igual que al principio. Guardo el personaje: la luz no cambia nada en el archivo.
 - [ ] Cierro y abro el programa: se recuerda la luz que dejé.
+
+## F18 — Más medidas
+
+Qué es: la barra de abajo dice ahora también la cintura en cm y el volumen del cuerpo en litros.
+
+- [ ] En la barra de abajo veo «cintura … cm · volumen … L» después de hombros, y el volumen es del orden de 50–60 L con el cuerpo de partida.
+- [ ] Subo Cintura › Ancho y, al soltar el deslizador, el número de cintura sube.
+- [ ] Subo Grasa o Altura y el volumen sube; los bajo y baja.
+- [ ] Muevo un deslizador de continuo: la ventana no se traba al soltar.
+
+## F22 — Límites al posar
+
+Qué es: cada articulación se para en su tope (la muñeca no se tuerce de más, el codo no se dobla de lado, la rodilla no se dobla hacia delante). Vale para las animaciones, las poses fijas y el estudio. Se enciende y se apaga con la casilla «Límites», junto a la lista de animaciones (empieza encendida).
+
+- [ ] Animación «Atacar»: la mano derecha ya no se tuerce de más hacia el meñique.
+- [ ] Animación «Sentarse»: las dos manos ya no se ven retorcidas sobre el antebrazo.
+- [ ] Animaciones «Caminar» y «Correr»: las manos se ven naturales.
+- [ ] Animación «Correr»: el codo se dobla hacia delante, sin doblarse de lado.
+- [ ] Apago «Límites» y vuelvo a mirar Atacar y Sentarse: se ve como antes del cambio; la vuelvo a encender y se corrige.
+- [ ] Pose «Sentadilla»: rodillas y tobillos igual que antes, con la casilla encendida o apagada.
+
+## F24 — Texto a personaje
+
+Qué es: en la pestaña «Zonas» (panel izquierdo), bajo «Repetir tirada», hay un campo «Describir» con el botón «Aplicar». Escribes una frase corta y el personaje cambia. Ctrl+Z deshace el cuerpo.
+
+- [ ] Escribo «mujer muy alta y delgada» y pulso Aplicar: el cuerpo pasa a femenino, más alto y delgado.
+- [ ] Escribo «hombre musculoso con cuernos y pelo largo»: aparece el cuerpo masculino fuerte, con cuernos y pelo largo.
+- [ ] Escribo «orco» (y luego «elfo»): se ve un cuerpo grande y verde, y luego uno esbelto con orejas puntiagudas.
+- [ ] Escribo «alto con zorpiflor»: el cuerpo cambia y debajo sale un aviso «No entiendo: zorpiflor».
+- [ ] Marco «Fijar» en una zona (por ejemplo Global), escribo «alto» y pulso Aplicar: no cambia y avisa de que está fijada.

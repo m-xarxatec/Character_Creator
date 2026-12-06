@@ -5,6 +5,7 @@ extends TabContainer
 
 signal zone_chosen(zone: String)
 signal repeat_requested  # paso F6: «Repetir tirada»
+signal describe_requested(text: String)  # paso F24: «Aplicar» el texto
 
 const ZoneSilhouette := preload("zone_silhouette.gd")
 const TemplateGallery := preload("template_gallery.gd")
@@ -18,6 +19,8 @@ var group := ButtonGroup.new()
 var locks := {}  # paso F6: zona → CheckBox «bloquear» (solo las zonas que el azar toca)
 var boldness_slider: HSlider  # paso F6: atrevimiento del azar
 var repeat_button: Button  # paso F6: repetir la última tirada
+var describe_edit: LineEdit  # paso F24: texto a personaje
+var describe_notice: Label  # paso F24: avisos (palabras desconocidas, zonas fijas)
 
 
 func _init() -> void:
@@ -109,3 +112,24 @@ func _add_random_controls(page: VBoxContainer) -> void:
 	repeat_button.disabled = true
 	repeat_button.pressed.connect(repeat_requested.emit)
 	page.add_child(repeat_button)
+	_add_describe_controls(page)
+
+
+## Paso F24: «Describir»: un texto como «mujer alta con cuernos» (palabras de palabras.json).
+func _add_describe_controls(page: VBoxContainer) -> void:
+	var box := HBoxContainer.new()
+	describe_edit = LineEdit.new()
+	describe_edit.placeholder_text = "Describir: mujer alta con cuernos"
+	describe_edit.tooltip_text = "Palabras como alto, delgado, orco, cuernos o pelo largo cambian el personaje (Ctrl+Z lo deshace)"
+	describe_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	describe_edit.text_submitted.connect(describe_requested.emit)
+	box.add_child(describe_edit)
+	var apply_button := Button.new()
+	apply_button.text = "Aplicar"
+	apply_button.pressed.connect(func() -> void: describe_requested.emit(describe_edit.text))
+	box.add_child(apply_button)
+	page.add_child(box)
+	describe_notice = Label.new()
+	describe_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	describe_notice.visible = false
+	page.add_child(describe_notice)

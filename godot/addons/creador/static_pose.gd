@@ -10,10 +10,17 @@ extends RefCounted
 ## muslo -95 y pantorrilla +110 dejan la pantorrilla a +15. Los huesos que no existen se ignoran.
 ## Después baja o sube `hips` para que el hueso más bajo de `feet` quede a la altura que tenía en la pose T.
 ## Solo cambia giros (y la posición de `hips`): la escala de Proporción no se toca.
+## F22: con `limits` (JointLimits.load_file), cada articulación se recorta a su rango antes de apoyar los pies.
 
 
-static func apply(skeleton: Skeleton3D, turns: Dictionary, hips_bone: String, feet: Array) -> void:
+const JointLimits := preload("joint_limits.gd")
+
+
+static func apply(skeleton: Skeleton3D, turns: Dictionary, hips_bone: String, feet: Array, limits := {}) -> void:
 	var floor_height := _lowest(skeleton, feet)
+	var t_pose: Array[Quaternion] = []  # F22: la pose T encadenada desde la pose (get_bone_global_pose puede ir por detrás)
+	if not limits.is_empty():
+		t_pose = JointLimits.t_reference(skeleton, false)
 	var reference: Array[Quaternion] = []  # giro global de cada hueso en la pose T, leído antes de mover nada
 	for bone in skeleton.get_bone_count():
 		reference.append(skeleton.get_bone_global_pose(bone).basis.get_rotation_quaternion())
@@ -26,6 +33,8 @@ static func apply(skeleton: Skeleton3D, turns: Dictionary, hips_bone: String, fe
 		globals.append(total[bone] * reference[bone])
 		var parent_rotation := Quaternion.IDENTITY if parent < 0 else globals[parent]
 		skeleton.set_bone_pose_rotation(bone, (parent_rotation.inverse() * globals[bone]).normalized())
+	if not limits.is_empty():
+		JointLimits.apply(skeleton, t_pose, limits)
 	var hips := skeleton.find_bone(hips_bone)
 	if hips >= 0 and not feet.is_empty():
 		var wanted := skeleton.get_bone_global_pose(hips).origin + Vector3.UP * (floor_height - _lowest(skeleton, feet))
