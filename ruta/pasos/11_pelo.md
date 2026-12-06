@@ -25,7 +25,7 @@
 - **11.4:** glTF no transporta la física. Junto al `.glb` se escribe `<nombre>.tscn`: una escena que instancia el `.glb` y añade el `SpringBoneSimulator3D` configurado. Quien quiera física usa la `.tscn`; quien no, el `.glb`. Hacer que la `.tscn` apunte al `.glb` con ruta **relativa** para que sobreviva al copiarla a otro proyecto (cómo resuelve Godot las rutas de una `.tscn` externa: comprobar en la ficha detallada).
 - **Color:** el pelo usa el mismo `toon.gdshader` con su propio color y un parámetro de brillo. Sin texturas en el primer paso.
 - **Presupuesto:** `GUIA_ESTILO.md` §7: 75 huesos en PC. Un peinado no debería pasar de 12 huesos ni de 6.000 triángulos (PROVISIONAL). `PackLibrary.scan` avisa si una pieza lo supera.
-- **El pincel de mechones no se hace** (`HOJA_DE_RUTA.md` §4).
+- **El pincel de mechones no se hace** (HOJA_DE_RUTA.md (ya no existe) §4).
 
 ## Juicio visual
 

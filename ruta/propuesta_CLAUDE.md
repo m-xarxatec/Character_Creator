@@ -9,7 +9,7 @@
 ```diff
 @@ ## Dónde está cada cosa (léelo allí, no lo copies aquí)
  - `PLAN.md` — pasos, estado actual y registro de lo hecho y decidido.
- - `IDEAS.md` — lo que no es del MVP.
+ - `GameMolde listado de tareas.md` — lo que no es del MVP.
 +- `ruta/` — el mapa después del traspaso. Antes de cada paso lee **su ficha** en `ruta/pasos/` y `ruta/GUIA_MODELOS.md` (protocolo y señales de alarma). El resto de `ruta/` solo si la ficha lo cita. Es una propuesta: no sustituye a `PLAN.md`.
  - `README.md` — qué es, para qué sirve cada carpeta y licencias.
 
@@ -74,8 +74,8 @@ Aplicar cada línea solo cuando su decisión esté tomada.
 | Archivo | Cambio | Cuándo |
 | --- | --- | --- |
 | `PLAN.md`, Fase 7 | El 7.1 pasa a decir «Builds para Linux» (Windows es la Fase 8) y enlaza con A2 | Al aprobar D5 |
-| `PLAN.md`, tras la Fase 7 | Añadir las fases 8 a 17 de `ruta/HOJA_DE_RUTA.md` §3, las que se aprueben (D25) | Al cerrar el MVP |
+| `PLAN.md`, tras la Fase 7 | Añadir las fases 8 a 17 de ruta/HOJA_DE_RUTA.md (ya no existe) §3, las que se aprueben (D25) | Al cerrar el MVP |
 | `PLAN.md`, Fases 4 a 6 | Añadir A1, A2, A3 y el subpaso 4.7c (D27) como pasos, si se aprueban | Ya |
-| `IDEAS.md` | «Android (tablet)» pasa a «Android: estudio de poses (decidido)»; las ideas aprobadas de `ruta/IDEAS_AL_LIMITE.md` | Cuando se aprueben |
+| `GameMolde listado de tareas.md` | «Android (tablet)» pasa a «Android: estudio de poses (decidido)»; las ideas aprobadas de ruta/IDEAS_AL_LIMITE.md (ya no existe) | Cuando se aprueben |
 | `README.md` | «Blender 4.2 o superior» → 5.2.2; requisito de Git LFS | Ficha 7.2 |
 | `diseno/GUIA_ESTILO.md` §7 | «56 humanoides» → 53 (D10); aprobar o cambiar las cifras «PROPUESTA» | Paso 5.14 |

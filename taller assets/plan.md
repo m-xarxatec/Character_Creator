@@ -2,14 +2,14 @@
 
 **Documento de diseño técnico · 20 de noviembre de 2026 · Estado: propuesta aprobada en su objetivo, pendiente de implementación**
 
-> Este documento define la expansión **Taller de Assets** de [GameMolde / Character_Creator](https://github.com/m-xarxatec/Character_Creator). No describe un generador externo ni ordena modificar el repositorio todavía. Se utilizará, junto con `ideas.md` y `pasos_a_seguir.md`, para preparar después las instrucciones de Codex. **No es el `PLAN.md` general del repositorio y no debe sobrescribirlo.** Ubicación recomendada cuando se incorpore al proyecto: `propuestas/taller_assets/`.
+> Este documento define la expansión **Taller de Assets** de [GameMolde / Character_Creator](https://github.com/m-xarxatec/Character_Creator). No describe un generador externo ni ordena modificar el repositorio todavía. Se utilizará, junto con `GameMolde listado de tareas.md` y pasos_a_seguir.md (ya no existe), para preparar después las instrucciones de Codex. **No es el `PLAN.md` general del repositorio y no debe sobrescribirlo.** Ubicación recomendada cuando se incorpore al proyecto: `propuestas/taller_assets/`.
 
 ## 1. Punto de partida comprobado
 
 - El programa existente es **GameMolde**, editor de personajes desarrollado en **Godot 4.7.2, GDScript (no .NET)**. Núcleo: `godot/addons/creador/`; interfaz: `godot/app/`. Exporta `.glb`, tiene visor 3D, estilo toon y esqueleto humanoide. [README](https://github.com/m-xarxatec/Character_Creator/blob/main/README.md).
 - Su personaje usa metros, **Y hacia arriba y frente hacia +Z**. Tiene anclajes `socket_hand_r`, `socket_hand_l`, `socket_back` y `socket_hip`. Se conservan y reutilizan, no se inventa otro sistema de montaje. [README](https://github.com/m-xarxatec/Character_Creator#usar-el-personaje-en-godot).
 - La nueva interfaz ya existe parcialmente: `godot/app/main.gd` mantiene pestañas `Cuerpo`, `Cara y ojos`, `Pelo`, `Ropa`, `Accesorios`, `Estilo`; varias anuncian «Pronto». Se integrará **Taller de Assets** sin romperlas ni sustituirlas. [main.gd](https://github.com/m-xarxatec/Character_Creator/blob/main/godot/app/main.gd) · [Guía de interfaz](https://github.com/m-xarxatec/Character_Creator/blob/main/diseno/GUIA_INTERFAZ.md).
-- Los planes existentes **ya contemplan** accesorios procedurales, ropa vinculada al cuerpo y packs: `propuestas/expansion_v2.md` (AB.1–AB.7 y AB.11–AB.13), `ruta/ARQUITECTURA.md` (§§1, 4 y 6), `IDEAS.md`. El Taller **amplía esa expansión**, no la reemplaza. Antes de programarlo, Codex debe comprobar qué piezas de AB y de la Fase 10–11 ya están implementadas; la documentación las describe en parte como futuras. [Expansión v2](https://github.com/m-xarxatec/Character_Creator/blob/main/propuestas/expansion_v2.md) · [Arquitectura](https://github.com/m-xarxatec/Character_Creator/blob/main/ruta/ARQUITECTURA.md).
+- Los planes existentes **ya contemplan** accesorios procedurales, ropa vinculada al cuerpo y packs: propuestas/expansion_v2.md (ya no existe) (AB.1–AB.7 y AB.11–AB.13), `ruta/ARQUITECTURA.md` (§§1, 4 y 6), `GameMolde listado de tareas.md`. El Taller **amplía esa expansión**, no la reemplaza. Antes de programarlo, Codex debe comprobar qué piezas de AB y de la Fase 10–11 ya están implementadas; la documentación las describe en parte como futuras. [Expansión v2](https://github.com/m-xarxatec/Character_Creator/blob/main/propuestas/expansion_v2.md) · [Arquitectura](https://github.com/m-xarxatec/Character_Creator/blob/main/ruta/ARQUITECTURA.md).
 - Según el `PLAN.md` consultado el **20/11/2026**, el MVP del creador y el rediseño IU figuran prácticamente cerrados, pero quedan decisiones visuales y publicación pendientes. **No confundir ese estado con el Taller**, que aún no está implementado. [PLAN.md original](https://github.com/m-xarxatec/Character_Creator/blob/main/PLAN.md).
 - El repositorio exige aprobación previa, **un paso por vez**, ficha en `ruta/pasos/`, pruebas, revisión visual, respeto a licencias y que **los commits los haga el responsable**, no el agente. Estas reglas siguen vigentes con Codex, salvo cambio autorizado explícitamente por el propietario. [CLAUDE.md](https://github.com/m-xarxatec/Character_Creator/blob/main/CLAUDE.md) · [Guía de modelos](https://github.com/m-xarxatec/Character_Creator/blob/main/ruta/GUIA_MODELOS.md).
 
@@ -44,7 +44,7 @@
 
 ### Fuera del MVP
 
-Reconstrucción multivista real, identificación automática semántica de partes, fotografías complejas, UV automáticas avanzadas, texturas PBR complejas, vestidos holgados, simulación de tela, materiales realistas, retopología profesional, complementos de personaje articulados, generador de personajes, conexión con agentes y generación de modelos mediante IA. Todo ello se valora en `ideas.md`.
+Reconstrucción multivista real, identificación automática semántica de partes, fotografías complejas, UV automáticas avanzadas, texturas PBR complejas, vestidos holgados, simulación de tela, materiales realistas, retopología profesional, complementos de personaje articulados, generador de personajes, conexión con agentes y generación de modelos mediante IA. Todo ello se valora en `GameMolde listado de tareas.md`.
 
 ## 3. Decisión tecnológica: nativo primero
 
@@ -220,7 +220,7 @@ user://packs/taller_local/
 | Duplicar sistema de packs/proyecto | Auditar Fase 10–11/AB antes de escribir; extender sus contratos |
 | Congelar interfaz con imágenes | Límite de tamaño; procesamiento diferido si se mide un problema, sin threads prematuros |
 | Dependencias o licencias contaminadas | Solo Godot/runtime nativo; código propio MIT; pipeline Blender aislado y créditos |
-| Ampliación excesiva | La lista MVP es fija; ideas nuevas a `ideas.md` y solo entran con aprobación |
+| Ampliación excesiva | La lista MVP es fija; ideas nuevas a `GameMolde listado de tareas.md` y solo entran con aprobación |
 
 **Presupuesto inicial (objetivos provisionales, no datos medidos):** espada paramétrica y extrusión de silueta de pocos miles de triángulos; camiseta acorde con la malla fuente sin aumentar innecesariamente el total. Mostrar el recuento real, memoria usada y latencia de regeneración; fijar límites definitivos tras un primer prototipo medido, **sin alterar tolerancias de pruebas existentes**.
 
@@ -259,7 +259,7 @@ user://packs/taller_local/
 4. Ropa ajustable, más prendas, mangas, accesorios corporales y transferencia de formas según la ruta AB de GameMolde.
 5. Solo después: interfaz de herramientas para un agente y una **skill de diseño 3D** capaz de generar recetas y llamar operaciones **seguras y validadas** del Taller. La IA no modifica el núcleo ni es necesaria para usarlo.
 
-Todas las extensiones, con prioridad y coste, se desarrollan en `ideas.md`.
+Todas las extensiones, con prioridad y coste, se desarrollan en `GameMolde listado de tareas.md`.
 
 ## 12. Fuentes y referencias utilizadas
 

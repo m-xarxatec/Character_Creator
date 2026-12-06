@@ -358,7 +358,7 @@ quita detalle.
   - **Mano**: **sí cubre la mano entera** y el antebrazo, lo mismo que los guanteletes de dragón
     (`claude_guanteletes/`) y los medievales (`claude_guanteletes_medievales/`). Los tres van en `accesorio`, la única
     ranura que admite varias piezas, y el editor deja ponerlos juntos, pero se atraviesan. Hay que llevar solo uno. Hoy
-    no hay ranura de manos que lo impida (se apunta como idea en `IDEAS.md`: una ranura `manos` o `brazos` para estos
+    no hay ranura de manos que lo impida (se apunta como idea en `GameMolde listado de tareas.md`: una ranura `manos` o `brazos` para estos
     tres).
   - **Ropa**: cabe debajo la ropa ceñida (bodysuits, malla, mono, top) con hasta 4 mm en el antebrazo. Las mangas
     anchas o largas (sudadera, chaquetas, bomber, mono largo, traje EVA) atraviesan el caparazón. Las mangas de esas

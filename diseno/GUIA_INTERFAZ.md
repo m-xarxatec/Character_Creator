@@ -2,7 +2,7 @@
 
 > Propuesta del mentor (2026-11-18). Sustituye a «plano y sobrio» de la primera maqueta.
 > Referencia visual: `diseno/maqueta-v2.html` (ábrela en el navegador; tiene tema claro y oscuro).
-> Los pasos para construirla están en `propuestas/expansion_v2.md`, fase **IU**. Aquí solo está el «cómo debe quedar».
+> Los pasos para construirla están en propuestas/expansion_v2.md (ya no existe), fase **IU**. Aquí solo está el «cómo debe quedar».
 > Inspiración: la **organización** de VRoid Studio (elegir antes que ajustar, personaje grande en el centro). No se copia nada suyo: ni iconos, ni capturas, ni colores, ni textos.
 
 ---
@@ -225,7 +225,7 @@ godot/app/textos/ayuda_deslizadores.csv
 - **Las pruebas de la ventana que ya existen** (`probar_ventana`, `probar_panel`, `probar_acciones`, `probar_informe`, `probar_encuadre`…) siguen pasando. Si una depende del orden de los nodos y cambia por la nueva distribución, se adapta en el mismo paso y se dice en el informe.
 - **Con ventana — capturas** en `pruebas/capturas/interfaz/`: claro y oscuro, a 1280 × 720 y a 1920 × 1080, y al 150 %. Lo juzga el responsable (regla «lo visual lo juzgo yo»).
 
-## 9. Decisiones que necesita (detalle en `propuestas/expansion_v2.md` §7)
+## 9. Decisiones que necesita (detalle en propuestas/expansion_v2.md (ya no existe) §7)
 
 - **D30:** decidida: Nunito.
 - **D33:** iconos dibujados por nosotros (CC0) o un juego MIT (Tabler Icons, licencia por comprobar).

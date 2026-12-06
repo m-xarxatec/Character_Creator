@@ -1,6 +1,6 @@
 # PL.9 — Cabeza más grande (en lugar del chibi)
 
-> `propuestas/expansion_v2.md` §4 (PL.9). Ficha del 2026-11-21 (Opus 5.5; Fable ya no está disponible).
+> propuestas/expansion_v2.md (ya no existe) §4 (PL.9). Ficha del 2026-11-21 (Opus 5.5; Fable ya no está disponible).
 > **Decidido por el responsable (2026-11-21):** las tres recetas de chibi del PL.9a «están raras»; sin chibi ni
 > recetas: que la cabeza crezca lo que cada uno quiera y el resto lo hagan los deslizadores.
 

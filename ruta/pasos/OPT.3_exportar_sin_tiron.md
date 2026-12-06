@@ -94,7 +94,7 @@ static func bake(…) -> Node3D  # = las tres seguidas (para quien lo usa hoy)
 
 `write` (≈ 150–200 ms: `GLTFDocument.append_from_scene` + `write_to_filesystem`, que comprime las texturas en PNG) pasa a un segundo hilo tras `finish`, con el personaje fuera del árbol; `ResourceSaver.save` del `.tres` también.
 
-- **NO VERIFICADO:** que `GLTFDocument` funcione en un hilo con una escena fuera del árbol y dé el mismo archivo. **Antes de escribir:** script mínimo de 10 líneas que exporta el mismo personaje en el hilo principal y en un `Thread` y compara los `sha256`. Si no coinciden o falla, OPT.3c no se hace: queda en `IDEAS.md` y se informa.
+- **NO VERIFICADO:** que `GLTFDocument` funcione en un hilo con una escena fuera del árbol y dé el mismo archivo. **Antes de escribir:** script mínimo de 10 líneas que exporta el mismo personaje en el hilo principal y en un `Thread` y compara los `sha256`. Si no coinciden o falla, OPT.3c no se hace: queda en `GameMolde listado de tareas.md` y se informa.
 - `body_actions.gd`: tras `finish` lanza el hilo de guardar; el botón sigue en «Exportando…» hasta que acaba.
 
 ## 6. Pruebas

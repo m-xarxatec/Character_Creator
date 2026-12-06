@@ -1,7 +1,7 @@
 # PE.4c — Que el pelo largo no entre en la espalda, la nuca ni los hombros al moverse
 
 > Ficha del 2026-11-27 (nivel: fuerte), segunda ronda con las medidas de `pruebas/capturas/pe4c/hombros/` (fuera de git: `informe.txt`,
-> `tabla_final3.txt`, `d_*.txt`, `c_*.txt`, `t_entrega_*.txt`, `roto.txt`). Sale de `IDEAS.md` («Pelo que traspasa la
+> `tabla_final3.txt`, `d_*.txt`, `c_*.txt`, `t_entrega_*.txt`, `roto.txt`). Sale de `GameMolde listado de tareas.md` («Pelo que traspasa la
 > piel al moverse») y va antes de `PE.5_exportar_pelo.md`. Descartado: subir la rigidez (el responsable quiere rigidez 1).
 > Lo que falla: con pelo largo las puntas entran en la espalda, la nuca y lo alto de los hombros al caminar y correr.
 > Opción elegida: **tiras + holgura por articulación** (ronda 1, ya en el proyecto) **+ tira de lo alto de los hombros
@@ -116,9 +116,9 @@ y repetir. Preguntas: ¿entra menos en los hombros? ¿se mueve igual? ¿algo tie
 - **Límite conocido (no se protege del todo):** hombros al correr siguen 546 (long01; original 1127). Peor que el
   original: nuca de long01 normal 118 (110), hombros de hair_long Altura 20 (14) y espalda alta de hair_long Cabeza
   76 (64, ya en la ronda 1). Causa: malla lejos de su articulación y choque solo por puntos; arreglarlo pide más
-  huesos cerca de la malla (`hair_chains.gd`, otro paso) o empujar la malla en el shader: a `IDEAS.md`.
+  huesos cerca de la malla (`hair_chains.gd`, otro paso) o empujar la malla en el shader: a `GameMolde listado de tareas.md`.
 - Ya en el original, sin prueba que lo vea: bob02 Cabeza ×0,8 quieto 8,43 mm; long01 Cabeza ×1,9 entra 10,9 mm
-  (límite 9,5). A `IDEAS.md` o paso propio.
+  (límite 9,5). A `GameMolde listado de tareas.md` o paso propio.
 - Si `probar_fisica_pelo` falla, parar y medir; no tocar sus límites (regla 9).
 - Si `probar_traspaso_pelo` no falla con el código de la ronda 1, la medida está mal: no seguir a b.
 - Si sus números salen a más de un 20 % de los del borrador, parar y decirlo.

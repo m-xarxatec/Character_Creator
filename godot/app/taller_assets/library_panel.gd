@@ -1,9 +1,11 @@
 extends VBoxContainer
 # TA.5b: lista de la biblioteca del Taller, con miniatura y nombre. Un clic pide reabrir la pieza.
 # No lee ni escribe archivos de piezas: la página le pasa las fichas de AssetStore.list().
-# Uso: panel.piece_chosen.connect(...); panel.show_pieces(fichas, avisos, id_seleccionado)
+# TA.5c: Eliminar borra la pieza seleccionada solo tras confirmarlo (delete_confirmed); la página la borra.
+# Uso: panel.piece_chosen.connect(...); panel.delete_confirmed.connect(...); panel.show_pieces(fichas, avisos, id_seleccionado)
 
 signal piece_chosen(id: String)
+signal delete_confirmed(id: String)
 
 const ThemeBuilder := preload("../tema/theme_builder.gd")
 const ICON_SIZE := 48
@@ -12,6 +14,10 @@ var list := ItemList.new()
 var empty_label := Label.new()
 var notes := Label.new()
 var ids := PackedStringArray()
+var names := PackedStringArray()
+var delete_button := Button.new()
+var delete_dialog := ConfirmationDialog.new()
+var _to_delete := ""
 
 
 func _init() -> void:
@@ -29,7 +35,20 @@ func _init() -> void:
 	list.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	list.item_clicked.connect(_on_clicked)
 	list.item_activated.connect(_choose)
+	list.item_selected.connect(func(_index: int) -> void: _refresh_delete())
 	add_child(list)
+	delete_button.text = "Eliminar"
+	delete_button.tooltip_text = "Borrar de la biblioteca la pieza seleccionada"
+	delete_button.disabled = true
+	delete_button.hide()
+	delete_button.pressed.connect(_ask_delete)
+	add_child(delete_button)
+	delete_dialog.title = "Eliminar pieza"
+	delete_dialog.ok_button_text = "Eliminar"
+	delete_dialog.cancel_button_text = "Cancelar"
+	delete_dialog.confirmed.connect(_on_delete_confirmed)
+	delete_dialog.canceled.connect(func() -> void: _to_delete = "")
+	add_child(delete_dialog)
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notes.hide()
 	add_child(notes)
@@ -38,12 +57,15 @@ func _init() -> void:
 func show_pieces(cards: Array, warnings: PackedStringArray, selected := "") -> void:
 	list.clear()
 	ids.clear()
+	names.clear()
 	for card: Dictionary in cards:
 		var index := list.add_item(card.nombre, _icon(card.miniatura))
 		list.set_item_tooltip(index, card.nombre)
 		ids.append(card.id)
+		names.append(card.nombre)
 	empty_label.visible = cards.is_empty()
 	list.visible = not cards.is_empty()
+	delete_button.visible = not cards.is_empty()
 	show_notes(warnings)
 	select_piece(selected)
 
@@ -54,6 +76,7 @@ func select_piece(id: String) -> void:
 		list.select(index)
 	else:
 		list.deselect_all()
+	_refresh_delete()
 
 
 func show_notes(warnings: PackedStringArray) -> void:
@@ -88,6 +111,26 @@ func _on_clicked(index: int, _position: Vector2, button: int) -> void:
 
 func _choose(index: int) -> void:
 	piece_chosen.emit(ids[index])
+
+
+func _refresh_delete() -> void:
+	delete_button.disabled = list.get_selected_items().is_empty()
+
+
+func _ask_delete() -> void:
+	var selected := list.get_selected_items()
+	if selected.is_empty():
+		return
+	_to_delete = ids[selected[0]]
+	delete_dialog.dialog_text = "¿Eliminar «%s» de la biblioteca?\nSe borra su carpeta y no se puede deshacer." % names[selected[0]]
+	delete_dialog.popup_centered()
+
+
+func _on_delete_confirmed() -> void:
+	var id := _to_delete
+	_to_delete = ""
+	if id != "":
+		delete_confirmed.emit(id)
 
 
 func _icon(path: String) -> Texture2D:

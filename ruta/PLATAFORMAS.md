@@ -28,7 +28,7 @@
 **Separadores y mayúsculas:**
 
 - El código usa `path_join` y `/` en todas partes; no hay ninguna `\` en rutas (comprobado). Godot acepta `/` en Windows.
-- Todos los archivos de `godot/` y `datos/humana/` están en minúsculas (el único con mayúsculas es `datos/FORMATO.md`, que no se carga). Los 26 `preload` usan el nombre exacto. Windows no distingue mayúsculas; **Linux, Android y el `.pck` sí**: un `preload("Toon.gdshader")` funcionaría en Windows y fallaría en el build. Regla para los modelos: nombres de archivo siempre en minúsculas.
+- Todos los archivos de `godot/` y `datos/humana/` están en minúsculas (el único con mayúsculas es `godot/datos/FORMATO.md`, que no se carga). Los 26 `preload` usan el nombre exacto. Windows no distingue mayúsculas; **Linux, Android y el `.pck` sí**: un `preload("Toon.gdshader")` funcionaría en Windows y fallaría en el build. Regla para los modelos: nombres de archivo siempre en minúsculas.
 - Las pruebas cargan la interfaz por ruta absoluta desde otro proyecto (`probar_ventana.gd:11-12`). Funciona mientras la interfaz no use recursos importados; ver A6 en `ARQUITECTURA.md` §9.
 
 ---
@@ -45,7 +45,7 @@
 
 **Las trampas, una por una:**
 
-1. **Godot importa los `.csv` como traducciones.** Ya lo avisa `datos/FORMATO.md`. Arreglo: importar `deslizadores.csv` como **«Keep File (exported as is)»**. Eso crea un `deslizadores.csv.import` con el importador `keep` y el archivo entra en el `.pck` tal cual. Formato exacto de ese `.import`: **NO VERIFICADO**; se genera desde el editor (pestaña Importar) y se guarda en git lo que escriba.
+1. **Godot importa los `.csv` como traducciones.** Ya lo avisa `godot/datos/FORMATO.md`. Arreglo: importar `deslizadores.csv` como **«Keep File (exported as is)»**. Eso crea un `deslizadores.csv.import` con el importador `keep` y el archivo entra en el `.pck` tal cual. Formato exacto de ese `.import`: **NO VERIFICADO**; se genera desde el editor (pestaña Importar) y se guarda en git lo que escriba.
 2. **Godot importaría `cuerpo.glb` como escena** (15,9 MB y 159 formas: tarda, y duplica el tamaño en `.godot/`). Mismo arreglo: «Keep File».
 3. **Los `.json` no son recursos importados.** Que entren solos en el `.pck` con «Exportar todos los recursos»: **NO VERIFICADO**. Arreglo seguro: filtro de inclusión en el preset de exportación: `include_filter="datos/*"`.
 4. **`GLTFDocument` tiene que leer desde `res://` dentro del `.pck`.** `append_from_file("res://datos/humana/cuerpo.glb", state)` usa `FileAccess`, que lee dentro del `.pck` (**NO VERIFICADO** con un archivo «keep»). Plan B, seguro: `var bytes := FileAccess.get_file_as_bytes(path)` y `document.append_from_buffer(bytes, "", state)`. Vale porque el `.glb` lleva todo dentro (sin archivos externos).
@@ -80,7 +80,7 @@ La ficha A2 incluye una prueba que carga la especie **desde un `.pck` real**; re
 | Linux y Windows | **Forward+** | Es con el que se aprobó el aspecto. Si el 5.13 demuestra que Mobile da la misma imagen, pasar a Mobile ahorra en gráficas integradas. |
 | Android | **Mobile** | Permite los efectos de foto. Si el aparato no tiene Vulkan, Godot puede caer a Compatibility (`rendering/rendering_device/fallback_to_opengl3`: **NO VERIFICADO**). Por eso el toon debe verse bien en los tres. |
 
-**Enlace con el paso 5.13:** ese paso es la puerta. Su ficha pide lanzar la misma captura con `--rendering-method forward_plus`, `mobile` y `gl_compatibility` y comparar con la herramienta del 5.11. Después se fija el renderizador en `project.godot` (A7). **Los ojos de la Fase 9 no pueden ser `Decal`**: no existen en Compatibility y ya se deformaban en tres cuartos (`IDEAS.md`).
+**Enlace con el paso 5.13:** ese paso es la puerta. Su ficha pide lanzar la misma captura con `--rendering-method forward_plus`, `mobile` y `gl_compatibility` y comparar con la herramienta del 5.11. Después se fija el renderizador en `project.godot` (A7). **Los ojos de la Fase 9 no pueden ser `Decal`**: no existen en Compatibility y ya se deformaban en tres cuartos (`GameMolde listado de tareas.md`).
 
 ---
 

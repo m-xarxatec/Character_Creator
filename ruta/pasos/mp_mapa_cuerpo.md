@@ -364,7 +364,7 @@ Cintura y Altura, y con Caminar y Atacar?»**
 - **P2 — `*.mapa` en Git LFS** (una línea en `.gitattributes`, como `*.glb`). Recomendado: sí. Si no, cada mapa
   regenerado (de 1 a 2 MB) se queda para siempre en el historial normal de git.
 
-## 11. Lo que abre (a `IDEAS.md`; no se hace aquí)
+## 11. Lo que abre (a `GameMolde listado de tareas.md`; no se hace aquí)
 
 - **Ajuste automático de ropa importada** (13.3) y la camiseta del Taller: que el núcleo calcule el mapa solo (piel
   más cercana, con máscaras por hueso). Así cualquier prenda seguiría al cuerpo, como el ajuste automático de VRoid 2.0.

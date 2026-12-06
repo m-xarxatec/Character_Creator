@@ -6,6 +6,7 @@ extends RefCounted
 ##   store.save({"nombre": "Espada", "receta": receta, "malla": malla, "miniatura": null})  # {error, id} o {error}
 ##   store.list()  # {piezas: [ficha...], avisos: [texto...]}
 ##   store.open("taller_espada")  # {error, id, nombre, receta, malla, contorno, ajustes, imagen, avisos} o {error}
+## TA.5c: store.remove("taller_espada") y store.export_glb(malla, "/ruta/espada.glb") devuelven "" o el motivo.
 
 const Library := preload("../pack_library.gd")
 const Recipe := preload("asset_recipe.gd")
@@ -95,6 +96,37 @@ func open(id: String) -> Dictionary:
 			notes.append(source.aviso)
 	return {"error": "", "id": id, "nombre": read.nombre, "receta": read.receta, "malla": built.malla,
 		"contorno": read.contorno, "ajustes": read.ajustes, "imagen": image, "avisos": notes}
+
+
+## TA.5c: borra una pieza del Taller. Solo su carpeta: nunca otro pack ni nada fuera de la biblioteca.
+func remove(id: String) -> String:
+	_recover()
+	if not _is_own(id) or not DirAccess.dir_exists_absolute(packs_folder.path_join(id)):
+		return "La pieza no existe."
+	var trash := temp_folder.path_join("borradas").path_join(id)  # apartarla primero: o se borra entera o sigue
+	_remove_temp(trash)
+	if DirAccess.make_dir_recursive_absolute(trash.get_base_dir()) != OK \
+			or DirAccess.rename_absolute(packs_folder.path_join(id), trash) != OK:
+		return "No se pudo eliminar la pieza."
+	_remove_temp(trash)
+	return ""
+
+
+## TA.5c: escribe la malla en un .glb independiente, fuera de la biblioteca, y lo relee.
+func export_glb(mesh: ArrayMesh, path: String) -> String:
+	var target := ProjectSettings.globalize_path(path).simplify_path()
+	if target.get_extension().to_lower() != "glb":
+		return "El archivo debe acabar en .glb."
+	for folder: String in [packs_folder, temp_folder]:
+		if target.begins_with(folder.simplify_path() + "/"):
+			return "Exporta fuera de la biblioteca de piezas."
+	if mesh == null or mesh.get_surface_count() == 0:
+		return "No hay pieza que exportar."
+	var copy: ArrayMesh = mesh.duplicate(true)  # nombrar las regiones sin cambiar la malla que se ve
+	_name_regions(copy)
+	if _write_glb(copy, target) != OK:
+		return "No se pudo escribir el .glb."
+	return "" if _glb_surfaces(target) == mesh.get_surface_count() else "El .glb escrito no se pudo releer."
 
 
 func _card(id: String, read: Dictionary) -> Dictionary:
@@ -251,8 +283,7 @@ func _write_piece(work: String, id: String, data: Dictionary) -> String:
 	if DirAccess.make_dir_recursive_absolute(work) != OK:
 		return "No se pudo preparar la carpeta temporal."
 	var mesh: ArrayMesh = data.malla
-	for i in mesh.get_surface_count():  # el .glb solo conserva el nombre de la región en su material
-		mesh.surface_get_material(i).resource_name = mesh.surface_get_name(i)
+	_name_regions(mesh)
 	if _write_glb(mesh, work.path_join(GLB_FILE)) != OK:
 		return "No se pudo escribir el .glb."
 	var thumb: Variant = data.miniatura
@@ -294,6 +325,13 @@ static func _pack_data(id: String, title: String, recipe: Dictionary, glb_sha: S
 			"archivo": GLB_FILE, "sha256": glb_sha, "miniatura": thumb, "edicion_sha256": edit_sha}]}
 
 
+## El .glb solo conserva el nombre de la región en su material.
+static func _name_regions(mesh: ArrayMesh) -> void:
+	for i in mesh.get_surface_count():
+		if mesh.surface_get_material(i) != null:
+			mesh.surface_get_material(i).resource_name = mesh.surface_get_name(i)
+
+
 static func _write_glb(mesh: ArrayMesh, path: String) -> Error:
 	var holder := Node3D.new()
 	holder.name = "pieza"
@@ -309,6 +347,21 @@ static func _write_glb(mesh: ArrayMesh, path: String) -> Error:
 		error = document.write_to_filesystem(state, path)
 	holder.free()
 	return error
+
+
+## Cuántas superficies tiene la única malla de un .glb, o -1 si no se puede leer así.
+static func _glb_surfaces(path: String) -> int:
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	if document.append_from_file(path, state) != OK:
+		return -1
+	var scene := document.generate_scene(state)
+	if scene == null:
+		return -1
+	var found := scene.find_children("*", "MeshInstance3D", true, false)
+	var count: int = found[0].mesh.get_surface_count() if found.size() == 1 and found[0].mesh != null else -1
+	scene.free()
+	return count
 
 
 ## Relee lo escrito como lo hará el programa antes de darlo por bueno.
@@ -351,10 +404,11 @@ func _swap(work: String, id: String) -> String:
 
 ## Tras un cierre a medias: devuelve la pieza apartada si no llegó la nueva y limpia lo temporal.
 func _recover() -> void:
-	var new_folder := temp_folder.path_join("nuevas")
-	if DirAccess.dir_exists_absolute(new_folder):
-		for name: String in DirAccess.get_directories_at(new_folder):
-			_remove_temp(new_folder.path_join(name))
+	for leftover: String in ["nuevas", "borradas"]:  # lo escrito a medias y lo que se estaba borrando
+		var folder := temp_folder.path_join(leftover)
+		if DirAccess.dir_exists_absolute(folder):
+			for name: String in DirAccess.get_directories_at(folder):
+				_remove_temp(folder.path_join(name))
 	var old_folder := temp_folder.path_join("viejas")
 	if not DirAccess.dir_exists_absolute(old_folder):
 		return

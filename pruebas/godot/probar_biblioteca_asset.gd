@@ -4,6 +4,8 @@ extends SceneTree
 # Trabaja en user://ta5a_biblioteca (carpeta de este proyecto de pruebas) y la borra al terminar.
 # Que detecta el fallo: no comprobar el hash de edicion.json -> falla «edicion.json con otra medida válida»;
 # no devolver la pieza vieja si mover la nueva falla -> falla «un fallo al mover conserva la pieza».
+# TA.5c: eliminar y exportar (_check_remove, _check_export). Que detecta el fallo: en remove(), no comprobar
+# _is_own -> falla «un pack ajeno no se borra».
 
 const SWORD_A := {"longitud_m": 1.2, "ancho_hoja_m": 0.1, "grosor_m": 0.02, "escala_punta": 1.25}
 const SWORD_B := {"longitud_m": 0.75, "ancho_hoja_m": 0.06, "grosor_m": 0.012, "escala_pomo": 0.75}
@@ -33,7 +35,8 @@ func _initialize() -> void:
 	packs = base.path_join("packs")
 	temp = base.path_join("temporal")
 	for check_group: Callable in [_check_round_trip, _check_update, _check_names, _check_invalid, _check_damage,
-			_check_edition_tamper, _check_source_lost, _check_failed_save, _check_interrupted, _check_foreign]:
+			_check_edition_tamper, _check_source_lost, _check_failed_save, _check_interrupted, _check_foreign,
+			_check_remove, _check_export]:
 		_remove(base)
 		DirAccess.make_dir_recursive_absolute(packs)
 		check_group.call()
@@ -290,6 +293,65 @@ func _check_foreign() -> void:
 	var same_name: Dictionary = store.save(_sword_entry("Ajeno", SWORD_A, "#A01020"))
 	_check("un id ocupado por otro pack recibe otro", same_name.error == "" and same_name.id != "taller_ajeno", str(same_name))
 	_check("el pack ajeno sigue igual", FileAccess.get_sha256(packs.path_join("taller_ajeno/pack.json")) == before)
+
+
+## TA.5c: borrar solo quita la carpeta de esa pieza; ids maliciosos y packs ajenos no se tocan.
+func _check_remove() -> void:
+	var store = _store()
+	var first: Dictionary = store.save(_sword_entry("Espada larga", SWORD_A, "#A01020"))
+	var second: Dictionary = store.save(_image_entry("Silueta"))
+	DirAccess.make_dir_recursive_absolute(packs.path_join("taller_ajeno"))
+	_write(packs.path_join("taller_ajeno/pack.json"), "{}".to_utf8_buffer())
+	var outside := base.path_join("fuera")
+	DirAccess.make_dir_recursive_absolute(outside)
+	for id: String in ["", "taller_", "../fuera", "taller_../../fuera", "taller_ajeno", "taller_no_existe"]:
+		_check("no borra «%s»" % id, store.remove(id) != "")
+	_check("un pack ajeno no se borra", FileAccess.file_exists(packs.path_join("taller_ajeno/pack.json")))
+	_check("nada fuera de la biblioteca se borra", DirAccess.dir_exists_absolute(outside))
+	_check("borra una pieza", store.remove(first.id) == "" and not DirAccess.dir_exists_absolute(packs.path_join(first.id)))
+	var listed: Dictionary = _store().list()
+	_check("las demás siguen y se abren", listed.piezas.size() == 1 and listed.piezas[0].id == second.id
+		and listed.avisos.is_empty() and _store().open(second.id).error == "", str(listed))
+	_check("borrar dos veces avisa", store.remove(first.id) != "")
+	_check("no deja nada en lo temporal", _files_in(temp).is_empty(), str(_files_in(temp)))
+	DirAccess.make_dir_recursive_absolute(temp.path_join("borradas/taller_a_medias"))
+	_write(temp.path_join("borradas/taller_a_medias/pieza.glb"), PackedByteArray([1]))
+	_store().list()
+	_check("un borrado a medias se limpia", _files_in(temp.path_join("borradas")).is_empty())
+
+
+## TA.5c: exportar escribe un .glb que se relee igual, con sus regiones, sin tocar la biblioteca ni la malla.
+func _check_export() -> void:
+	var store = _store()
+	var entry := _sword_entry("Espada larga", SWORD_A, "#A01020")
+	var saved: Dictionary = store.save(entry)
+	var before := _files_in(packs).map(func(path: String) -> String: return path + FileAccess.get_sha256(path))
+	var original_name: String = entry.malla.surface_get_material(0).resource_name
+	var path := base.path_join("exportada.glb")
+	_check("exporta un .glb", store.export_glb(entry.malla, path) == "" and FileAccess.file_exists(path))
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var scene: Node = document.generate_scene(state) if document.append_from_file(path, state) == OK else null
+	var found: Array = scene.find_children("*", "MeshInstance3D", true, false) if scene != null else []
+	var regions := []
+	var same: bool = found.size() == 1 and found[0].mesh.get_surface_count() == entry.malla.get_surface_count()
+	if same:
+		for i in found[0].mesh.get_surface_count():
+			regions.append(found[0].mesh.surface_get_material(i).resource_name)
+			same = same and found[0].mesh.surface_get_material(i).albedo_color.is_equal_approx(
+				entry.malla.surface_get_material(i).albedo_color)
+	_check("se relee con sus superficies, colores y regiones", same and regions == ["hoja", "guarda", "mango", "pomo"], str(regions))
+	if scene != null:
+		scene.free()
+	_check("no cambia la malla que recibe", entry.malla.surface_get_material(0).resource_name == original_name)
+	var reopened: Dictionary = _store().open(saved.id)
+	_check("la biblioteca no cambia", _files_in(packs).map(func(p: String) -> String: return p + FileAccess.get_sha256(p)) == before
+		and reopened.error == "" and reopened.avisos.is_empty())
+	for bad: String in [base.path_join("exportada.obj"), packs.path_join("dentro.glb"), packs.path_join(saved.id).path_join("pieza.glb"),
+			temp.path_join("x.glb"), packs.path_join("../packs/dentro.glb")]:
+		_check("no exporta a " + bad.get_file(), store.export_glb(entry.malla, bad) != "")
+	_check("ni con eso cambia la biblioteca", _files_in(packs).map(func(p: String) -> String: return p + FileAccess.get_sha256(p)) == before)
+	_check("sin malla no exporta", store.export_glb(null, base.path_join("vacia.glb")) != "")
 
 
 func _store() -> RefCounted:

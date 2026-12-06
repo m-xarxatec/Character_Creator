@@ -1,6 +1,6 @@
 # IU.3 — Vista 3D bonita
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.3; `diseno/GUIA_INTERFAZ.md` §5.3). Decidido el 2026-11-19: Opus 5.5
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.3; `diseno/GUIA_INTERFAZ.md` §5.3). Decidido el 2026-11-19: Opus 5.5
 > con esfuerzo alto, sin revisor-visual; lo juzga y aprueba el responsable.
 
 ## 1. Objetivo y «Hecho cuando»

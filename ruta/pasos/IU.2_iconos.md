@@ -1,6 +1,6 @@
 # IU.2 — Iconos
 
-> Fase IU, segundo paso (`propuestas/expansion_v2.md` §3, IU.2). **D33 decidida el 2026-11-19:** de momento, los
+> Fase IU, segundo paso (propuestas/expansion_v2.md (ya no existe) §3, IU.2). **D33 decidida el 2026-11-19:** de momento, los
 > gratis que hay a mano: **Tabler Icons v3.50.0** (MIT, comprobada en GitHub; versión del 27-10-2026). Se pueden cambiar
 > después: el código pide cada icono por su nombre en español, no por el de Tabler.
 

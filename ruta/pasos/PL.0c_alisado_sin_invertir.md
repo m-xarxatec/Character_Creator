@@ -17,9 +17,9 @@
 - **Se tocan:** `blender/formas_propias.py` (`flipped`, `unflip`, `smoothing` con `triangles`);
   `blender/exportar_datos.py` (`smoothing_corrections` recibe `triangles`; nombres completos, ver §4);
   `pruebas/fase_6/probar_formas_propias.py` (la llamada y «macros extremas»); `pruebas/fase_2/probar_exportar_datos.py`
-  (`read_glb`); `IDEAS.md` (lo del hombro); `PLAN.md`.
+  (`read_glb`); `GameMolde listado de tareas.md` (lo del hombro); `PLAN.md`.
 - **Al regenerar:** `godot/datos/humana/` (`cuerpo.glb`, `articulaciones.json`, `manifiesto.json`); recuentos de
-  `probar_carga.gd` y `probar_formas.gd`; texto de `datos/FORMATO.md` y de `probar_exportar_datos.py` («sobre
+  `probar_carga.gd` y `probar_formas.gd`; texto de `godot/datos/FORMATO.md` y de `probar_exportar_datos.py` («sobre
   músculo, grasa y pecho» pasa a las 5 macros).
 - **No se tocan:** los límites de las pruebas, la versión del manifiesto, el núcleo.
 
@@ -37,7 +37,7 @@
   vale (4 triángulos invertidos, 12,8 mm de error); corregir sin firmeza tampoco (hombre: 2 invertidos, pecho 26 %).
 - **Decidido el 2026-11-20 (A):** «macros extremas» cuenta todas las formas en las 8 esquinas de músculo, grasa y
   pecho (las del 6.2) y solo `alisado` en las 32; las demás formas ahí solo se miden. `shoulder_height_decr`
-  invierte 4 triángulos en 4 de las 32: a `IDEAS.md`.
+  invierte 4 triángulos en 4 de las 32: a `GameMolde listado de tareas.md`.
 
 ## 5. Prueba
 

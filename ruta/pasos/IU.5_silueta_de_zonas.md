@@ -1,6 +1,6 @@
 # IU.5 — Panel izquierdo: silueta de zonas
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.5; `diseno/GUIA_INTERFAZ.md` §2 y §4 «Silueta de zonas»).
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.5; `diseno/GUIA_INTERFAZ.md` §2 y §4 «Silueta de zonas»).
 
 ## 1. Objetivo y «Hecho cuando»
 

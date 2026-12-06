@@ -1,7 +1,7 @@
 # P.6 — Paquete más ligero: solo las animaciones que se usan
 
 > Pulido (2026-11-18). `godot/datos/animaciones/UAL1_Standard.glb` pesa 7,4 MB y trae 43 animaciones; el editor usa 5
-> (`humanoide.json`: Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sword_Attack, Sitting_Idle_Loop). Ya estaba en `IDEAS.md`.
+> (`humanoide.json`: Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Sword_Attack, Sitting_Idle_Loop). Ya estaba en `GameMolde listado de tareas.md`.
 
 ## 1. Objetivo y «Hecho cuando»
 
@@ -26,7 +26,7 @@
 
 - **Se crea:** `blender/recortar_animaciones.py` (script de Python **sin** `bpy`: se lanza igual con
   `blender -b -P … -- entrada.glb salida.glb Idle_Loop …` que con `python`) y `pruebas/fase_7/probar_recorte.py`.
-- **Se cambian:** `godot/datos/animaciones/UAL1_Standard.glb` (LFS), su `sha256` en `humanoide.json`, `IDEAS.md`
+- **Se cambian:** `godot/datos/animaciones/UAL1_Standard.glb` (LFS), su `sha256` en `humanoide.json`, `GameMolde listado de tareas.md`
   (borrar la línea), `CREDITOS.md` (decir que es una versión recortada).
 - **No se toca:** `pruebas/godot/UAL1_Standard.glb` (la copia completa: la usan `probar_animacion`, `probar_retarget`
   y `crear_bonemap` con otras animaciones), el código del núcleo.

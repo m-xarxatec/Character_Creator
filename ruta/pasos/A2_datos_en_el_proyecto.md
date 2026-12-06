@@ -18,7 +18,7 @@
 - `PLATAFORMAS.md` §2, entero.
 - `godot/app/body_view.gd`, líneas 70–88.
 - `godot/addons/creador/species_data.gd`, líneas 27–55 y 77–83.
-- `datos/FORMATO.md`, líneas 1–16.
+- `godot/datos/FORMATO.md`, líneas 1–16.
 - Para A2a: `grep -rln --exclude-dir={capturas,salida,referencias,__pycache__,.godot} 'datos' pruebas blender godot` (la lista de archivos que nombran la carpeta).
 
 ## 4. Archivos
@@ -43,7 +43,7 @@
 3. Abrir el editor de Godot una vez sobre `godot/` (lo hace el responsable): en el panel Sistema de archivos, seleccionar `datos/humana/cuerpo.glb` → pestaña **Importar** → «Importar como»: **Keep File (exported as is)** → Reimportar. Lo mismo con `deslizadores.csv`. Godot escribe los dos `.import`. Se guardan en git.
 4. `body_view.gd`: `_data_folder()` pasa a devolver, de momento, `…/datos/humana` una carpeta por encima del script (antes eran dos). El localizador definitivo es A2b.
 
-Decisión técnica: «Keep File» en vez de una carpeta `.gdignore`, porque «Keep File» es el camino documentado para que un archivo entre tal cual en la exportación (ya lo cita `datos/FORMATO.md`), y con `.gdignore` no está comprobado que el exportador lo incluya.
+Decisión técnica: «Keep File» en vez de una carpeta `.gdignore`, porque «Keep File» es el camino documentado para que un archivo entre tal cual en la exportación (ya lo cita `godot/datos/FORMATO.md`), y con `.gdignore` no está comprobado que el exportador lo incluya.
 
 ### A2b — Localizador único y autoprueba
 

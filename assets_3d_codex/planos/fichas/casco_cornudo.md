@@ -6,7 +6,7 @@
 > falda de la nuca acampanada, gola en V sobre los hombros con banda de remaches, tira central y florón en la nuca.
 > Sale de la lámina `planos/Tablero de referencia para casco cornudo medieval.png` (seis vistas, siete detalles,
 > despiece, alambre, vistas en gris y paleta). Assets parecidos: el casco medieval de rejilla
-> (`claude_casco_medieval/generar_casco_medieval.py`, ficha `planos/fichas/casco_medieval.md`), del que se reutilizan
+> (`claude_casco_medieval/generar_casco_medieval.py`, ficha `assets_3d_codex/planos/fichas/casco_medieval.md`), del que se reutilizan
 > la cúpula, el cerramiento bajo por secciones, los parches con agujeros, los barridos, los tornos y los remaches, y el
 > casco felino v2 (aprobado), del que salen las herramientas genéricas. La gola copia la piel como el traje EVA
 > (`claude_eva/`). Se siguen las fases del apartado 7 en orden. La revisión visual la hace el usuario en el programa.

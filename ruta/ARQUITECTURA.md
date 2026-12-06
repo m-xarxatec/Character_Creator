@@ -222,7 +222,7 @@ static func merge(character: Skeleton3D, piece: Skeleton3D, parent_bone: String,
 
 Cuando llegue, el manifiesto (versión nueva) añade: `"capacidades": {"perfil": "humanoide", "pose_t": true, "cabeza": "Head", "preset_nuevo": "presets/anime.json"}`.
 
-**Bases de estilo** (chibi, heroico, esbelto): son especies con la misma lista de huesos y otra malla o tabla. Una base **no se cambia a mitad de edición** (ya decidido en `IDEAS.md`).
+**Bases de estilo** (chibi, heroico, esbelto): son especies con la misma lista de huesos y otra malla o tabla. Una base **no se cambia a mitad de edición** (ya decidido en `GameMolde listado de tareas.md`).
 
 **Límites del proyecto, como lista de revisión de cada especie o base nueva:** edades de 5 a 60 años (D42); sin detalle anatómico bajo la prenda base; assets CC0 o propios. Va en la ficha de la especie y la comprueba el responsable. El código no puede comprobarlo.
 
@@ -320,7 +320,7 @@ Cada uno es una propuesta. Las que tienen ficha propia están en `pasos/`.
 | **A1** | `.gitattributes`: los archivos de `datos/` no cambian sus finales de línea | Clonar en Windows sin romper el `sha256` | S (2 líneas) | `pasos/A1_gitattributes.md` |
 | **A2** | `datos/` dentro del proyecto de Godot (`godot/datos/`), importada como «Keep File», y un único sitio que la busca | Builds de Linux, Windows y Android; uso como plugin | M (unos 25 archivos, cambio mecánico) | `pasos/A2_datos_en_el_proyecto.md` |
 | **A3** | `WorldPose` en el núcleo: la pose como giros en el mundo | Poses del 5.2, banco de pruebas, estudio, formato de proyecto | S–M (1 archivo + prueba) | `pasos/A3_pose_en_mundo.md` |
-| **A4** | El estado del personaje como diccionario único, y `Preset.migrate()` como cadena | Deshacer en todas partes, proyecto compartido, Android | 0 extra: es la forma de hacer el 4.4 y el 4.7 | `pasos/A4_estado_y_migraciones.md` |
+| **A4** | El estado del personaje como diccionario único, y `Preset.migrate()` como cadena | Deshacer en todas partes, proyecto compartido, Android | 0 extra: es la forma de hacer el 4.4 y el 4.7 | pasos/A4_estado_y_migraciones.md (ya no existe) |
 | A5 | `GlbExporter.build(…, with_texture := true)`: poder construir el personaje horneado sin hornear la textura (1,5 s) | Vista previa y banco de pruebas rápidos | S | Dentro de la ficha 4.5 |
 | A6 | Las pruebas de la interfaz que usen recursos importados se lanzan con `--path godot` | Animaciones y packs dentro de la app | 0 (convención) | `GUIA_MODELOS.md` |
 | A7 | Fijar el renderizador en `project.godot` | Que el aspecto no dependa del valor por defecto | S | Tras el 5.13 (`PLATAFORMAS.md` §3) |

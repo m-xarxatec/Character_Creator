@@ -14,7 +14,7 @@
 | 9.3 | Los 3 huesos que faltan del perfil humanoide (ojos y mandíbula) | M | Medio: cambia `datos/` y la cuenta de huesos de las pruebas | fuerte | 9.2 |
 | 9.4 | Ojos nuevos: malla propia y shader de iris por parámetros (color, tamaño de pupila, brillo). Sin `Decal` | L | **Alto**: valle inquietante; juicio visual | fuerte | 9.3 |
 | 9.5 | Iris intercambiables como archivos de datos; cejas y pestañas | M | Medio | medio | 9.4 |
-| 9.6 | Arreglar las bolsas de boca y ojos aplastadas (hasta 58 mm, `IDEAS.md`) | M | Alto: toca la malla base | fuerte | 9.2 |
+| 9.6 | Arreglar las bolsas de boca y ojos aplastadas (hasta 58 mm, `GameMolde listado de tareas.md`) | M | Alto: toca la malla base | fuerte | 9.2 |
 | 9.7 | Expresiones: alegría, enfado, tristeza, sorpresa, parpadeo | L | Alto: origen de las formas | fuerte | 9.4, 9.6 |
 | 9.8 | Visemas A, I, U, E, O | M | Medio | medio | 9.7 |
 

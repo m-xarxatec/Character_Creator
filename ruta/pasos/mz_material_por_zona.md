@@ -217,7 +217,7 @@ Al hornear, la pieza se parte en una superficie por zona, con su `StandardMateri
 
 El agente da los comandos para abrir cada cosa y no describe cómo se ve.
 
-## 7. Expansión (no se hace en esta fase; va a `IDEAS.md`)
+## 7. Expansión (no se hace en esta fase; va a `GameMolde listado de tareas.md`)
 
 Todo esto cabe sin romper el formato v1:
 

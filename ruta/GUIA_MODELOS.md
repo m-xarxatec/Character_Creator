@@ -151,7 +151,7 @@ Reglas para quien la escribe:
 - Si el paso toca más de 3 archivos, partirlo en subpasos (a, b, c), cada uno con su prueba.
 - Empezar cada pestaña o sistema nuevo por la rebanada vertical (★): poca función, de punta a punta.
 - La ficha la aprueba el responsable antes de que nadie la ejecute.
-- Fichas de ejemplo para copiar el tono y el nivel de detalle: `4.4_simetria_deshacer_restablecer.md` (medio, con subpasos) y `A2_datos_en_el_proyecto.md` (con planes B).
+- Fichas de ejemplo para copiar el tono y el nivel de detalle: 4.4_simetria_deshacer_restablecer.md (ya no existe) (medio, con subpasos) y `A2_datos_en_el_proyecto.md` (con planes B).
 
 ---
 

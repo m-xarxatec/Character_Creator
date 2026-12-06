@@ -1,6 +1,6 @@
 # RE.1a — Pelo y ropa de MakeHuman que ya están en local (AB.9d y arranque del 12.1)
 
-> Ficha del 2026-11-21 (Opus 5.5). Hoja de recursos: `propuestas/recursos_3d.md` y `.csv` (MH01 y MH02).
+> Ficha del 2026-11-21 (Opus 5.5). Hoja de recursos: propuestas/recursos_3d.md (ya no existe) y `.csv` (MH01 y MH02).
 > Sin red: los «system assets» de MakeHuman ya están instalados con MPFB en
 > `~/.config/blender/5.2/extensions/.user/blender_org/mpfb/data/` (`hair/`, `clothes/`, `eyebrows/`, `eyelashes/`).
 > Licencia comprobada dos veces: cada `.mhclo` dice «explicitly released as CC0» y `packs/makehuman_system_assets.json`

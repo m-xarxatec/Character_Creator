@@ -9,9 +9,9 @@
 | Pieza | Código (`nucleo/`) | Prueba (`pruebas/`) | Paso y ficha | Cuándo se usa |
 | --- | --- | --- | --- | --- |
 | ~~Pose como giros en el mundo~~ | ya en el núcleo: `godot/addons/creador/world_pose.gd` | `pruebas/godot/probar_pose_mundo.gd` | 10.3a (antes A3) | Hecho |
-| IK de dos huesos | `two_bone_ik.gd` | `probar_ik.gd` | 10.10 (`pasos/10_proyecto_y_estudio.md`) | Fase 10 |
-| Largo y grosor de hueso | `bone_shape.gd` | `probar_forma_hueso.gd` | 16.1 (`pasos/16_especies_y_extremos.md`) | Fase 16 |
-| Transferir formas y pesos a la ropa | `shape_transfer.gd` | `probar_transferencia.gd` | 12.1 (`pasos/12_ropa.md`) | Fase 12 |
+| IK de dos huesos | `two_bone_ik.gd` | `probar_ik.gd` | 10.10 (`../pasos/10_proyecto_y_estudio.md`) | Fase 10 |
+| Largo y grosor de hueso | `bone_shape.gd` | `probar_forma_hueso.gd` | 16.1 (`../pasos/16_especies_y_extremos.md`) | Fase 16 |
+| Transferir formas y pesos a la ropa | `shape_transfer.gd` | `probar_transferencia.gd` | 12.1 (`../pasos/12_ropa.md`) | Fase 12 |
 
 `pruebas/esqueleto_de_prueba.gd` es un esqueleto humanoide mínimo hecho por código. Lo usan las pruebas de pose, IK y hueso. Va siempre **en la misma carpeta** que ellas.
 

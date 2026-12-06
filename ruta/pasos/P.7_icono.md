@@ -48,7 +48,7 @@ un archivo que existe y se carga como textura de al menos 256 px; el SVG no tien
 ## 7. Trampas conocidas
 
 - En Linux, el icono del lanzador lo pone el `.desktop`, no el ejecutable: si el build no lo enseña, se apunta en
-  `IDEAS.md` (un `.desktop` en el `.zip`), no se arregla aquí.
+  `GameMolde listado de tareas.md` (un `.desktop` en el `.zip`), no se arregla aquí.
 - El SVG no debe usar fuentes de texto (`<text>`): en otro equipo saldría otra letra. Las letras, como trazos.
 
 ## 8. Juicio visual

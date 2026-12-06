@@ -40,7 +40,7 @@ Ninguna lleva `cubre`: unos shorts y una camiseta se llevan a la vez, y los traj
 ## 4. Archivos
 
 - **Nuevos:** `blender/exportar_overscore.py` (GPL-3.0+), `godot/packs/overscore/` (5 `.glb`, sus `.import` y `pack.json`).
-- **Tocados:** `CREDITOS.md` y `godot/CREDITOS.txt`, `propuestas/recursos_3d.csv` (fila OV), `IDEAS.md` (las 8 que no entran), `pruebas/godot/probar_packs.gd`, `pruebas/godot/probar_piezas.gd`, `PLAN.md`.
+- **Tocados:** `CREDITOS.md` y `godot/CREDITOS.txt`, `propuestas/recursos_3d.csv` (fila OV), `GameMolde listado de tareas.md` (las 8 que no entran), `pruebas/godot/probar_packs.gd`, `pruebas/godot/probar_piezas.gd`, `PLAN.md`.
 - **No se tocan:** `godot/addons/creador/`, `godot/app/`, `blender/exportar_quaternius.py`, los packs `base`, `makehuman` y `quaternius`, `CLAUDE.md`, `recursos_externos/`.
 
 Comando: `blender -b --disable-autoexec -P blender/exportar_overscore.py -- godot/datos/humana godot/packs/overscore recursos_externos/OGA_overscore_proxy/proxy_1.5.blend [id ...]`. Sin ids exporta `ENTRAN`. Con ids mide esas prendas (si una falla, no escribe nada).
@@ -121,7 +121,7 @@ Preguntas: ¿encajan?, ¿la holgura y el suavizado valen?, ¿cuáles se quedan?
 
 ## 9. Si te atascas
 
-No se suben límites ni se añaden `if` por prenda. La revisión de este paso ya se gastó: para recuperar alguna de las 8 prendas que no entran hace falta una decisión nueva del responsable (`IDEAS.md`).
+No se suben límites ni se añaden `if` por prenda. La revisión de este paso ya se gastó: para recuperar alguna de las 8 prendas que no entran hace falta una decisión nueva del responsable (`GameMolde listado de tareas.md`).
 
 ## 10. Licencia
 
