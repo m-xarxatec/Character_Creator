@@ -23,6 +23,7 @@ const ImageMask := preload("../../addons/creador/taller_assets/image_mask.gd")
 const SilhouetteMesh := preload("../../addons/creador/taller_assets/silhouette_mesh.gd")
 const AssetStore := preload("../../addons/creador/taller_assets/asset_store.gd")
 const SwordPanel := preload("sword_panel.gd")
+const Presets := preload("../../addons/creador/taller_assets/sword_presets.gd")
 const ImagePanel := preload("image_panel.gd")
 const LibraryPanel := preload("library_panel.gd")
 const SaveAssetDialog := preload("save_asset_dialog.gd")
@@ -95,6 +96,7 @@ func _ready() -> void:
 	_build_library_tools()
 	sword_panel.edited.connect(_on_sword_edited)
 	sword_panel.reset_requested.connect(reset_sword)
+	sword_panel.preset_chosen.connect(apply_preset)
 	reset_sword()
 	reset_image()
 	_mark_saved(SWORD)
@@ -307,6 +309,13 @@ func open_piece(id: String) -> bool:
 ## Vuelve a las medidas y los colores iniciales con una sola regeneración.
 func reset_sword() -> void:
 	sword_recipe = _new_sword_recipe()
+	sword_panel.show_recipe(sword_recipe)
+	generate_sword()
+
+
+## F14: carga las medidas de una espada tipo (los colores se conservan) y se puede seguir editando.
+func apply_preset(id: String) -> void:
+	sword_recipe.parametros = Recipe.normalize(_new_sword_recipe().merged({"parametros": Presets.params(id)}, true)).receta.parametros
 	sword_panel.show_recipe(sword_recipe)
 	generate_sword()
 

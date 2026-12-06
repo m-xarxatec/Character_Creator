@@ -30,9 +30,9 @@ Cada una cabe en un paso corto. Hay 43.
 | F11 | Exportar en lote (listo, falta revisión visual) | Sacar muchos personajes aleatorios de una vez. |
 | F12 | Física por peinado (listo, falta revisión visual) | Que cada peinado tenga su rigidez y su gravedad. Hoy todos usan los mismos valores. |
 | F13 | Cámara (listo, falta revisión visual) | Vistas rápidas (frente, perfil, espalda, 3/4), zoom hacia el ratón, espejo de la vista y doble clic para centrar; sin cámaras guardadas (decisión del usuario). |
-| F14 | Presets de espada | En el Taller: corta, larga, daga, mandoble y hoja rota. |
-| F15 | Gorra ajustada | Está hecha (para cabezas sin pelo o rapadas), pero falta probarla. |
-| F16 | Presets de luz | Día, atardecer, mazmorra, neón y vela. |
+| F14 | Presets de espada (listo, falta revisión visual) | En el Taller: corta, larga, daga, mandoble y hoja rota. |
+| F15 | Gorra ajustada (listo, falta revisión visual) | Está hecha (para cabezas sin pelo o rapadas), pero falta probarla. |
+| F16 | Presets de luz (listo, falta revisión visual) | Día, atardecer, mazmorra, neón y vela. |
 | F18 | Más medidas | Contorno de cintura y volumen del cuerpo. |
 | F22 | Límites al posar | Que una articulación no se doble hacia donde no puede. Va con el estudio de poses (M11). |
 | F24 | Texto a personaje sin IA | Palabras como «alto», «orco» o «cuernos» eligen presets y piezas. |
@@ -143,7 +143,7 @@ Cada una es una fase entera. Hay 27. De D1 a D3 son de las Fases PO y SL.
 | D4 | TA.6 Equipar la espada del Taller | Ponerla en la mano y exportarla con el personaje. |
 | D5 | TA.7 a TA.9 Camiseta del Taller | Que siga al cuerpo y se exporte junto con la espada. |
 | D6 | Física en lo que cuelga | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |
-| D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. |
+| D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. Hacerlo con física cuando entren los cascos y demás assets: que aplasten el pelo e interactúen con él (hoy la gorra no oculta ni aplasta el pelo, visto en F15). |
 | D8 | Contorno en el borde de la ropa pegada | Hoy sale dentado o se cuela el color de la piel. |
 | D9 | Pies al suelo | Que los pies no floten al animar con las rodillas dobladas. |
 | D10 | Posar arrastrando manos y pies | En el estudio, mover la mano y que el brazo la siga. |

@@ -86,3 +86,35 @@ Qué es: botones y atajos para mirar al personaje de frente, de lado, de espalda
 - [ ] Con el espejo puesto, exporto un `.glb` y lo miro: el personaje sale normal, sin voltear. Los deslizadores no se mueven al encender o apagar el espejo.
 - [ ] Doble clic sobre el cuerpo (por ejemplo en el pie): la cámara pasa a girar alrededor de ese punto. Doble clic en el fondo vacío: vuelve a centrarse en el personaje (como la tecla Inicio).
 - [ ] En F1 (Comandos) salen las filas nuevas: doble clic, 1 · 2 · 3 · 4 y M.
+
+## F14 — Presets de espada
+
+Qué es: en el Taller, modo Espada, un desplegable «Modelo» (arriba del panel de la derecha) que pone las medidas de una espada tipo. Después se puede seguir tocando todo.
+
+- [ ] En Taller → Espada, arriba del panel hay un desplegable «Modelo». Tiene Daga, Espada corta, Espada larga, Mandoble y Hoja rota. Al elegir uno la espada cambia al momento y las barras se mueven a sus valores.
+- [ ] Cada una se parece a su nombre: la daga es pequeña y fina, la corta algo mayor, la larga más ancha y larga, y el mandoble es la más grande, con mango largo, guarda ancha y pomo grande.
+- [ ] Puestas en orden (daga, corta, larga, mandoble) cada una es más larga que la anterior, y las proporciones (guarda, mango, pomo) no se ven raras.
+- [ ] La hoja rota es claramente más corta que la espada larga y acaba en una punta roma. Aviso: no tiene un borde dentado de verdad (eso necesitaría cambiar el generador).
+- [ ] Elijo un modelo, cambio el color de la hoja y elijo otro: el color se queda. Muevo una barra después de elegir y se sigue pudiendo editar.
+- [ ] Elijo un modelo, pulso Guardar, lo reabro desde la biblioteca y es la misma espada.
+
+## F15 — Gorra ajustada
+
+Qué es: la gorra plana «ajustada» está pensada para cabezas sin pelo o rapadas; queda casi pegada al cráneo.
+
+- [ ] En la pestaña Accesorios elijo «Gorra plana ajustada». Con una cabeza sin peinado (o rapada) se ve pegada a la cabeza, sin dejar un hueco grande.
+- [ ] Giro alrededor de la cabeza: la gorra no se mete en la cabeza ni deja ver la piel a través de la tela, y no flota por ningún lado.
+- [ ] Miro las orejas y la frente: la gorra no las tapa de forma rara ni las atraviesa; la banda queda por encima de las orejas.
+- [ ] Muevo «Cabeza: Tamaño» a más grande y a más pequeña: la gorra acompaña a la cabeza y sigue ajustada (con la más grande se separa un poco más, es normal).
+- [ ] Con «Gorra plana ajustada: monograma GM» se ve la GM en relieve delante. Aviso: con un peinado puesto el pelo asoma a través de esta gorra (para eso está la holgada).
+
+## F16 — Presets de luz
+
+Qué es: la luz de la vista previa (no del personaje) se elige en Ajustes, «Luz de vista previa». Nuevos: Mazmorra y Vela.
+
+- [ ] En Ajustes, «Luz de vista previa», recorro Estudio, Día, Atardecer, Mazmorra, Noche, Neón y Vela: cada uno cambia el ambiente y se reconoce (día claro, atardecer naranja, mazmorra fría y tenue, neón rosa y cian, vela cálida).
+- [ ] En todos la piel y el pelo se ven bien: nada queda negro del todo ni quemado.
+- [ ] El estilo anime (dos tonos con sombra) sigue viéndose limpio con cada luz, sin manchas raras.
+- [ ] Vela y Mazmorra: la cara se distingue (ojos, nariz, boca) aunque haya poca luz.
+- [ ] Vuelvo a «Estudio»: queda igual que al principio. Guardo el personaje: la luz no cambia nada en el archivo.
+- [ ] Cierro y abro el programa: se recuerda la luz que dejé.

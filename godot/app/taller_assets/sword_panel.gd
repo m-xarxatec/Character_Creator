@@ -5,8 +5,10 @@ extends ScrollContainer
 
 signal edited(group: String, key: String, value: Variant)
 signal reset_requested
+signal preset_chosen(id: String)
 
 const Recipe := preload("../../addons/creador/taller_assets/asset_recipe.gd")
+const Presets := preload("../../addons/creador/taller_assets/sword_presets.gd")
 const ThemeBuilder := preload("../tema/theme_builder.gd")
 const Tokens := preload("../tema/tokens.gd")
 const FIELDS := {
@@ -27,6 +29,7 @@ var sliders := {}  # clave de la receta → HSlider
 var numbers := {}  # clave de la receta → LineEdit
 var color_buttons := {}  # región → ColorPickerButton
 var reset_button := Button.new()
+var preset_picker := OptionButton.new()
 var _loading := false
 
 
@@ -36,6 +39,7 @@ func _init() -> void:
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(list)
+	_add_presets(list)
 	for section: String in FIELDS:
 		_heading(list, section)
 		for key: String in FIELDS[section]:
@@ -58,6 +62,19 @@ func show_recipe(recipe: Dictionary) -> void:
 	for region: String in color_buttons:
 		color_buttons[region].color = Color.html(recipe.colores[region])
 	_loading = false
+	preset_picker.select(0)
+
+
+func _add_presets(list: VBoxContainer) -> void:
+	_heading(list, "Modelo")
+	preset_picker.tooltip_text = "Carga las medidas de una espada tipo; luego puedes seguir ajustándolas"
+	preset_picker.add_item("Elegir modelo…")
+	preset_picker.set_item_disabled(0, true)
+	for id: String in Presets.ORDER:
+		preset_picker.add_item(Presets.label(id))
+		preset_picker.set_item_metadata(preset_picker.item_count - 1, id)
+	preset_picker.item_selected.connect(func(index: int) -> void: preset_chosen.emit(preset_picker.get_item_metadata(index)))
+	list.add_child(preset_picker)
 
 
 func _heading(list: VBoxContainer, caption: String) -> void:

@@ -62,7 +62,7 @@ Ejemplos: `generar_zapatillas_futuristas.py` (todo desde cero), `generar_zapatil
 | Asset | Estado | Notas |
 | --- | --- | --- |
 | Gorra plana (holgada + GM) | Aprobada | Para cualquier peinado; deja 1,8–2,8 cm de hueco |
-| Gorra plana ajustada (+ GM) | Pendiente de probar | Sin pelo o rapado; hueco de 4–6 mm |
+| Gorra plana ajustada (+ GM) | Probada (F15, falta revisión visual) | Sin pelo o rapado; hueco de 4–6 mm |
 | Falda corta plisada | Aprobada | `claude_falda/`; talle bajo, 25 cm, 16 pliegues, cintura pegada a la piel; en Accesorios (en `ropa_piernas` quitaría los shorts). Adaptable al cuerpo (76 formas, 4,9 MB); aún 100 % `Hips` (pesos de piernas en C) |
 | Sudadera oversize con capucha | Aprobada | `claude_sudadera/`; ranura `ropa_exterior` (no sustituye nada); piel copiada e hinchada (pesos y formas del cuerpo), cae recta desde el pecho, bajo a ~0,95 m, mangas hasta los nudillos, capucha bajada, bolsillo; 268 formas dispersas, 6,8 MB. Conocido: 58 caras plegadas en las axilas |
 | Casco de astronauta | Aprobado | `claude_casco/`; 4 piezas: carcasa (ranura `cabeza` con `cubre: ["pelo"]`: quita el peinado), metal (anillo, orejeras, marco, cierre, remaches), acolchado y visor espejo (sin él, casco abierto). Burbuja de 14,3 cm de radio medida sobre la cabeza (5 mm de aire + 10 mm de acolchado); anillo con 6–8 mm de holgura a cuello y hombros. 32 formas afines (se estira con la caja de la cabeza; la base sigue a los hombros), 8,3 MB |

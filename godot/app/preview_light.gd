@@ -13,7 +13,8 @@ extends RefCounted
 const RANGES := {"giro": [-180.0, 180.0], "altura": [5.0, 85.0], "intensidad": [0.0, 2.0],
 	"contraluz": [0.0, 2.0], "contraluz_giro": [-180.0, 180.0], "relleno": [0.0, 1.0], "resplandor": [0.0, 1.0]}
 const COLORS := ["color", "contraluz_color", "relleno_color"]
-const NAMES := {"estudio": "Estudio", "dia": "Día", "atardecer": "Atardecer", "noche": "Noche", "neon": "Neón"}
+const NAMES := {"estudio": "Estudio", "dia": "Día", "atardecer": "Atardecer", "noche": "Noche", "neon": "Neón",
+	"mazmorra": "Mazmorra", "vela": "Vela"}
 ## Los de serie (PROVISIONAL, por revisar). Estudio: los de antes (BodyView.LIGHT_ANGLES, energía 1, sin ambiente) y el
 ## resplandor de SL.2 (SettingsFile.GLOW_START).
 const PRESETS := {
@@ -24,14 +25,20 @@ const PRESETS := {
 		"contraluz": 0.3, "contraluz_giro": 170.0, "contraluz_color": Color(0.85, 0.92, 1.0),
 		"relleno": 0.15, "relleno_color": Color(0.75, 0.85, 1.0), "resplandor": 0.4},
 	"atardecer": {"giro": 60.0, "altura": 15.0, "intensidad": 1.0, "color": Color(1.0, 0.72, 0.5),
-		"contraluz": 0.7, "contraluz_giro": 200.0, "contraluz_color": Color(1.0, 0.55, 0.35),
+		"contraluz": 0.7, "contraluz_giro": -160.0, "contraluz_color": Color(1.0, 0.55, 0.35),
 		"relleno": 0.12, "relleno_color": Color(0.6, 0.5, 0.8), "resplandor": 0.6},
 	"noche": {"giro": -30.0, "altura": 50.0, "intensidad": 0.45, "color": Color(0.6, 0.7, 1.0),
 		"contraluz": 0.5, "contraluz_giro": 160.0, "contraluz_color": Color(0.5, 0.6, 1.0),
 		"relleno": 0.1, "relleno_color": Color(0.3, 0.35, 0.6), "resplandor": 0.5},
 	"neon": {"giro": -60.0, "altura": 20.0, "intensidad": 0.8, "color": Color(1.0, 0.35, 0.8),
 		"contraluz": 1.0, "contraluz_giro": 150.0, "contraluz_color": Color(0.2, 0.9, 1.0),
-		"relleno": 0.08, "relleno_color": Color(0.4, 0.2, 0.6), "resplandor": 0.9}}
+		"relleno": 0.08, "relleno_color": Color(0.4, 0.2, 0.6), "resplandor": 0.9},
+	"mazmorra": {"giro": -40.0, "altura": 30.0, "intensidad": 0.55, "color": Color(0.55, 0.65, 0.9),
+		"contraluz": 0.35, "contraluz_giro": 170.0, "contraluz_color": Color(0.3, 0.4, 0.7),
+		"relleno": 0.04, "relleno_color": Color(0.25, 0.3, 0.5), "resplandor": 0.2},
+	"vela": {"giro": 15.0, "altura": 12.0, "intensidad": 0.8, "color": Color(1.0, 0.6, 0.28),
+		"contraluz": 0.0, "contraluz_giro": 180.0, "contraluz_color": Color(1.0, 0.86, 0.74),
+		"relleno": 0.05, "relleno_color": Color(1.0, 0.6, 0.35), "resplandor": 0.4}}
 const BACK_HEIGHT := 30.0  # grados sobre el horizonte del contraluz
 
 
