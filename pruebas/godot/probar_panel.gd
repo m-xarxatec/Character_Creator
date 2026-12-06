@@ -163,6 +163,16 @@ func _check_symmetry(panel, view) -> void:
 	panel.symmetry_box.button_pressed = false
 	panel.symmetry_box.button_pressed = true
 	check("con los lados iguales no sale el aviso", not dialog.visible and panel.editor.symmetry)
+	panel.editor.match_side("_l")
+	panel.relative_box.button_pressed = true  # F10: Mantener la diferencia
+	check("Relativa: se ven las dos filas (izq. y der.) y no sale aviso", panel.rows["hand_size_r"].visible
+			and panel.rows["hand_size_l"].visible and not dialog.visible and panel.editor.relative)
+	panel.sliders["hand_size_r"].value = 0.5
+	panel.sliders["hand_size_l"].value = 0.7
+	check("Relativa: izq. +0,2 mueve la der. +0,2", is_equal_approx(panel.sliders["hand_size_r"].value, 0.7), str(panel.sliders["hand_size_r"].value))
+	panel.relative_box.button_pressed = false
+	dialog.confirmed.emit()
+	check("quitar Relativa vuelve a una sola fila", not panel.editor.relative and not panel.rows["hand_size_r"].visible)
 
 
 func _check_history(panel, view) -> void:

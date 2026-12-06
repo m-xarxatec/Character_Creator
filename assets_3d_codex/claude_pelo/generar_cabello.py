@@ -221,6 +221,7 @@ def main():
     parts += [pl.part(m, "pelo") for m in ponytail(E, T, Bx, Nx)]
     card = pl.write(parts, "cabello_trenza", "Trenza larga con flequillo", [0.78, 0.06, 0.12], ZONES,
                     "claude_pelo", "Peinados (pruebas)", ref)
+    card["fisica"] = [{"arrastre": 0.6}]   # F12: la trenza pesa, se frena más que el pelo suelto (0,4)
     pl.write_pack([card], "claude_pelo", "Peinados (pruebas)")
 
 

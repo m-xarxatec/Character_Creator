@@ -49,6 +49,7 @@ const MeshChecks := preload("../addons/creador/mesh_checks.gd")
 const CharacterBox := preload("character_box.gd")
 const SettingsFile := preload("settings_file.gd")
 const FloorShadow := preload("floor_shadow.gd")
+const ViewBar := preload("view_bar.gd")  # paso F13
 const ZoneRay := preload("zone_ray.gd")
 const HairScene := preload("../addons/creador/hair_scene.gd")  # paso PE.5
 const PackLibrary := preload("../addons/creador/pack_library.gd")  # paso AB.4
@@ -474,11 +475,43 @@ func set_touch_zones(on: bool) -> void:
 
 
 ## Zona del cuerpo bajo un punto de la vista; "" si no toca. Lee la pose y las formas de ahora.
+## at: lo que ve el usuario (con el espejo puesto, la imagen está volteada: se deshace aquí).
 func zone_at(at: Vector2) -> String:
+	if camera.mirrored:
+		at.x = size.x - at.x
+	_refresh_ray()
+	return zone_ray.pick(camera.project_ray_origin(at), camera.project_ray_normal(at))
+
+
+## Paso F13: dónde toca un rayo del mundo el cuerpo (pose de ahora); Vector3.INF si no toca.
+func point_at(from: Vector3, direction: Vector3) -> Vector3:
+	if species == null or species.mesh == null:
+		return Vector3.INF
+	_refresh_ray()
+	zone_ray.nearest_vertex(from, direction)
+	return zone_ray.hit_world
+
+
+func _refresh_ray() -> void:
 	if zone_ray == null:
 		zone_ray = ZoneRay.new(species.mesh)
 	zone_ray.refresh(species.mesh, species.skeleton)
-	return zone_ray.pick(camera.project_ray_origin(at), camera.project_ray_normal(at))
+
+
+## Paso F13: espejo de la vista, solo la imagen (no cambia el personaje ni lo exportado). Lo enciende la tecla M, el
+## botón de la barra de vistas o este método; el degradado y los textos no se voltean.
+func set_mirror(on: bool) -> void:
+	camera.mirrored = on
+
+
+func _on_mirror_changed(on: bool) -> void:
+	if on and material == null:
+		var flip := Shader.new()
+		flip.code = "shader_type canvas_item;\nvoid fragment() { COLOR = texture(TEXTURE, vec2(1.0 - UV.x, UV.y)); }"
+		material = ShaderMaterial.new()
+		material.shader = flip
+	elif not on:
+		material = null
 
 
 ## Paso IU.3: colores del degradado de detrás (tokens vista_centro → vista_borde).
@@ -552,7 +585,10 @@ func _add_world() -> void:
 	back_light.visible = false
 	viewport.add_child(back_light)
 	camera = OrbitCamera.new()
+	camera.pick_point = point_at  # paso F13: zoom hacia el ratón y doble clic
+	camera.mirror_changed.connect(_on_mirror_changed)
 	viewport.add_child(camera)
+	add_child(ViewBar.new(camera))
 
 
 func _load_character() -> String:
@@ -700,7 +736,8 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	updater.pieces.append(mesh)
 	BodyPiece.follow(mesh, species.mesh)
 	if card["ranura"] == HAIR_SLOT:  # paso PE.4b: cadenas y simulador (con el cuerpo de ahora)
-		var simulator := HairPhysics.attach(species.skeleton, HairChains.build(mesh, species.skeleton), species.mesh)
+		var simulator := HairPhysics.attach(species.skeleton, HairChains.build(mesh, species.skeleton), species.mesh,
+			HairPhysics.settings_of(card))  # F12: los valores del peinado
 		if simulator != null:
 			hair_physics[key] = simulator
 	_update_hide()

@@ -33,6 +33,7 @@ var title: Label
 var count_label: Label
 var search: LineEdit
 var symmetry_box: CheckBox
+var relative_box: CheckBox
 var symmetry_dialog: AcceptDialog
 
 
@@ -104,8 +105,8 @@ func _show_rows() -> void:
 			var row: Control = rows[key]
 			if row.row["zona"] != zone:
 				continue
-			row.set_symmetric(editor.symmetry)
-			var shown: bool = (row.side != "_r" or not editor.symmetry) and (query == "" or _matches(row, query))
+			row.set_symmetric(_collapsed())
+			var shown: bool = (row.side != "_r" or not _collapsed()) and (query == "" or _matches(row, query))
 			row.visible = shown
 			if shown:
 				any = true
@@ -152,19 +153,45 @@ func _add_header(list: VBoxContainer) -> void:
 	symmetry_box.button_pressed = editor.symmetry
 	symmetry_box.toggled.connect(_on_symmetry_toggled)
 	list.add_child(symmetry_box)
+	relative_box = CheckBox.new()
+	relative_box.text = "Mantener la diferencia"
+	relative_box.tooltip_text = "Con Simetría, mover un lado mueve el otro lo mismo y conserva la diferencia que ya tenían"
+	relative_box.button_pressed = editor.relative
+	relative_box.disabled = not editor.symmetry
+	relative_box.toggled.connect(_on_relative_toggled)
+	list.add_child(relative_box)
+
+
+## Una sola fila por par (« ⇆») solo en el modo Copiar; en Relativa los dos lados se ven y se mueven juntos.
+func _collapsed() -> bool:
+	return editor.symmetry and not editor.relative
 
 
 func _on_symmetry_toggled(on: bool) -> void:
 	var differences: Array[Dictionary] = editor.differing_sides()
-	if on and not differences.is_empty():
+	if on and not editor.relative and not differences.is_empty():
 		symmetry_dialog.ask(differences)
 	else:
 		editor.symmetry = on
+		relative_box.disabled = not on
+		_show_rows()
+
+
+## F10: al quitar «Mantener la diferencia» los lados vuelven a una sola fila; si difieren, se pregunta como al activar Simetría.
+func _on_relative_toggled(on: bool) -> void:
+	var differences: Array[Dictionary] = editor.differing_sides()
+	if not on and editor.symmetry and not differences.is_empty():
+		symmetry_dialog.ask(differences)
+	else:
+		editor.relative = on
 		_show_rows()
 
 
 func _on_symmetry_chosen(side: String) -> void:
 	editor.symmetry = true
+	editor.relative = false
+	relative_box.set_pressed_no_signal(false)
+	relative_box.disabled = false
 	if side:
 		editor.match_side(side)
 	_show_rows()

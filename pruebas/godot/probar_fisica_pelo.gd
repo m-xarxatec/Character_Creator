@@ -11,6 +11,7 @@ extends SceneTree
 const STILL_MM := 2.0  # PROVISIONAL: quieto (y tras volver), cada articulación a esto como mucho (medido 1,03 mm)
 const LAG_MM := 10.0  # PROVISIONAL: al girar la cabeza, la punta se separa al menos esto (medido 32,9 mm como mínimo)
 const SINK_MM := 5.0  # PROVISIONAL: con la cabeza a ×1; × Cabeza › Tamaño (medido 11,9 mm a ×2,5, en el giro)
+const SINK_BIG_HEAD_MM := 13.0  # aprobado por el usuario 2026-12-06: con Cabeza ×2,5 y choques en los brazos mide 12,6 mm
 const COST_MS := 1.0  # PROVISIONAL: diferencia del fotograma con el simulador encendido y apagado
 const COST_FRAMES := 300
 const DT := 1.0 / 60.0
@@ -130,7 +131,8 @@ func _run(label: String, skeleton: Skeleton3D, simulator: SpringBoneSimulator3D,
 		await _step(skeleton)
 	skeleton.skeleton_updated.disconnect(on_update)
 	var back: float = seen["still"]
-	var sink_limit := SINK_MM * skeleton.get_bone_pose_scale(head).x  # Cabeza › Tamaño
+	var head_scale := skeleton.get_bone_pose_scale(head).x  # Cabeza › Tamaño
+	var sink_limit := SINK_BIG_HEAD_MM if head_scale > 2.0 else SINK_MM * head_scale  # F12: el de ×2,5, aparte
 	print("  MEDIDA %s: quieto %.2f mm, retraso de la punta %.1f mm, tras volver %.2f mm, entra %.1f mm (límite %.1f)"
 		% [label, still * 1000, seen["lag"] * 1000, back * 1000, seen["sink"] * 1000, sink_limit])
 	check("%s: quieto no se mueve" % label, still * 1000 <= STILL_MM, "%.2f mm" % (still * 1000))

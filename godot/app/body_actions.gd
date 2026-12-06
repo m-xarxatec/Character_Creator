@@ -366,6 +366,18 @@ func _on_file_selected(path: String) -> void:
 	_export_done(path, view.finish_export(job, path))
 
 
+## Paso F11: lo mismo que _on_file_selected, sin botón ni aviso (el lote exporta muchos). Devuelve el error; si se
+## cerró la ventana a mitad, ERR_UNAVAILABLE.
+func export_in_thread(path: String) -> Error:
+	var job: Dictionary = view.start_export()
+	if not await _in_thread(GlbExporter.compute_bake.bind(job)):
+		return ERR_UNAVAILABLE
+	GlbExporter.after_bake(job)
+	if not await _in_thread(GlbExporter.compute.bind(job)):
+		return ERR_UNAVAILABLE
+	return view.finish_export(job, path)
+
+
 ## Paso OPT.3b: una parte de la exportación en el hilo, dibujando mientras tanto. false si se cerró la ventana a mitad
 ## (_exit_tree ya esperó al hilo). Entre dos partes no pasa ningún fotograma: export_running() no deja de ser true.
 func _in_thread(work: Callable) -> bool:

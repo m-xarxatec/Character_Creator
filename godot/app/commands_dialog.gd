@@ -13,8 +13,11 @@ const COMMANDS := [
 	["Ctrl + Y  ·  Ctrl + Mayús + Z", "Rehacer"],
 	["Arrastrar", "Girar la cámara alrededor del personaje"],
 	["Ctrl + arrastrar", "Mover la cámara (arriba, abajo, a los lados)"],
-	["Rueda del ratón", "Acercar y alejar"],
+	["Rueda del ratón", "Acercar y alejar (hacia donde apunta el ratón)"],
+	["Doble clic en el cuerpo", "Centrar la cámara en ese punto"],
 	["Inicio", "Volver a centrar la cámara"],
+	["1 · 2 · 3 · 4", "Vista de frente · de ¾ · de perfil (otra vez: el otro lado) · de espalda"],
+	["M", "Espejo de la vista (solo para mirar)"],
 ]
 
 var grid: GridContainer

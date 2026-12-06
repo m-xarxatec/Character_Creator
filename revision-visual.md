@@ -43,3 +43,46 @@ Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`
 - [ ] Cambio el personaje (altura, músculo, una pieza con color) y pulso «Copiar código»: sale un aviso con la cantidad de caracteres. Lo pego en un bloc de notas: es una línea corta que empieza por GM1:.
 - [ ] Cambio muchas cosas del personaje y pulso «Pegar código»: sale «¿Sustituir el personaje actual por el del código?». Con Cancelar no cambia nada; con Sustituir vuelve el personaje de cuando copié (mismos deslizadores, misma pieza y color), sin nombre y con el punto de «cambios sin guardar».
 - [ ] Copio algo cualquiera (una frase) y pulso «Pegar código»: sale un aviso claro de que no es un código, sin preguntar, y el personaje no cambia.
+
+## F10 — Simetría relativa
+
+Qué es: con la simetría normal, el otro lado **copia** el valor (izq. 60, der. 50, subo la izq. a 70 → der. 70). Con «Mantener la diferencia», el otro lado **sube lo mismo** (der. 60) y se conserva la asimetría que ya tenía el personaje (un brazo más musculado, un hombro más alto…).
+
+- [ ] En la pestaña del cuerpo, justo debajo de «Simetría», hay una casilla nueva «Mantener la diferencia». Está apagada al empezar y se ve gris (no se puede marcar) si «Simetría» está desmarcada.
+- [ ] Con «Simetría» marcada y la casilla nueva apagada, todo va como siempre: una sola fila por par (con ⇆) y el otro lado copia el valor.
+- [ ] Marco «Mantener la diferencia»: ahora cada par muestra sus dos filas (izq. y der.). Pongo la mano izquierda en 60 y la derecha en 50 (con Simetría desmarcada), vuelvo a marcar Simetría y la casilla, y subo la izquierda a 70: la derecha pasa a 60 sola.
+- [ ] Si subo un lado hasta el tope, el otro se queda en su tope (0 o 100) sin pasarse. Con Deshacer (una vez) vuelven los dos lados a como estaban.
+- [ ] Desmarco «Mantener la diferencia» con los lados distintos: sale el aviso de siempre (Mantener como está / Igualar a la izquierda / a la derecha) y vuelve una sola fila por par.
+
+## F11 — Exportar en lote
+
+Qué es: sacar muchos personajes distintos de una vez, sin hacerlos a mano uno por uno. Parten del personaje que tengo ahora, respetan las zonas fijadas y el atrevimiento de la pestaña Zonas.
+
+- [ ] En la barra de abajo, junto a «Licencias», hay un botón «Exportar en lote…». Al pulsarlo sale una ventana con Cuántos (10), Semilla inicial, Carpeta, «Elegir…» y los botones «Empezar» y «Cerrar».
+- [ ] Fijo una zona (por ejemplo Brazos) en Zonas, pongo Cuántos en 3 y pulso «Empezar»: la barra avanza, el editor no se queda congelado y al final dice «Hechos: 3.». En la carpeta (si no he elegido otra antes, sale `exportados` dentro de los datos del programa, aparte de proyectos y autoguardado) hay tres archivos `lote_<semilla>_001.glb`, `_002` y `_003` (con su `.tres` al lado). Los abro: son tres personajes distintos pero con los brazos iguales.
+- [ ] Al acabar mi personaje en pantalla sigue exactamente como estaba (mismos deslizadores, mismo aspecto) y Deshacer no tiene nada nuevo.
+- [ ] Vuelvo a pulsar «Empezar» con los mismos datos: avisa de que los 3 ya existían («Saltados…») y no cambia los archivos. Con otra carpeta y la misma semilla salen los mismos tres personajes.
+- [ ] Pongo Cuántos en 10, pulso «Empezar» y enseguida «Cancelar lote»: se para tras el que está en marcha, los ya exportados se quedan y mi personaje sigue como estaba.
+
+## F12 — Física por peinado
+
+Qué es: cada peinado puede moverse a su manera (la trenza, más pesada, se frena antes que el pelo suelto) y el pelo largo se mete menos en la cabeza, el cuello, los hombros y la espalda.
+
+- [ ] Pongo «Pelo largo» (MakeHuman) y luego «Trenza larga con flequillo». Con una animación (caminar o correr) la trenza se balancea menos y se para antes que el pelo largo.
+- [ ] Con «Pelo largo» y con la trenza, quieta y sin animación, el pelo no se mueve solo ni tiembla.
+- [ ] Con «Pelo largo» y la animación de atacar o correr: los mechones de delante ya no se meten en la cabeza ni en la cara (o mucho menos que antes).
+- [ ] Con los dos peinados largos y las poses del estudio (giro de tronco, sentadilla, brazos arriba): el pelo no atraviesa la espalda ni lo alto de los hombros.
+- [ ] La trenza y el pelo largo ya no se meten en el brazo al correr o mover los brazos.
+- [ ] Exporto con la trenza puesta y abro el `.tscn` que sale al lado del `.glb` en un proyecto de Godot: la trenza se mueve igual de frenada que en el editor.
+- [ ] Un peinado corto (media melena) se mueve igual que antes.
+
+## F13 — Cámara
+
+Qué es: botones y atajos para mirar al personaje de frente, de lado, de espalda o de tres cuartos, acercar hacia donde apunta el ratón, ver la imagen en espejo y centrar con doble clic.
+
+- [ ] Arriba a la izquierda de la vista hay los botones Frente, ¾, Perfil y Espalda. Al pulsar cada uno la cámara gira suave al lado correcto (de frente se ve la cara). Pulsar Perfil dos veces cambia de lado. Las teclas 1, 2, 3 y 4 hacen lo mismo.
+- [ ] Pongo el ratón sobre una mano (o la cara) y giro la rueda: se acerca justo hacia esa parte, no hacia el centro. Alejar también sale desde ahí. No se acerca más allá del límite de siempre.
+- [ ] Pulso «Espejo» (o la tecla M): la imagen se ve volteada y el botón queda marcado. Los botones y el texto no se voltean. Arrastrar para girar sigue la mano, y con «Tocar zonas» la zona que se ilumina es la que tengo bajo el ratón. Al apagarlo todo vuelve igual.
+- [ ] Con el espejo puesto, exporto un `.glb` y lo miro: el personaje sale normal, sin voltear. Los deslizadores no se mueven al encender o apagar el espejo.
+- [ ] Doble clic sobre el cuerpo (por ejemplo en el pie): la cámara pasa a girar alrededor de ese punto. Doble clic en el fondo vacío: vuelve a centrarse en el personaje (como la tecla Inicio).
+- [ ] En F1 (Comandos) salen las filas nuevas: doble clic, 1 · 2 · 3 · 4 y M.

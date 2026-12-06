@@ -35,6 +35,7 @@ const ReportSection := preload("report_section.gd")
 const LicensesDialog := preload("licenses_dialog.gd")
 const ThemeBuilder := preload("tema/theme_builder.gd")
 const CommandsDialog := preload("commands_dialog.gd")
+const BatchDialog := preload("batch_dialog.gd")  # paso F11
 const SettingsDialog := preload("settings_dialog.gd")
 const SettingsFile := preload("settings_file.gd")
 const MaterialEditor := preload("material_editor.gd")  # MZ.1
@@ -77,6 +78,7 @@ var commands_button: Button  # paso P.8b
 var commands: AcceptDialog  # paso P.8b
 var settings_button: Button  # paso IU.9
 var materials_button: Button  # MZ.1: abre el editor de materiales
+var batch_dialog: BatchDialog  # paso F11: exportar en lote
 var material_editor: AcceptDialog  # MZ.1: se crea al abrirlo por primera vez
 var editing_zone := []  # MZ.4: [clave de la pieza, código] de la zona que abrió el editor, o []
 var materials: MaterialLibrary  # MZ.1
@@ -169,6 +171,16 @@ func _ready() -> void:
 	licenses_button.icon = ThemeBuilder.icon("licencias")
 	licenses_button.pressed.connect(func() -> void: licenses.popup_centered_ratio(0.7))
 	body_actions.add_child(licenses_button)
+	if editor != null:  # paso F11
+		batch_dialog = BatchDialog.new()
+		add_child(batch_dialog)
+		batch_dialog.setup(body_view, body_actions, zone_picker)
+		var batch_button := Button.new()
+		batch_button.text = "Exportar en lote…"
+		batch_button.tooltip_text = "Sacar varios personajes al azar de una vez, en una carpeta"
+		batch_button.pressed.connect(func() -> void: batch_dialog.popup_centered())
+		body_actions.add_child(batch_button)
+		body_actions.move_child(batch_button, licenses_button.get_index())
 	commands = CommandsDialog.new()
 	add_child(commands)
 	commands_button = Button.new()
