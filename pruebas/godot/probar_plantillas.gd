@@ -37,6 +37,7 @@ func _initialize() -> void:
 	main.editor.undo()
 	check("Deshacer vuelve a los valores de antes (un solo cambio)", main.editor.values == before)
 	_check_random(main, root_dir)
+	_check_random_locks(main)
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -91,3 +92,29 @@ func check(label: String, ok: bool, detail := "") -> void:
 	print(("  bien  " if ok else "  FALLO ") + label, " ", detail)
 	if not ok:
 		failures += 1
+
+
+## Paso F6: candados y atrevimiento del panel de zonas y «Repetir tirada» (la lógica se prueba en probar_aleatorio.gd).
+func _check_random_locks(main: Control) -> void:
+	var picker = main.zone_picker
+	var gallery = picker.gallery
+	gallery.cards["femenino"].pressed.emit()
+	check("Repetir tirada empieza apagado y cada zona libre tiene su «Fijar»", picker.locks.has("Brazos")
+		and not picker.locks.has("Cara") and picker.boldness_slider.value == 1.0)
+	picker.locks["Brazos"].button_pressed = true
+	var before: Dictionary = main.editor.values.duplicate()
+	gallery.random_card.pressed.emit()
+	var arms_moved: Array = main.editor.values.keys().filter(func(k: String) -> bool:
+		return k.begins_with("arm_") and main.editor.values[k] != before[k])
+	check("con «Fijar» en Brazos el azar no los toca, pero cambia otras zonas", arms_moved.is_empty()
+		and main.editor.values != before and not picker.repeat_button.disabled, str(arms_moved))
+	var first: Dictionary = main.editor.values.duplicate()
+	main.editor.load_values(before)
+	picker.repeat_requested.emit()
+	check("Repetir tirada da el mismo cuerpo", main.editor.values == first)
+	picker.boldness_slider.value = 0.0
+	main.editor.load_values(before)
+	gallery.random_card.pressed.emit()
+	check("con atrevimiento 0 el azar no cambia nada", main.editor.values == before)
+	picker.locks["Brazos"].button_pressed = false
+	picker.boldness_slider.value = 1.0

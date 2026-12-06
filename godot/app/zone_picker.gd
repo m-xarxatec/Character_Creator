@@ -4,15 +4,20 @@ extends TabContainer
 # Uso: picker.setup(slider_panel.zones, counts); picker.zone_chosen.connect(slider_panel.open)
 
 signal zone_chosen(zone: String)
+signal repeat_requested  # paso F6: «Repetir tirada»
 
 const ZoneSilhouette := preload("zone_silhouette.gd")
 const TemplateGallery := preload("template_gallery.gd")
 const Tokens := preload("tema/tokens.gd")
+const RandomRoll := preload("../addons/creador/random_roll.gd")
 
 var silhouette: Control  # ZoneSilhouette
 var gallery: ScrollContainer  # TemplateGallery (paso PL.3)
 var buttons := {}  # zona → Button de la lista
 var group := ButtonGroup.new()
+var locks := {}  # paso F6: zona → CheckBox «bloquear» (solo las zonas que el azar toca)
+var boldness_slider: HSlider  # paso F6: atrevimiento del azar
+var repeat_button: Button  # paso F6: repetir la última tirada
 
 
 func _init() -> void:
@@ -31,13 +36,14 @@ func _init() -> void:
 	list.name = "Lista"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
+	_add_random_controls(zones_page)
 	gallery = TemplateGallery.new()
 	gallery.name = "Género"  # el nombre del nodo es el título de la pestaña
 	add_child(gallery)
 
 
 ## zones en el orden de la tabla; counts: zona → número de ajustes.
-func setup(zones: Array, counts: Dictionary) -> void:
+func setup(zones: Array, counts: Dictionary, free_zones: Array = []) -> void:
 	var list: VBoxContainer = find_child("Lista", true, false)
 	for zone: String in zones:
 		var button := Button.new()
@@ -47,8 +53,17 @@ func setup(zones: Array, counts: Dictionary) -> void:
 		button.toggle_mode = true
 		button.button_group = group
 		button.pressed.connect(_choose.bind(zone))
-		list.add_child(button)
 		buttons[zone] = button
+		var row := HBoxContainer.new()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(button)
+		if zone in free_zones:  # paso F6
+			var lock := CheckBox.new()
+			lock.text = "Fijar"
+			lock.tooltip_text = "Fijar «%s»: el botón Aleatorio no la cambia" % zone
+			row.add_child(lock)
+			locks[zone] = lock
+		list.add_child(row)
 
 
 ## Marca una zona en la silueta y en la lista, sin avisar.
@@ -61,3 +76,36 @@ func select(zone: String) -> void:
 func _choose(zone: String) -> void:
 	select(zone)
 	zone_chosen.emit(zone)
+
+
+## Paso F6: zonas con candado.
+func locked_zones() -> Array:
+	return locks.keys().filter(func(zone: String) -> bool: return locks[zone].button_pressed)
+
+
+## Paso F6: atrevimiento de 0 (nada) a 1 (a tope).
+func boldness() -> float:
+	return boldness_slider.value
+
+
+func _add_random_controls(page: VBoxContainer) -> void:
+	var box := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "Atrevimiento"
+	label.tooltip_text = "Cuánto cambia el botón Aleatorio: 0 no cambia nada, 1 llega al máximo"
+	box.add_child(label)
+	boldness_slider = HSlider.new()
+	boldness_slider.min_value = 0.0
+	boldness_slider.max_value = 1.0
+	boldness_slider.step = 0.05
+	boldness_slider.value = 1.0
+	boldness_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	boldness_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.add_child(boldness_slider)
+	page.add_child(box)
+	repeat_button = Button.new()
+	repeat_button.text = "Repetir tirada"
+	repeat_button.tooltip_text = "La última tirada de Aleatorio otra vez, con sus mismos candados y atrevimiento"
+	repeat_button.disabled = true
+	repeat_button.pressed.connect(repeat_requested.emit)
+	page.add_child(repeat_button)

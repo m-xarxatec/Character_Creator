@@ -20,6 +20,11 @@ const FOLLOWS := {"leg_length": "legs", "shoulder_width": "shoulders", "waist_wi
 const CHILD := {"height": 0.0, "head_size": 0.6, "leg_length": 0.0, "arm_length": 0.0, "neck_length": 0.0,
 	"torso_length": 0.0, "shoulder_width": 0.0}
 const CHILD_MAX := {"height": 1.10, "heads": 5.5}  # PROVISIONAL: metros y cabezas de un niño de 5 años
+# Paso F5: body_lengths.gd (envergadura, pierna, hombros).
+const SPAN := [1.5, 2.1]  # metros de envergadura del neutro (mide casi como la altura)
+const LEG := [0.7, 1.1]  # metros de la cadera al suelo del neutro
+const SHOULDERS := [0.25, 0.5]  # metros entre articulaciones de hombro del neutro
+const SPAN_CM := 3.0  # envergadura de los huesos frente a la de toda la malla horneada en pose T
 const PRESETS := ["godot/datos/humana/presets/anime.json", "pruebas/fase_3/estilo/anime_femenino.json",
 	"pruebas/fase_3/estilo/anime_masculino.json"]
 
@@ -41,6 +46,7 @@ func _initialize() -> void:
 	check("altura rápida = exacta (± %.0f mm)" % HEIGHT_MM, absf(fast["height"] - exact["height"]) * 1000.0 <= HEIGHT_MM)
 	check("cabezas rápidas = exactas (± %.2f)" % HEADS, absf(fast["heads"] - exact["heads"]) <= HEADS)
 	_check_proportions(main, exact)
+	_check_lengths(main, fast)
 
 	main.editor.set_value("height", 1.0)
 	var tall: Dictionary = main.measures.measure(mesh, skeleton)
@@ -118,6 +124,41 @@ func _check_proportions(main: Control, exact: Dictionary) -> void:
 		main.editor.load_values(values)
 		_print_proportions(path.get_file(), Measures.proportions(mesh, skeleton))
 	main.editor.load_values(neutral)
+
+
+## Paso F5: las tres longitudes del neutro en un rango humano, la envergadura = la de la malla entera, y cada una sigue a
+## su deslizador (Altura, Brazo, Pierna, Hombros). Vuelve al neutro.
+func _check_lengths(main: Control, fast: Dictionary) -> void:
+	var mesh: MeshInstance3D = main.body_view.species.mesh
+	var skeleton: Skeleton3D = main.body_view.species.skeleton
+	var neutral: Dictionary = main.editor.values.duplicate()
+	var MeshBaker: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../../godot/addons/creador/mesh_baker.gd").simplify_path())
+	main.body_actions.set_pose_t(true)  # el reposo del editor no es la T: se mide la malla entera con los brazos en T
+	var vertices: PackedVector3Array = MeshBaker.bake(mesh, skeleton)["vertices"]
+	main.body_actions.set_pose_t(false)
+	var low := INF
+	var high := -INF
+	for v in vertices:
+		low = minf(low, v.x)
+		high = maxf(high, v.x)
+	print("  MEDIDA neutro: envergadura %.4f m (malla entera en T %.4f), pierna %.4f m, hombros %.4f m" % [fast["span"],
+		high - low, fast["leg"], fast["shoulders"]])
+	check("envergadura = la de la malla entera en T (± %.0f cm)" % SPAN_CM, absf(fast["span"] - (high - low)) * 100.0 <= SPAN_CM)
+	check("envergadura del neutro entre %.1f y %.1f m" % SPAN, fast["span"] >= SPAN[0] and fast["span"] <= SPAN[1])
+	check("pierna del neutro entre %.1f y %.1f m" % LEG, fast["leg"] >= LEG[0] and fast["leg"] <= LEG[1])
+	check("hombros del neutro entre %.2f y %.2f m" % SHOULDERS, fast["shoulders"] >= SHOULDERS[0] and fast["shoulders"] <= SHOULDERS[1])
+	for pair: Array in [["height", "span"], ["arm_length", "span"], ["leg_length", "leg"], ["shoulder_width", "shoulders"]]:
+		main.editor.load_values(neutral)
+		main.editor.set_value(pair[0], 0.0)
+		var a: float = main.measures.measure(mesh, skeleton)[pair[1]]
+		main.editor.set_value(pair[0], 1.0)
+		var b: float = main.measures.measure(mesh, skeleton)[pair[1]]
+		check("%s de 0 a 1 sube %s" % [pair[0], pair[1]], b > a, "%.4f -> %.4f" % [a, b])
+	main.editor.load_values(neutral)
+	main.refresh_measures()
+	var text: String = main.status_bar.lengths_label.text
+	check("la barra dice envergadura, pierna y hombros en cm", text.contains("envergadura %d cm" % roundi(fast["span"] * 100.0))
+		and text.contains("pierna") and text.ends_with(" cm"), text)
 
 
 func _print_proportions(label: String, p: Dictionary) -> void:

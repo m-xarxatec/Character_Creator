@@ -78,7 +78,11 @@ static func write(path: String, project: Dictionary) -> Error:
 static func read(path: String, view: SubViewportContainer) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {"error": "no existe el archivo"}
-	var loaded := ProjectFile.from_text(FileAccess.get_file_as_string(path))
+	return prepare(ProjectFile.from_text(FileAccess.get_file_as_string(path)), view)
+
+
+## Paso F8: lo de `read` sobre un proyecto ya leído (de un archivo o de un código de personaje).
+static func prepare(loaded: Dictionary, view: SubViewportContainer) -> Dictionary:
 	if loaded["error"] != "":
 		return loaded
 	var project: Dictionary = loaded["proyecto"]

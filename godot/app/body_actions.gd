@@ -26,8 +26,11 @@ signal look_changed
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PresetFile := preload("preset_file.gd")
 const ProjectIO := preload("project_io.gd")  # paso 10.2
+const ProjectFile := preload("../addons/creador/project_file.gd")  # paso F7
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const SettingsFile := preload("settings_file.gd")
+const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
+const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
 const ThemeBuilder := preload("tema/theme_builder.gd")  # paso IU.2: iconos
 
 var view: SubViewportContainer  # BodyView
@@ -44,10 +47,16 @@ var editor  # BodyEditor
 var export_thread: Thread  # paso P.1: el hilo de exportar mientras trabaja
 var save_button: Button
 var open_button: Button
+var copy_code_button: Button  # paso F8
+var paste_dialog: ConfirmationDialog
+var pending_paste := {}  # lo ya validado que espera el «Sustituir»
+var paste_code_button: Button
 var saved_text := ""  # paso P.4: el preset de lo último guardado o abierto (sin nombre)
 var saved_places := ""  # paso 13.1b: las colocaciones del último .gmolde guardado o abierto
 var quit_after_save := false  # paso P.4: «Guardar…» del aviso al cerrar
 var current_path := ""  # paso IU.4: el preset guardado o abierto ("" = personaje nuevo)
+var autosave_folder := Autosave.FOLDER  # paso F7 (las pruebas ponen otra)
+var autosaved_text := ""  # paso F7: el texto de la última copia automática
 var project := {}  # paso 10.2: el último proyecto abierto o guardado ({} si fue un preset)
 
 
@@ -80,6 +89,10 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 		open_button.tooltip_text = "Abrir un proyecto (.gmolde) o un preset (.json)"
 		open_button.shortcut = _shortcut(KEY_O)
 		open_button.icon = ThemeBuilder.icon("abrir")
+		copy_code_button = _button("Copiar código", copy_code)
+		copy_code_button.tooltip_text = "Copiar un texto corto que describe el personaje, para compartirlo sin archivos"
+		paste_code_button = _button("Pegar código", func() -> void: paste_code(DisplayServer.clipboard_get()))
+		paste_code_button.tooltip_text = "Poner el personaje de un código copiado (sustituye al de ahora)"
 		saved_text = _current_text()
 		saved_places = ProjectIO.moved_places(view)
 
@@ -87,6 +100,45 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 ## Paso P.4: ¿hay cambios sin guardar? (valores, colores, prenda, acabado o colocación; el nombre no cuenta)
 func has_changes() -> bool:
 	return editor != null and (_current_text() != saved_text or ProjectIO.moved_places(view) != saved_places)
+
+
+## Paso F7: el proyecto de ahora como texto .gmolde (para la copia automática; no toca nada guardado).
+func autosave_text() -> String:
+	var title := current_path.get_file() if current_path != "" else "autoguardado.gmolde"
+	return ProjectFile.to_text(ProjectIO.build(title, view, editor.values, project))
+
+
+## Paso F7: guarda una copia si hay cambios nuevos. Devuelve true si escribió.
+func autosave() -> bool:
+	if editor == null or not has_changes():
+		return false
+	var text := autosave_text()
+	if not Autosave.needs_save(true, text, autosaved_text):
+		return false
+	if Autosave.save(autosave_folder, text) != OK:
+		return false
+	autosaved_text = text
+	return true
+
+
+## Paso F7: cierre normal: la copia ya no hace falta.
+func quit() -> void:
+	discard_autosave()
+	get_tree().quit()
+
+
+func discard_autosave() -> void:
+	Autosave.clear(autosave_folder)
+	autosaved_text = ""
+
+
+## Paso F7: abre la copia y la deja como «sin guardar» y sin nombre (Guardar pide dónde).
+func recover(path: String) -> String:
+	var error := open_preset(path, false)
+	if error == "":
+		current_path = ""
+		saved_text = ""
+	return error
 
 
 ## Paso IU.4: nombre del archivo para la barra de arriba.
@@ -144,7 +196,7 @@ func save_preset(path: String) -> Error:
 		current_path = path
 		SettingsFile.add_recent(path)  # paso PL.4
 		if quit_after_save:
-			get_tree().quit()
+			quit()
 			return error
 	quit_after_save = false
 	_tell("Guardar", "Guardado:\n%s" % path if error == OK else "No se pudo guardar\n%s\n(%s)" % [path, error_string(error)])
@@ -152,12 +204,18 @@ func save_preset(path: String) -> Error:
 
 
 ## Abre un proyecto (.gmolde) o un preset (.json); si falla, avisa y no cambia nada. Devuelve el error ("" si fue bien).
-func open_preset(path: String) -> String:
+func open_preset(path: String, remember := true) -> String:
 	var is_project := ProjectIO.is_project(path)  # paso 10.2
 	var loaded := ProjectIO.read(path, view) if is_project else PresetFile.read(path, view)
 	if loaded["error"] != "":
 		_tell("Abrir", "No se pudo abrir\n%s\n%s" % [path, loaded["error"]])
 		return loaded["error"]
+	_apply(loaded, is_project, path, remember)
+	return ""
+
+
+## Pone el personaje leído (de un archivo o de un código) en la vista y avisa de lo que falte.
+func _apply(loaded: Dictionary, is_project: bool, path: String, remember := true) -> void:
 	PresetFile.apply(loaded["preset"] if is_project else loaded, view, editor)
 	project = loaded["proyecto"] if is_project else {}
 	if is_project:  # paso AB.13: sus piezas, en lugar de las puestas
@@ -166,14 +224,49 @@ func open_preset(path: String) -> String:
 		saved_places = ProjectIO.moved_places(view)
 	saved_text = _current_text()
 	current_path = path
-	SettingsFile.add_recent(path)  # paso PL.4
+	if remember:
+		SettingsFile.add_recent(path)  # paso PL.4
 	garment_check.set_pressed_no_signal(BodyMaterial.is_garment_visible(view.species.mesh))
 	look_changed.emit()
 	if is_project and not loaded["avisos"].is_empty():
 		_tell("Abrir", "Abierto, con estos avisos:\n%s" % "\n".join(loaded["avisos"]))
 	elif not is_project and not loaded["desconocidas"].is_empty():
 		_tell("Abrir", "Abierto. Se ignoraron estas claves desconocidas:\n%s" % ", ".join(loaded["desconocidas"]))
+
+
+## Paso F8: el código del personaje de ahora (no cambia nada).
+func character_code() -> String:
+	return CharacterCode.encode(ProjectIO.build("codigo", view, editor.values, project))
+
+
+## Paso F8: «Copiar código»: lo deja en el portapapeles y avisa.
+func copy_code() -> void:
+	var code := character_code()
+	DisplayServer.clipboard_set(code)
+	_tell("Copiar código", "Código copiado (%d caracteres). Pégalo donde quieras compartirlo." % code.length())
+
+
+## Paso F8: «Pegar código»: valida el código y, solo si sirve, pregunta si se sustituye el personaje de ahora.
+## Texto no válido: avisa y no pregunta ni cambia nada. Devuelve el error ("" si se preguntó).
+func paste_code(code: String) -> String:
+	var loaded := ProjectIO.prepare(CharacterCode.decode(code), view)
+	if loaded["error"] != "":
+		_tell("Pegar código", "No se pudo usar el código\n%s" % loaded["error"])
+		return loaded["error"]
+	pending_paste = loaded
+	paste_dialog.popup_centered()
 	return ""
+
+
+## Paso F8: el usuario dijo «Sustituir». Lo pegado queda sin nombre y «con cambios» (Guardar pide dónde);
+## las piezas que falten se avisan.
+func confirm_paste() -> void:
+	if pending_paste.is_empty():
+		return
+	_apply(pending_paste, true, "", false)
+	pending_paste = {}
+	current_path = ""
+	saved_text = ""
 
 
 func _tell(title: String, text: String) -> void:
@@ -328,3 +421,11 @@ func _add_dialogs() -> void:
 	message = AcceptDialog.new()
 	message.title = "Exportar .glb"
 	add_child(message)
+	paste_dialog = ConfirmationDialog.new()  # paso F8
+	paste_dialog.title = "Pegar código"
+	paste_dialog.dialog_text = "¿Sustituir el personaje actual por el del código?"
+	paste_dialog.ok_button_text = "Sustituir"
+	paste_dialog.cancel_button_text = "Cancelar"
+	paste_dialog.confirmed.connect(confirm_paste)
+	paste_dialog.canceled.connect(func() -> void: pending_paste = {})
+	add_child(paste_dialog)
