@@ -1,8 +1,8 @@
 extends PanelContainer
 # Paso IU.8b: barra de estado (diseno/GUIA_INTERFAZ.md §2 y §4): la pastilla del informe (icono + texto; al pulsarla
-# avisa con report_pressed para abrir el desplegable del P.2), la altura y las cabezas de alto, y el presupuesto
+# avisa con report_pressed para abrir el desplegable del P.2), la altura y las cabezas de alto, la envergadura, la pierna y los hombros en cm (F5), y el presupuesto
 # (triángulos y huesos). Números con coma decimal y punto de miles. No calcula nada: main.gd le da los datos.
-# Uso: bar.set_report(report_panel.rows); bar.set_measures({height, heads}); bar.set_budget(26756, 56)
+# Uso: bar.set_report(report_panel.rows); bar.set_measures({height, heads, span, leg, shoulders}); bar.set_budget(26756, 56)
 
 signal report_pressed
 
@@ -12,6 +12,7 @@ const IDLE := "Informe: pulsa Probar huesos"
 
 var report_button: Button
 var measures_label: Label
+var lengths_label: Label
 var budget_label: Label
 
 
@@ -26,8 +27,11 @@ func _init() -> void:
 	line.add_child(report_button)
 	measures_label = Label.new()
 	measures_label.theme_type_variation = "Pista"
-	measures_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(measures_label)
+	lengths_label = Label.new()
+	lengths_label.theme_type_variation = "Pista"
+	lengths_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(lengths_label)
 	budget_label = Label.new()
 	budget_label.theme_type_variation = "Pista"
 	line.add_child(budget_label)
@@ -62,9 +66,11 @@ func set_report(rows: Array) -> void:
 		report_button.text = "Informe: " + ", ".join(parts)
 
 
-## m: {height (m), heads}.
+## m: {height (m), heads, span, leg, shoulders (m, se muestran en cm)}.
 func set_measures(m: Dictionary) -> void:
 	measures_label.text = "%s m  ·  %s cabezas" % [_decimal(m["height"], 2), _decimal(m["heads"], 1)]
+	lengths_label.text = "·  envergadura %s cm  ·  pierna %s cm  ·  hombros %s cm" % [_decimal(m["span"] * 100.0, 0),
+		_decimal(m["leg"] * 100.0, 0), _decimal(m["shoulders"] * 100.0, 0)]
 
 
 func set_budget(triangles: int, bones: int) -> void:

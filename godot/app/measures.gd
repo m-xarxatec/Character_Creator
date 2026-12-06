@@ -10,6 +10,7 @@ extends RefCounted
 
 const CharacterBox := preload("character_box.gd")
 const MeshBaker := preload("../addons/creador/mesh_baker.gd")
+const BodyLengths := preload("../addons/creador/body_lengths.gd")
 const CENTER := 0.1  # fracción del ancho de la cabeza que cuenta como «centro»
 const HAND_PARTS := ["Hand", "Thumb", "Index", "Middle", "Ring", "Little"]
 const FOOT_PARTS := ["Foot", "Toes"]
@@ -154,7 +155,8 @@ static func _width(vertices: PackedVector3Array, names: PackedStringArray, y: fl
 	return high - low if low < 0.0 and high > 0.0 else INF
 
 
-## {height, head, heads} con las formas y la pose de ahora (llamarla en reposo).
+## {height, head, heads} y, del paso F5, {span, leg, shoulders} (body_lengths.gd), con las formas y la pose de ahora
+## (llamarla en reposo).
 func measure(mesh: MeshInstance3D, skeleton: Skeleton3D) -> Dictionary:
 	var placed: PackedVector3Array = box.points(mesh, skeleton)
 	var top := -INF
@@ -164,4 +166,6 @@ func measure(mesh: MeshInstance3D, skeleton: Skeleton3D) -> Dictionary:
 		bottom = minf(bottom, p.y)
 	var head := top - placed[chin_sample].y
 	var height := top - bottom
-	return {"height": height, "head": head, "heads": height / head if head > 0.0 else 0.0}
+	var result := {"height": height, "head": head, "heads": height / head if head > 0.0 else 0.0}
+	result.merge(BodyLengths.measure(placed, skeleton))
+	return result

@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 40.
+Cada una cabe en un paso corto. Hay 42.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -22,10 +22,10 @@ Cada una cabe en un paso corto. Hay 40.
 | F2 | Arreglar la documentación (listo) | Corregir los enlaces a archivos que no están en main. |
 | F3 | Archivos .uid (listo) | Hay 68 sin seguimiento en git. Decidir si se guardan o se ignoran. |
 | F4 | TA.5c Taller (listo, falta revisión visual) | Borrar piezas, exportar un .glb suelto y avisar si sales sin guardar. |
-| F5 | Medidas en cm | La barra ya muestra altura y cabezas. Añadir envergadura y otras medidas junto a los deslizadores. |
-| F6 | Aleatorio con candados | Bloquear zonas para que el azar no las cambie, elegir lo atrevido que es y repetir una tirada. |
-| F7 | Autoguardado | Guardar una copia sola y recuperarla si el programa se cierra de golpe. |
-| F8 | Código de personaje | Un texto corto que copias y pegas para compartir un personaje sin archivos. |
+| F5 | Medidas en cm (listo, falta revisión visual) | La barra ya muestra altura y cabezas. Añadir envergadura y otras medidas junto a los deslizadores. |
+| F6 | Aleatorio con candados (listo, falta revisión visual) | Bloquear zonas para que el azar no las cambie, elegir lo atrevido que es y repetir una tirada. |
+| F7 | Autoguardado (listo, falta revisión visual) | Guardar una copia sola y recuperarla si el programa se cierra de golpe. |
+| F8 | Código de personaje (listo, falta revisión visual) | Un texto corto que copias y pegas para compartir un personaje sin archivos. |
 | F10 | Simetría relativa | Al mover un lado, el otro se mueve lo mismo y conserva la diferencia que ya tenían. |
 | F11 | Exportar en lote | Sacar muchos personajes aleatorios de una vez. |
 | F12 | Física por peinado | Que cada peinado tenga su rigidez y su gravedad. Hoy todos usan los mismos valores. |
@@ -58,10 +58,12 @@ Cada una cabe en un paso corto. Hay 40.
 | F44 | Acceso directo en el .zip de Linux | Un `.desktop` dentro del `.zip` (de la ficha P.7). |
 | F45 | Miniaturas de piezas ya hechas | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
 | F46 | Pose del estudio en un hilo | Pasar al hilo el cálculo de la pose con el patrón de `body_actions.gd` (de la ficha 10.3). |
+| F47 | Autoguardado del Taller | Que el autoguardado (F7) guarde también la pieza del Taller sin guardar, solo si se está trabajando en el Taller. |
+| F48 | Prueba de pose fija | `probar_acciones` falla en «una pose fija no cambia con el tiempo» (error de archivo no abierto). Ya fallaba antes de F5-F7: arreglarla. |
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 60. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 61. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -125,6 +127,7 @@ Cada una lleva varios pasos. Hay 60. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M61 | Materiales: compartir y más zonas | Importar un `.json` de material como pieza, más de 8 zonas por pieza y zonas pintadas por el usuario (de la ficha mz). |
 | M62 | Pelo y ropa de MakeHuman y OverScore con mapa | Sacar el mapa de sus `.mhclo` en Blender para que sigan al cuerpo (de la ficha mp). |
 | M63 | Texturas de los peinados Quaternius | Hoy se ven lisos; el responsable las quiere como acabado final (de la ficha RE.1b). |
+| M64 | Código de personaje más corto | Un compresor propio para que el código de F8 (hoy unos 1500 caracteres) sea mucho más corto: un texto tipo hash que, al leerlo, devuelve el personaje entero. Cuando esté, revisar los límites temporales de F8. |
 
 ## Difíciles
 

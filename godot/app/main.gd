@@ -40,7 +40,8 @@ const SettingsFile := preload("settings_file.gd")
 const MaterialEditor := preload("material_editor.gd")  # MZ.1
 const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const StartScreen := preload("start_screen.gd")
-const Randomizer := preload("randomizer.gd")
+const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
+const RandomRoll := preload("../addons/creador/random_roll.gd")
 const TopBar := preload("top_bar.gd")
 const StatusBar := preload("status_bar.gd")
 const Measures := preload("measures.gd")
@@ -80,9 +81,10 @@ var material_editor: AcceptDialog  # MZ.1: se crea al abrirlo por primera vez
 var editing_zone := []  # MZ.4: [clave de la pieza, código] de la zona que abrió el editor, o []
 var materials: MaterialLibrary  # MZ.1
 var settings: AcceptDialog  # paso IU.9
+var recover_dialog: ConfirmationDialog  # paso F7
 var start_screen: AcceptDialog  # paso PL.4: «Nuevo personaje»
 var new_button: Button
-var rng := RandomNumberGenerator.new()  # paso PL.5: «Aleatorio»
+var roll := RandomRoll.new()  # paso F6: la última tirada (semilla, candados, atrevimiento)
 var ui_scale := 1.0  # paso IU.9
 var reduce_motion := false  # paso IU.9
 var grid := false  # paso IU.3: rejilla en el suelo de la vista
@@ -98,7 +100,6 @@ var measures  # paso IU.8: Measures (null si la especie no cargó)
 
 
 func _ready() -> void:
-	rng.randomize()  # paso PL.5
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dark = SettingsFile.get_dark()
 	theme = ThemeBuilder.build(dark)
@@ -132,7 +133,7 @@ func _ready() -> void:
 		editor.changed.connect(func() -> void: body_view.set_values(editor.values))
 		slider_panel.zone_opened.connect(zone_picker.select)
 		slider_panel.setup(editor)
-		zone_picker.setup(slider_panel.zones, _zone_counts())
+		zone_picker.setup(slider_panel.zones, _zone_counts(), RandomRoll.free_zones(body_view.species.sliders))
 		zone_picker.select(slider_panel.open_zone)
 		zone_picker.zone_chosen.connect(slider_panel.open)
 		var species = body_view.species  # paso PL.3: galería de plantillas
@@ -144,6 +145,7 @@ func _ready() -> void:
 		start_screen.template_chosen.connect(editor.load_values)
 		start_screen.recent_chosen.connect(body_actions.open_preset)
 		zone_picker.gallery.random_requested.connect(randomize_body)  # paso PL.5
+		zone_picker.repeat_requested.connect(repeat_roll)  # paso F6
 		start_screen.random_requested.connect(randomize_body)
 		start_screen.open_requested.connect(func() -> void: body_actions.popup_file_dialog(body_actions.open_dialog))
 		zone_picker.zone_chosen.connect(func(_zone: String) -> void: top_bar.tab_bar.current_tab = ACTIVE_TAB)
@@ -223,13 +225,25 @@ func _ready() -> void:
 	elif editor != null:
 		_add_close_dialog()
 		get_tree().auto_accept_quit = false
-		if SettingsFile.get_start_screen() and get_tree().current_scene == self:  # paso PL.4: no en las pruebas
+		_add_autosave()
+		if get_tree().current_scene == self and Autosave.pending(body_actions.autosave_folder) != "":
+			recover_dialog.popup_centered.call_deferred()  # paso F7: antes que la pantalla de inicio
+		elif SettingsFile.get_start_screen() and get_tree().current_scene == self:  # paso PL.4: no en las pruebas
 			start_screen.show_screen.call_deferred()
 
 
-## Paso PL.5: un cuerpo al azar desde el de ahora (Randomizer); un cambio de Deshacer.
+## Paso PL.5: un cuerpo al azar desde el de ahora; un cambio de Deshacer. Paso F6: sin las zonas con candado y con el
+## atrevimiento del panel de zonas (RandomRoll); la tirada queda guardada para repetirla.
 func randomize_body() -> void:
-	editor.load_values(Randomizer.values(editor.values, body_view.species.sliders, rng))
+	editor.load_values(roll.throw(editor.values, body_view.species.sliders, zone_picker.locked_zones(),
+		zone_picker.boldness()))
+	zone_picker.repeat_button.disabled = false
+
+
+## Paso F6: la última tirada otra vez, desde los valores de antes de ella.
+func repeat_roll() -> void:
+	if roll.has_roll():
+		editor.load_values(roll.repeat(body_view.species.sliders))
 
 
 ## Paso P.4: cerrar la ventana pasa por aquí (auto_accept_quit = false).
@@ -250,7 +264,30 @@ func _close_body() -> void:
 	if body_actions.has_changes():
 		close_dialog.popup_centered()
 	else:
-		get_tree().quit()
+		body_actions.quit()
+
+
+## Paso F7: copia automática cada Autosave.INTERVAL s y, si el programa se cerró de golpe, la pregunta de recuperar.
+func _add_autosave() -> void:
+	var timer := Timer.new()
+	timer.wait_time = Autosave.INTERVAL
+	timer.timeout.connect(body_actions.autosave)
+	add_child(timer)
+	timer.start()
+	recover_dialog = ConfirmationDialog.new()
+	recover_dialog.title = "Recuperar"
+	recover_dialog.dialog_text = "¿Recuperar el personaje sin guardar?"
+	recover_dialog.ok_button_text = "Recuperar"
+	recover_dialog.cancel_button_text = "Descartar"
+	recover_dialog.confirmed.connect(_on_recover)
+	recover_dialog.canceled.connect(func() -> void: Autosave.clear(body_actions.autosave_folder))
+	add_child(recover_dialog)
+
+
+func _on_recover() -> void:
+	var path := Autosave.pending(body_actions.autosave_folder)
+	if path != "" and body_actions.recover(path) == "":
+		Autosave.clear(body_actions.autosave_folder)
 
 
 func _add_close_dialog() -> void:
@@ -267,7 +304,7 @@ func _add_close_dialog() -> void:
 
 func _on_close_action(action: StringName) -> void:
 	if action == &"salir":
-		get_tree().quit()
+		body_actions.quit()
 
 
 ## Paso IU.4: Deshacer, Rehacer, Abrir, Guardar y Exportar (principal) arriba; el nombre del archivo, al día.
@@ -280,7 +317,8 @@ func _fill_top_bar() -> void:
 	new_button.tooltip_text = "Empezar con Femenino, Masculino, Neutro, al azar o desde un archivo reciente"
 	new_button.pressed.connect(start_screen.show_screen)
 	top_bar.add_action(new_button)
-	for button: Button in [body_actions.open_button, body_actions.save_button, body_actions.export_button]:
+	for button: Button in [body_actions.open_button, body_actions.save_button, body_actions.copy_code_button,
+			body_actions.paste_code_button, body_actions.export_button]:
 		top_bar.add_action(button)
 	body_actions.export_button.theme_type_variation = "BotonPrincipal"
 	var timer := Timer.new()
