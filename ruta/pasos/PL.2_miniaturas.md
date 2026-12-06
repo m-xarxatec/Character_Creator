@@ -1,6 +1,6 @@
 # PL.2 — Miniaturas de las plantillas (versión simple)
 
-> `propuestas/expansion_v2.md` §4 (PL.2). Aprobado el 2026-11-20 «simplificado».
+> propuestas/expansion_v2.md (ya no existe) §4 (PL.2). Aprobado el 2026-11-20 «simplificado».
 
 ## 1. Objetivo y «Hecho cuando»
 

@@ -36,4 +36,4 @@
 
 ## Si te atascas
 
-Si una pieza importada llega con esqueleto propio y pesos: no intentes fundirla en 13.3. Eso es 13.6 o el rig automático de `IDEAS.md`. Impórtala como rígida y avisa.
+Si una pieza importada llega con esqueleto propio y pesos: no intentes fundirla en 13.3. Eso es 13.6 o el rig automático de `GameMolde listado de tareas.md`. Impórtala como rígida y avisa.

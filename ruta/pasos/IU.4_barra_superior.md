@@ -1,6 +1,6 @@
 # IU.4 — Barra superior y pestañas principales
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.4; `diseno/GUIA_INTERFAZ.md` §2). D35 decidida: «Exportar» deja de
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.4; `diseno/GUIA_INTERFAZ.md` §2). D35 decidida: «Exportar» deja de
 > ser pestaña y pasa a botón principal.
 
 ## 1. Objetivo y «Hecho cuando»

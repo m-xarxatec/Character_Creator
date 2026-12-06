@@ -14,14 +14,14 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 36.
+Cada una cabe en un paso corto. Hay 40.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
-| F1 | Ideas sueltas en las fichas | Traer a este listado las ideas que están sueltas en las fichas de `ruta/pasos/`. |
-| F2 | Arreglar la documentación | Corregir los enlaces a archivos que no están en main. |
-| F3 | Archivos .uid | Hay 68 sin seguimiento en git. Decidir si se guardan o se ignoran. |
-| F4 | TA.5c Taller | Borrar piezas, exportar un .glb suelto y avisar si sales sin guardar. |
+| F1 | Ideas sueltas en las fichas (listo) | Traer a este listado las ideas que están sueltas en las fichas de `ruta/pasos/`. |
+| F2 | Arreglar la documentación (listo) | Corregir los enlaces a archivos que no están en main. |
+| F3 | Archivos .uid (listo) | Hay 68 sin seguimiento en git. Decidir si se guardan o se ignoran. |
+| F4 | TA.5c Taller (listo, falta revisión visual) | Borrar piezas, exportar un .glb suelto y avisar si sales sin guardar. |
 | F5 | Medidas en cm | La barra ya muestra altura y cabezas. Añadir envergadura y otras medidas junto a los deslizadores. |
 | F6 | Aleatorio con candados | Bloquear zonas para que el azar no las cambie, elegir lo atrevido que es y repetir una tirada. |
 | F7 | Autoguardado | Guardar una copia sola y recuperarla si el programa se cierra de golpe. |
@@ -54,10 +54,14 @@ Cada una cabe en un paso corto. Hay 36.
 | F40 | Proyecto de ejemplo de Godot | Una escena lista junto al .glb, con el material y una animación. |
 | F41 | Perfil para Blender | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
 | F42 | Taller: duplicar y variar | Duplicar una receta, simetría en X e Y, y sacar en lote variantes de color o tamaño. |
+| F43 | Prueba de rendimiento sin ruta a mano | `probar_rendimiento.gd` pide la ruta absoluta de `cuerpo.glb`. Que la calcule sola (de la ficha 5.13). |
+| F44 | Acceso directo en el .zip de Linux | Un `.desktop` dentro del `.zip` (de la ficha P.7). |
+| F45 | Miniaturas de piezas ya hechas | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
+| F46 | Pose del estudio en un hilo | Pasar al hilo el cálculo de la pose con el patrón de `body_actions.gd` (de la ficha 10.3). |
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 54. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 60. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -115,6 +119,12 @@ Cada una lleva varios pasos. Hay 54. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M55 | Efectos | Auras, fuego, humo y chispas en la vista. No viajan en el .glb. |
 | M56 | Taller desde imagen: ayudas | Máscara hecha a mano, separar zonas por color y poner el dibujo como textura de la pieza. |
 | M57 | Taller: calidad | Silueta encima para comparar, número de lados, contador de triángulos, recentrar el pivote, miniaturas automáticas, historial de recetas y exportar a OBJ. |
+| M58 | Icono del .exe, instalador y firma | Icono propio en el `.exe` (`rcedit` con Wine), un instalador y firma de código (de la ficha 8.4). |
+| M59 | Proyecto con la malla dentro (.gmoldez) | Que el `.gmolde` pueda llevar la malla de las piezas importadas (de la ficha 13.3). |
+| M60 | Recortes en texturas de piezas | Hoy las texturas con transparencia (plumas, hojas) salen opacas con un aviso; que se vea el recorte (de la ficha 13.3h). |
+| M61 | Materiales: compartir y más zonas | Importar un `.json` de material como pieza, más de 8 zonas por pieza y zonas pintadas por el usuario (de la ficha mz). |
+| M62 | Pelo y ropa de MakeHuman y OverScore con mapa | Sacar el mapa de sus `.mhclo` en Blender para que sigan al cuerpo (de la ficha mp). |
+| M63 | Texturas de los peinados Quaternius | Hoy se ven lisos; el responsable las quiere como acabado final (de la ficha RE.1b). |
 
 ## Difíciles
 
@@ -177,3 +187,7 @@ Son de largo plazo y cada una cambia mucho el programa. Hay 15. De L8 a L11 son 
 ## Interfaz
 
 Por decidir: la interfaz la trabajaré yo al final.
+
+| Código | Tarea | Qué es |
+| --- | --- | --- |
+| I1 | Color al pasar el ratón | Cambio de color de 120 ms al pasar el ratón por un botón (de la ficha IU.10). Sin decidir. |

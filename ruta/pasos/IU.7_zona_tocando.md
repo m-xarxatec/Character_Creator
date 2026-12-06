@@ -1,6 +1,6 @@
 # IU.7 — Elegir zona tocando el cuerpo
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.7). Decidido el 2026-11-19: dos partes, Opus 5.5 con esfuerzo alto;
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.7). Decidido el 2026-11-19: dos partes, Opus 5.5 con esfuerzo alto;
 > **apagado por defecto** y se enciende en Ajustes (la silueta de zonas ya está abierta y a veces molesta).
 
 ## 1. Objetivo y «Hecho cuando»

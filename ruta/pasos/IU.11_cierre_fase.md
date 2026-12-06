@@ -1,6 +1,6 @@
 # IU.11 — Cierre de la fase IU
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.11). Decidido el 2026-11-19: revisor-visual en pasada rápida; la prueba
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.11). Decidido el 2026-11-19: revisor-visual en pasada rápida; la prueba
 > con una persona ajena ya la hizo el responsable.
 
 ## 1. Objetivo y «Hecho cuando»

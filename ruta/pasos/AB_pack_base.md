@@ -1,13 +1,13 @@
 # AB — Pack Base 1: piezas que se anclan al cuerpo
 
-> Ficha del 2026-11-21 (Opus 5.5; no hay Fable). Diseño: `propuestas/expansion_v2.md` §5 y `ruta/ARQUITECTURA.md` §6.
+> Ficha del 2026-11-21 (Opus 5.5; no hay Fable). Diseño: propuestas/expansion_v2.md (ya no existe) §5 y `ruta/ARQUITECTURA.md` §6.
 > Pedido por el responsable: seguir el orden de la expansión sin parar. D37 (exportar los helpers): **a)**, decidida por
 > el modelo (técnica). D36, D39 y D41 siguen siendo del responsable (licencia, descargas y expresiones).
 
 ## 1. Objetivo y «Hecho cuando»
 
 Pelo, ropa y accesorios sobre el personaje, que sigan a todos los deslizadores, a la pose T y a las animaciones, y que
-salgan en el `.glb`. Hecho cuando (fase): ver `expansion_v2.md` §5.4, «Hecho cuando (fase AB)».
+salgan en el `.glb`. Hecho cuando (fase): ver expansion_v2.md (ya no existe) §5.4, «Hecho cuando (fase AB)».
 
 ## 2. Nivel de modelo
 

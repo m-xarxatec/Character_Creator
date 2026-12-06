@@ -1,7 +1,7 @@
 # PL.5 — Aleatorio (versión simple)
 
-> `propuestas/expansion_v2.md` §4 (PL.5). Decidido por el responsable el 2026-11-20: solo el botón «Aleatorio» con el
-> dado, en la galería y en «Nuevo personaje»; candados, «Atrevido» y semilla visible van a `IDEAS.md`.
+> propuestas/expansion_v2.md (ya no existe) §4 (PL.5). Decidido por el responsable el 2026-11-20: solo el botón «Aleatorio» con el
+> dado, en la galería y en «Nuevo personaje»; candados, «Atrevido» y semilla visible van a `GameMolde listado de tareas.md`.
 
 ## 1. Objetivo y «Hecho cuando»
 
@@ -14,7 +14,7 @@
 ## 3. Archivos
 
 - **Se crean:** `godot/app/randomizer.gd`, `godot/app/tema/iconos/dado.svg` (+ `.import` `keep`; propio, MIT).
-- **Se tocan:** `template_gallery.gd`, `start_screen.gd`, `main.gd`, `pruebas/godot/probar_plantillas.gd`, `IDEAS.md`, `PLAN.md`.
+- **Se tocan:** `template_gallery.gd`, `start_screen.gd`, `main.gd`, `pruebas/godot/probar_plantillas.gd`, `GameMolde listado de tareas.md`, `PLAN.md`.
 
 ## 4. Diseño
 

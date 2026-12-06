@@ -264,7 +264,7 @@ En una malla ligera (proxy) las aristas son mucho más largas y el borde saldrí
 
 `cuerpo_ligero.glb` (con las mismas formas y nombres) no entra en la versión 1 por estos motivos:
 
-- `CLAUDE.md` pide la malla completa sin proxy, e `IDEAS.md` deja el proxy ligero para después del MVP.
+- `CLAUDE.md` pide la malla completa sin proxy, e `GameMolde listado de tareas.md` deja el proxy ligero para después del MVP.
 - La prenda pintada por vértice saldría dentada en el proxy (ver arriba).
 - Añadirlo después no rompe nada: es un archivo más en `files`.
 

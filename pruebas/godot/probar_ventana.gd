@@ -3,6 +3,8 @@ extends SceneTree
 # TA.3c: edición de la espada con los controles reales, cotejada con el generador.
 # TA.4c: recorrido de «Desde imagen» con PNG de user://ta4c_ventana (carpeta de este proyecto de pruebas; se borra al final).
 # TA.5b: guardar y reabrir desde el Taller, con una biblioteca en user://ta5b_ventana (se borra al final).
+# TA.5c: eliminar con y sin confirmar, exportar y releer el .glb, y avisar de cambios sin guardar (misma biblioteca).
+#   Que detecta el fallo: en library_panel.gd, que Eliminar emita delete_confirmed sin el diálogo -> falla «sin confirmar no borra».
 # SL.4: la pestaña Estilo tiene scroll (que detecta el fallo: en main.gd, poner finish_panel sin _scroll).
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_ventana.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 
@@ -191,8 +193,8 @@ func _check_sword_editor(main: Control) -> void:
 	await process_frame
 	check("en Espada se editan los controles, no la lista prevista", panel.is_visible_in_tree()
 		and not page.properties.visible and not page.generate_button.disabled)
-	check("Guardar activo; Equipar y Exportar siguen pendientes", not page.save_button.disabled
-		and page.actions.get_child(2).disabled and page.actions.get_child(3).disabled)
+	check("Guardar y Exportar activos; Equipar sigue pendiente", not page.save_button.disabled
+		and page.actions.get_child(2).disabled and not page.actions.get_child(3).disabled)
 	check("el visor indica triángulos y tamaño real", page.info.text.begins_with("144 triángulos")
 		and page.info.text.contains("0,297 × 1,260 × 0,059 m"), page.info.text)
 	_check_view_buttons(page)
@@ -342,8 +344,8 @@ func _check_image_editor(main: Control, root_dir: String) -> void:
 	check("el visor indica triángulos y tamaño", page.info.visible and page.info.text.contains("triángulos"), page.info.text)
 	check("con alfa se ve Umbral y no Tolerancia", page.image_panel.rows["umbral_alfa"].visible
 		and not page.image_panel.rows["tolerancia"].visible)
-	check("con pieza se puede Guardar; Equipar y Exportar siguen desactivados", not page.save_button.disabled
-		and page.actions.get_child(2).disabled and page.actions.get_child(3).disabled)
+	check("con pieza se puede Guardar y Exportar; Equipar sigue desactivado", not page.save_button.disabled
+		and page.actions.get_child(2).disabled and not page.actions.get_child(3).disabled)
 	_check_image_sizes(page, alpha)
 	await _check_image_contour(page, alpha)
 	_check_image_error(page, folder)
@@ -530,6 +532,9 @@ func _check_library(main: Control, root_dir: String) -> void:
 	await _check_reopen_sword(page)
 	await _check_image_library(page, folder)
 	await _check_library_damage(page, store_script, folder)
+	await _check_export(page, folder)
+	_check_close_unsaved(main, page)
+	_check_delete(page, folder)
 	page.modes.get_buttons()[0].pressed.emit()
 	main.top_bar.tab_bar.current_tab = 0
 	await process_frame
@@ -619,7 +624,7 @@ func _check_image_library(page, folder: String) -> void:
 	page.image_panel.sliders["altura_m"].value = 2000
 	page.image_panel.reset_button.pressed.emit()
 	await create_timer(page.CONTOUR_DELAY * 2.0).timeout
-	library.list.item_clicked.emit(library.ids.find(id), Vector2.ZERO, MOUSE_BUTTON_LEFT)
+	_check_open_unsaved(page, id)
 	_check_image_mesh(page, "reabrir recupera la pieza de imagen", image, {"umbral_alfa": 0.2}, size, "#FFFFFF")
 	check("reabrir pone medidas y ajustes", page.image_panel.numbers["altura_m"].text == "1,500"
 		and page.image_panel.numbers["umbral_alfa"].text == "20" and page.image_options.umbral_alfa == 0.2)
@@ -685,6 +690,113 @@ func _check_library_damage(page, store_script: GDScript, folder: String) -> void
 	check("otra sesión ve las tres piezas", other.library_panel.ids.size() == 3, str(other.library_panel.ids))
 	check("y las reabre", other.open_piece(page.open_pieces[page.SWORD].id) and other.title.text == "Espada")
 	other.free()
+
+
+## TA.5c: con cambios sin guardar, reabrir pregunta; Cancelar no toca nada y confirmar abre.
+func _check_open_unsaved(page, id: String) -> void:
+	var library = page.library_panel
+	var shown: Mesh = page.sample.mesh
+	check("editar deja cambios sin guardar", page.has_changes())
+	library.list.item_clicked.emit(library.ids.find(id), Vector2.ZERO, MOUSE_BUTTON_LEFT)
+	check("abrir con cambios pide confirmación", page.discard_dialog.visible and page.sample.mesh == shown)
+	page.discard_dialog.hide()
+	page.discard_dialog.canceled.emit()
+	check("Cancelar conserva la edición", page.sample.mesh == shown and page.has_changes())
+	library.list.item_clicked.emit(library.ids.find(id), Vector2.ZERO, MOUSE_BUTTON_LEFT)
+	page.discard_dialog.hide()
+	page.discard_dialog.confirmed.emit()
+	check("confirmar abre la pieza y queda sin cambios", page.sample.mesh != shown and not page.has_changes())
+
+
+## TA.5c: exportar y releer el .glb; la biblioteca no cambia.
+func _check_export(page, folder: String) -> void:
+	page.modes.get_buttons()[2].pressed.emit()
+	check("Camiseta no se exporta", page.export_button.disabled)
+	page.modes.get_buttons()[0].pressed.emit()
+	var packs: String = page.store.packs_folder
+	var before := _tree_hashes(packs)
+	page.export_button.pressed.emit()
+	check("Exportar abre el diálogo con el nombre de la pieza", page.export_dialog.visible
+		and page.export_dialog.current_file == page.open_pieces[page.SWORD].nombre + ".glb", page.export_dialog.current_file)
+	page.export_dialog.hide()
+	var path := folder.path_join("exportada.glb")
+	page.export_dialog.file_selected.emit(path)
+	check("exporta el .glb y lo dice", FileAccess.file_exists(path) and page.pending.text.contains("exportada.glb"), page.pending.text)
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var scene: Node = document.generate_scene(state) if document.append_from_file(path, state) == OK else null
+	var found: Array = scene.find_children("*", "MeshInstance3D", true, false) if scene != null else []
+	var regions := []
+	var same: bool = found.size() == 1 and found[0].mesh.get_surface_count() == page.sword_mesh.get_surface_count()
+	if same:
+		for i in found[0].mesh.get_surface_count():
+			regions.append(found[0].mesh.surface_get_material(i).resource_name)
+			same = same and found[0].mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX].size() \
+				== page.sword_mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX].size()
+	check("el .glb se relee con la espada y sus regiones", same and regions == SWORD_PARTS, str(regions))
+	if scene != null:
+		scene.free()
+	check("exportar no cambia la biblioteca", _tree_hashes(packs) == before)
+	check("dentro de la biblioteca no exporta", page.export_piece(packs.path_join("dentro.glb")) != ""
+		and _tree_hashes(packs) == before)
+	DirAccess.remove_absolute(path)
+
+
+## TA.5c: cerrar con piezas del Taller sin guardar pregunta antes; confirmar sigue con el cierre.
+func _check_close_unsaved(main: Control, page) -> void:
+	page.sword_panel.sliders["longitud_m"].value = 900
+	check("una espada editada cuenta como cambio", page.has_changes())
+	main._on_close_requested()
+	check("cerrar con cambios del Taller pregunta", page.discard_dialog.visible and not main.close_dialog.visible)
+	page.discard_dialog.hide()
+	page.discard_dialog.canceled.emit()
+	var calls := [0]
+	page.confirm_close(func() -> void: calls[0] += 1)
+	page.discard_dialog.hide()
+	page.discard_dialog.confirmed.emit()
+	check("confirmar sigue con el cierre una vez", calls[0] == 1)
+	page.discard_dialog.confirmed.emit()
+	check("y no lo repite", calls[0] == 1)
+
+
+## TA.5c: Eliminar pide confirmación y borra solo esa carpeta.
+func _check_delete(page, folder: String) -> void:
+	var library = page.library_panel
+	var packs: String = page.store.packs_folder
+	page.refresh_library()  # la pieza dañada antes ya está reparada
+	var victim: String = page.open_pieces[page.SWORD].id
+	var others := Array(library.ids).filter(func(id: String) -> bool: return id != victim)
+	library.select_piece(victim)
+	check("con una pieza seleccionada se puede eliminar", library.delete_button.visible and not library.delete_button.disabled)
+	library.delete_button.pressed.emit()
+	check("sin confirmar no borra", library.delete_dialog.visible and DirAccess.dir_exists_absolute(packs.path_join(victim))
+		and victim in library.ids)
+	library.delete_dialog.hide()
+	library.delete_dialog.canceled.emit()
+	check("Cancelar no borra", DirAccess.dir_exists_absolute(packs.path_join(victim)) and victim in library.ids)
+	library.delete_button.pressed.emit()
+	library.delete_dialog.hide()
+	library.delete_dialog.confirmed.emit()
+	var kept := others.all(func(id: String) -> bool: return DirAccess.dir_exists_absolute(packs.path_join(id)))
+	check("confirmar borra solo su carpeta", not DirAccess.dir_exists_absolute(packs.path_join(victim)) and kept
+		and Array(library.ids) == others, str(library.ids))
+	check("la pieza en pantalla deja de ser la borrada", page.open_pieces[page.SWORD].is_empty() and not page.save_button.disabled)
+	check("sin selección no se puede eliminar", library.delete_button.disabled)
+	check("no deja nada en la carpeta temporal", _tree_hashes(folder.path_join("temporal").path_join("borradas")).is_empty())
+
+
+## Ruta relativa → sha256 de cada archivo bajo folder.
+func _tree_hashes(folder: String) -> Dictionary:
+	var hashes := {}
+	if not DirAccess.dir_exists_absolute(folder):
+		return hashes
+	for child in DirAccess.get_directories_at(folder):
+		var inner := _tree_hashes(folder.path_join(child))
+		for key: String in inner:
+			hashes[child.path_join(key)] = inner[key]
+	for file in DirAccess.get_files_at(folder):
+		hashes[file] = FileAccess.get_sha256(folder.path_join(file))
+	return hashes
 
 
 func _type_field(field: LineEdit, text: String) -> void:

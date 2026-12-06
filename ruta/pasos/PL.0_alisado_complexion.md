@@ -1,6 +1,6 @@
 # PL.0 — Alisado con complexión y firmeza
 
-> `propuestas/expansion_v2.md` §4 y `IDEAS.md` («`alisado` con género y firmeza»). Aprobado el 2026-11-19.
+> propuestas/expansion_v2.md (ya no existe) §4 y `GameMolde listado de tareas.md` («`alisado` con género y firmeza»). Aprobado el 2026-11-19.
 
 ## 1. Objetivo y «Hecho cuando»
 
@@ -23,7 +23,7 @@
 - Medidas (las del 6.2, con sus límites, sin cambiarlos): ningún triángulo invertido; curvatura de `chest` y
   `crotch` baja al menos `SMOOTH_DROP`; volumen cambia menos de `VOLUME_SHARE`.
 - Capturas (con `--capturas`): `complexion.png`, filas = 4 cuerpos × (antes, después), columnas frente y ¾, sombreado
-  normal, sin prenda. Se hace en Blender, como en la propuesta aprobada (`expansion_v2.md` pedía además toon en Godot:
+  normal, sin prenda. Se hace en Blender, como en la propuesta aprobada (expansion_v2.md (ya no existe) pedía además toon en Godot:
   queda fuera de este paso).
 
 ## 5. Prueba

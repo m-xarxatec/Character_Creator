@@ -91,7 +91,7 @@ La textura de color es casi gris: media RGB (143, 144, 141) y (141, 141, 138), s
 ## 7. Riesgos
 
 1. **Sin formas el peinado flota** (hasta 78 mm): por eso el §5.5 no es opcional. Medido en el cuerpo; el efecto en el peinado, solo leído en el código.
-2. **Cabeza ×2,5 con Buns y Long:** mechones largos a ~30 cm del hueso (§4). Mitigación: pesos del cuerpo (§5.4); si no basta, solo se ofrecen los 3 cortos y se apunta el resto en `IDEAS.md`. No medido en vivo.
+2. **Cabeza ×2,5 con Buns y Long:** mechones largos a ~30 cm del hueso (§4). Mitigación: pesos del cuerpo (§5.4); si no basta, solo se ofrecen los 3 cortos y se apunta el resto en `GameMolde listado de tareas.md`. No medido en vivo.
 3. **Cara a cara con la piel:** hasta 26 mm de hundimiento en Long y 12 mm en los rapados tras el ajuste; el contorno negro y `PIECE_PULL` (5 mm) pueden dejarlo bien o mal: lo juzga el responsable (§8).
 4. **Contorno y cara trasera:** los glTF son de doble cara y el shader actual dibuja solo caras delanteras; el contorno es de cáscara invertida (`cull_front`). Con 2-8 % de aristas de borde el riesgo es bajo, pero **no probado** con estas mallas.
 5. **Un solo ajuste lineal por peinado** sobre una cabeza distinta (más estrecha un 6 %, más baja): puede dejar un hueco en la frente o las sienes; la escala por eje no lo arregló en la medida.

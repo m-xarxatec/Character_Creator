@@ -3,6 +3,7 @@ extends HBoxContainer
 # TA.3c: en Espada edita una receta de la sesión y enseña su malla real, su tamaño y sus triángulos.
 # TA.4c: en Desde imagen carga un PNG, enseña su contorno y su pieza 3D y la ajusta.
 # TA.5b: guarda la pieza en la biblioteca local y la reabre para seguir editándola.
+# TA.5c: elimina piezas, exporta un .glb suelto y pide confirmación antes de perder cambios sin guardar.
 # Uso: la ventana principal monta la página una vez y alterna su visibilidad.
 
 ## Una regeneración correcta de la espada.
@@ -33,8 +34,8 @@ const CONTOUR_DELAY := 0.15  # segundos desde el último cambio de un ajuste del
 const PROPERTIES := ["Largo, ancho y grosor de la hoja", "Imagen de origen y espesor de extrusión", "Largo de la camiseta y de las mangas"]
 const VIEWS := {"Frente": Vector2(0, 0), "Perfil": Vector2(90, 0), "¾": Vector2(45, 10)}  # giro e inclinación, en grados
 const PENDING := "Estas acciones estarán disponibles al incorporar los generadores y la biblioteca."
-const PENDING_SWORD := "Equipar y Exportar llegarán en los próximos pasos."
-const PENDING_IMAGE := "La pieza se actualiza sola. Equipar y Exportar llegarán en los próximos pasos."
+const PENDING_SWORD := "Equipar llegará en un próximo paso."
+const PENDING_IMAGE := "La pieza se actualiza sola. Equipar llegará en un próximo paso."
 const PENDING_NO_SOURCE := "Para guardar esta pieza, elige otra vez su imagen."
 
 var modes := ButtonGroup.new()
@@ -73,6 +74,12 @@ var store := AssetStore.new()
 var library_panel := LibraryPanel.new()
 var save_dialog := SaveAssetDialog.new()
 var save_button: Button
+var export_button: Button
+var export_dialog := FileDialog.new()
+var discard_dialog := ConfirmationDialog.new()
+var saved_states := {SWORD: {}, IMAGE: {}}  # modo → lo último guardado, abierto o el estado inicial
+var library_modes := {}  # id → modo de la receta, para saber qué cambios perdería abrirla
+var _discard_action := Callable()
 var open_pieces := {SWORD: {}, IMAGE: {}}  # modo → la pieza de la biblioteca que se está editando
 var last_author := ""
 var library_loaded := false
@@ -90,6 +97,8 @@ func _ready() -> void:
 	sword_panel.reset_requested.connect(reset_sword)
 	reset_sword()
 	reset_image()
+	_mark_saved(SWORD)
+	_mark_saved(IMAGE)
 	select_mode(SWORD)
 
 
@@ -184,6 +193,9 @@ func choose_image() -> void:
 func refresh_library() -> void:
 	library_loaded = true
 	var listed: Dictionary = store.list()
+	library_modes.clear()
+	for card: Dictionary in listed.piezas:
+		library_modes[card.id] = card.modo
 	library_panel.show_pieces(listed.piezas, listed.avisos, open_pieces.get(current_mode, {}).get("id", ""))
 
 
@@ -205,13 +217,69 @@ func save_piece(piece_name: String, author: String, license: String, as_new := f
 		return {"error": "Ahora no se puede guardar esta pieza."}
 	var mode := current_mode
 	var entry := _save_entry(mode, piece_name, author, license, as_new)
+	var state := _state(mode).duplicate(true)  # lo que se guarda, aunque se edite mientras sale la miniatura
 	_saving = true
 	entry.miniatura = await AssetThumbnail.render(self, entry.malla)
 	var result: Dictionary = store.save(entry)
 	_saving = false
 	if result.error == "":
+		saved_states[mode] = state
 		_after_save(mode, result.id, entry)
 	return result
+
+
+## TA.5c: un clic en la biblioteca. Si el modo de esa pieza tiene cambios sin guardar, pregunta antes de perderlos.
+func request_open(id: String) -> void:
+	var mode := SWORD if library_modes.get(id, "") == AssetStore.SWORD_MODE else IMAGE
+	if _has_changes(mode):
+		_ask_discard("Hay cambios sin guardar en %s. Si abres otra pieza, se pierden." % MODES[mode], "Abrir sin guardar",
+			open_piece.bind(id))
+	else:
+		open_piece(id)
+
+
+## TA.5c: hay algo editado en el Taller que no está en la biblioteca.
+func has_changes() -> bool:
+	return _has_changes(SWORD) or _has_changes(IMAGE)
+
+
+## TA.5c: al cerrar el programa con cambios en el Taller; action sigue con el cierre si se confirma.
+func confirm_close(action: Callable) -> void:
+	_ask_discard("Hay piezas del Taller sin guardar. Si sales ahora, se pierden.", "Salir sin guardar", action)
+
+
+## TA.5c: borra una pieza ya confirmada. Lo que hay en pantalla se queda; Guardar la crearía de nuevo.
+func delete_piece(id: String) -> String:
+	var problem: String = store.remove(id)
+	if problem != "":
+		library_panel.show_notes(PackedStringArray([problem]))
+		return problem
+	for mode: int in open_pieces:
+		if open_pieces[mode].get("id", "") == id:
+			open_pieces[mode] = {}
+	refresh_library()
+	_refresh_piece()
+	return ""
+
+
+## TA.5c: abre el diálogo para exportar la pieza actual como .glb.
+func request_export() -> void:
+	if _export_mesh() == null:
+		return
+	var folder := SettingsFile.get_folder()
+	if folder != "":
+		export_dialog.current_dir = folder
+	var piece_name: String = open_pieces.get(current_mode, {}).get("nombre", MODES[current_mode])
+	export_dialog.current_file = piece_name.validate_filename() + ".glb"
+	export_dialog.popup_centered_ratio(0.6)
+
+
+## TA.5c: escribe la pieza actual en un .glb independiente. No cambia la biblioteca. Devuelve "" o el motivo.
+func export_piece(path: String) -> String:
+	var mesh := _export_mesh()
+	var problem: String = "No hay pieza que exportar." if mesh == null else store.export_glb(mesh, path)
+	pending.text = "Exportada: " + path.get_file() if problem == "" else "No se pudo exportar: " + problem
+	return problem
 
 
 ## Reabre una pieza de la biblioteca en su modo. Si no se puede, avisa y no cambia lo que hay en pantalla.
@@ -227,6 +295,7 @@ func open_piece(id: String) -> bool:
 		_show_opened_image(opened)
 	open_pieces[mode] = {"id": id, "nombre": opened.nombre, "autor": opened.receta.autor, "licencia": opened.receta.licencia,
 		"sha256": opened.receta.fuente.sha256 if mode == IMAGE else ""}
+	_mark_saved(mode)
 	select_mode(mode)
 	_refresh_piece()
 	_fit_view()
@@ -290,6 +359,53 @@ func _fail_image(message: String) -> void:
 func _on_image_chosen(path: String) -> void:
 	SettingsFile.set_folder(path.get_base_dir())
 	load_image_file(path)
+
+
+## Lo que cuenta como cambio: medidas, colores, ajustes del contorno, contorno e imagen.
+func _state(mode: int) -> Dictionary:
+	if mode == SWORD:
+		return {"parametros": sword_recipe.parametros, "colores": sword_recipe.colores}
+	return {"valores": image_values, "ajustes": image_options, "contorno": image_contour, "imagen": image_origin.get("sha256", "")}
+
+
+func _mark_saved(mode: int) -> void:
+	saved_states[mode] = _state(mode).duplicate(true)
+
+
+func _has_changes(mode: int) -> bool:
+	return _state(mode) != saved_states[mode]
+
+
+func _ask_discard(text: String, button: String, action: Callable) -> void:
+	discard_dialog.dialog_text = text
+	discard_dialog.ok_button_text = button
+	_discard_action = action
+	discard_dialog.popup_centered()
+
+
+func _on_discard_confirmed() -> void:
+	var action := _discard_action
+	_discard_action = Callable()
+	if action.is_valid():
+		action.call()
+
+
+## Cancelar deja la lista marcando la pieza que se edita, no la del clic.
+func _on_discard_canceled() -> void:
+	_discard_action = Callable()
+	library_panel.select_piece(open_pieces.get(current_mode, {}).get("id", ""))
+
+
+## Se exporta lo que se ve: la espada sin errores o la última pieza válida de la imagen.
+func _export_mesh() -> ArrayMesh:
+	if current_mode == SWORD:
+		return sword_mesh if sword_problem == "" else null
+	return image_mesh if current_mode == IMAGE else null
+
+
+func _on_export_chosen(path: String) -> void:
+	SettingsFile.set_folder(path.get_base_dir())
+	export_piece(path)
 
 
 func _can_save() -> bool:
@@ -381,6 +497,7 @@ func _refresh_piece() -> void:
 	diagnosis.visible = problem != ""
 	_paint_diagnosis()
 	save_button.disabled = not _can_save()
+	export_button.disabled = _export_mesh() == null
 	pending.text = _pending_text()
 	view_title.text = "Vista de muestra" if mesh == null else ("Vista de la espada" if current_mode == SWORD else "Vista de la pieza")
 
@@ -499,6 +616,7 @@ func _build_details() -> void:
 	generate_button = actions.get_child(0)
 	generate_button.pressed.connect(generate_sword)
 	save_button = actions.get_child(1)
+	export_button = actions.get_child(3)
 	pending.theme_type_variation = "Pista"
 	pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(pending)
@@ -520,10 +638,23 @@ func _build_image_tools() -> void:
 
 
 func _build_library_tools() -> void:
-	library_panel.piece_chosen.connect(open_piece)
+	library_panel.piece_chosen.connect(request_open)
+	library_panel.delete_confirmed.connect(delete_piece)
 	save_button.pressed.connect(request_save)
 	save_dialog.save_requested.connect(_on_save_requested)
 	add_child(save_dialog)
+	export_button.pressed.connect(request_export)
+	export_dialog.title = "Exportar la pieza"
+	export_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	export_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	export_dialog.filters = PackedStringArray(["*.glb ; Modelo glTF binario"])
+	export_dialog.file_selected.connect(_on_export_chosen)
+	add_child(export_dialog)
+	discard_dialog.title = "Cambios sin guardar"
+	discard_dialog.cancel_button_text = "Cancelar"
+	discard_dialog.confirmed.connect(_on_discard_confirmed)
+	discard_dialog.canceled.connect(_on_discard_canceled)
+	add_child(discard_dialog)
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
 

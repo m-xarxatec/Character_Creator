@@ -1,6 +1,6 @@
 # IU.1 — Tokens y tema global
 
-> Fase IU (interfaz nueva), primer paso: `propuestas/expansion_v2.md` §3. Diseño: `diseno/GUIA_INTERFAZ.md` §3, §4,
+> Fase IU (interfaz nueva), primer paso: propuestas/expansion_v2.md (ya no existe) §3. Diseño: `diseno/GUIA_INTERFAZ.md` §3, §4,
 > §5.1, §5.2, §5.4 y §8; maqueta: `diseno/maqueta-v2.html`. Este paso **no mueve ningún panel**: solo cambia cómo se
 > ven (colores, radios, letra). La distribución nueva llega en IU.4–IU.6.
 

@@ -1,6 +1,6 @@
 # PL.7 — Comparar antes y después (versión simple)
 
-> `propuestas/expansion_v2.md` §4 (PL.7). Aprobado el 2026-11-20 («vamos con la siguiente»), simplificado.
+> propuestas/expansion_v2.md (ya no existe) §4 (PL.7). Aprobado el 2026-11-20 («vamos con la siguiente»), simplificado.
 
 ## 1. Objetivo y «Hecho cuando»
 

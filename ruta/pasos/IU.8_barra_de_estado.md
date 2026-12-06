@@ -1,6 +1,6 @@
 # IU.8 — Barra de estado y medidas en vivo
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.8; `diseno/GUIA_INTERFAZ.md` §2 y §4 «Barra de estado»).
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.8; `diseno/GUIA_INTERFAZ.md` §2 y §4 «Barra de estado»).
 
 ## 1. Objetivo y «Hecho cuando»
 

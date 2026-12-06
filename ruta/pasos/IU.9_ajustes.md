@@ -1,6 +1,6 @@
 # IU.9 — Ajustes: tema, tamaño de la interfaz y «Reducir animaciones»
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.9; `diseno/GUIA_INTERFAZ.md` §3 «Movimiento», §5.2 «Escala de la
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.9; `diseno/GUIA_INTERFAZ.md` §3 «Movimiento», §5.2 «Escala de la
 > interfaz» y §7).
 
 ## 1. Objetivo y «Hecho cuando»

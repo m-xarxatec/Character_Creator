@@ -11,7 +11,7 @@
 | --- | --- | --- | --- | --- | --- |
 | ★ 14.1 | Estilo como archivo de datos: dos estilos (3 tonos y 2 tonos) elegibles y guardados | S | Bajo | simple | 4.7 |
 | 14.2 | Contorno por zona (dónde se guarda el grosor: SH.4b) y color del contorno | M | Medio | medio | 14.1 |
-| 14.3 | Tinte de sombra: lo cubre SH.2 con la sombra calculada (D48); la sombra a mano queda en `IDEAS.md` | — | — | — | SH.2 |
+| 14.3 | Tinte de sombra: lo cubre SH.2 con la sombra calculada (D48); la sombra a mano queda en `GameMolde listado de tareas.md` | — | — | — | SH.2 |
 | 14.4 | Calcomanías de piel: manchas, rayas, tatuajes, cicatrices | L | Medio: UV y costuras | fuerte | 14.1 |
 | 14.5 | Materiales especiales: piedra, metal, cristal, fantasma, emisivo | M | Medio: transparencia + contorno | medio | 14.1 |
 | 14.6 | Tema de la interfaz según `diseno/GUIA_ESTILO.md` | M | Bajo | medio | — |

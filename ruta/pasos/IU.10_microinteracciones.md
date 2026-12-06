@@ -1,6 +1,6 @@
 # IU.10 — Microinteracciones y primer arranque
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.10; `diseno/GUIA_INTERFAZ.md` §3 «Movimiento»).
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.10; `diseno/GUIA_INTERFAZ.md` §3 «Movimiento»).
 
 ## 1. Objetivo y «Hecho cuando»
 
@@ -15,7 +15,7 @@ atajos, ayudas que salen antes y paneles que aparecen con un fundido corto.
 - Al desplegar el panel de zonas o el informe, aparecen con un fundido de 180 ms; con «Reducir animaciones», de golpe
   (0 ms).
 - **Fuera de este paso:** el cambio de color de 120 ms al pasar el ratón por un botón (Godot no lo anima; pide código
-  en cada botón) va a `IDEAS.md`, decidido por el responsable. El aviso de cambios sin guardar ya existe (P.4,
+  en cada botón) va a `GameMolde listado de tareas.md`, decidido por el responsable. El aviso de cambios sin guardar ya existe (P.4,
   `main.gd` `_add_close_dialog`) y ya usa el tema: no se toca.
 
 ## 2. Nivel de modelo
@@ -37,7 +37,7 @@ atajos, ayudas que salen antes y paneles que aparecen con un fundido corto.
   `commands_dialog.gd` (fila F1) y `main.gd` (atajo F1 en el botón «Comandos»). Se amplía `probar_comandos.gd`.
 - **IU.10c — Fundido.** Se crea `godot/app/motion.gd`; se tocan `main.gd` (`set_zones_visible`) y
   `report_section.gd` (`set_open`). Prueba nueva `pruebas/godot/probar_movimiento.gd`.
-- **Además:** una línea en `IDEAS.md` («Después del MVP: interfaz»): color de 120 ms al pasar el ratón.
+- **Además:** una línea en `GameMolde listado de tareas.md` («Después del MVP: interfaz»): color de 120 ms al pasar el ratón.
 - **No se toca:** el núcleo (`addons/creador/`), el tema (`tema/`), el aviso de cerrar (P.4).
 
 ## 5. Diseño

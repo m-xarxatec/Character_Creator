@@ -112,7 +112,7 @@ exporta). SL.6 lo amplía para previsualizar al personaje con la luz que quiera:
   se exporta.
 - **P3 — Tonemap:** Linear, como hoy.
 
-## 8. Lo que abre (a `IDEAS.md`)
+## 8. Lo que abre (a `GameMolde listado de tareas.md`)
 
 - **Sombra de cara limpia con mapa de sombras facial:** el umbral de la luz en la cara sale de una textura según el
   ángulo de la luz. Es la técnica habitual del anime 3D para la nariz y las mejillas. Fuerte; necesita datos de

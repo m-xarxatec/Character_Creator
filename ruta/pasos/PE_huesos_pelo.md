@@ -1,6 +1,6 @@
 # Fase PE — Pelo con huesos y movimiento
 
-> Ficha del 2026-11-25 (nivel: fuerte). Pedida por el responsable: los peinados que ya hay (Quaternius y MakeHuman), con huesos y movimiento. El pelo anime por parámetros (PE.1) se descartó («las formas están raras»; `IDEAS.md`). Sustituye a la ficha breve `11_pelo.md` en 11.3–11.4.
+> Ficha del 2026-11-25 (nivel: fuerte). Pedida por el responsable: los peinados que ya hay (Quaternius y MakeHuman), con huesos y movimiento. El pelo anime por parámetros (PE.1) se descartó («las formas están raras»; `GameMolde listado de tareas.md`). Sustituye a la ficha breve `11_pelo.md` en 11.3–11.4.
 
 ## Hecho
 

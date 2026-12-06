@@ -1,6 +1,6 @@
 # PL.4 — Ventana «Nuevo personaje» (versión simple)
 
-> `propuestas/expansion_v2.md` §4 (PL.4). Aprobado el 2026-11-20 («sigue», en la línea de «simplifícalo»).
+> propuestas/expansion_v2.md (ya no existe) §4 (PL.4). Aprobado el 2026-11-20 («sigue», en la línea de «simplifícalo»).
 
 ## 1. Objetivo y «Hecho cuando»
 

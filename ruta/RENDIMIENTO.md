@@ -112,7 +112,7 @@ En línea con `GUIA_ESTILO.md` §7, cuyas cifras siguen como «PROPUESTA (pendie
 | Textura mayor | 2048 px | 1024 px |
 | Tamaño del `.glb` | ≤ 10 MB | ≤ 4 MB |
 
-Hoy el cuerpo solo ya tiene 26.756 triángulos: **cumple PC y no cumple móvil**. Pelo y ropa dejan 13.244 triángulos de margen en PC. El semáforo de presupuesto (`IDEAS_AL_LIMITE.md`, H) enseña esto al usuario; el paso 5.14 lo pone en el informe.
+Hoy el cuerpo solo ya tiene 26.756 triángulos: **cumple PC y no cumple móvil**. Pelo y ropa dejan 13.244 triángulos de margen en PC. El semáforo de presupuesto (IDEAS_AL_LIMITE.md (ya no existe), H) enseña esto al usuario; el paso 5.14 lo pone en el informe.
 
 ---
 
@@ -185,7 +185,7 @@ Hoy cada carga vuelve a leer y analizar los 15,9 MB (695 ms). `SpeciesData` guar
 - **Para qué:** el cuerpo (26.756 triángulos) no cumple el presupuesto de móvil (15.000).
 - **Opción A (S, sin código):** al importar el `.glb` en Godot, el importador ya genera niveles de detalle automáticos (opción de importación «Generate LODs», activa por defecto). El juego los usa solo. Coste: una línea en el README. Límite: no reduce el archivo ni vale para otros motores.
 - **Opción B (M–L, fuerte):** reducir en el editor antes de exportar, con `ImporterMesh.generate_lods()` (uso en ejecución fuera del editor: **NO VERIFICADO**) o con un algoritmo propio de colapso de aristas. Debe conservar: pesos (4, suma 1), color `garment`, normales de estilo y el borde de la prenda. Prueba: `probar_glb.gd` pasa con la malla reducida y la silueta difiere menos de X píxeles (herramienta del 5.11).
-- **Opción C (L, en Blender):** una segunda malla base ligera en `datos/` (el «selector de polígonos» de `IDEAS.md`), con las formas transferidas. Mejor calidad; pide Blender y juicio visual.
+- **Opción C (L, en Blender):** una segunda malla base ligera en `datos/` (el «selector de polígonos» de `GameMolde listado de tareas.md`), con las formas transferidas. Mejor calidad; pide Blender y juicio visual.
 - Recomendación: **A ya** (documentar), **C** cuando haya segunda base (16.3). B solo si alguien lo pide.
 
 ### O9 — Contorno en móvil

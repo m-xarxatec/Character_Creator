@@ -365,7 +365,7 @@ ocultas (sin cara de dentro en las mangas salvo la boca, ni bajo la capucha, ni 
 - **No se modela**: el brillo de charol y los reflejos de la tela negra, el satinado del forro y el brillo metálico de
   las cremalleras (para más adelante, cuando haya materiales); la textura tejida de las cintas; sombras, fondos, marcos
   de los paneles, el despiece, el dibujo de línea del plano técnico ni la malla de la vista de malla.
-- **Convivencia con el bolero** (`planos/fichas/hombreras.md`): los dos van en `ropa_exterior`, así que se sustituyen
+- **Convivencia con el bolero** (`assets_3d_codex/planos/fichas/hombreras.md`): los dos van en `ropa_exterior`, así que se sustituyen
   (no se llevan a la vez). Es lo que conviene: las mangas de los dos ocupan el mismo sitio.
 - **Pelo**: la capucha bajada y el cuello alto no quitan el peinado (`cubre: []`, como la cyberpunk); el pelo largo
   puede atravesar la capucha. Sin físicas no se evita del todo.

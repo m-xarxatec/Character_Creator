@@ -1,6 +1,6 @@
 # PL.1 — Plantillas de serie
 
-> `propuestas/expansion_v2.md` §4 (PL.1). Aprobado el 2026-11-20, partido en PL.1a, PL.1b y PL.1c. El campo `orden`
+> propuestas/expansion_v2.md (ya no existe) §4 (PL.1). Aprobado el 2026-11-20, partido en PL.1a, PL.1b y PL.1c. El campo `orden`
 > de las plantillas queda para PL.3 (la galería, que es quien lo usa): PL.1 no cambia el formato del preset.
 
 ## 1. Objetivo y «Hecho cuando»

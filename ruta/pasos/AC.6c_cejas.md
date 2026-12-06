@@ -138,7 +138,7 @@ Decisión: los valores viven en el material del cuerpo, como `hair_band` (SH.6b)
 ### 5.6 Decisiones del responsable (tomadas el 2026-11-24: D-a (1) y D-b (1))
 
 - **D-a, color:** (1) color propio de la ceja, de serie un castaño oscuro, editable en AC.6c.4 (recomendado: no depende de qué pelo lleve puesto); (2) el color del pelo puesto, oscurecido (necesita que el núcleo sepa cuál es el pelo: se sale de la ficha).
-- **D-b, flequillo:** (1) el pelo tapa la ceja, como cualquier malla (recomendado: es lo que hace el motor sin trucos y vale igual en el `.glb`); (2) la ceja se ve a través del flequillo, como en muchos juegos anime. La (2) necesita un truco de profundidad que **no está comprobado**; si se elige, va a `IDEAS.md` y se estudia aparte.
+- **D-b, flequillo:** (1) el pelo tapa la ceja, como cualquier malla (recomendado: es lo que hace el motor sin trucos y vale igual en el `.glb`); (2) la ceja se ve a través del flequillo, como en muchos juegos anime. La (2) necesita un truco de profundidad que **no está comprobado**; si se elige, va a `GameMolde listado de tareas.md` y se estudia aparte.
 
 ## 6. Pruebas
 

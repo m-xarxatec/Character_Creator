@@ -238,7 +238,15 @@ func _notification(what: int) -> void:
 		_on_close_requested()
 
 
+## TA.5c: primero las piezas del Taller sin guardar; si se confirma, sigue con el personaje.
 func _on_close_requested() -> void:
+	if workshop_page.has_changes():
+		workshop_page.confirm_close(_close_body)
+	else:
+		_close_body()
+
+
+func _close_body() -> void:
 	if body_actions.has_changes():
 		close_dialog.popup_centered()
 	else:

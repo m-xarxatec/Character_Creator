@@ -68,7 +68,7 @@
 
 ### A.5 Piercings: «pieza rígida que sigue a un punto»
 
-- **Mecanismo nuevo del núcleo** (estaba en `IDEAS.md`). Una pieza rígida se ancla a 3 vértices de la piel, que le dan
+- **Mecanismo nuevo del núcleo** (estaba en `GameMolde listado de tareas.md`). Una pieza rígida se ancla a 3 vértices de la piel, que le dan
   posición y orientación. Así sigue a las formas de la cara y a los huesos sin pesos propios.
 - Sirve también, más adelante, para quitar peso a colas, tentáculos, orejas y cascos (unos 60 MB, fase MP).
 - **Pack `piercings`** (propio, CC0): aro, bolita, barra y aro con bolita, en tamaños y en material metal (MZ).
@@ -185,7 +185,7 @@ El agente da comandos y capturas y no describe.
   más importar PNG.
 - **P3 — Puntos de piercing de serie:** lóbulo, hélix, ceja, aleta de la nariz, septum, labio y ombligo.
 
-## 8. Lo que abre (a `IDEAS.md`)
+## 8. Lo que abre (a `GameMolde listado de tareas.md`)
 
 - Cicatrices, lunares y marcas de nacimiento: el mismo sistema de tatuajes, con otra biblioteca.
 - Maquillaje de cara completa (contorno, iluminador) y pintura facial.

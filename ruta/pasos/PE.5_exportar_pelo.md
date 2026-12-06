@@ -3,7 +3,7 @@
 > Ficha del 2026-11-26 (nivel: fuerte). Sale de `PE_huesos_pelo.md` (PE.5) y sigue a `PE.4_fisica_pelo.md`.
 > Decidido por el responsable (2026-11-26): una sola `.tscn`; los huesos de pelo no cuentan en el presupuesto de huesos;
 > la prueba en un juego con BoneMap se aplaza a una versión más adelantada. Se ejecuta **después** del paso que corrija el pelo que traspasa
-> la piel al moverse (`IDEAS.md`): la `.tscn` hereda lo que haya entonces en `HairPhysics`.
+> la piel al moverse (`GameMolde listado de tareas.md`): la `.tscn` hereda lo que haya entonces en `HairPhysics`.
 
 ## 1. Objetivo y «Hecho cuando»
 
@@ -20,7 +20,7 @@ simulador del editor, lista para un juego; sin peinado con cadenas, todo como ho
 4. Cargada (con el `.glb` leído de vuelta), la física va como en PE.4: quieto ≤ 2 mm; al girar la cabeza la punta se
    queda atrás ≥ 1 cm y vuelve a ≤ 2 mm; ninguna articulación dentro de un choque más de 5 mm × tamaño de cabeza.
 5. Juicio del responsable en un proyecto de Godot vacío (§8): **aplazado** (decidido el 2026-11-26); el paso se cierra
-   sin él y queda en `ruta/PENDIENTES.md`.
+   sin él y queda en ruta/PENDIENTES.md (ya no existe).
 
 ## 2. Nivel de modelo
 
@@ -118,7 +118,7 @@ sola). `finish_export`: `finish` → si hay copia, `measure` → `write` → si 
 - Una `.tscn` vieja junto a un `.glb` nuevo sin cadenas no se borra (no se borran archivos del usuario).
 - Si el arreglo del traspaso pone valores que dependen del cuerpo solo en `attach` (no en `refit`), la copia los
   llevaría medidos en el editor: parar y avisar.
-- Con Cabeza ×2,5, hair_long sigue hundido en el `.glb` en reposo (`IDEAS.md`); en el juego lo aparta el simulador.
+- Con Cabeza ×2,5, hair_long sigue hundido en el `.glb` en reposo (`GameMolde listado de tareas.md`); en el juego lo aparta el simulador.
 
 ## 8. Juicio visual (del responsable)
 

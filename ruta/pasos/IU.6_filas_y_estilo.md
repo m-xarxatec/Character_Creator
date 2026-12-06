@@ -1,6 +1,6 @@
 # IU.6 — Filas de deslizador nuevas, buscador y pestaña Estilo
 
-> Fase IU (`propuestas/expansion_v2.md` §3, IU.6; `diseno/GUIA_INTERFAZ.md` §2 y §4 «Fila de deslizador»).
+> Fase IU (propuestas/expansion_v2.md (ya no existe) §3, IU.6; `diseno/GUIA_INTERFAZ.md` §2 y §4 «Fila de deslizador»).
 
 ## 1. Objetivo y «Hecho cuando»
 
