@@ -113,8 +113,9 @@ func _check_render() -> void:
 		if String(strip.name) == "linea_l":
 			for uv: Vector2 in strip.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]:
 				reach = maxf(reach, uv.y)
-	check("la línea de arriba tiene sitio para el delineado grueso (llega a 1,6 mm: EyeMesh.LINER_ROWS)",
-		is_equal_approx(reach, 0.0016), "%.4f m" % reach)
+	var need: float = 0.15 * 0.003 * body_material.SKIN["liner_thickness"][1]  # (1 - inward) · w_peak de eye_line, al máximo
+	check("la línea de arriba tiene sitio para el delineado más grueso (EyeMesh.LINER_ROWS, hasta 3 mm)",
+		reach >= need, "llega a %.4f m; hace falta %.4f m" % [reach, need])
 	print("MEDIDA píxeles: pecas en la mano %d, quitadas en la cara %d, sombra %d, delineado %d" % [spotted, cleaned, shadow, liner])
 
 

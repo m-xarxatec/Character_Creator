@@ -18,11 +18,12 @@ const MeshBaker := preload("mesh_baker.gd")
 const BodyPiece := preload("body_piece.gd")
 const SHADER := preload("eye_layers.gdshader")
 const LINE_SHADER := preload("eye_line.gdshader")
-const LINER_ROWS := [0.0016]  # PO.2: m sobre el lazo; fila de más de la línea de arriba (delineado grueso). Desde 1,8 mm, con eye_corner al máximo, la piel la tapa (probar_linea_ojo)
+const LINER_ROWS := [0.0016, 0.0020, 0.0025, 0.0030]  # PO.2: m sobre el lazo; filas de más de la línea de arriba (delineado grueso, hasta 3 mm), cada una apoyada en la piel
 const LINER_SKIN_RADIUS := 0.025  # PO.2: como en cara_anime.py: SKIN_RADIUS, RAY_FROM, MAX_SNAP y STRIP_LIFT
 const LINER_RAY_FROM := 0.005
 const LINER_SNAP := 0.0045
 const LINER_LIFT := 0.00012
+const LINER_MM := 1000.0  # PO.2: el rayo de apoyo, en milímetros (ver _support)
 const STRIPS := {"tira_superior": ["linea", 0], "tira_inferior": ["linea_inferior", 2], "pliegue": ["pliegue", 1],
 	"ceja": ["ceja", 3]}  # nodo, modo. AC.6c: la ceja, si ojos.json la trae
 const LINE_PULL := 0.00018  # metros: las líneas, por delante de las capas
@@ -212,18 +213,20 @@ static func _skin_near(arrays: Array, center: Vector3) -> PackedInt32Array:
 
 ## El primer triángulo de piel que corta el rayo desde target + normal · RAY_FROM hacia atrás, a menos de LINER_SNAP de
 ## target: {ids, bary, offset (la normal de la cara · STRIP_LIFT)}; vacío si no hay.
+## PO.2: en milímetros (LINER_MM): en metros, ray_intersects_triangle descarta los triángulos de la piel del párpado
+## (margen de 1e-5) y ninguna fila se apoyaba: seguían rectas por el plano del lazo y la piel las tapaba desde 1,8 mm.
 static func _support(target: Vector3, normal: Vector3, skin: PackedInt32Array, vertices: PackedVector3Array) -> Dictionary:
-	var origin := target + normal * LINER_RAY_FROM
+	var origin := (target + normal * LINER_RAY_FROM) * LINER_MM
 	var best := INF
 	var found := {}
 	for t in range(0, skin.size(), 3):
-		var a := vertices[skin[t]]
-		var b := vertices[skin[t + 1]]
-		var c := vertices[skin[t + 2]]
+		var a := vertices[skin[t]] * LINER_MM
+		var b := vertices[skin[t + 1]] * LINER_MM
+		var c := vertices[skin[t + 2]] * LINER_MM
 		var at: Variant = Geometry3D.ray_intersects_triangle(origin, -normal, a, b, c)
 		if at == null:
 			continue
-		var distance := origin.distance_to(at)
+		var distance := origin.distance_to(at) / LINER_MM
 		if distance >= best or absf(distance - LINER_RAY_FROM) > LINER_SNAP:
 			continue
 		best = distance

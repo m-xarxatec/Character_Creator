@@ -195,7 +195,7 @@ func _add_skin_slider(key: String, title := "", help := "") -> void:
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(value: float) -> void:
 		BodyMaterial.set_skin(mesh, key, value)
-		if key in ["outline_tint", "hair_band"] or brow:
+		if key in SYNC_KEYS or brow:  # PO.2: también el delineado (antes no llegaba a la línea del ojo)
 			view.sync_lines())
 	slider.tooltip_text = help if help != "" else BROW_HELP[key] if brow else SKIN_HELP[key]
 	skin_sliders[key] = slider
