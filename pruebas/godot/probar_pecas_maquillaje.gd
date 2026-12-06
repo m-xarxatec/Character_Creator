@@ -6,7 +6,8 @@ extends SceneTree
 #   brazos a 2 con el nivel a 0 pone pecas en la mano; nariz y mejillas a 0 quita las del nivel 3 en la cara; sombra
 #   de ojos y delineado cambian la cara.
 # Uso: (ulimit -v 8000000; timeout 300 godot --path pruebas/godot -s probar_pecas_maquillaje.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
-# Que detecta el fallo: en toon_soft.gdshader freckle_region, devolver siempre 1.0 -> fallan las dos de pecas.
+# Que detecta el fallo: en toon_soft.gdshader freckle_region, devolver siempre 1.0 -> fallan las dos de pecas; con
+# EyeMesh.LINER_ROWS vacío -> falla «la línea de arriba tiene sitio».
 
 const CELL := Vector2i(320, 320)
 const FACE := [0.0, 2.0, Vector3(0, 1.55, 0), 0.35]  # [yaw, pitch, objetivo, distancia]
@@ -107,6 +108,13 @@ func _check_render() -> void:
 	view.sync_lines()
 	var liner := _different(eye, await _capture(EYE))
 	check("grosor y color del delineado cambian la línea", liner > CHANGED, str(liner))
+	var reach := 0.0
+	for strip: MeshInstance3D in view.eyes:
+		if String(strip.name) == "linea_l":
+			for uv: Vector2 in strip.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]:
+				reach = maxf(reach, uv.y)
+	check("la línea de arriba tiene sitio para el delineado grueso (llega a 1,6 mm: EyeMesh.LINER_ROWS)",
+		is_equal_approx(reach, 0.0016), "%.4f m" % reach)
 	print("MEDIDA píxeles: pecas en la mano %d, quitadas en la cara %d, sombra %d, delineado %d" % [spotted, cleaned, shadow, liner])
 
 
