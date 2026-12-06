@@ -7,6 +7,8 @@ extends SceneTree
 # Detecta el fallo (en una copia): set_anime_style sin el bucle de las piezas; Pecas con step 0,1.
 # AC.6c.4b: la sección Cejas está en estilo anime, sus barras y su color llegan a las dos cejas y Restablecer acabado las
 # devuelve a serie. Rotura: una barra de Cejas sin conectar (sin view.sync_lines()).
+# PO.2: la barra Delineado llega a las dos líneas de arriba (linea_l, linea_r). Rotura: quitar liner_thickness de
+# SYNC_KEYS en finish_panel.gd.
 
 var failures := 0
 var BodyMaterial: GDScript
@@ -110,6 +112,7 @@ func _check_brows(panel, view) -> void:
 	slider.value = 2.5
 	panel.skin_sliders["brow_lift"].value = -0.002
 	panel.skin_sliders["brow_size"].value = 1.4
+	_check_liner(panel, view)
 	var reached := cejas.size() == 2  # antes del color: su botón también llama a sync_lines y taparía una barra sin conectar
 	for ceja: MeshInstance3D in cejas:
 		var m := ceja.material_override as ShaderMaterial
@@ -179,3 +182,13 @@ func _slider_values(panel) -> Dictionary:
 	for key: String in panel.sliders:
 		values[key] = panel.sliders[key].value
 	return values
+
+
+## PO.2: la barra Delineado mueve el grosor de las dos líneas de arriba del ojo, sin tocar el color.
+func _check_liner(panel, view) -> void:
+	var lines: Array = view.eyes.filter(func(n: Node) -> bool:
+		return String(n.name).begins_with("linea_") and not String(n.name).begins_with("linea_inferior_"))
+	panel.skin_sliders["liner_thickness"].value = 4.0
+	check("Delineado: la barra llega a las dos líneas de arriba", lines.size() == 2 and lines.all(func(n: MeshInstance3D) -> bool:
+		return is_equal_approx((n.material_override as ShaderMaterial).get_shader_parameter("liner_thickness"), 4.0)))
+	panel.skin_sliders["liner_thickness"].value = BodyMaterial.SKIN_START["liner_thickness"]

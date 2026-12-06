@@ -82,7 +82,7 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"freckle_chest": [0.0, 2.0], "freckle_back": [0.0, 2.0], "freckle_arms": [0.0, 2.0], "freckle_hands": [0.0, 2.0],
 	"freckle_legs": [0.0, 2.0],
 	"shadow_amount": [0.0, 1.0], "shadow_under": [0.0, 1.0], "shadow_wing": [0.0, 1.0], "shadow_soft": [0.0, 1.0],  # PO.2
-	"liner_thickness": [0.5, 3.5]}
+	"liner_thickness": [0.5, 6.5]}  # PO.2: hasta 2,9 mm sobre el lazo (eye_line.gdshader)
 const OUTLINE_SKIN := ["outline_tint", "face_line"]  # SH.4b: van al material del contorno
 ## Al pasar el cuerpo al estilo anime: banda y brillo elegidos (D52); rubor y labios, la propuesta de la hoja de SH.8.
 ## D54: sin sombra proyectada en la cara (la A); luz en la cara, línea teñida y línea en la cara, propuestas de SH.4b y X.7.

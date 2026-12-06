@@ -31,7 +31,7 @@ var mesh_baker
 var values: Dictionary
 var pieces: Array[MeshInstance3D] = []
 var checked_winding := false
-const LINER_EXTRA := 1  # PO.2: filas de más de la línea de arriba (EyeMesh.LINER_ROWS)
+var liner_extra: int  # PO.2: filas de más de la línea de arriba (EyeMesh.LINER_ROWS)
 var head_turn := Basis.IDENTITY
 var view: Dictionary  # la vista de la línea de abajo (se crea una vez: mover mallas con esqueleto de viewport las deja sin dibujar)  # giro de la cabeza respecto al reposo (solo al doblarla)
 var failures := 0
@@ -50,7 +50,9 @@ func _initialize() -> void:
 	values = preset["valores"]
 	updater = load(repo.path_join("godot/addons/creador/character_updater.gd")).new(species)
 	load(repo.path_join("godot/addons/creador/body_material.gd")).apply(species.mesh)
-	pieces = load(repo.path_join("godot/addons/creador/eye_mesh.gd")).build(species.mesh, species.skeleton, species.eyes)
+	var eye_mesh = load(repo.path_join("godot/addons/creador/eye_mesh.gd"))
+	liner_extra = eye_mesh.LINER_ROWS.size()
+	pieces = eye_mesh.build(species.mesh, species.skeleton, species.eyes)
 	pieces.assign(pieces.filter(func(n: Node) -> bool: return not String(n.name).begins_with("ceja_")))  # AC.6c: las cejas, en probar_cejas.gd
 	for piece in pieces:
 		updater.pieces.append(piece)
@@ -146,7 +148,7 @@ func _follow(baked: Dictionary) -> float:
 		for key: String in ["tira_superior", "tira_inferior"]:
 			var strip: Dictionary = eye[key]
 			var arc: Array = eye["arco_superior" if key == "tira_superior" else "arco_inferior"]
-			var rows := int(strip["filas"]) + (LINER_EXTRA if key == "tira_superior" else 0)  # PO.2: filas de más
+			var rows := int(strip["filas"]) + (liner_extra if key == "tira_superior" else 0)  # PO.2: filas de más
 			var zero := _row_index(strip, 0.0)
 			var line: PackedVector3Array = baked["%s_%s" % [STRIPS[key], side]]["vertices"]
 			for k in arc.size():
