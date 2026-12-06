@@ -572,7 +572,7 @@ func _load_character() -> String:
 	rescan_packs()
 	BodyMaterial.apply(species.mesh)
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)
-	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup)  # PO.2
+	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup, species.skin_thickness)  # PO.2, SL.3
 	Preset.apply_look(species.mesh, loaded)
 	_set_shadow(BodyMaterial.is_soft(species.mesh))
 	set_values(loaded["valores"])

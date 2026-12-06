@@ -1,6 +1,7 @@
 extends SceneTree
 # Paso PO.2: pecas por zona (regiones.png) y maquillaje de ojos (maquillaje.png), con la vista del editor. Con ventana.
-# - Mapas: regiones.png tiene las 9 regiones; maquillaje.png tiene párpado, bajo el ojo y rabillo, y A libre.
+# - Mapas: regiones.png tiene las 9 regiones; maquillaje.png tiene párpado, bajo el ojo y rabillo, y en A los brillos de
+#   cara (SL.3; antes, A libre para ellos; su contenido lo mide probar_brillo_translucidez).
 # - Claves: las nuevas de BodyMaterial.SKIN, con su valor de serie en SKIN_START (las pecas, 1; el maquillaje, 0).
 # - Imagen (píxeles distintos, sin guardar capturas): con todo de serie, poner los de serie a mano no cambia nada;
 #   brazos a 2 con el nivel a 0 pone pecas en la mano; nariz y mejillas a 0 quita las del nivel 3 en la cara; sombra
@@ -64,7 +65,7 @@ func _check_maps() -> void:
 			lit[2] += int(m.b8 > 0)
 			alpha += int(m.a8 > 0)
 	check("regiones.png: las 9 regiones y el fondo", range(10).all(func(i: int) -> bool: return found.has(i)), str(found.keys()))
-	check("maquillaje.png: párpado, bajo el ojo y rabillo; A libre", lit.all(func(n: int) -> bool: return n > 50) and alpha == 0,
+	check("maquillaje.png: párpado, bajo el ojo y rabillo; A, los brillos de cara (SL.3)", lit.all(func(n: int) -> bool: return n > 50) and alpha > 0,
 		"%s, A %d" % [lit, alpha])
 
 

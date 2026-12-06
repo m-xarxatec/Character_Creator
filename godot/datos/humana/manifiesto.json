@@ -75,8 +75,11 @@
   "deslizadores.csv": {
    "sha256": "74b1b041f673192a370e89e6cd49e5d22ef0079024f8d7df7e5c6a5725ab796c"
   },
+  "grosor.png": {
+   "sha256": "dd217c2c148ffe67ec43ed59aae86c978a9dec46218ef0e13bbb6f82052246fb"
+  },
   "maquillaje.png": {
-   "sha256": "8231ef418158daa9d975f9519aa37af1655c1673b85543ae652654df48856d89"
+   "sha256": "6ac2f47d14005b53151461cab12128a4d81d69435caae34ff210867999001949"
   },
   "ojos.json": {
    "sha256": "a025062fdc96b9200a3a29652eafcc4d549b13bf2bb936f4d6ffd037379bc063"
@@ -85,13 +88,13 @@
    "sha256": "aa8086e1e9caab68c4a6a53fa34597091c547767e618dbf276f7d234d702e192"
   },
   "presets/anime.json": {
-   "sha256": "0240bd09bf699b05ae499bfd1feeeb111cda3b2eac3657374d75f3484ba59b90"
+   "sha256": "9114fc159ccf33a6c95cebdd03dda89add12268264897592d116a5622891d335"
   },
   "presets/femenino.json": {
-   "sha256": "c625e0bf1127770f12234080aeac831651fa1788675df54522bfc9cf39bd7e12"
+   "sha256": "c7ef06c0992cded84f8d67cbfc002113c739149ac8f46762f2cb913328d74600"
   },
   "presets/masculino.json": {
-   "sha256": "527e27a9105cd4a57adeecda2be2e1b1dd0697e98b703e77e3bd0fe8b93eca68"
+   "sha256": "0846612b56ce6c13663f70c2c19826925961612dd3d2019a8f7c997416f6df4a"
   },
   "regiones.png": {
    "sha256": "30f02ff7dc356c05a9d79006d7f40d20550fef05f5251b869867e15219a0baa3"

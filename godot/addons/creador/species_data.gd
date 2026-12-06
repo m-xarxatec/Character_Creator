@@ -15,7 +15,8 @@ const NEW_CHARACTER_PRESET := "presets/anime.json"
 const EYES_FILE := "ojos.json"  # opcional (AC.3c): sin él, la especie no tiene capas de ojo
 const SKIN_FILE := "piel.png"  # opcional (SH.8): zonas de rubor, labios y pecas; sin él, no hay
 const REGIONS_FILE := "regiones.png"  # opcional (PO.2): región del cuerpo, para las pecas por zona
-const MAKEUP_FILE := "maquillaje.png"  # opcional (PO.2): máscaras del maquillaje de ojos
+const MAKEUP_FILE := "maquillaje.png"  # opcional (PO.2): máscaras del maquillaje de ojos; SL.3: y brillos de cara (A)
+const THICKNESS_FILE := "grosor.png"  # opcional (SL.3): finura de la piel, para la translucidez
 
 var error := ""
 var folder: String
@@ -29,6 +30,7 @@ var eyes: Dictionary  ## ojos.json (vacío si la especie no lo tiene)
 var skin_zones: ImageTexture  ## piel.png (null si la especie no lo tiene)
 var skin_regions: ImageTexture  ## regiones.png (PO.2; null si no lo tiene)
 var skin_makeup: ImageTexture  ## maquillaje.png (PO.2; null si no lo tiene)
+var skin_thickness: ImageTexture  ## grosor.png (SL.3; null si no lo tiene)
 
 
 ## Devuelve el error ("" si todo va bien); también queda en error.
@@ -56,6 +58,7 @@ func _load() -> String:
 	skin_zones = _read_png(folder.path_join(SKIN_FILE)) if FileAccess.file_exists(folder.path_join(SKIN_FILE)) else null
 	skin_regions = _read_png(folder.path_join(REGIONS_FILE)) if FileAccess.file_exists(folder.path_join(REGIONS_FILE)) else null
 	skin_makeup = _read_png(folder.path_join(MAKEUP_FILE)) if FileAccess.file_exists(folder.path_join(MAKEUP_FILE)) else null
+	skin_thickness = _read_png(folder.path_join(THICKNESS_FILE)) if FileAccess.file_exists(folder.path_join(THICKNESS_FILE)) else null
 	return _load_scene(folder.path_join("cuerpo.glb"))
 
 

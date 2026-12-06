@@ -91,6 +91,8 @@ varying float lips_shine;  // PO.1: brillo de labial aquí (0 fuera de los labio
 varying float edge_from;  // X.7: umbral de la luz aquí (threshold; en la cara, threshold - face_light)
 varying float band_amount;  // SH.6b: banda de brillo del pelo aquí (0 fuera de ella y en todo lo que no es pelo)
 varying float receive;  // SH.4: cuánto oscurece la sombra proyectada aquí (0: nada; 1: hasta el color de sombra)
+varying float through_amount;  // SL.3: translucidez aquí (finura de grosor.png × translucency; 0 fuera de la piel y en el ojo)
+varying float face_spot;  // SL.3: brillo de cara aquí (A de maquillaje.png × face_shine; 0 fuera de las manchas y en el ojo)
 
 vec3 to_srgb(vec3 c) {
 	return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
@@ -157,6 +159,12 @@ void light() {
 	// SL.1: relleno, solo en la piel (gloss_mask) y en la parte sin luz: acerca la sombra al color con luz, teñido.
 	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
 	base += fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
+	// SL.3: translucidez: con la luz detrás, lo fino de la piel (orejas, aletas de la nariz, dedos) deja pasar luz cálida:
+	// el tono se acerca al de la banda (edge_ratio, la luz bajo la piel) por THROUGH_GAIN, para que se vea también en la
+	// piel oscura (D47). Va dentro del tono de esta luz: con el max(), contraluz y luz de frente no se suman.
+	const float THROUGH_GAIN = 1.5;
+	float through = pow(clamp(dot(VIEW, -normalize(LIGHT + 0.3 * NORMAL)), 0.0, 1.0), 2.0) * through_amount;
+	base = mix(base, max(base, edge_ratio * THROUGH_GAIN), through);
 	// SL.1: borde de contraluz, solo en la piel: en el lado que mira a la luz, cuanto más detrás esté la luz, más fuerte.
 	float back_shape = smoothstep(1.0 - rim_width, mix(1.0, 1.0 - rim_width + 0.02, rim_sharp), 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 	float back = back_shape * smoothstep(-0.1, 0.4, dot(NORMAL, LIGHT)) * clamp(0.5 - 0.5 * dot(LIGHT, VIEW), 0.0, 1.0)
@@ -165,8 +173,10 @@ void light() {
 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
 		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
+	// SL.3: brillos de cara (manchas de face_spot), enteros donde da la luz de cara: un lóbulo más ancho que el del brillo.
+	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
-	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * gloss + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
+	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * (gloss + spot) + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
 	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
 	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
@@ -300,5 +310,7 @@ void fragment() {
 	receive = shadow_receive;
 	edge_from = threshold;
 	band_amount = 0.0;
+	through_amount = 0.0;  // SL.3: sin translucidez ni brillos de cara
+	face_spot = 0.0;
 	ALBEDO = color;
 }
