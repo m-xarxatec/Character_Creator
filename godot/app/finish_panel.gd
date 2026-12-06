@@ -9,6 +9,7 @@ extends VBoxContainer
 # PO.2: secciones «Pecas por zona» (BodyMaterial.FRECKLE_REGIONS) y «Maquillaje de ojos» (sombra: párpado, bajo el ojo,
 # rabillo, difuminado y color; delineado: grosor y color, que la vista copia a la línea del ojo). Maqueta:
 # diseno/maqueta_piel.html.
+# SL.3: en Piel, «Brillos de cara» y «Translucidez» (BodyMaterial.SKIN; a 0 de serie hasta que se elijan).
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
@@ -24,7 +25,7 @@ const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Br
 	"face_shadow_receive": "Sombra en la cara",
 	"face_light": "Luz en la cara", "outline_tint": "Color de la línea", "face_line": "Línea en la cara",
 	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido",
-	"mid_strength": "Tono medio"}
+	"mid_strength": "Tono medio", "face_shine": "Brillos de cara", "translucency": "Translucidez"}  # SL.3
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
 	"gloss_strength": "Satinado suave donde da la luz", "blush_amount": "Color en mejillas, nariz, orejas, hombros, codos, rodillas y nudillos",
 	"lips_amount": "Color de los labios, sacado del de la piel", "freckles": "0: sin pecas; 1: pocas en la cara; 10: en todo el cuerpo",
@@ -38,7 +39,9 @@ const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, c
 	"hair_band": "Anillo de brillo en el pelo, solo donde le da la luz",
 	"fill_strength": "Luz rebotada en la sombra: cálida desde abajo, fría desde arriba",
 	"rim_back": "Borde de luz cuando la luz viene de detrás", "rim_sharp": "0: borde suave; 1: corte nítido, estilo anime",
-	"mid_strength": "Un tono medio cálido entre la luz y la sombra (3 tonos)"}
+	"mid_strength": "Un tono medio cálido entre la luz y la sombra (3 tonos)",
+	"face_shine": "Reflejos en la punta de la nariz, los pómulos y el labio de abajo, donde da la luz",  # SL.3
+	"translucency": "Con la luz detrás, orejas, nariz y dedos dejan pasar luz cálida"}
 const BROW_NAMES := {"brow_lift": "Altura", "brow_thickness": "Grosor", "brow_size": "Tamaño"}  # AC.6c.4b
 const BROW_HELP := {"brow_lift": "Sube o baja la ceja (hasta 3 mm)", "brow_thickness": "De la mitad a cuatro veces más gruesa",
 	"brow_size": "Más corta o más larga, desde su centro"}

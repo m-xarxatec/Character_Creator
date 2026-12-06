@@ -52,6 +52,7 @@
 		"face_light": 0.15,
 		"face_line": 0.5,
 		"face_shadow_receive": 0.0,
+		"face_shine": 0.0,
 		"fill_strength": 0.3,
 		"freckle_arms": 1.0,
 		"freckle_back": 1.0,
@@ -79,7 +80,8 @@
 		"shadow_amount": 0.0,
 		"shadow_soft": 0.5,
 		"shadow_under": 0.0,
-		"shadow_wing": 0.0
+		"shadow_wing": 0.0,
+		"translucency": 0.0
 	},
 	"prenda_visible": true,
 	"valores": {

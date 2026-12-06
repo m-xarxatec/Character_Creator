@@ -12,6 +12,7 @@ Unidades y ejes de Godot: metros, Y arriba, mirando a +Z.
 | `ojos.json` | Opcional (AC.3b): lazo, bolsa y datos fijos de cada ojo, en el estado anime. Sin él, la especie no tiene capas de ojo |
 | `piel.png` | Opcional (SH.8): zonas de la piel sobre las UV de `cuerpo.glb` (abajo). Sin él, la especie no tiene rubor, labios ni pecas |
 | `regiones.png`, `maquillaje.png` | Opcionales (PO.2): regiones del cuerpo (pecas por zona) y máscaras del maquillaje de ojos (abajo) |
+| `grosor.png` | Opcional (SL.3): finura de la piel, para la translucidez (abajo) |
 | `deslizadores.csv` | La tabla del paso 2.1, con la columna `neutro`, las formas de cara (versión 2) y las propias (versión 3) |
 | `presets/anime.json` | Preset de personaje nuevo (paso 3.15), en el formato de `godot/addons/creador/preset.gd` |
 | `presets/<género>.json` | Presets de género (paso PL.10): `femenino` y `masculino` (el neutro es `anime.json`); mismo formato |
@@ -278,11 +279,13 @@ PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0` de `cuerpo.glb`, valores lineales (n
 | B | Labios (0–1) |
 | A | Fuera de la cara (SH.4): 0 en la cara, 1 en el resto; al revés para que, sin textura, todo cuente como fuera de la cara |
 
-## `regiones.png` y `maquillaje.png` (paso PO.2)
+## `regiones.png`, `maquillaje.png` y `grosor.png` (pasos PO.2 y SL.3)
 
-Opcionales, como `piel.png`: PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0`, del mismo generador (`blender/generar_zonas_piel.py`) y con el mismo `.import` (`keep`). Sin ellos no hay pecas por zona ni maquillaje de ojos.
+Opcionales, como `piel.png`: PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0`, del mismo generador (`blender/generar_zonas_piel.py`) y con el mismo `.import` (`keep`). Sin ellos no hay pecas por zona, maquillaje de ojos, brillos de cara ni translucidez.
 
 | Archivo | Canal | Qué es |
 | --- | --- | --- |
 | `regiones.png` | R | Región × 25, sin mezclar (se lee sin filtro): 1 cara, 2 nariz y mejillas, 3 cuello, 4 hombros, 5 pecho y vientre, 6 espalda, 7 brazos, 8 manos, 9 piernas y pies; 0 = ninguna. G y B = 0, A = 255 |
-| `maquillaje.png` | R, G, B | Párpado móvil, bajo el ojo y rabillo: rampa de 1 junto al ojo a 0 lejos (el shader la recorta con el difuminado); 0 dentro del ojo. A = 0, libre (SL.3) |
+| `maquillaje.png` | R, G, B | Párpado móvil, bajo el ojo y rabillo: rampa de 1 junto al ojo a 0 lejos (el shader la recorta con el difuminado); 0 dentro del ojo |
+| `maquillaje.png` | A | Brillos de cara (SL.3): manchas en la punta de la nariz, los pómulos y el labio de abajo (0–1) |
+| `grosor.png` | R | Finura (SL.3): 1 − grosor / 2,5 cm (1 = piel muy fina, deja pasar luz; 0 = 2,5 cm o más), media de 7 rayos hacia dentro. G y B = 0, A = 255 |
