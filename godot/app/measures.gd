@@ -11,6 +11,7 @@ extends RefCounted
 const CharacterBox := preload("character_box.gd")
 const MeshBaker := preload("../addons/creador/mesh_baker.gd")
 const BodyLengths := preload("../addons/creador/body_lengths.gd")
+const BodyGirth := preload("../addons/creador/body_girth.gd")
 const CENTER := 0.1  # fracción del ancho de la cabeza que cuenta como «centro»
 const HAND_PARTS := ["Hand", "Thumb", "Index", "Middle", "Ring", "Little"]
 const FOOT_PARTS := ["Foot", "Toes"]
@@ -23,12 +24,16 @@ const WAIST_BAND := 0.015  # metros arriba y abajo de cada corte (la malla tiene
 var box  # CharacterBox con la barbilla en la muestra
 var chin := -1  # índice del vértice de la barbilla en la malla
 var chin_sample := -1  # su posición en la muestra
+var torso_mask := PackedByteArray()  # paso F18: 1 en los vértices cuyo hueso de más peso es del torso (los pesos no cambian)
+var indices := PackedInt32Array()
 
 
 func _init(mesh: MeshInstance3D, skeleton: Skeleton3D) -> void:
 	chin = chin_vertex(mesh, skeleton)
 	box = CharacterBox.new(mesh, PackedInt32Array([chin]))
 	chin_sample = Array(box.samples).find(chin)
+	torso_mask = torso_of(dominant_bones(mesh, skeleton))
+	indices = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
 
 
 ## La barbilla en reposo (sin formas), por la regla del 3.12.
@@ -108,17 +113,11 @@ static func proportions(mesh: MeshInstance3D, skeleton: Skeleton3D) -> Dictionar
 	var joint := func(bone: String) -> Vector3: return globals[skeleton.find_bone(bone)].origin
 	var shoulder_y: float = (joint.call("LeftUpperArm").y + joint.call("RightUpperArm").y) / 2.0
 	var shoulders := _width(vertices, names, shoulder_y, SHOULDER_BAND, [])
-	var waist := INF
 	var hip_y: float = (joint.call("LeftUpperLeg").y + joint.call("RightUpperLeg").y) / 2.0
 	var top_y: float = (joint.call("UpperChest").y + shoulder_y) / 2.0  # a medio camino del hombro: por la axila
-	var waist_y := hip_y
-	var y := hip_y
-	while y <= top_y:
-		var width := _width(vertices, names, y, WAIST_BAND, TORSO)
-		if width < waist:
-			waist = width
-			waist_y = y
-		y += SLICE
+	var narrow := waist_slice(vertices, torso_of(names), hip_y, top_y)
+	var waist: float = narrow["width"]
+	var waist_y: float = narrow["y"]
 	var result := {"height": height, "head": head, "heads": height / head, "legs": (crotch - bottom) / height,
 		"shoulders": shoulders / head, "waist": waist / shoulders, "waist_at": (waist_y - hip_y) / (top_y - hip_y)}
 	for side in ["Left", "Right"]:
@@ -141,6 +140,52 @@ static func proportions(mesh: MeshInstance3D, skeleton: Skeleton3D) -> Dictionar
 	result["hand"] = (result["hand_l"] + result["hand_r"]) / 2.0 / head
 	result["foot"] = (result["foot_l"] + result["foot_r"]) / 2.0 / head
 	return result
+
+
+## 1 en los vértices de los huesos del torso.
+static func torso_of(names: PackedStringArray) -> PackedByteArray:
+	var mask := PackedByteArray()
+	mask.resize(names.size())
+	for v in names.size():
+		mask[v] = 1 if names[v] in TORSO else 0
+	return mask
+
+
+## El corte más estrecho del torso entre hip_y y top_y, cada SLICE: {y, width}. Solo mira los vértices del torso en esa
+## franja (una vez), no toda la malla en cada corte.
+static func waist_slice(vertices: PackedVector3Array, torso: PackedByteArray, hip_y: float, top_y: float) -> Dictionary:
+	var near := PackedInt32Array()
+	for v in vertices.size():
+		if torso[v] and vertices[v].y >= hip_y - WAIST_BAND and vertices[v].y <= top_y + WAIST_BAND:
+			near.append(v)
+	var best := {"y": hip_y, "width": INF}
+	var y := hip_y
+	while y <= top_y:
+		var low := INF
+		var high := -INF
+		for v in near:
+			if absf(vertices[v].y - y) <= WAIST_BAND:
+				low = minf(low, vertices[v].x)
+				high = maxf(high, vertices[v].x)
+		var width := high - low if low < 0.0 and high > 0.0 else INF
+		if width < best["width"]:
+			best = {"y": y, "width": width}
+		y += SLICE
+	return best
+
+
+## Paso F18: {waist_girth, waist_y, volume} con la malla horneada de ahora (llamarla en reposo; ~10 ms de horneado).
+##   waist_girth: contorno de la cintura en m (envolvente convexa del corte del torso en el corte más estrecho);
+##   volume: m³ de toda la malla (cerrada una vez soldados sus vértices); ver body_girth.gd.
+func girth(mesh: MeshInstance3D, skeleton: Skeleton3D) -> Dictionary:
+	var vertices: PackedVector3Array = MeshBaker.bake(mesh, skeleton)["vertices"]
+	var globals := MeshBaker.global_poses(skeleton)
+	var joint := func(bone: String) -> float: return globals[skeleton.find_bone(bone)].origin.y
+	var hip_y: float = (joint.call("LeftUpperLeg") + joint.call("RightUpperLeg")) / 2.0
+	var shoulder_y: float = (joint.call("LeftUpperArm") + joint.call("RightUpperArm")) / 2.0
+	var waist_y: float = waist_slice(vertices, torso_mask, hip_y, (joint.call("UpperChest") + shoulder_y) / 2.0)["y"]
+	return {"waist_girth": BodyGirth.waist_girth(vertices, indices, waist_y, torso_mask), "waist_y": waist_y,
+		"volume": BodyGirth.volume(vertices, indices)}
 
 
 ## Ancho en X de los vértices a esa altura (± half); only: solo los de esos huesos (vacío = todos). INF si no hay

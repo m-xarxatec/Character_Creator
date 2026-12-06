@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 43.
+Cada una cabe en un paso corto. Hay 44.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -33,10 +33,10 @@ Cada una cabe en un paso corto. Hay 43.
 | F14 | Presets de espada (listo, falta revisión visual) | En el Taller: corta, larga, daga, mandoble y hoja rota. |
 | F15 | Gorra ajustada (listo, falta revisión visual) | Está hecha (para cabezas sin pelo o rapadas), pero falta probarla. |
 | F16 | Presets de luz (listo, falta revisión visual) | Día, atardecer, mazmorra, neón y vela. |
-| F18 | Más medidas | Contorno de cintura y volumen del cuerpo. |
-| F22 | Límites al posar | Que una articulación no se doble hacia donde no puede. Va con el estudio de poses (M11). |
-| F24 | Texto a personaje sin IA | Palabras como «alto», «orco» o «cuernos» eligen presets y piezas. |
-| F25 | Cámara de la prueba del ojo | `probar_pecas_maquillaje` pide la cámara a 0,12 m, pero no baja de 1 m: sus pruebas del ojo miden poco. Acercar con el campo de visión, como `probar_brillo_translucidez`. |
+| F18 | Más medidas (listo, falta revisión visual) | Contorno de cintura y volumen del cuerpo. |
+| F22 | Límites al posar (listo, falta revisión visual) | Que una articulación no se doble hacia donde no puede. Va con el estudio de poses (M11). |
+| F24 | Texto a personaje sin IA (listo, falta revisión visual) | Palabras como «alto», «orco» o «cuernos» eligen presets y piezas. |
+| F25 | Cámara de la prueba del ojo (listo) | `probar_pecas_maquillaje` pide la cámara a 0,12 m, pero no baja de 1 m: sus pruebas del ojo miden poco. Acercar con el campo de visión, como `probar_brillo_translucidez`. |
 | F26 | Sombra elegida a mano | Elegir a mano el color de la sombra, en un apartado «avanzado». Hoy se calcula desde el color (D48). |
 | F27 | Tono medio de la cara | Poder ajustar el umbral del tono medio de la cara como un valor más del acabado. |
 | F28 | Cuelgue de GLTFDocument | Preparar un ejemplo mínimo del cuelgue al leer un glTF con BoneAttachment y sin malla, y quizá avisar a Godot. |
@@ -59,8 +59,9 @@ Cada una cabe en un paso corto. Hay 43.
 | F45 | Miniaturas de piezas ya hechas | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
 | F46 | Pose del estudio en un hilo | Pasar al hilo el cálculo de la pose con el patrón de `body_actions.gd` (de la ficha 10.3). |
 | F47 | Autoguardado del Taller | Que el autoguardado (F7) guarde también la pieza del Taller sin guardar, solo si se está trabajando en el Taller. |
-| F48 | Prueba de pose fija | `probar_acciones` falla en «una pose fija no cambia con el tiempo» (error de archivo no abierto). Ya fallaba antes de F5-F7: arreglarla. |
+| F48 | Prueba de pose fija | `probar_acciones` falla en «una pose fija no cambia con el tiempo» (error de archivo no abierto). Ya fallaba antes de F5-F7: arreglarla. Pista (F22): `StaticPose` usa `get_bone_global_pose`, que va atrasado dentro de él. |
 | F49 | Pelo hacia atrás al atacar | En las animaciones de ataque el pelo largo aún entra en la piel (long01 35 mm, trenza 49 mm). Solución: en esas animaciones, lanzar el pelo hacia atrás (empuje o gravedad hacia atrás mientras dura el ataque). |
+| F50 | Prueba de textura de pieza | `probar_textura_pieza` da 3 FALLOS antiguos (ajustes del shader de piezas y una referencia que falta), vistos en F22: arreglarla. |
 
 ## Medias
 

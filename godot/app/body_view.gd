@@ -17,6 +17,8 @@ extends SubViewportContainer
 # Paso IU.7b: con touch_zones, al dejar quieto el ratón HOVER_WAIT s sobre el cuerpo, su zona se tiñe (tema/zona.gdshader,
 # material_overlay: no va al .glb) y una etiqueta dice «Zona · clic para editar».
 # Paso 5.9: set_animation(ROM_ID) recorre el rango de movimiento (rom.gd): cada fotograma vuelve a la pose T y gira.
+# Paso F22: set_limits() recorta clips y poses fijas a los rangos de datos/animaciones/limites.json (JointLimits; no el
+#   rango de movimiento, que es un banco de deformación). También el estudio (studio_view.gd) y el informe del 5.4.
 # Paso AB.4: set_piece() pone o quita una pieza de los packs (library: godot/packs y user://packs) que sigue al cuerpo
 #   (BodyPiece; una por ranura, salvo accesorios), con el mismo toon y contorno. Paso AB.7: se exportan con el cuerpo.
 # Paso 13.3d: set_piece() pone también las piezas importadas (PieceImport), con el color de cada parte; rescan_packs().
@@ -39,6 +41,7 @@ const ShapeWeights := preload("../addons/creador/shape_weights.gd")  # paso 9.7.
 const AnimationSet := preload("../addons/creador/animation_set.gd")
 const PoseRetarget := preload("../addons/creador/pose_retarget.gd")
 const StaticPose := preload("../addons/creador/static_pose.gd")
+const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 const OrbitCamera := preload("orbit_camera.gd")
 const StyleView := preload("style_view.gd")
 const Rom := preload("rom.gd")
@@ -112,6 +115,8 @@ var retarget  # PoseRetarget
 var clip := ""  # id del clip o de la pose fija en marcha; "" = sin animación
 var pose_turns := {}  # giros de la pose fija (o del instante del rango de movimiento); vacío si clip es una animación
 var rom  # Rom; null si no cargó
+var limits_on := true  # F22: que ninguna articulación se doble más allá de su rango (set_limits)
+var joint_limits := {}  # F22: JointLimits.load_file; {} si no cargó
 var rom_time := 0.0
 var t_rotations: Array[Quaternion] = []  # pose T del esqueleto vivo, para volver a ella antes de cada giro del rango
 var t_positions: Array[Vector3] = []
@@ -185,7 +190,7 @@ func set_values(new_values: Dictionary) -> Array[String]:
 	if clip == ROM_ID:
 		_save_t_pose()
 	if not pose_turns.is_empty():
-		StaticPose.apply(species.skeleton, pose_turns, animations.hips, animations.feet)
+		StaticPose.apply(species.skeleton, pose_turns, animations.hips, animations.feet, pose_limits())
 	elif clip != "":
 		retarget.capture()
 		retarget.apply()
@@ -220,6 +225,19 @@ func set_pose_t(on: bool) -> void:
 	pose_t = on
 	set_values(values)
 	frame_character()
+
+
+## F22: enciende o apaga los límites al posar y vuelve a poner la pose o el clip en marcha.
+func set_limits(on: bool) -> void:
+	limits_on = on
+	if retarget != null:
+		retarget.limits = joint_limits if on else {}
+	set_values(values)
+
+
+## F22: los límites de las poses fijas ({} = sin recorte: apagados o el rango de movimiento).
+func pose_limits() -> Dictionary:
+	return joint_limits if limits_on and clip != ROM_ID else {}
 
 
 ## Reproduce en bucle un clip o pone una pose fija (animations.entries()); "" los quita y vuelve a la pose de antes.
@@ -342,9 +360,10 @@ func _pose_report(character: Node3D) -> Array[Dictionary]:
 	var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
 	var mesh: MeshInstance3D = character.find_children("*", "MeshInstance3D", true, false)[0]
 	if not pose_turns.is_empty():
-		StaticPose.apply(skeleton, pose_turns, animations.hips, animations.feet)
+		StaticPose.apply(skeleton, pose_turns, animations.hips, animations.feet, pose_limits())
 		return MeshChecks.run(mesh, skeleton)
 	var copy := PoseRetarget.new(animations.skeleton, skeleton, animations.bones, animations.hips)
+	copy.limits = retarget.limits
 	copy.capture()
 	var now: float = animations.player.current_animation_position
 	var samples: Array[Dictionary] = []
@@ -1019,6 +1038,8 @@ func _load_animations(path: String) -> void:
 	animations = loaded
 	viewport.add_child(animations.scene)
 	retarget = PoseRetarget.new(animations.skeleton, species.skeleton, animations.bones, animations.hips)
+	joint_limits = JointLimits.load_file(path.get_base_dir().path_join("limites.json"))
+	retarget.limits = joint_limits if limits_on else {}
 	var loaded_rom := Rom.new()
 	var rom_error := loaded_rom.load_file(path.get_base_dir().path_join("rom.json"))
 	if rom_error:

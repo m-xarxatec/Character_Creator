@@ -1,0 +1,712 @@
+{
+ "version": 1,
+ "intensificadores": {
+  "muy": 1.5,
+  "super": 1.6,
+  "extremadamente": 1.8,
+  "bastante": 1.25,
+  "algo": 0.5,
+  "poco": 0.5,
+  "ligeramente": 0.4
+ },
+ "relleno": [
+  "con",
+  "de",
+  "e",
+  "el",
+  "es",
+  "la",
+  "las",
+  "los",
+  "personaje",
+  "que",
+  "quiero",
+  "tiene",
+  "un",
+  "una",
+  "y"
+ ],
+ "especies": {
+  "humana": [
+   {
+    "palabras": [
+     "alto",
+     "alta",
+     "altos",
+     "altas"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 0.75
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "bajo",
+     "baja",
+     "bajos",
+     "bajas",
+     "pequeno",
+     "pequena"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 0.25
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "gigante"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 1.0
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "enano",
+     "enana",
+     "diminuto",
+     "diminuta"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 0.0,
+       "leg_length": 0.25
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "delgado",
+     "delgada",
+     "flaco",
+     "flaca",
+     "esbelto",
+     "esbelta"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "weight": 0.15,
+       "muscle": 0.4
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "gordo",
+     "gorda",
+     "obeso",
+     "obesa",
+     "rellenito",
+     "rellenita"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "weight": 0.9
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "musculoso",
+     "musculosa",
+     "fuerte",
+     "forzudo"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "muscle": 0.9
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "atletico",
+     "atletica"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "muscle": 0.7,
+       "weight": 0.35
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "corpulento",
+     "corpulenta"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "weight": 0.75,
+       "muscle": 0.65
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "nino",
+     "crio"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 0.0,
+       "head_size": 0.75
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "nina"
+    ],
+    "acciones": [
+     {
+      "preset": "femenino"
+     },
+     {
+      "fijar": {
+       "height": 0.0,
+       "head_size": 0.75
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "joven",
+     "adolescente"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 0.45,
+       "weight": 0.4
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "adulto",
+     "adulta"
+    ],
+    "acciones": []
+   },
+   {
+    "palabras": [
+     "anciano",
+     "anciana",
+     "viejo",
+     "vieja",
+     "mayor",
+     "abuelo",
+     "abuela"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "height": 0.4,
+       "muscle": 0.3,
+       "weight": 0.6
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "hombre",
+     "chico",
+     "masculino",
+     "varon"
+    ],
+    "acciones": [
+     {
+      "preset": "masculino"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "mujer",
+     "chica",
+     "femenino",
+     "femenina"
+    ],
+    "acciones": [
+     {
+      "preset": "femenino"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "neutro",
+     "neutra",
+     "androgino",
+     "androgina"
+    ],
+    "acciones": [
+     {
+      "preset": "anime"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "elfo",
+     "elfa"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "ear_shape": 0.0,
+       "ear_size": 0.8,
+       "height": 0.65,
+       "weight": 0.3
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "orco",
+     "orca"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "muscle": 0.95,
+       "weight": 0.65,
+       "chin_forward": 0.9,
+       "height": 0.75
+      }
+     },
+     {
+      "color": "piel",
+      "rgb": [
+       0.45,
+       0.62,
+       0.35
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "ojos grandes"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "eye_size": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "ojos pequenos"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "eye_size": 0.2
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "orejas grandes"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "ear_size": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "orejas puntiagudas"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "ear_shape": 0.0
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "piernas largas"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "leg_length": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "brazos largos"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "arm_length": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "manos grandes"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "hand_size": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "cuello largo"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "neck_length": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "hombros anchos"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "shoulder_width": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "caderas anchas"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "hip_width": 0.85
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "cintura estrecha"
+    ],
+    "acciones": [
+     {
+      "fijar": {
+       "waist_width": 0.2
+      }
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "cuernos",
+     "cuerno"
+    ],
+    "acciones": [
+     {
+      "pieza": "base/cuernos"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "casco cornudo",
+     "casco vikingo"
+    ],
+    "acciones": [
+     {
+      "pieza": "claude_cascos_cornudos/casco_cornudo"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "cola",
+     "colas",
+     "kitsune"
+    ],
+    "acciones": [
+     {
+      "pieza": "claude_colas/colas_kitsune"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "orejas de gato",
+     "orejas gatunas"
+    ],
+    "acciones": [
+     {
+      "pieza": "claude_orejas/orejas_gato"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "gorra"
+    ],
+    "acciones": [
+     {
+      "pieza": "claude_gorras/gorra_plana_ajustada"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "trenza"
+    ],
+    "acciones": [
+     {
+      "pieza": "claude_pelo/cabello_trenza"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelo largo",
+     "cabello largo"
+    ],
+    "acciones": [
+     {
+      "pieza": "makehuman/long01"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelo corto",
+     "cabello corto"
+    ],
+    "acciones": [
+     {
+      "pieza": "makehuman/short02"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "coleta"
+    ],
+    "acciones": [
+     {
+      "pieza": "makehuman/ponytail01"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "afro"
+    ],
+    "acciones": [
+     {
+      "pieza": "makehuman/afro01"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "aureola",
+     "halo"
+    ],
+    "acciones": [
+     {
+      "pieza": "base/halo"
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "rubio",
+     "rubia",
+     "pelo rubio"
+    ],
+    "acciones": [
+     {
+      "color": "pelo",
+      "rgb": [
+       0.88,
+       0.72,
+       0.35
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelirrojo",
+     "pelirroja",
+     "pelo rojo"
+    ],
+    "acciones": [
+     {
+      "color": "pelo",
+      "rgb": [
+       0.65,
+       0.2,
+       0.1
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelo negro"
+    ],
+    "acciones": [
+     {
+      "color": "pelo",
+      "rgb": [
+       0.06,
+       0.05,
+       0.05
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelo blanco",
+     "canoso",
+     "canosa"
+    ],
+    "acciones": [
+     {
+      "color": "pelo",
+      "rgb": [
+       0.92,
+       0.92,
+       0.92
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelo azul"
+    ],
+    "acciones": [
+     {
+      "color": "pelo",
+      "rgb": [
+       0.2,
+       0.35,
+       0.85
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "pelo rosa"
+    ],
+    "acciones": [
+     {
+      "color": "pelo",
+      "rgb": [
+       0.95,
+       0.5,
+       0.7
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "piel verde"
+    ],
+    "acciones": [
+     {
+      "color": "piel",
+      "rgb": [
+       0.45,
+       0.62,
+       0.35
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "piel oscura"
+    ],
+    "acciones": [
+     {
+      "color": "piel",
+      "rgb": [
+       0.35,
+       0.22,
+       0.15
+      ]
+     }
+    ]
+   },
+   {
+    "palabras": [
+     "piel clara"
+    ],
+    "acciones": [
+     {
+      "color": "piel",
+      "rgb": [
+       0.95,
+       0.82,
+       0.75
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

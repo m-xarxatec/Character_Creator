@@ -43,6 +43,8 @@ const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const StartScreen := preload("start_screen.gd")
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
 const RandomRoll := preload("../addons/creador/random_roll.gd")
+const TextToCharacter := preload("../addons/creador/text_to_character.gd")  # paso F24
+const BodyMaterial := preload("../addons/creador/body_material.gd")  # paso F24: color de piel
 const TopBar := preload("top_bar.gd")
 const StatusBar := preload("status_bar.gd")
 const Measures := preload("measures.gd")
@@ -148,6 +150,7 @@ func _ready() -> void:
 		start_screen.recent_chosen.connect(body_actions.open_preset)
 		zone_picker.gallery.random_requested.connect(randomize_body)  # paso PL.5
 		zone_picker.repeat_requested.connect(repeat_roll)  # paso F6
+		zone_picker.describe_requested.connect(apply_description)  # paso F24
 		start_screen.random_requested.connect(randomize_body)
 		start_screen.open_requested.connect(func() -> void: body_actions.popup_file_dialog(body_actions.open_dialog))
 		zone_picker.zone_chosen.connect(func(_zone: String) -> void: top_bar.tab_bar.current_tab = ACTIVE_TAB)
@@ -250,6 +253,39 @@ func randomize_body() -> void:
 	editor.load_values(roll.throw(editor.values, body_view.species.sliders, zone_picker.locked_zones(),
 		zone_picker.boldness()))
 	zone_picker.repeat_button.disabled = false
+
+
+## Paso F24: texto a personaje. Los valores van en un cambio de Deshacer; las piezas y los colores se ponen como a mano.
+## Devuelve el aviso que se enseña (palabras desconocidas, zonas fijas); "" si todo se entendió.
+func apply_description(text: String) -> String:
+	var species = body_view.species
+	var dict := TextToCharacter.load_dictionary(
+		(get_script() as Script).resource_path.get_base_dir().path_join("../addons/creador/palabras.json").simplify_path(), species.manifest["species"])
+	var notice := ""
+	if not dict.is_empty():
+		var plan := TextToCharacter.interpret(text, dict)
+		var out := TextToCharacter.apply(plan, editor.values, species.sliders, zone_picker.gallery.templates,
+			zone_picker.locked_zones())
+		editor.load_values(out["values"])
+		for item: Dictionary in out["piezas"]:
+			body_view.set_piece(item["pack"], item["pieza"], true)
+		for item: Dictionary in out["colores"]:
+			_paint_description(item["destino"], Color(item["rgb"][0], item["rgb"][1], item["rgb"][2]))
+		if not plan["desconocidas"].is_empty():
+			notice = "No entiendo: " + ", ".join(plan["desconocidas"]) + ". "
+		if not out["bloqueadas"].is_empty():
+			notice += "Fijadas, sin cambios: " + ", ".join(out["bloqueadas"]) + "."
+	zone_picker.describe_notice.text = notice
+	zone_picker.describe_notice.visible = notice != ""
+	return notice
+
+
+func _paint_description(target: String, color: Color) -> void:
+	if target == "piel":
+		BodyMaterial.set_color(body_view.species.mesh, "skin_color", color)
+		return
+	for key: String in body_view.hair:
+		body_view.set_piece_color(key, color)
 
 
 ## Paso F6: la última tirada otra vez, desde los valores de antes de ella.
@@ -575,7 +611,9 @@ func update_report() -> void:
 ## Paso IU.8: medidas en reposo (si se prueban los huesos o se anima, se queda la última) y presupuesto.
 func refresh_measures() -> void:
 	if measures != null and not body_view.pose_t and body_view.clip == "":
-		status_bar.set_measures(measures.measure(body_view.species.mesh, body_view.species.skeleton))
+		var m: Dictionary = measures.measure(body_view.species.mesh, body_view.species.skeleton)
+		m.merge(measures.girth(body_view.species.mesh, body_view.species.skeleton))  # paso F18: cintura y volumen
+		status_bar.set_measures(m)
 
 
 func _start_measures() -> void:

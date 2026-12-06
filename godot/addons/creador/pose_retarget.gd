@@ -13,6 +13,9 @@ extends RefCounted
 ## Solo cambia giros (y la posición de `hips`): la escala de Proporción no se toca. Los huesos sin pareja
 ## (anclajes, o los que falten en otra especie) siguen a su padre. PE.4b: solo mueve los huesos que había al crearlo;
 ## los que se añadan después (cadenas de pelo, al final) se quedan con su pose.
+## F22: con `limits` (JointLimits.load_file), apply recorta cada articulación a su rango; {} = sin recorte.
+
+const JointLimits := preload("joint_limits.gd")
 
 var source: Skeleton3D
 var target: Skeleton3D
@@ -22,6 +25,8 @@ var source_ref: Array[Quaternion]  ## giro global de cada hueso de la fuente en 
 var target_ref: Array[Quaternion]  ## giro global de cada hueso del personaje al llamar a capture()
 var target_hips: Vector3
 var hips_ratio := 1.0
+var limits := {}  ## F22: rangos por hueso
+var limits_ref: Array[Quaternion]  ## F22: la pose T de capture, encadenada desde la pose (no va por detrás)
 
 
 func _init(source_skeleton: Skeleton3D, target_skeleton: Skeleton3D, bones: Dictionary, hips_bone: String) -> void:
@@ -41,6 +46,7 @@ func _init(source_skeleton: Skeleton3D, target_skeleton: Skeleton3D, bones: Dict
 ## Guarda la pose actual del personaje como referencia (debe estar en pose T).
 func capture() -> void:
 	target_ref.clear()
+	limits_ref = JointLimits.t_reference(target, false)
 	for bone in target.get_bone_count():
 		target_ref.append(_rotation(target.get_bone_global_pose(bone)))
 	if hips >= 0 and pairs[hips] >= 0:
@@ -62,6 +68,8 @@ func apply() -> void:
 		target.set_bone_pose_rotation(bone, (parent_rotation.inverse() * globals[bone]).normalized())
 		if bone == hips:
 			_move_hips(pair, parent)
+	if not limits.is_empty():
+		JointLimits.apply(target, limits_ref, limits)
 
 
 func _move_hips(pair: int, parent: int) -> void:

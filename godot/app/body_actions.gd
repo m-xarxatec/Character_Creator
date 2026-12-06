@@ -2,7 +2,7 @@ extends HBoxContainer
 # Paso 4.5: barra inferior de la pestaña Cuerpo (como en la maqueta de la pestaña Cuerpo (hoy diseno/maqueta-v2.html)).
 # - Probar huesos: alterna el maniquí entre el reposo (pose A) y la pose T, la que se exporta. El banco es la Fase 5.
 # - Animación (paso 5.1): lista con «Sin animación», los clips de datos/animaciones (en bucle), las poses fijas (5.2) y,
-#   al final, «Rango de movimiento» (5.9).
+#   al final, «Rango de movimiento» (5.9). Paso F22: casilla «Límites» (view.set_limits), encendida al empezar.
 # - Exportar .glb: elige dónde guardar y exporta en pose T (GlbExporter); el .tres va al lado. Avisa con la ruta o el error.
 # - Prenda base: muestra u oculta la prenda (BodyMaterial); el .glb sale como se ve. No entra en Deshacer.
 # Paso 9.7.4: Expresión: lista con «Sin expresión» y las de VRM que tenga la especie (encima de la cara; no se guarda
@@ -36,6 +36,7 @@ const ThemeBuilder := preload("tema/theme_builder.gd")  # paso IU.2: iconos
 var view: SubViewportContainer  # BodyView
 var bones_button: Button
 var animation_list: OptionButton
+var limits_check: CheckBox  # paso F22: límites al posar
 var expression_list: OptionButton  # paso 9.7.4
 var export_button: Button
 var garment_check: CheckBox
@@ -342,6 +343,15 @@ func _add_animation_list() -> void:
 	animation_list.tooltip_text = view.animation_error
 	animation_list.item_selected.connect(set_animation)
 	add_child(animation_list)
+	limits_check = CheckBox.new()  # F22
+	limits_check.text = "Límites"
+	limits_check.tooltip_text = "Que ninguna articulación se doble más de lo que puede (animaciones, poses y estudio)"
+	limits_check.button_pressed = view.limits_on
+	limits_check.disabled = view.joint_limits.is_empty()
+	limits_check.toggled.connect(func(on: bool) -> void:
+		view.set_limits(on)
+		test_changed.emit())
+	add_child(limits_check)
 
 
 ## Exporta y avisa. Devuelve el error de GlbExporter.

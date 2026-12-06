@@ -2,10 +2,13 @@ extends RefCounted
 # Paso 10.3b: el estudio de poses sobre la vista (body_view.gd). Al entrar hornea el personaje como «Exportar», sin
 # escribir archivo, y lo pone en lugar del vivo con la última pose; al salir la guarda (WorldPose) y vuelve el vivo.
 # Sin física de pelo ni sombra de suelo. Con el mismo acabado que Cuerpo (_paint). Todavía sin pestaña ni panel.
+# Paso F22: límites al posar (JointLimits): al entrar y en apply_limits(), con el interruptor y la tabla de la vista
+#   (view.limits_on, view.joint_limits).
 # Uso:
 #   var studio := StudioView.new()
 #   studio.enter(body_view)          # OK o ERR_CANT_CREATE
 #   WorldPose.turn(studio.skeleton, studio.skeleton.find_bone("Head"), Vector3.UP, 0.5)
+#   studio.apply_limits()            # F22: tras girar, cada articulación a su rango (si view.limits_on)
 #   studio.follow_head()             # la banda del pelo sigue a la cabeza
 #   studio.leave()                   # studio.pose se queda con la pose, para la próxima vez
 
@@ -13,6 +16,7 @@ const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
 const BodyView := preload("body_view.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
+const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 
 var view: SubViewportContainer  # BodyView
 var character: Node3D  # horneado, o null fuera del estudio
@@ -41,8 +45,15 @@ func enter(body_view: SubViewportContainer) -> Error:
 	head_axes = _head_axes()
 	_show_live(false)
 	WorldPose.apply(skeleton, WorldPose.from_data(pose["huesos"]))
+	apply_limits()
 	follow_head()
 	return OK
+
+
+## F22: recorta la pose actual a los rangos de la especie (el reposo del horneado es la pose T). Nada si están apagados.
+func apply_limits() -> void:
+	if view.limits_on and skeleton != null and not view.joint_limits.is_empty():
+		JointLimits.apply(skeleton, JointLimits.t_reference(skeleton), view.joint_limits)
 
 
 func leave() -> void:

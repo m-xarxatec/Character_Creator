@@ -1,8 +1,8 @@
 extends PanelContainer
 # Paso IU.8b: barra de estado (diseno/GUIA_INTERFAZ.md §2 y §4): la pastilla del informe (icono + texto; al pulsarla
-# avisa con report_pressed para abrir el desplegable del P.2), la altura y las cabezas de alto, la envergadura, la pierna y los hombros en cm (F5), y el presupuesto
+# avisa con report_pressed para abrir el desplegable del P.2), la altura y las cabezas de alto, la envergadura, la pierna y los hombros en cm (F5), la cintura en cm y el volumen en litros (F18), y el presupuesto
 # (triángulos y huesos). Números con coma decimal y punto de miles. No calcula nada: main.gd le da los datos.
-# Uso: bar.set_report(report_panel.rows); bar.set_measures({height, heads, span, leg, shoulders}); bar.set_budget(26756, 56)
+# Uso: bar.set_report(report_panel.rows); bar.set_measures({height, heads, span, leg, shoulders, waist_girth, volume}); bar.set_budget(26756, 56)
 
 signal report_pressed
 
@@ -66,11 +66,14 @@ func set_report(rows: Array) -> void:
 		report_button.text = "Informe: " + ", ".join(parts)
 
 
-## m: {height (m), heads, span, leg, shoulders (m, se muestran en cm)}.
+## m: {height (m), heads, span, leg, shoulders (m, se muestran en cm), waist_girth (m, en cm), volume (m³, en litros)}.
 func set_measures(m: Dictionary) -> void:
 	measures_label.text = "%s m  ·  %s cabezas" % [_decimal(m["height"], 2), _decimal(m["heads"], 1)]
 	lengths_label.text = "·  envergadura %s cm  ·  pierna %s cm  ·  hombros %s cm" % [_decimal(m["span"] * 100.0, 0),
 		_decimal(m["leg"] * 100.0, 0), _decimal(m["shoulders"] * 100.0, 0)]
+	if m.has("waist_girth"):  # paso F18
+		lengths_label.text += "  ·  cintura %s cm  ·  volumen %s L" % [_decimal(m["waist_girth"] * 100.0, 0),
+			_decimal(m["volume"] * 1000.0, 0)]
 
 
 func set_budget(triangles: int, bones: int) -> void:

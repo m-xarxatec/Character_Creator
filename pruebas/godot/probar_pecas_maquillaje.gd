@@ -14,6 +14,7 @@ const CELL := Vector2i(320, 320)
 const FACE := [0.0, 2.0, Vector3(0, 1.55, 0), 0.35]  # [yaw, pitch, objetivo, distancia]
 const EYE := [0.0, 2.0, Vector3(0.034, 1.553, 0.1), 0.12]
 const HAND := [20.0, 10.0, null, 0.35]
+const FOV_NEAR := 35.0  # campo de visión de la cámara del editor (orbit_camera.gd), el de las distancias de arriba
 const CHANGED := 20  # píxeles distintos para decir que algo cambia
 
 var failures := 0
@@ -132,9 +133,13 @@ func _capture(shot: Array) -> Image:
 	camera.zoom = 1.0
 	camera.goal_target = target
 	camera.target = target
-	camera.goal_distance = shot[3]
-	camera.fit_distance = shot[3]
-	camera.distance = shot[3]
+	# La cámara no baja de MIN_DISTANCE (1 m): se queda a 1 m y el campo de visión se estrecha para encuadrar lo mismo
+	# que a la distancia pedida (como probar_brillo_translucidez).
+	var near: float = shot[3]
+	camera.goal_distance = 1.0
+	camera.fit_distance = 1.0
+	camera.distance = 1.0
+	camera.fov = rad_to_deg(2.0 * atan(near * tan(deg_to_rad(FOV_NEAR) / 2.0)))
 	camera.snap()
 	await _wait(10)
 	var image: Image = view.viewport.get_texture().get_image()

@@ -39,6 +39,7 @@ func _initialize() -> void:
 			_check_pose_kept(view, studio)
 			_check_other_body(view, studio)
 			_check_reset(view, studio, t_joints)
+			_check_limits(view, studio)
 	view.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -250,6 +251,35 @@ func _check_reset(view, studio, t_joints: PackedVector3Array) -> void:
 	studio.leave()
 	studio.reset_pose()
 	check("restablecer fuera del estudio vacía la pose", studio.pose["huesos"].is_empty() and studio.character == null)
+
+
+## F22: en el horneado, la muñeca izquierda flexionada 150° queda a 80° con límites (y se guarda así); sin ellos, no.
+func _check_limits(view, studio) -> void:
+	studio.enter(view)
+	var skeleton: Skeleton3D = studio.skeleton
+	var t_dir := _wrist(skeleton)
+	_turn(skeleton, "LeftHand", Vector3.FORWARD, 150.0)  # hacia la palma (abajo): flexión
+	view.limits_on = false
+	studio.apply_limits()
+	var free := rad_to_deg(_wrist(skeleton).angle_to(t_dir))
+	view.limits_on = true
+	studio.apply_limits()
+	var limited := rad_to_deg(_wrist(skeleton).angle_to(t_dir))
+	studio.leave()
+	studio.enter(view)
+	var kept := rad_to_deg(_wrist(studio.skeleton).angle_to(t_dir))
+	print("  MEDIDA F22: muñeca flexionada 150°: sin límites %.2f°, con límites %.2f°, al volver %.2f°" % [free, limited, kept])
+	check("sin límites, la muñeca se dobla 150°", absf(free - 150.0) < 0.5, "%.2f°" % free)
+	check("con límites, la muñeca queda a 80° y se guarda así", absf(limited - 80.0) < 0.5 and absf(kept - 80.0) < 0.5,
+		"%.2f° / %.2f°" % [limited, kept])
+	studio.reset_pose()
+	studio.leave()
+
+
+## Dirección de la mano izquierda (muñeca → nudillo del corazón), en el espacio del esqueleto.
+func _wrist(skeleton: Skeleton3D) -> Vector3:
+	var joints := _joints(skeleton)
+	return (joints[skeleton.find_bone("LeftMiddleProximal")] - joints[skeleton.find_bone("LeftHand")]).normalized()
 
 
 func _turn(skeleton: Skeleton3D, bone: String, axis: Vector3, degrees: float) -> void:
