@@ -6,6 +6,7 @@ extends RefCounted
 ##   store.save({"nombre": "Espada", "receta": receta, "malla": malla, "miniatura": null})  # {error, id} o {error}
 ##   store.list()  # {piezas: [ficha...], avisos: [texto...]}
 ##   store.open("taller_espada")  # {error, id, nombre, receta, malla, contorno, ajustes, imagen, avisos} o {error}
+## F42: store.duplicate_piece("taller_espada") guarda «Espada (copia)» y devuelve {error, id, nombre}.
 ## TA.5c: store.remove("taller_espada") y store.export_glb(malla, "/ruta/espada.glb") devuelven "" o el motivo.
 
 const Library := preload("../pack_library.gd")
@@ -110,6 +111,42 @@ func remove(id: String) -> String:
 		return "No se pudo eliminar la pieza."
 	_remove_temp(trash)
 	return ""
+
+
+## F42: guarda una copia de la pieza con un nombre libre «<nombre> (copia)» (con número si ya existe).
+## Es una pieza nueva: no toca la original. Devuelve {error, id, nombre} o {error}.
+func duplicate_piece(id: String) -> Dictionary:
+	var opened := open(id)
+	if opened.error != "":
+		return {"error": opened.error}
+	var title := _free_copy_name(opened.nombre)
+	var entry := {"nombre": title, "receta": opened.receta.duplicate(true), "malla": opened.malla, "miniatura": null}
+	var thumb := packs_folder.path_join(id).path_join(THUMB_FILE)
+	if FileAccess.file_exists(thumb):
+		entry.miniatura = Image.load_from_file(thumb)
+	if opened.receta.modo == IMAGE_MODE:
+		var source := FileAccess.get_file_as_bytes(packs_folder.path_join(id).path_join(opened.receta.fuente.archivo))
+		if source.is_empty():
+			return {"error": "No se puede duplicar: falta la imagen de origen."}
+		entry.contorno = opened.contorno
+		entry.ajustes = opened.ajustes
+		entry.fuente_bytes = source
+	var saved := save(entry)
+	if saved.error != "":
+		return saved
+	saved.nombre = title
+	return saved
+
+
+func _free_copy_name(title: String) -> String:
+	var suffix := " (copia)"
+	var base := title.left(MAX_NAME - suffix.length() - 3).strip_edges()
+	var candidate := base + suffix
+	var number := 2
+	while _name_taken(candidate, ""):
+		candidate = "%s%s %d" % [base, suffix, number]
+		number += 1
+	return candidate
 
 
 ## TA.5c: escribe la malla en un .glb independiente, fuera de la biblioteca, y lo relee.

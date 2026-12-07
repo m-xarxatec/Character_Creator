@@ -4,6 +4,7 @@ extends HBoxContainer
 # - Animación (paso 5.1): lista con «Sin animación», los clips de datos/animaciones (en bucle), las poses fijas (5.2) y,
 #   al final, «Rango de movimiento» (5.9). Paso F22: casilla «Límites» (view.set_limits), encendida al empezar.
 # - Exportar .glb: elige dónde guardar y exporta en pose T (GlbExporter); el .tres va al lado. Avisa con la ruta o el error.
+#   Paso F41 (D64): casilla «Para Blender» en el diálogo: huesos sin los ejes del perfil y solo el .glb.
 # - Prenda base: muestra u oculta la prenda (BodyMaterial); el .glb sale como se ve. No entra en Deshacer.
 # Paso 9.7.4: Expresión: lista con «Sin expresión» y las de VRM que tenga la especie (encima de la cara; no se guarda
 #   ni se hornea: el .glb las lleva como formas a 0). Va aquí, con las otras pruebas: la pestaña Cara y ojos aún no existe.
@@ -28,6 +29,7 @@ const PresetFile := preload("preset_file.gd")
 const ProjectIO := preload("project_io.gd")  # paso 10.2
 const ProjectFile := preload("../addons/creador/project_file.gd")  # paso F7
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
+const BLENDER_OPTION := "Para Blender"  # F41: casilla del diálogo de exportar
 const SettingsFile := preload("settings_file.gd")
 const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
@@ -377,13 +379,14 @@ func _on_file_selected(path: String) -> void:
 		return
 	export_button.text = "Exportando…"
 	export_button.disabled = true
-	var job: Dictionary = view.start_export()
+	var for_blender: bool = file_dialog.get_selected_options().get(BLENDER_OPTION, false)
+	var job: Dictionary = view.start_export(true, for_blender)
 	if not await _in_thread(GlbExporter.compute_bake.bind(job)):  # OPT.3b: formas y huesos
 		return
 	GlbExporter.after_bake(job)
 	if not await _in_thread(GlbExporter.compute.bind(job)):
 		return
-	_export_done(path, view.finish_export(job, path))
+	_export_done(path, view.finish_export(job, path), for_blender)
 
 
 ## Paso F11: lo mismo que _on_file_selected, sin botón ni aviso (el lote exporta muchos). Devuelve el error; si se
@@ -423,12 +426,14 @@ func _exit_tree() -> void:
 		export_thread = null
 
 
-func _export_done(path: String, error: Error) -> void:
+func _export_done(path: String, error: Error, for_blender := false) -> void:
 	export_button.text = "Exportar .glb"
 	export_button.disabled = false
-	if error == OK:
-		_tell("Exportar .glb", "Guardado:\n%s\n%s%s" % [path, path.get_basename() + ".tres",  # PE.5: y la física del pelo
-			"" if view.hair_physics.is_empty() else "\n" + path.get_basename() + ".tscn"])
+	if error == OK and for_blender:
+		_tell("Exportar .glb", "Guardado para Blender:\n%s" % path)
+	elif error == OK:
+		_tell("Exportar .glb", "Guardado:\n%s\n%s\n%s" % [path, path.get_basename() + ".tres",  # F40: siempre la escena
+			path.get_basename() + ".tscn"])
 	else:
 		_tell("Exportar .glb", "No se pudo exportar a\n%s\n(error %d: %s)" % [path, error, error_string(error)])
 
@@ -447,6 +452,7 @@ func _add_dialogs() -> void:
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
 	file_dialog.filters = PackedStringArray(["*.glb ; Personaje glTF"])
 	file_dialog.current_file = "personaje.glb"
+	file_dialog.add_option(BLENDER_OPTION, PackedStringArray(), 0)  # F41: apagada; huesos para Blender, solo el .glb
 	file_dialog.file_selected.connect(_remember_folder)
 	file_dialog.file_selected.connect(_on_file_selected)
 	add_child(file_dialog)

@@ -72,7 +72,7 @@ func _check(id: String, label: String) -> void:
 	var copied: SpringBoneSimulator3D = scene_script.measure(hair, character)
 	var name := "%s_%s" % [id, "cabeza" if VARIANTS[label] else "normal"]
 	var glb := ProjectSettings.globalize_path(OUTPUT + name + ".glb")
-	var written: bool = exporter.write(character, job["toon"], glb) == OK and scene_script.save(copied, glb) == OK
+	var written: bool = exporter.write(character, job["toon"], glb) == OK and load(addon.path_join("export_scene.gd")).save(glb, {}, scene_script.prepare(copied)) == OK  # F40
 	copied.free()
 	species.scene.free()
 	var tag := "%s, %s" % [id, label]

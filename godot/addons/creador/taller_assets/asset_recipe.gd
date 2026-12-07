@@ -43,10 +43,14 @@ static func normalize(data: Dictionary) -> Dictionary:
 
 	var fields := REQUIRED + ["parametros", "colores"]
 	if data.modo == "extrusion_imagen":
-		fields.append("fuente")
+		fields += ["fuente", "simetria"]
 		var source_error := _source_error(data.get("fuente"))
 		if not source_error.is_empty():
 			return {"error": source_error}
+	if data.has("simetria") and data.modo == "extrusion_imagen":
+		var mirror_error := _mirror_error(data.simetria)
+		if not mirror_error.is_empty():
+			return {"error": mirror_error}
 	for key in data:
 		if key not in fields:
 			return {"error": "Campo desconocido '%s'" % str(key)}
@@ -58,6 +62,8 @@ static func normalize(data: Dictionary) -> Dictionary:
 	recipe.version = 1
 	if data.has("fuente"):
 		recipe.fuente = data.fuente.duplicate()
+	if data.has("simetria"):  # F42: opcional; sin el campo, la pieza no se refleja
+		recipe.simetria = {"x": data.simetria.x, "y": data.simetria.y}
 	for group: String in defaults:
 		var values: Variant = data.get(group, {})
 		if not values is Dictionary:
@@ -91,6 +97,15 @@ static func _outside_limits(mode: String, key: Variant, value: float) -> bool:
 	if not limits.has(key):
 		return false
 	return value < limits[key][0] or value > limits[key][1]
+
+
+## F42: reflejo de la silueta en X (izquierda-derecha) y en Y (arriba-abajo), solo en extrusion_imagen.
+static func _mirror_error(value: Variant) -> String:
+	if not value is Dictionary or value.size() != 2 or not value.has("x") or not value.has("y"):
+		return "simetria debe tener solo x e y"
+	if not value.x is bool or not value.y is bool:
+		return "simetria.x y simetria.y deben ser verdadero o falso"
+	return ""
 
 
 static func _source_error(source: Variant) -> String:

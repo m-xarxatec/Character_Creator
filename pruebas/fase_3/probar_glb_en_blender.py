@@ -3,8 +3,10 @@
 
 Uso: (ulimit -v 4000000; timeout 300 blender -b -P pruebas/fase_3/probar_glb_en_blender.py 2>&1 | grep -E 'FALLO|RESULTADO|bien')
 Con `-- <ruta.glb>...` prueba solo esos archivos (sin la prenda ni las capturas).
-Antes: pruebas/godot/probar_exportar.gd (escribe pruebas/fase_3/salida/t/ y a/) y
+Antes: pruebas/godot/probar_exportar.gd (escribe pruebas/fase_3/salida/t/, a/ y b/) y
 pruebas/godot/probar_prenda_exportada.gd (escribe pruebas/fase_3/salida/prenda/).
+Paso F41 (D64): los de b/ (perfil Blender) llevan cada hueso apuntando a su hijo. Ida y vuelta: prenda/visible.glb se
+importa, se exporta desde Blender con «Vertex Color: Active» (salida/prenda/vuelta.glb) y se vuelve a importar.
 Capturas de la prenda: pruebas/capturas/prenda_blender/.
 """
 import glob
@@ -25,6 +27,13 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
     EXPRESSIONS = list(json.load(_f)["expresiones"])
 MOUTH_DARK = 0.06  # 9.8b (D58): el RGB del color por vértice en el interior de la boca (glb_exporter.gd MOUTH_DARK)
 COLOR_TOLERANCE = 0.01  # el color puede llegar en 8 bits
+BENT_DEG = 5.0  # F41: un hueso «torcido» apunta a más de esto de su hijo
+BENT_MAX = 4  # PROVISIONAL (F41): medido 4 en b/ (Root, manos y UpperChest); con los ejes del perfil, 29
+ROUND_MM = 0.01  # PROVISIONAL (F41): medido 0,00 mm en la ida y vuelta
+ROUND_DEG = 0.01  # PROVISIONAL (F41): medido 0,00°
+# F41: el hijo de la cadena de los huesos con varios hijos (los demás, su único hijo; la cabeza no cuenta)
+CHAIN = {"Root": "Hips", "Hips": "Spine", "UpperChest": "Neck", "Head": None,
+         "LeftHand": "LeftMiddleProximal", "RightHand": "RightMiddleProximal"}
 failures = []
 
 
@@ -130,6 +139,63 @@ def base_color(path):
     return material.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1.0, 1.0, 1.0, 1.0])
 
 
+def check_bones(path):
+    """F41: en el perfil Blender, cada hueso apunta a su hijo (el importador pone el eje Y del reposo hacia la cola)."""
+    label = os.path.relpath(path, OUT) + ": "
+    bones = [o for o in bpy.data.objects if o.type == "ARMATURE"][0].data.bones
+    bent = []
+    for bone in bones:
+        kids = [k for k in bone.children if not k.name.startswith("socket")]
+        if bone.name in CHAIN:
+            child = bones.get(CHAIN[bone.name]) if CHAIN[bone.name] else None
+        else:
+            child = kids[0] if len(kids) == 1 else None
+        if child is None:
+            continue
+        angle = math.degrees((bone.tail_local - bone.head_local).angle(child.head_local - bone.head_local))
+        if angle > BENT_DEG:
+            bent.append(f"{bone.name} {angle:.0f}°")
+    check(label + f"huesos hacia su hijo (como mucho {BENT_MAX} a más de {BENT_DEG}°)", len(bent) <= BENT_MAX, bent)
+
+
+def summary():
+    """Huesos (matriz global), esquinas de prenda y de boca y anclajes de la escena importada."""
+    rig = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
+    body = bpy.data.objects["Body"]
+    colors = body.data.color_attributes[0]
+    per_corner = colors.domain == "CORNER"
+    values = [colors.data[loop.index if per_corner else loop.vertex_index].color for loop in body.data.loops]
+    return {"bones": {b.name: rig.matrix_world @ b.matrix_local for b in rig.data.bones},
+            "garment": sum(1 for c in values if c[3] > 0.5),
+            "mouth": sum(1 for c in values if max(c[:3]) <= MOUTH_DARK + COLOR_TOLERANCE),
+            "sockets": sorted((o.name, o.parent_bone) for o in bpy.data.objects if o.name.startswith("socket_"))}
+
+
+def check_round_trip(path):
+    """F41: importar y volver a exportar desde Blender (con «Vertex Color: Active», como dice el README) no mueve los
+    huesos ni pierde la prenda (el alfa del color por vértice) ni la boca. Con las opciones por defecto, sí la pierde."""
+    label = os.path.relpath(path, OUT) + ": ida y vuelta: "
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=path)
+    before = summary()
+    back = os.path.join(os.path.dirname(path), "vuelta.glb")
+    bpy.ops.export_scene.gltf(filepath=back, export_format="GLB", export_vertex_color="ACTIVE")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=back)
+    after = summary()
+    moved = [(m.translation - before["bones"][n].translation).length * 1000 for n, m in after["bones"].items()]
+    turned = [math.degrees(m.to_quaternion().rotation_difference(before["bones"][n].to_quaternion()).angle)
+              for n, m in after["bones"].items()]
+    turned = [min(t, 360 - t) for t in turned]
+    check(label + f"los mismos huesos (< {ROUND_MM} mm, < {ROUND_DEG}°)",
+          len(after["bones"]) == len(before["bones"]) and max(moved) < ROUND_MM and max(turned) < ROUND_DEG,
+          f"{len(after['bones'])} huesos; máximo {max(moved):.4f} mm, {max(turned):.4f}°")
+    check(label + "la misma prenda, la misma boca y los 4 anclajes",
+          after["garment"] == before["garment"] > 1000 and after["mouth"] == before["mouth"] > 0
+          and after["sockets"] == before["sockets"] and len(after["sockets"]) == 4,
+          f"prenda {before['garment']} → {after['garment']}, boca {before['mouth']} → {after['mouth']}")
+
+
 SKIN = (0.9, 0.6, 0.5)  # los de probar_prenda_exportada.gd
 GARMENT = (0.1, 0.2, 0.6)
 DARK = 0.3  # la prenda más oscura tiene un canal a 0,6
@@ -184,11 +250,13 @@ if paths:  # solo los .glb dados (p. ej. los de probar_aleatorios.gd): sin la pr
     for file in paths:
         check_file(os.path.abspath(file))
 else:
-    files = sorted(glob.glob(os.path.join(OUT, "t", "*.glb")) + glob.glob(os.path.join(OUT, "a", "*.glb")))
-    check("hay 4 .glb que probar", len(files) == 4, len(files))
+    files = sorted(file for folder in ("t", "a", "b") for file in glob.glob(os.path.join(OUT, folder, "*.glb")))
+    check("hay 6 .glb que probar", len(files) == 6, len(files))
     for file in files:
-        check_file(file)
+        if check_file(file) is not None and os.path.basename(os.path.dirname(file)) == "b":
+            check_bones(file)
     for name, shown in (("visible.glb", True), ("oculta.glb", False)):
         check_garment(os.path.join(OUT, "prenda", name), shown)
+    check_round_trip(os.path.join(OUT, "prenda", "visible.glb"))
 print(f"RESULTADO: {len(failures)} fallos" + (f" ({', '.join(failures)})" if failures else ""))
 sys.exit(1 if failures else 0)

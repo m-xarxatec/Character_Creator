@@ -219,3 +219,37 @@ Qué es: un menú «Ejemplos» que abre los `.gmolde` de `godot/datos/ejemplos/`
 - [ ] Copio un `.gmolde` (guardado desde el programa, nombre en minúsculas) a `godot/datos/ejemplos/` y reabro el menú: sale su nombre sin la extensión. Fallo: no aparece o sale con `.gmolde`.
 - [ ] Lo elijo: el personaje se carga y arriba pone «Personaje nuevo» con el • de cambios. Fallo: pone el nombre del ejemplo.
 - [ ] Pulso «Guardar…»: me pide dónde guardar y el ejemplo no se modifica. Fallo: lo guarda encima sin preguntar.
+
+## F40 — Escena de Godot de ejemplo
+
+Qué es: al exportar, junto al `.glb` y el `.tres` sale siempre un `.tscn` listo para darle a «play» en Godot: con el material anime puesto y la animación de reposo en marcha (y el pelo con física si el peinado la tiene).
+
+- [ ] Exporto: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pongo un personaje (una vez sin peinado con física y otra con la trenza) y pulso «Exportar .glb». El aviso nombra el `.glb`, el `.tres` y el `.tscn`. Fallo: falta el `.tscn`.
+- [ ] Proyecto vacío: en el gestor de proyectos de Godot 4.7, «Nuevo proyecto» en una carpeta vacía; copio dentro el `.glb`, el `.tres` y el `.tscn`. Abro el `.tscn` (doble clic) sin tocar nada más. Fallo: errores en la pestaña «Salida» o «Dependencias rotas».
+- [ ] Pulso «Ejecutar escena actual» (F6). Si pide una escena principal, elijo esa. Añado una cámara si no se ve nada (Escena › añadir `Camera3D` mirando al personaje y una `DirectionalLight3D`). Veo el personaje con el estilo anime (dos tonos, contorno fino), en reposo respirando, en bucle. Fallo: blanco o gris plano, en pose T quieto, o un salto al volver a empezar.
+- [ ] Con la trenza: el pelo se mueve con el cuerpo al respirar y no atraviesa la cabeza ni la espalda. Fallo: pelo rígido o que atraviesa.
+- [ ] Ojo (no es fallo): en el editor de Godot, sin jugar, el personaje se ve en pose T con el material sencillo; el anime y la animación aparecen al ejecutar.
+- [ ] (Opcional) Con BoneMap: «Import» del `.glb` → «Advanced…» → `Skeleton3D` → «Bone Map» con `SkeletonProfileHumanoid` → «Reimport», y otra vez F6: igual que sin BoneMap. Fallo: quieto, sin material o avisos.
+
+## F41 — Perfil para Blender
+
+Qué es: una casilla «Para Blender» en el diálogo de «Exportar .glb» que saca el `.glb` con los huesos apuntando a su hijo (solo el `.glb`, sin `.tres` ni `.tscn`).
+
+- [ ] Exporto: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pulso «Exportar .glb» y en el diálogo veo la casilla «Para Blender» (apagada). La marco y guardo. El aviso dice «Guardado para Blender» con solo el `.glb`, y en la carpeta no hay `.tres` ni `.tscn` nuevos. Fallo: no hay casilla, o salen el `.tres` o el `.tscn`.
+- [ ] Abro en Blender: «File» › «Import» › «glTF 2.0», opciones por defecto. Se ve de pie, de frente (vista frontal, tecla 1 del teclado numérico), a tamaño real. Fallo: tumbado, de espaldas o diminuto.
+- [ ] Huesos rectos: selecciono el esqueleto y miro los dedos, las piernas y la columna: cada hueso va hacia el siguiente. (Solo el hueso «Root», en el suelo, va tumbado: es normal.) Fallo: huesos de los dedos o de las piernas que salen de lado.
+- [ ] Comparo con el `.glb` normal (sin la casilla): ahí los dedos y las piernas se ven torcidos. Es lo esperado (son los ejes de Godot).
+- [ ] Reexporto: «File» › «Export» › «glTF 2.0», en «Data» › «Mesh» › «Vertex Colors» pongo «Use Vertex Color» en «Active». Vuelvo a importar ese archivo en Blender: se ve igual (prenda, boca oscura, huesos). Fallo: cambia de color, de tamaño o de pose. Ojo: si se olvida «Active», en Blender se ve igual, pero en Godot el `.tres` pintaría todo el cuerpo como prenda; eso lo mide la prueba automática (5701 esquinas de prenda antes y después).
+
+## F42 — Taller: duplicar y simetría
+
+Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la pieza, y en «Desde imagen» dos casillas «Reflejar en X» y «Reflejar en Y» voltean la silueta.
+
+- [ ] Duplicar: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), Taller, selecciono una pieza de la biblioteca y pulso «Duplicar». Sale «Copia guardada: «<nombre> (copia)»» y aparece en la lista junto a la original, con su miniatura. Pulso otra vez: «(copia) 2». Fallo: la original cambia o desaparece, o la copia no se abre.
+- [ ] Abro la copia (clic): se ve igual que la original. Fallo: distinta forma o color.
+- [ ] Reflejar: en «Desde imagen» cargo un PNG con una forma que no sea simétrica (por ejemplo, una L). Marco «Reflejar en X»: la pieza 3D se voltea de izquierda a derecha; «Reflejar en Y»: de arriba abajo, y se apoya en el suelo. Con las dos, gira media vuelta. Fallo: la pieza se ve hueca, negra o con partes que parecen del revés (caras mal), o se hunde bajo el suelo.
+- [ ] Giro la pieza reflejada con el ratón y la miro por delante y por detrás: la luz la ilumina igual que a la original. Fallo: zonas oscuras o transparentes solo en la reflejada.
+- [ ] Guardo la pieza reflejada, la cierro y la reabro desde la biblioteca: las casillas siguen marcadas. Fallo: se pierden.
+- [ ] Una pieza vieja (guardada antes de F42) se abre con las casillas apagadas y sin avisos. Fallo: error al abrirla.
+- [ ] La espada no tiene casillas de reflejo (ya es simétrica a izquierda y derecha). No es fallo.
+

@@ -108,7 +108,7 @@ func _check_export(id: String, simulator: SpringBoneSimulator3D, species, mesh: 
 	var copied: SpringBoneSimulator3D = scene_script.measure(hair, character)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT))
 	var glb := ProjectSettings.globalize_path(OUTPUT + id + ".glb")
-	var written: bool = exporter.write(character, job["toon"], glb) == OK and scene_script.save(copied, glb) == OK
+	var written: bool = exporter.write(character, job["toon"], glb) == OK and load(addon.path_join("export_scene.gd")).save(glb, {}, scene_script.prepare(copied)) == OK  # F40
 	copied.free()
 	var text := FileAccess.get_file_as_string(glb.get_basename() + ".tscn")
 	var found := RegEx.create_from_string("settings/\\d+/drag/value = ([0-9.e-]+)").search_all(text)

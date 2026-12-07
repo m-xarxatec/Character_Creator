@@ -3,6 +3,7 @@ extends SceneTree
 # Antes: blender -b -P pruebas/fase_2/referencia_reajuste.py  (escribe pruebas/fase_2/salida/referencia_reajuste.json)
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_exportar.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Escribe pruebas/fase_3/salida/t/ y a/ (pose T y pose A): neutro.glb y al_azar.glb (este, con escalas de Proporción).
+# Paso F41: y b/ (pose T, perfil Blender: huesos sin los ejes del perfil, solo el .glb, sin .tres).
 # Después, sobre esos archivos:
 #   godot --headless --path pruebas/godot -s probar_glb.gd -- ../fase_3/salida/t
 #   godot --headless --path pruebas/godot -s probar_glb.gd -- ../fase_3/salida/a --pose-a
@@ -48,10 +49,10 @@ func _initialize() -> void:
 	root.add_child(species.scene)
 	base = refit.capture_base(species.skeleton)
 	socket_names = species.manifest["bones"]["sockets"]
-	for folder: String in ["t", "a"]:
+	for folder: String in ["t", "a", "b"]:
 		DirAccess.make_dir_recursive_absolute(out.path_join(folder))
 		for body: String in SCALES:
-			_check(body, folder == "t", out.path_join(folder).path_join(body + ".glb"))
+			_check(body, folder != "a", out.path_join(folder).path_join(body + ".glb"), folder == "b")
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
 
@@ -74,17 +75,21 @@ func _set_up(body: String) -> void:
 	proportions.apply(species.skeleton, proportions.scales(values, species.sliders))
 
 
-func _check(body: String, t_variant: bool, path: String) -> void:
-	var label := "%s, pose %s: " % [body, "T" if t_variant else "A"]
+func _check(body: String, t_variant: bool, path: String, for_blender := false) -> void:
+	var label := "%s, pose %s%s: " % [body, "T" if t_variant else "A", " para Blender" if for_blender else ""]
 	_set_up(body)
-	var memory: Node3D = exporter.build(species.mesh, species.skeleton, socket_names, t_variant)
+	var memory: Node3D = exporter.build(species.mesh, species.skeleton, socket_names, t_variant, [], [], [], {}, for_blender)
 	var memory_skeleton: Skeleton3D = memory.get_child(0)
 	var memory_vertices: PackedVector3Array = \
 		(memory_skeleton.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var error: Error = exporter.save(species.mesh, species.skeleton, socket_names, path, t_variant)
+	var toon_path := path.get_basename() + ".tres"
+	DirAccess.remove_absolute(toon_path)
+	var error: Error = exporter.save(species.mesh, species.skeleton, socket_names, path, t_variant, [], for_blender)
 	check(label + "se exporta sin errores", error == OK and FileAccess.file_exists(path), error_string(error))
+	check(label + ("solo el .glb, sin .tres (F41)" if for_blender else "con el .tres al lado"),
+		FileAccess.file_exists(toon_path) != for_blender)
 	var first := FileAccess.get_sha256(path)
-	exporter.save(species.mesh, species.skeleton, socket_names, path, t_variant)
+	exporter.save(species.mesh, species.skeleton, socket_names, path, t_variant, [], for_blender)
 	check(label + "exportar dos veces da el mismo archivo", FileAccess.get_sha256(path) == first,
 		"%.1f MB" % (FileAccess.get_file_as_bytes(path).size() / 1e6))
 
