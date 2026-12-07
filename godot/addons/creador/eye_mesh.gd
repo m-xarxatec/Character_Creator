@@ -12,6 +12,8 @@ extends RefCounted
 ## AC.6a: detrás de los dos ojos, tres tiras por ojo (`linea_*`, `linea_inferior_*` y `pliegue_*`, eye_line.gdshader).
 ## AC.6c: y la ceja (`ceja_*`, modo 3), si ojos.json trae `ceja`.
 ## OV.1: las capas con profundidad (DEPTH_VALUES); la mirada la pone EyeGaze.
+## F35: UV2.y = distancia de la membrana al plano del iris (_flat); con iris_flat, el iris se dibuja en ese plano y en ¾
+## no sigue el cuenco de la membrana (no se curva hacia dentro).
 ## Cada vértice de una tira es la mezcla baricéntrica de 3 vértices del cuerpo más un desplazamiento fijo (de Blender).
 
 const MeshBaker := preload("mesh_baker.gd")
@@ -37,7 +39,7 @@ const IRIS_COVER := 0.30  # parte del iris tapada por el párpado de arriba (AC.
 const LID_LINE := 0.0018156  # metros: lo que la línea entra en el ojo, 85 % de w = 2,136 mm (AC.4a); no depende de la cobertura
 
 ## OV.1 (la A de OV.0): profundidad, reflejo de la luz y sombra del párpado de los ojos del editor (a 0 en el shader).
-const DEPTH_VALUES := {"iris_depth": 0.0015, "shine_follow": 1.0, "lid_shade": 0.28}  # PROVISIONAL, por revisar
+const DEPTH_VALUES := {"iris_depth": 0.0015, "shine_follow": 1.0, "lid_shade": 0.28, "iris_flat": 1.0}  # PROVISIONAL, por revisar
 
 static var _iris_shader: Shader
 
@@ -56,7 +58,9 @@ static func build(body: MeshInstance3D, skeleton: Skeleton3D, eyes: Dictionary) 
 		node.skin = body.skin.duplicate()
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.material_override = layer_material(0, {})
-		node.material_override.next_pass = layer_material(1, iris_values(eyes[side]))
+		var iris := iris_values(eyes[side])
+		iris["flat_normal"] = mesh.get_meta("flat_normal")  # F35
+		node.material_override.next_pass = layer_material(1, iris)
 		BodyPiece.hang(node, skeleton)
 		out.append(node)
 	for side: String in ["l", "r"]:
@@ -145,6 +149,9 @@ static func _eye_mesh(body: MeshInstance3D, arrays: Array, shapes: Array, eye: D
 	var normals := PackedVector3Array()
 	normals.resize(order.size())
 	normals.fill(normal)
+	var flat := _flat(body, arrays, shapes, order, lifts, uvs, iris_values(eye)["iris_center"])
+	for n in order.size():
+		heights[n] = Vector2(heights[n].x, flat["depth"][n])
 	var surface := []
 	surface.resize(Mesh.ARRAY_MAX)
 	surface[Mesh.ARRAY_VERTEX] = _moved(arrays[Mesh.ARRAY_VERTEX], order, lifts)
@@ -167,7 +174,48 @@ static func _eye_mesh(body: MeshInstance3D, arrays: Array, shapes: Array, eye: D
 		kept.append(shape)
 		mesh.add_blend_shape(body.mesh.get_blend_shape_name(s))
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface, kept)
+	mesh.set_meta("flat_normal", flat["normal"])
 	return mesh
+
+
+## F35: plano del iris = el de mínimos cuadrados de la membrana (z = a + b·x + c·y), por el vértice más cercano al
+## centro del iris. {"depth": distancia perpendicular de cada vértice al plano (m, + delante), "normal": la del plano}.
+## En el espacio de la malla, con las formas que tiene el cuerpo al construir (sin huesos: el UV tampoco los sigue).
+static func _flat(body: MeshInstance3D, arrays: Array, shapes: Array, order: PackedInt32Array,
+		lifts: PackedVector3Array, uvs: PackedVector2Array, iris_center: Vector2) -> Dictionary:
+	var base: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var points := _moved(base, order, lifts)
+	for s in shapes.size():
+		var weight := body.get_blend_shape_value(s)
+		if weight != 0.0:
+			var shape: PackedVector3Array = shapes[s][Mesh.ARRAY_VERTEX]
+			for n in order.size():
+				points[n] += (shape[order[n]] - base[order[n]]) * weight
+	var middle := Vector3.ZERO
+	for p in points:
+		middle += p / points.size()
+	var sums := PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0])  # xx, xy, yy, xz, yz
+	for p in points:
+		var d := p - middle
+		sums[0] += d.x * d.x
+		sums[1] += d.x * d.y
+		sums[2] += d.y * d.y
+		sums[3] += d.x * d.z
+		sums[4] += d.y * d.z
+	var det := sums[0] * sums[2] - sums[1] * sums[1]
+	var slope := Vector2((sums[3] * sums[2] - sums[4] * sums[1]) / det, (sums[4] * sums[0] - sums[3] * sums[1]) / det)
+	var normal := Vector3(-slope.x, -slope.y, 1.0).normalized()
+	var depth := PackedFloat32Array()
+	var nearest := 0
+	for n in points.size():
+		var d := points[n] - middle
+		depth.append((d.z - slope.x * d.x - slope.y * d.y) * normal.z)
+		if uvs[n].distance_to(iris_center) < uvs[nearest].distance_to(iris_center):
+			nearest = n
+	var at_center := depth[nearest]
+	for n in depth.size():
+		depth[n] -= at_center
+	return {"depth": depth, "normal": normal}
 
 
 ## PO.2: la línea de arriba con LINER_ROWS filas de más por columna, más allá de la última en la dirección del lazo a

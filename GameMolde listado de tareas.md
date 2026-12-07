@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 46.
+Cada una cabe en un paso corto. Hay 48.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -45,8 +45,8 @@ Cada una cabe en un paso corto. Hay 46.
 | F31 | Pack base suelto (AB.14) (listo) | Decidir si lo nuestro sale CC0 y se publica también como pack aparte (D36). |
 | F32 | Descargar armas CC0 (listo) | Decidir si se bajan armas CC0 (Quaternius, Micket, KayKit) una a una, con la licencia comprobada (D39). Necesita tu permiso de red. |
 | F33 | Pelo exportado en un proyecto vacío (listo, falta revisión visual) | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
-| F34 | Reservas viejas del revisor | Mirar si siguen: 762 caras de la cabeza con la normal al revés, `TANGENT` en el .glb y dedos que entran en el muslo al sentarse. |
-| F35 | Ojo hundido en tres cuartos | En tres cuartos el ojo se curvaba hacia dentro (AC.4). Mirar si sigue con los ojos nuevos. |
+| F34 | Reservas viejas del revisor (listo, falta revisión visual) | Mirar si siguen: 762 caras de la cabeza con la normal al revés, `TANGENT` en el .glb y dedos que entran en el muslo al sentarse. |
+| F35 | Ojo hundido en tres cuartos (listo, falta revisión visual) | En tres cuartos el ojo se curvaba hacia dentro (AC.4). Mirar si sigue con los ojos nuevos. |
 | F36 | Revisor-visual del shader anime (SH.7) | Quedó pendiente, junto con tu OK del coste de la sombra. |
 | F37 | Temporizador de poses | Para practicar dibujo: la pose cambia sola cada 30 s, 1, 2 o 5 min. Va con el estudio de poses (M11). |
 | F38 | Modo presentación | El personaje gira solo en la vista. |
@@ -64,10 +64,12 @@ Cada una cabe en un paso corto. Hay 46.
 | F50 | Prueba de textura de pieza | `probar_textura_pieza` da 3 FALLOS antiguos (ajustes del shader de piezas y una referencia que falta), vistos en F22: arreglarla. |
 | F51 | Publicar el pack base CC0 suelto | Empaquetar los packs propios como pack aparte con licencia CC0 y publicarlo junto a la 0.2.0 (F30). Se publican los dos: el programa con los assets dentro y el .zip de assets aparte. El .zip lleva un LEEME que da a conocer GameMolde (qué es, enlace de descarga y captura) para atraer a quien busca assets CC0. Decidido en F31 (D36) y el 2026-12-07. |
 | F52 | Tiras del pelo medidas en pose A al exportar | Visto en F33b: long01 en el `.tscn` exportado se queda atrás 30 mm menos que en el editor al girar la cabeza (257,7 frente a 288,3 mm) porque las tiras de la espalda se miden en el cuerpo en pose T. Propuesta: medir solo las tiras con el cuerpo exportado puesto en la pose A del editor (todo en pose A deja la trenza quieta a 33 mm en pose T). |
+| F53 | Mano y dedos dentro del muslo al sentarse | Visto en F34 (reserva vieja del revisor, 5.10): en «Sentarse», con los límites de F22 encendidos, vértices de la mano entran 58 mm (neutro) y 71 mm (todo a 1) en el muslo; sin límites 52 y 103 mm. Los límites no lo arreglan. Medida con `pruebas/godot/probar_reservas_revisor.gd` (pose T, mitad del clip). |
+| F54 | Prueba de brillos del iris | `probar_iris` da 1 FALLO antiguo («los brillos caen del mismo lado»), visto en F35; seguramente viene de `shine_follow` (OV.1). Arreglarlo. |
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 63. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -134,6 +136,7 @@ Cada una lleva varios pasos. Hay 63. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M64 | Código de personaje más corto | Un compresor propio para que el código de F8 (hoy unos 1500 caracteres) sea mucho más corto: un texto tipo hash que, al leerlo, devuelve el personaje entero. Cuando esté, revisar los límites temporales de F8. |
 | M65 | Más peinados para el pack por defecto | Añadir peinados nuevos (y quitar alguno de los actuales si hace falta), cada uno con su física propia (F12). |
 | M66 | Integrar las armas CC0 descargadas | Convertir a pack las armas bajadas en F32, con sus créditos. |
+| M67 | Ojo plano también en el .glb | F35 arregló el iris que se curvaba hacia dentro en ¾ solo en el editor (shader). En el `.glb` sigue curvado: hay que aplanar la membrana del ojo en `blender/cara_anime.py` y regenerar los datos. |
 
 ## Difíciles
 
