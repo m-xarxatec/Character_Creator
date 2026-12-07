@@ -49,6 +49,9 @@ uniform float iris_depth = 0.0;  // metros del iris por detrás de la córnea: s
 uniform float shine_follow = 0.0;  // 0: brillos fijos al iris (AC.5); 1: el reflejo de la luz en la córnea
 uniform vec3 light_world = vec3(0.0, 0.0, 1.0);  // hacia la luz principal, en el mundo (para shine_follow)
 uniform float lid_shade = 0.0;  // sombra suave del párpado de arriba sobre el blanco y el iris
+// F35: el iris en el plano de la membrana (UV2.y: distancia a él, de EyeMesh._flat); 0: en la membrana, que es un cuenco
+uniform float iris_flat = 0.0;
+uniform vec3 flat_normal = vec3(0.0, 0.0, 1.0);  // normal de ese plano en el espacio del modelo
 // OV.2: estilo del ojo (eye_style.gd). Los de serie dejan el ojo como antes.
 uniform vec3 iris_color2 : source_color = vec3(0.95, 0.75, 0.25);  // segundo color del iris
 uniform float iris_mix : hint_range(0.0, 1.0) = 0.0;  // cuánto segundo color (0: nada)
@@ -291,7 +294,9 @@ void fragment() {
 	vec3 tx = normalize(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * vec3(1.0, 0.0, 0.0));
 	tx = normalize(tx - n * dot(tx, n));
 	vec3 ty = cross(n, tx);
-	vec4 iris = iris_layer(UV - iris_depth * vec2(dot(VIEW, tx), dot(VIEW, ty)) / max(dot(VIEW, n), 0.2) - gaze);
+	vec3 view_model = normalize(inverse(mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX)) * VIEW);  // F35
+	vec2 flat_shift = iris_flat * UV2.y * view_model.xy / max(dot(view_model, flat_normal), 0.2);
+	vec4 iris = iris_layer(UV - iris_depth * vec2(dot(VIEW, tx), dot(VIEW, ty)) / max(dot(VIEW, n), 0.2) - flat_shift - gaze);
 	vec3 h = normalize(normalize((VIEW_MATRIX * vec4(light_world, 0.0)).xyz) + VIEW);
 	float shine = mix(shine_layer(UV - gaze), light_shine(UV, iris_center + gaze + CORNEA_R * vec2(dot(h, tx), dot(h, ty))), shine_follow);
 	vec3 color = mix(iris.rgb, shine_color, shine);

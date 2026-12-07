@@ -176,3 +176,20 @@ Qué es: personajes ya exportados (trenza y pelo largo) metidos en un Godot vac�
 - [ ] Abro `trenza_bonemap/heroe.tscn` (con BoneMap) y la ejecuto: sin avisos, y el pelo se mueve igual que sin BoneMap.
 - [ ] Hago lo mismo con `long01/heroe.tscn` y `long01_bonemap/heroe.tscn`: el pelo largo se mueve como en el editor (al girar la cabeza, algo menos: ver F52) y no atraviesa el cuerpo de forma rara.
 - [ ] La trenza quieta: ningún mechón de los lados se ve separado de su sitio.
+
+## F34 — Reservas viejas
+
+Qué es: tres reservas viejas del revisor, medidas sin arreglar nada. Solo la de las manos es un fallo real (apuntado como F53).
+
+- [ ] Pongo a un personaje la animación «Sentarse», con «Límites» encendidos, y miro las manos sobre los muslos: ¿se ve algún dedo o la mano metida dentro del muslo?
+- [ ] Lo mismo con «Límites» apagados: ¿es peor o mejor que con ellos?
+- [ ] Miro la cara de cerca con luz fuerte (interior de la boca y cuencas de los ojos): ¿alguna mancha o corte de luz raro?
+
+## F35 — Ojo en tres cuartos
+
+Qué es: en la vista ¾ el iris se curvaba hacia dentro de la cara, como hundido. Ahora se dibuja recto.
+
+- [ ] Pulso la vista ¾ (tecla 2) y acerco a la cara: el iris de los dos ojos se ve recto, sin curvarse ni hundirse.
+- [ ] Lo mismo con Ojos › Tamaño al mínimo y al máximo (con el mínimo puede quedar una curva leve).
+- [ ] De frente (tecla 1) los ojos se ven igual que antes.
+- [ ] Giro despacio alrededor de la cabeza: el iris no salta ni se despega de los párpados.
