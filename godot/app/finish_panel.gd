@@ -10,6 +10,8 @@ extends VBoxContainer
 # rabillo, difuminado y color; delineado: grosor y color, que la vista copia a la línea del ojo). Maqueta:
 # diseno/maqueta_piel.html.
 # SL.3: en Piel, «Brillos de cara» y «Translucidez» (BodyMaterial.SKIN; a 0 de serie hasta que se elijan).
+# F27: tras «Tono medio», «Ancho del tono medio» (0,3 de serie: el de SL.4).
+# F26: al final de Piel, «Avanzado ▸» (plegado): «Sombra elegida» y su color (D48: de serie, la calculada).
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
@@ -25,7 +27,7 @@ const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Br
 	"face_shadow_receive": "Sombra en la cara",
 	"face_light": "Luz en la cara", "outline_tint": "Color de la línea", "face_line": "Línea en la cara",
 	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido",
-	"mid_strength": "Tono medio", "face_shine": "Brillos de cara", "translucency": "Translucidez"}  # SL.3
+	"mid_strength": "Tono medio", "mid_gap": "Ancho del tono medio", "face_shine": "Brillos de cara", "translucency": "Translucidez"}  # SL.3
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
 	"gloss_strength": "Satinado suave donde da la luz", "blush_amount": "Color en mejillas, nariz, orejas, hombros, codos, rodillas y nudillos",
 	"lips_amount": "Color de los labios, sacado del de la piel", "freckles": "0: sin pecas; 1: pocas en la cara; 10: en todo el cuerpo",
@@ -40,6 +42,7 @@ const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, c
 	"fill_strength": "Luz rebotada en la sombra: cálida desde abajo, fría desde arriba",
 	"rim_back": "Borde de luz cuando la luz viene de detrás", "rim_sharp": "0: borde suave; 1: corte nítido, estilo anime",
 	"mid_strength": "Un tono medio cálido entre la luz y la sombra (3 tonos)",
+	"mid_gap": "Cuánto se aleja la luz del borde de la sombra; solo se nota con «Tono medio» subido",  # F27
 	"face_shine": "Reflejos en la punta de la nariz, los pómulos y el labio de abajo, donde da la luz",  # SL.3
 	"translucency": "Con la luz detrás, orejas, nariz y dedos dejan pasar luz cálida"}
 const BROW_NAMES := {"brow_lift": "Altura", "brow_thickness": "Grosor", "brow_size": "Tamaño"}  # AC.6c.4b
@@ -56,6 +59,9 @@ const SECTIONS := [
 		"shadow_soft": ["Difuminado", "0: borde marcado; 1: muy difuminado"],
 		"liner_thickness": ["Delineado", "Grosor de la línea de arriba del ojo"]},
 		{"shadow_color": ["Color de sombra", "El color de la sombra de ojos"], "liner_color": ["Color del delineado", "El color de la línea de arriba del ojo"]}]]
+## F26: el apartado Avanzado (plegado): la sombra de la piel a mano, como los colores elegidos de PO.1.
+const ADVANCED := {"shade_pick": ["Sombra elegida", "0: sombra calculada desde el color de piel; 1: el color elegido abajo"]}
+const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la piel en sombra, si la barra de arriba está en 1"]}
 const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
 const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_color"]  # la vista los copia a otras mallas
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
@@ -73,6 +79,8 @@ var skin_box: VBoxContainer  # SH.7a: la sección Piel, visible solo en estilo a
 var brow_button: ColorPickerButton  # AC.6c.4b: color de la ceja (dentro de skin_box, con la sección Cejas)
 var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → ColorPickerButton
 var reset_button: Button
+var advanced_button: Button  # F26: abre o pliega advanced_box
+var advanced_box: VBoxContainer
 
 
 func setup(body_view: SubViewportContainer) -> void:
@@ -123,6 +131,7 @@ func setup(body_view: SubViewportContainer) -> void:
 			_add_skin_slider(key, section[1][key][0], section[1][key][1] if section[1][key][1] != "" else REGION_HELP)
 		for color: String in section[2]:
 			_add_pick_color(color, section[2][color][0], section[2][color][1])
+	_add_advanced()
 	reset_button = Button.new()
 	reset_button.text = "Restablecer acabado"
 	reset_button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -186,7 +195,28 @@ func _add_slider(key: String) -> void:
 	_add_row(NAMES[key], slider)
 
 
-func _add_skin_slider(key: String, title := "", help := "") -> void:
+## F26: «Avanzado ▸» al final de la sección Piel, plegado; dentro, ADVANCED y ADVANCED_COLORS.
+func _add_advanced() -> void:
+	advanced_button = Button.new()
+	advanced_button.toggle_mode = true
+	advanced_button.flat = true
+	advanced_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	advanced_button.text = "Avanzado ▸"
+	advanced_button.tooltip_text = "Opciones para afinar a mano"
+	skin_box.add_child(advanced_button)
+	advanced_box = VBoxContainer.new()
+	advanced_box.visible = false
+	skin_box.add_child(advanced_box)
+	advanced_button.toggled.connect(func(open: bool) -> void:
+		advanced_box.visible = open
+		advanced_button.text = "Avanzado ▾" if open else "Avanzado ▸")
+	for key: String in ADVANCED:
+		_add_skin_slider(key, ADVANCED[key][0], ADVANCED[key][1], advanced_box)
+	for color: String in ADVANCED_COLORS:
+		_add_pick_color(color, ADVANCED_COLORS[color][0], ADVANCED_COLORS[color][1], advanced_box)
+
+
+func _add_skin_slider(key: String, title := "", help := "", parent: Container = null) -> void:
 	var limits: Array = BodyMaterial.SKIN[key]
 	var slider := HSlider.new()
 	slider.min_value = limits[0]
@@ -202,11 +232,12 @@ func _add_skin_slider(key: String, title := "", help := "") -> void:
 			view.sync_lines())
 	slider.tooltip_text = help if help != "" else BROW_HELP[key] if brow else SKIN_HELP[key]
 	skin_sliders[key] = slider
-	_add_row(title if title != "" else BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, skin_box)
+	_add_row(title if title != "" else BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, parent if parent else skin_box)
 
 
 ## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra. PO.2: y los del maquillaje de ojos.
-func _add_pick_color(name: String, title := "Color", help := "El color elegido; se usa según la barra de arriba") -> void:
+func _add_pick_color(name: String, title := "Color", help := "El color elegido; se usa según la barra de arriba",
+		parent: Container = null) -> void:
 	var button := ColorPickerButton.new()
 	button.edit_alpha = false
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -216,7 +247,7 @@ func _add_pick_color(name: String, title := "Color", help := "El color elegido; 
 		if name in SYNC_KEYS:
 			view.sync_lines())
 	pick_buttons[name] = button
-	_add_row(title, button, skin_box)
+	_add_row(title, button, parent if parent else skin_box)
 
 
 func _add_row(text: String, control: Control, parent: Container = self) -> void:

@@ -1,0 +1,8 @@
+; Proyecto mínimo para reproducir el cuelgue de GLTFDocument (ficha F28).
+
+config_version=5
+
+[application]
+
+config/name="Cuelgue GLTFDocument"
+config/features=PackedStringArray("4.7")

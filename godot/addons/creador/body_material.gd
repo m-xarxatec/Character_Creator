@@ -52,11 +52,12 @@ const SOFT_DEFAULTS := {
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true, "unlit": false,
 	"mouth_color": Color(0.03, 0.02, 0.02),  # 9.8b (D58)
 	"threshold": 0.05, "softness": 0.09, "shade_strength": 1.0, "ground_weight": 0.025,
+	"shade_pick": 0.0, "shade_color": Color(0.62, 0.42, 0.45),  # F26: sombra de la piel a mano (0: la calculada)
 	"rim_color": Color(1.0, 0.95, 0.92), "rim_strength": 0.075, "rim_width": 0.3, "detail_amount": 0.0,
 	"edge_strength": 0.0, "gloss_strength": 0.0, "gloss_size": 0.05, "gloss_softness": 0.05,
 	"gloss_color": Color(1.0, 0.96, 0.94), "fill_strength": 0.0, "fill_warm": Color(1.0, 0.72, 0.58),
 	"fill_cool": Color(0.70, 0.80, 1.0), "rim_back": 0.0, "rim_sharp": 0.0, "rim_back_color": Color(1.0, 0.86, 0.74),  # SL.1
-	"mid_strength": 0.0,  # SL.4
+	"mid_strength": 0.0, "mid_gap": 0.3,  # SL.4; F27: ancho del tono medio (0,3: el de SL.4)
 	"face_shine": 0.0, "translucency": 0.0,  # SL.3
 	"blush_amount": 0.0, "lips_amount": 0.0, "freckles": 0.0,
 	"blush_pick": 0.0, "blush_color": Color(0.95, 0.45, 0.50), "lips_pick": 0.0, "lips_color": Color(0.80, 0.30, 0.35),  # PO.1
@@ -78,14 +79,14 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"face_shadow_receive": [0.0, 1.0], "face_light": [0.0, 0.5],
 	"outline_tint": [0.0, 1.0], "face_line": [0.0, 1.0], "hair_band": [0.0, 2.0],
 	"fill_strength": [0.0, 1.0], "rim_back": [0.0, 1.0], "rim_sharp": [0.0, 1.0],  # SL.1
-	"mid_strength": [0.0, 1.0],  # SL.4
+	"mid_strength": [0.0, 1.0], "mid_gap": [0.0, 0.6],  # SL.4; F27
 	"face_shine": [0.0, 1.0], "translucency": [0.0, 1.0],  # SL.3
 	"brow_lift": [-0.003, 0.003], "brow_thickness": [0.5, 4.0], "brow_size": [0.6, 1.5],
 	"freckle_face": [0.0, 2.0], "freckle_cheeks": [0.0, 2.0], "freckle_neck": [0.0, 2.0], "freckle_shoulders": [0.0, 2.0],  # PO.2
 	"freckle_chest": [0.0, 2.0], "freckle_back": [0.0, 2.0], "freckle_arms": [0.0, 2.0], "freckle_hands": [0.0, 2.0],
 	"freckle_legs": [0.0, 2.0],
 	"shadow_amount": [0.0, 1.0], "shadow_under": [0.0, 1.0], "shadow_wing": [0.0, 1.0], "shadow_soft": [0.0, 1.0],  # PO.2
-	"liner_thickness": [0.5, 6.5]}  # PO.2: hasta 2,9 mm sobre el lazo (eye_line.gdshader)
+	"liner_thickness": [0.5, 6.5], "shade_pick": [0.0, 1.0]}  # F26: sombra elegida (0: la calculada, D48)  # PO.2: hasta 2,9 mm sobre el lazo (eye_line.gdshader)
 const OUTLINE_SKIN := ["outline_tint", "face_line"]  # SH.4b: van al material del contorno
 ## Al pasar el cuerpo al estilo anime: banda y brillo elegidos (D52); rubor y labios, la propuesta de la hoja de SH.8.
 ## D54: sin sombra proyectada en la cara (la A); luz en la cara, línea teñida y línea en la cara, propuestas de SH.4b y X.7.
@@ -96,12 +97,13 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"lips_pick": 0.0, "lips_gloss": 0.25, "freckles": 0.0, "freckle_size": 1.0, "freckle_density": 1.0, "freckle_pick": 0.0,  # PO.1: lips_gloss por revisar
 	"face_shadow_receive": 0.0, "face_light": 0.15, "outline_tint": 0.8, "face_line": 0.5, "hair_band": 0.6,
 	"fill_strength": 0.3, "rim_back": 0.5, "rim_sharp": 0.0,  # SL.1: provisionales, por revisar
-	"mid_strength": 0.5,  # SL.4: provisional, por revisar
+	"mid_strength": 0.5, "mid_gap": 0.3,  # SL.4: provisional, por revisar; F27: el de SL.4
 	"face_shine": 0.0, "translucency": 0.0,  # SL.3: a 0 hasta que el responsable elija (ficha SL §2)
 	"brow_lift": 0.0, "brow_thickness": 1.0, "brow_size": 1.0,
 	"freckle_face": 1.0, "freckle_cheeks": 1.0, "freckle_neck": 1.0, "freckle_shoulders": 1.0, "freckle_chest": 1.0,  # PO.2
 	"freckle_back": 1.0, "freckle_arms": 1.0, "freckle_hands": 1.0, "freckle_legs": 1.0,
-	"shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5, "liner_thickness": 1.0}  # PO.2: por revisar
+	"shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5, "liner_thickness": 1.0,  # PO.2: por revisar
+	"shade_pick": 0.0}  # F26: de serie, la sombra calculada (D48)
 const BROW_SKIN := ["brow_lift", "brow_thickness", "brow_size"]
 ## PO.2: pecas por región (× la cantidad del nivel; 1 = como el nivel, 2 = toda la región aunque el nivel no llegue).
 ## En el orden de las regiones de regiones.png (1 a 9).
@@ -112,10 +114,11 @@ const LINER_SKIN := ["liner_thickness"]  # PO.2: la vista lo copia a las líneas
 ## serie. brow_color: el de la ceja (D-a), que la vista copia a ceja_l y ceja_r; vale en los dos estilos.
 const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Color(0.95, 0.45, 0.50),
 	"lips_color": Color(0.80, 0.30, 0.35), "freckle_color": Color(0.45, 0.28, 0.18),  # PO.1: los elegidos de rubor, labios y pecas
-	"shadow_color": Color(0.55, 0.32, 0.42), "liner_color": Color(0.18, 0.07, 0.08)}  # PO.2: sombra de ojos (por revisar) y delineado (el de eye_line)
+	"shadow_color": Color(0.55, 0.32, 0.42), "liner_color": Color(0.18, 0.07, 0.08),  # PO.2: sombra de ojos (por revisar) y delineado (el de eye_line)
+	"shade_color": Color(0.62, 0.42, 0.45)}  # F26: la sombra de la piel a mano (por revisar); no es la de ojos
 const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la base aprobada en SH.1
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
-const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "has_zones", "zone_color", "zone_gloss",
+const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "has_zones", "zone_color", "zone_gloss",
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex"]
 
 

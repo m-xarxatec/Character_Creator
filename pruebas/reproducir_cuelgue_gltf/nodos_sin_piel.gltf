@@ -1,0 +1,2 @@
+{"asset":{"version":"2.0","generator":"GameMolde F28 (a mano)"},"scene":0,"scenes":[{"nodes":[0]}],
+"nodes":[{"name":"Armature","children":[1]},{"name":"Hips","children":[2]},{"name":"Hand","translation":[0,1,0],"children":[3]},{"name":"socket_hand_r"}]}

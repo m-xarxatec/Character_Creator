@@ -31,6 +31,11 @@
 			0.3,
 			0.35
 		],
+		"shade_color": [
+			0.62,
+			0.42,
+			0.45
+		],
 		"shadow_color": [
 			0.55,
 			0.32,
@@ -73,10 +78,12 @@
 		"lips_amount": 0.45,
 		"lips_gloss": 0.25,
 		"lips_pick": 0.0,
+		"mid_gap": 0.3,
 		"mid_strength": 0.5,
 		"outline_tint": 0.8,
 		"rim_back": 0.5,
 		"rim_sharp": 0.0,
+		"shade_pick": 0.0,
 		"shadow_amount": 0.0,
 		"shadow_soft": 0.5,
 		"shadow_under": 0.0,
