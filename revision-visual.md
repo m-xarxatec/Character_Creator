@@ -200,7 +200,7 @@ Qué es: lo último que quedaba de SH.7 (el anime como estilo por defecto): mira
 
 - [ ] Hoja de colores: abro `pruebas/capturas/shader_linea/hoja_colores.png` (se regenera con `godot --path pruebas/godot -s probar_linea.gd`, con ventana). Veo 8 colores de piel con el estilo anime: dos tonos suaves, contorno fino y teñido. Fallo: un color de piel con manchas, sombra sucia o contorno negro grueso.
 - [ ] Ropa negra: en el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pongo una prenda negra (p. ej. el bikini) y giro el personaje. Se ven los pliegues y el volumen, no una mancha plana. Fallo: todo un negro sin forma o el contorno se pierde.
-- [ ] Coste de la sombra: medido sin ventana (`probar_sombra.gd`, Forward+): sin sombra 8,94 ms por fotograma, con sombra 6,90 ms. Esta cifra NO vale (renderizador de pruebas sin tarjeta gráfica, y la prueba dio 1 FALLO: `shadow_receive 0,5`). Con ventana, el editor debe ir fluido con la sombra encendida; ¿te vale el coste? Fallo: tirones al girar o mover luces.
+- [ ] Coste de la sombra: medido sin ventana (`probar_sombra.gd`, Forward+): sin sombra 8,94 ms por fotograma, con sombra 6,90 ms. Esa cifra NO vale (sin tarjeta gráfica). Con ventana (F55, Forward+): sin sombra 0,58 ms, con sombra 0,73 ms por fotograma, prueba TODO BIEN. Con ventana, el editor debe ir fluido con la sombra encendida; ¿te vale el coste? Fallo: tirones al girar o mover luces.
 
 ## F38 — Modo presentación
 
@@ -274,3 +274,10 @@ Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la piez
 - [ ] Repito con la trenza (`claude_pelo`). Fallo: la trenza atraviesa la cara o el cuello al cambiar de clip.
 - [ ] Durante el golpe el pelo largo aún puede entrar en la piel (medido: long01 27 mm, trenza 46 mm). Anoto si se nota mucho: es lo que falta decidir.
 - [ ] De un clip a una pose fija o a «Sin animación» cambia al momento, como antes. Fallo: algo raro al cambiar.
+
+## F52 — Pelo exportado como en el editor
+
+- [ ] En el editor pongo el peinado long01 y exporto (`heroe.glb`, `heroe.tres`, `heroe.tscn`). Fallo: falta la `.tscn` o sale un error.
+- [ ] Copio la carpeta a un proyecto de Godot vacío, abro `heroe.tscn` y doy a play: abre sin errores y el pelo cae quieto por la espalda. Fallo: avisos, o el pelo se mueve solo o salta al empezar.
+- [ ] Giro la cabeza (o el tronco) del personaje con un script o en la animación: el pelo se queda atrás y vuelve, como en el editor con el mismo giro. Fallo: se queda pegado a la cabeza, se queda mucho menos atrás que en el editor o atraviesa la espalda.
+- [ ] Repito con la trenza (`claude_pelo`): quieta no se mueve y al girar va como antes. Fallo: la trenza tiembla o se aparta quieta.

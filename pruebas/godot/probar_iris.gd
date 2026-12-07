@@ -115,11 +115,14 @@ func _check_uniforms(species, eyes: Array[MeshInstance3D]) -> void:
 	var by_size := _diff_mask(bigger, red)
 	_check(_outside(by_size, inside) > 0, "el tamaño agranda el iris (%d px nuevos)" % _outside(by_size, inside))
 	_check(_outside(_diff_mask(bigger, white), _opening(white)) == 0, "el iris no se sale de la abertura")
-	await _check_shine(species, eyes, view, camera)
+	await _check_shine(species, eyes, view, camera, 0.0, Vector3(0.0, 0.0, 1.0), "brillos fijos")
+	# F54: con shine_follow = 1 el reflejo de una sola luz (a un lado y arriba) cae del mismo lado en los dos ojos
+	await _check_shine(species, eyes, view, camera, 1.0, Vector3(-0.4, 0.3, 0.86), "brillo que sigue a la luz")
+	await _check_dark(species, eyes, view, camera)
 
 
 ## AC.5: en cada ojo, los brillos (los píxeles que cambian al teñirlos) frente al centro y el ancho del iris.
-func _check_shine(species, eyes: Array[MeshInstance3D], view: SubViewport, camera: Camera3D) -> void:
+func _check_shine(species, eyes: Array[MeshInstance3D], view: SubViewport, camera: Camera3D, follow: float, light: Vector3, label: String) -> void:
 	var sides: Array[float] = []
 	var fov := camera.fov
 	camera.fov = SHINE_FOV
@@ -127,6 +130,8 @@ func _check_shine(species, eyes: Array[MeshInstance3D], view: SubViewport, camer
 		var c: Array = species.eyes[["l", "r"][k]]["centro"]
 		camera.position = Vector3(c[0], c[1], c[2] + 0.3)
 		var iris: ShaderMaterial = eyes[k].material_override.next_pass
+		iris.set_shader_parameter("shine_follow", follow)
+		iris.set_shader_parameter("light_world", light)
 		var normal := await _shot(view)
 		eyes[k].material_override.next_pass = null
 		var white := await _shot(view)
@@ -142,13 +147,12 @@ func _check_shine(species, eyes: Array[MeshInstance3D], view: SubViewport, camer
 		var side := signf(_mean_x(shine, view.size.x) - center)
 		sides.append(side)
 		var radius := _disc_radius(normal, tinted, shine, center, side) / (width / 2.0)
-		print("MEDIDA ojo %s: brillo en el lado %+d; radio / semieje = %.3f (iris de %d px)" % [["l", "r"][k], side, radius, width])
-		_check(_count(shine) > 0, "ojo %s: tiene brillos" % ["l", "r"][k])
-		_check(radius <= MAX_SHINE_RADIUS, "ojo %s: radio del brillo ≤ 12 %% del semieje del iris" % ["l", "r"][k])
-		_check(_outside(shine, inside) == 0, "ojo %s: los brillos no se salen del iris" % ["l", "r"][k])
+		print("MEDIDA %s, ojo %s: brillo en el lado %+d; radio / semieje = %.3f (iris de %d px)" % [label, ["l", "r"][k], side, radius, width])
+		_check(_count(shine) > 0, "%s, ojo %s: tiene brillos" % [label, ["l", "r"][k]])
+		_check(radius <= MAX_SHINE_RADIUS, "%s, ojo %s: radio del brillo ≤ 12 %% del semieje del iris" % [label, ["l", "r"][k]])
+		_check(_outside(shine, inside) == 0, "%s, ojo %s: los brillos no se salen del iris" % [label, ["l", "r"][k]])
 	camera.fov = fov
-	_check(sides.size() == 2 and sides[0] == sides[1] and sides[0] != 0.0, "los brillos caen del mismo lado en los dos ojos")
-	await _check_dark(species, eyes, view, camera)
+	_check(sides.size() == 2 and sides[0] == sides[1] and sides[0] != 0.0, "%s: caen del mismo lado en los dos ojos" % label)
 
 
 ## A oscuras (sin luces) los brillos no se ven: el ojo no tiene emisión propia.

@@ -6,6 +6,9 @@ extends RefCounted
 ## F33b: el simulador va en la raíz con un script incrustado (MOUNT, viaja dentro de la .tscn, sin el addon) que al
 ## empezar se cuelga del esqueleto que tiene sus huesos: con BoneMap, Godot renombra el esqueleto a GeneralSkeleton.
 ## En el editor de Godot (sin jugar) se ve en la raíz y no se mueve; al jugar, sí.
+## F52 (ficha `ruta/pasos/F52_tiras_pelo_pose_a.md`): las tiras se miden con el personaje exportado en la pose A del
+## editor («pose_a»: con los brazos en T la piel de la espalda cambia y long01 se quedaba atrás 30 mm menos); los
+## choques, en pose T (todo en pose A dejaba la trenza quieta a 33 mm).
 ## Uso (body_view.gd):
 ##   var hair := HairScene.read(simulator)                  # al empezar a exportar: cadenas, escalas y ajustes (F12)
 ##   var copy := HairScene.measure(hair, character)          # tras GlbExporter.finish y antes de GlbExporter.write
@@ -16,6 +19,8 @@ extends RefCounted
 ## de cada articulación va en curvas del ajuste; un choque solo guarda su posición si su `bone` está resuelto.
 
 const HairPhysics := preload("hair_physics.gd")
+const MeshBaker := preload("mesh_baker.gd")  # F52
+const TPose := preload("t_pose.gd")  # F52
 ## F33b: el script del simulador en la .tscn (texto: el programa exportado no guarda el código de sus .gd). Comillas
 ## simples: con dobles, la .tscn llevaría «\"» y la prueba de rutas (sin «\») fallaría.
 const MOUNT := """extends SpringBoneSimulator3D
@@ -47,7 +52,28 @@ static func read(simulator: SpringBoneSimulator3D) -> Dictionary:
 			chain.insert(0, skeleton.get_bone_name(bone))
 			bone = skeleton.get_bone_parent(bone)
 		chains.append(chain)
-	return {"chains": chains, "escalas": scales, "ajustes": simulator.get_meta("ajustes", {})}  # F12: los del peinado
+	return {"chains": chains, "escalas": scales, "ajustes": simulator.get_meta("ajustes", {}),  # F12: los del peinado
+		"pose_a": _pose_a(skeleton)}
+
+
+## F52: por hueso, el giro del mundo de su pose T a su pose A (el reposo del editor, como CharacterBaker). Pone el
+## esqueleto en las dos poses y lo deja como estaba, en la misma llamada.
+static func _pose_a(skeleton: Skeleton3D) -> Dictionary:
+	var saved := []
+	for bone in skeleton.get_bone_count():
+		saved.append([skeleton.get_bone_pose_position(bone), skeleton.get_bone_pose_rotation(bone)])
+		var rest := skeleton.get_bone_rest(bone)
+		skeleton.set_bone_pose_position(bone, rest.origin)
+		skeleton.set_bone_pose_rotation(bone, rest.basis.get_rotation_quaternion())
+	var a := MeshBaker.global_poses(skeleton)
+	TPose.apply(skeleton)
+	var t := MeshBaker.global_poses(skeleton)
+	var turns := {}
+	for bone in skeleton.get_bone_count():
+		turns[skeleton.get_bone_name(bone)] = a[bone].basis.orthonormalized() * t[bone].basis.orthonormalized().inverse()
+		skeleton.set_bone_pose_position(bone, saved[bone][0])
+		skeleton.set_bone_pose_rotation(bone, saved[bone][1])
+	return turns
 
 
 ## El simulador puesto y medido en el personaje que se exporta (su cuerpo es el primer hijo del esqueleto), fuera de él.
@@ -59,6 +85,7 @@ static func measure(hair: Dictionary, character: Node3D) -> SpringBoneSimulator3
 		tree.add_child(character)
 	var settings: Dictionary = hair.get("ajustes", {}).duplicate()
 	settings["escalas"] = hair["escalas"]
+	settings["pose_a"] = hair.get("pose_a", {})  # F52: las tiras, en la pose A del editor
 	var simulator := HairPhysics.attach(skeleton, hair["chains"], skeleton.get_child(0) as MeshInstance3D, settings)
 	for shape in simulator.get_children():
 		shape.bone = skeleton.find_bone(shape.bone_name)

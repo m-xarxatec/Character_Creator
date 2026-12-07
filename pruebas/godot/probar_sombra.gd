@@ -42,6 +42,10 @@ var failures := 0
 
 
 func _initialize() -> void:
+	if DisplayServer.get_name() == "headless":  # F55: sin ventana no hay imagen que medir
+		print("AVISO: probar_sombra necesita ventana (no --headless); no se ha medido nada")
+		quit(0)
+		return
 	repo = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 	out = repo.path_join(OUT_DIR)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
