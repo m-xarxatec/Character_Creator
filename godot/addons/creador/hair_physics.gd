@@ -182,6 +182,12 @@ static func _inflate(simulator: SpringBoneSimulator3D, skeleton: Skeleton3D, glo
 			for p in tested:
 				slack = minf(slack, _distance(skeleton, shape, globals, p) - gap)
 			var radius: float = minf(shape.get_meta("piel"), shape.radius + maxf(slack, 0.0))
+			if slack < -HOLGURA["margen"]:  # F33b: quieto ya toca una articulación (en pose T el pecho se ensancha): encoge
+				radius = maxf(shape.radius + slack, HOLGURA["margen"])
+				if shape is SpringBoneCollisionCapsule3D:  # también los extremos: toda la superficie se retira lo mismo
+					var height: float = shape.height + 2.0 * (radius - shape.radius)
+					shape.radius = radius  # primero el radio: Godot no deja la altura por debajo de 2 radios
+					shape.height = maxf(height, 2.0 * radius)
 			if shape is SpringBoneCollisionCapsule3D:
 				shape.height = maxf(shape.height, 2.0 * radius)
 			shape.radius = radius

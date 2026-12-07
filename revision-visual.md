@@ -167,3 +167,12 @@ Qué es: en Acabado, con el estilo anime, en la sección «Piel», justo debajo 
 - [ ] Subo «Tono medio» del todo y muevo «Ancho del tono medio»: la franja entre la luz y la sombra de la cara se ensancha o se estrecha.
 - [ ] Con «Tono medio» a 0, muevo la barra: no se nota nada.
 - [ ] Cambio la barra, guardo el personaje, abro otro y reabro el guardado: la barra y la cara siguen igual.
+
+## F33 — Pelo exportado en un proyecto vacío
+
+Qué es: personajes ya exportados (trenza y pelo largo) metidos en un Godot vacío, ya con el arreglo F33b. Abre la carpeta `/tmp/claude-1000/s/312808523137/scratchpad/f33/vacio` con Godot (`godot --path <esa carpeta>`) y abre `heroe.tscn` de cada subcarpeta; ponle una animación o mueve la cabeza/el tronco con el esqueleto y ejecuta la escena (en el editor sin ejecutar, el pelo no se mueve: es normal).
+
+- [ ] Abro `trenza/heroe.tscn` (sin BoneMap) y la ejecuto: abre sin errores y, al girar la cabeza o el tronco, el pelo se queda atrás y vuelve como en el editor.
+- [ ] Abro `trenza_bonemap/heroe.tscn` (con BoneMap) y la ejecuto: sin avisos, y el pelo se mueve igual que sin BoneMap.
+- [ ] Hago lo mismo con `long01/heroe.tscn` y `long01_bonemap/heroe.tscn`: el pelo largo se mueve como en el editor (al girar la cabeza, algo menos: ver F52) y no atraviesa el cuerpo de forma rara.
+- [ ] La trenza quieta: ningún mechón de los lados se ve separado de su sitio.

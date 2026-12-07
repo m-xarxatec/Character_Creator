@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 44.
+Cada una cabe en un paso corto. Hay 46.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ Cada una cabe en un paso corto. Hay 44.
 | F28 | Cuelgue de GLTFDocument (listo: no se reproduce en 4.7.2) | Preparar un ejemplo mínimo del cuelgue al leer un glTF con BoneAttachment y sin malla, y quizá avisar a Godot. |
 | F29 | Capturas y vídeo del README (7.2) (pospuesto: tras la revisión visual) | Elegir 3 o 4 capturas y grabar el vídeo cuando el editor esté como quieres. |
 | F30 | Publicar la 0.2.0 (7.4) (pospuesto: tras F29) | Subirla a GitHub como versión preliminar y que la pruebe otra persona sin ayuda. Si el .zip no cabe, con un enlace externo. |
-| F31 | Pack base suelto (AB.14) | Decidir si lo nuestro sale CC0 y se publica también como pack aparte (D36). |
-| F32 | Descargar armas CC0 | Decidir si se bajan armas CC0 (Quaternius, Micket, KayKit) una a una, con la licencia comprobada (D39). Necesita tu permiso de red. |
-| F33 | Pelo exportado en un proyecto vacío | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
+| F31 | Pack base suelto (AB.14) (listo) | Decidir si lo nuestro sale CC0 y se publica también como pack aparte (D36). |
+| F32 | Descargar armas CC0 (listo) | Decidir si se bajan armas CC0 (Quaternius, Micket, KayKit) una a una, con la licencia comprobada (D39). Necesita tu permiso de red. |
+| F33 | Pelo exportado en un proyecto vacío (listo, falta revisión visual) | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
 | F34 | Reservas viejas del revisor | Mirar si siguen: 762 caras de la cabeza con la normal al revés, `TANGENT` en el .glb y dedos que entran en el muslo al sentarse. |
 | F35 | Ojo hundido en tres cuartos | En tres cuartos el ojo se curvaba hacia dentro (AC.4). Mirar si sigue con los ojos nuevos. |
 | F36 | Revisor-visual del shader anime (SH.7) | Quedó pendiente, junto con tu OK del coste de la sombra. |
@@ -62,10 +62,12 @@ Cada una cabe en un paso corto. Hay 44.
 | F48 | Prueba de pose fija | `probar_acciones` falla en «una pose fija no cambia con el tiempo» (error de archivo no abierto). Ya fallaba antes de F5-F7: arreglarla. Pista (F22): `StaticPose` usa `get_bone_global_pose`, que va atrasado dentro de él. |
 | F49 | Pelo hacia atrás al atacar | En las animaciones de ataque el pelo largo aún entra en la piel (long01 35 mm, trenza 49 mm). Solución: en esas animaciones, lanzar el pelo hacia atrás (empuje o gravedad hacia atrás mientras dura el ataque). |
 | F50 | Prueba de textura de pieza | `probar_textura_pieza` da 3 FALLOS antiguos (ajustes del shader de piezas y una referencia que falta), vistos en F22: arreglarla. |
+| F51 | Publicar el pack base CC0 suelto | Empaquetar los packs propios como pack aparte con licencia CC0 y publicarlo junto a la 0.2.0 (F30). Se publican los dos: el programa con los assets dentro y el .zip de assets aparte. El .zip lleva un LEEME que da a conocer GameMolde (qué es, enlace de descarga y captura) para atraer a quien busca assets CC0. Decidido en F31 (D36) y el 2026-12-07. |
+| F52 | Tiras del pelo medidas en pose A al exportar | Visto en F33b: long01 en el `.tscn` exportado se queda atrás 30 mm menos que en el editor al girar la cabeza (257,7 frente a 288,3 mm) porque las tiras de la espalda se miden en el cuerpo en pose T. Propuesta: medir solo las tiras con el cuerpo exportado puesto en la pose A del editor (todo en pose A deja la trenza quieta a 33 mm en pose T). |
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 62. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 63. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -131,6 +133,7 @@ Cada una lleva varios pasos. Hay 62. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M63 | Texturas de los peinados Quaternius | Hoy se ven lisos; el responsable las quiere como acabado final (de la ficha RE.1b). |
 | M64 | Código de personaje más corto | Un compresor propio para que el código de F8 (hoy unos 1500 caracteres) sea mucho más corto: un texto tipo hash que, al leerlo, devuelve el personaje entero. Cuando esté, revisar los límites temporales de F8. |
 | M65 | Más peinados para el pack por defecto | Añadir peinados nuevos (y quitar alguno de los actuales si hace falta), cada uno con su física propia (F12). |
+| M66 | Integrar las armas CC0 descargadas | Convertir a pack las armas bajadas en F32, con sus créditos. |
 
 ## Difíciles
 

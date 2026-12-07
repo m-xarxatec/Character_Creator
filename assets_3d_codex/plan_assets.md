@@ -495,3 +495,10 @@ con `python generar_<asset>.py` desde su carpeta.
   - Hoy de un color; zonas en `COLOR_0`: `r = 1` puños (oscuros), `g = 1` franjas, `r = g = 1` cremallera, `b = 1`
     pompones. Con G: «Pijama», «Puños», «Franjas», «Cremallera» y «Pompones».
   - Lleva `cubre: ["pelo"]` (la capucha va puesta): quita el peinado mientras se lleva.
+
+## Armas CC0 descargadas (F32, 2026-12-07): pendiente de integrar
+
+Copia local en `recursos_externos/armas_cc0/` (ignorada por git); licencias en cada `LICENCIA.txt`; descartados en `DESCARTADOS.txt`.
+- Quaternius, LowPoly Medieval Weapons (22 armas, FBX/OBJ/Blend, 3,5 MB): descargado, pendiente de integrar. Ver M66.
+- KayKit (Kay Lousberg), Mini-Game Variety Pack 1.2 (mixto; armas en glb/fbx/obj, 15 MB): descargado, pendiente de integrar solo las armas. Ver M66.
+- Micket: no descargado (sin pack de armas verificado).
