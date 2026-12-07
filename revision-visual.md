@@ -281,3 +281,11 @@ Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la piez
 - [ ] Copio la carpeta a un proyecto de Godot vacío, abro `heroe.tscn` y doy a play: abre sin errores y el pelo cae quieto por la espalda. Fallo: avisos, o el pelo se mueve solo o salta al empezar.
 - [ ] Giro la cabeza (o el tronco) del personaje con un script o en la animación: el pelo se queda atrás y vuelve, como en el editor con el mismo giro. Fallo: se queda pegado a la cabeza, se queda mucho menos atrás que en el editor o atraviesa la espalda.
 - [ ] Repito con la trenza (`claude_pelo`): quieta no se mueve y al girar va como antes. Fallo: la trenza tiembla o se aparta quieta.
+
+## M2 — Ojos en el .glb (textura)
+
+- [ ] En Cara y ojos pongo un iris azul con segundo color amarillo, pupila de gato y 3 brillos en el ojo izquierdo, y otro estilo en el derecho («Ojos iguales» apagado). Exporto. Fallo: error al exportar.
+- [ ] Abro el `.glb` en Godot (proyecto vacío): cada ojo tiene su color, su anillo, su pupila y sus brillos, como en el editor. Fallo: un ojo sale con el iris rojo de serie, pupila redonda o sin brillos.
+- [ ] Lo abro en Blender (vista de material): lo mismo. Fallo: ojo blanco, gris o con otra textura.
+- [ ] La sombra del párpado de arriba y la humedad se ven parecidas al editor. Fallo: el ojo sale mucho más oscuro o claro que en el editor.
+- [ ] Ya sé que en el `.glb` los brillos no siguen a la luz y el ojo mira siempre al frente (la mirada llega con el VRM, M2b): no es un fallo.

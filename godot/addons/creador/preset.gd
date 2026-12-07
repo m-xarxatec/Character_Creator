@@ -38,6 +38,10 @@ const ShapeWeights := preload("shape_weights.gd")
 const VERSION := 3
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel"]
 const STYLES := ["clasico", "anime"]
+## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
+## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
+## Cualquier otra clave desconocida se sigue rechazando.
+const RETIRED_FINISH_KEYS := ["mid_shade", "shadow_shade"]
 const COLORS := ["skin_color", "garment_color"]
 ## AC.6c.4a: colores opcionales (BodyMaterial.EXTRA_COLORS): se escriben siempre y, si faltan al leer, va el de serie.
 ## Así un preset o un .gmolde de antes se abre igual, sin subir VERSION ni tocar los presets de serie.
@@ -165,6 +169,8 @@ static func _load_skin(source: Dictionary) -> Dictionary:
 static func _load_finish(source: Dictionary, soft := false) -> Dictionary:
 	var finish: Dictionary = BodyMaterial.default_finish(soft)
 	for key: Variant in source:
+		if key in RETIRED_FINISH_KEYS:
+			continue
 		if not finish.has(key):
 			return _fail("acabado desconocido '%s'" % key)
 		if not _is_number(source[key]) or not is_finite(source[key]):

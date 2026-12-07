@@ -67,9 +67,9 @@ Cada una cabe en un paso corto. Hay 48.
 | F53 | Mano y dedos dentro del muslo al sentarse (pospuesto: se acepta como defecto del clip CC0; lo resuelven las poses y animaciones propias, F59) | Visto en F34 (reserva vieja del revisor, 5.10): en «Sentarse», con los límites de F22 encendidos, vértices de la mano entran 58 mm (neutro) y 71 mm (todo a 1) en el muslo; sin límites 52 y 103 mm. Los límites no lo arreglan. Medida con `pruebas/godot/probar_reservas_revisor.gd` (pose T, mitad del clip). |
 | F54 (listo) | Prueba de brillos del iris | `probar_iris` da 1 FALLO antiguo («los brillos caen del mismo lado»), visto en F35; seguramente viene de `shine_follow` (OV.1). Arreglarlo. |
 | F55 | Prueba de sombra recibida (listo) | `probar_sombra.gd` da 1 FALLO («`shadow_receive 0,5`: entre la sombra y la luz»), visto en F36 sin ventana. Mirar si sale también con ventana y arreglarlo. |
-| F56 | Proyectos viejos con `mid_shade` | `pruebas/godot/datos/proyecto_v1.gmolde` ya no abre: «acabado desconocido 'mid_shade'» (`preset.gd`, `_load_finish`), visto en F39. Que un proyecto antiguo abra (ignorar o traducir la clave vieja). |
+| F56 (listo) | Proyectos viejos con `mid_shade` | `pruebas/godot/datos/proyecto_v1.gmolde` ya no abre: «acabado desconocido 'mid_shade'» (`preset.gd`, `_load_finish`), visto en F39. Que un proyecto antiguo abra (ignorar o traducir la clave vieja). |
 | F57 | Expresiones vacías | `blender/expresiones.json` está vacío desde el 2026-11-25: el personaje se exporta sin expresiones VRM, aunque CLAUDE.md las da por hechas (visto en F41). Queda así hasta que hagamos las expresiones. |
-| F58 | Prueba de proyecto vacío que no ve errores | `probar_pelo_proyecto_vacio` dice «TODO BIEN» aunque un script suyo no compile (visto en F52). Que un error de compilación o de carga cuente como FALLO. |
+| F58 (listo) | Prueba de proyecto vacío que no ve errores | `probar_pelo_proyecto_vacio` dice «TODO BIEN» aunque un script suyo no compile (visto en F52). Que un error de compilación o de carga cuente como FALLO. |
 | F59 | Poses y animaciones propias (después de la interfaz) | Hacer nuestras propias poses y animaciones en lugar de los clips CC0 de Quaternius, que traen defectos (p. ej. F53: la mano dentro del muslo en «Sentarse»). Decidido el 2026-12-07. |
 
 ## Medias
@@ -79,7 +79,8 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | Código | Tarea | Qué es |
 | --- | --- | --- |
 | M1 | OV.2 Ojos (listo) | Pupila (tamaño y forma), brillos, iris de dos colores y cada ojo por separado. |
-| M2 | OV.3 Ojos exportados | Que los ojos y la mirada salgan en el .glb. |
+| M2 | OV.3 Ojos exportados (en parte: textura completa; mirada por huesos con el VRM, ver D65) (listo, falta revisión visual) | Que los ojos y la mirada salgan en el .glb. |
+| M2b | Mirada en el .glb y VRM | Iris en malla aparte pesada a LeftEye/RightEye (diseño en la ficha M2); con la exportación VRM. |
 | M3 | PO.2 Maquillaje (listo) | Pecas por zona del cuerpo y maquillaje de ojos (sombra y delineado, hasta 3 mm). |
 | M4 | PO.5 Hornear la piel | Que toda la piel decorada salga en el .glb y se guarde en el proyecto. |
 | M5 | Rehacer expresiones y visemas | Se quitaron porque se veían mal. Se rehacen con los ojos nuevos. |

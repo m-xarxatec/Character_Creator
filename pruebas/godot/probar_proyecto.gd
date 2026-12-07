@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_check_errors()
 	_check_repairs()
 	_check_fixed_file()
+	_check_fixed_preset()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
 
@@ -244,3 +245,27 @@ func _check_fixed_file() -> void:
 		and project["escena"]["fondo"]["transparente"] == true)
 	check("archivo fijo v1: la animación de la luz se conserva", project["escena"]["luces"][1]["animacion"]["tipo"] == "pulso"
 		and project["escena"]["luces"][0]["animacion"] == null)
+
+
+## F56: el preset del archivo fijo v1 trae «mid_shade» y «shadow_shade» en el acabado: debe abrirse con valores sanos,
+## y una clave inventada debe seguir dando error.
+func _check_fixed_preset() -> void:
+	var addon := here.path_join("../../godot/addons/creador").simplify_path()
+	var Preset: GDScript = load(addon.path_join("preset.gd"))
+	var species = load(addon.path_join("species_data.gd")).new()
+	if species.load_folder(here.path_join("../../godot/datos/humana").simplify_path()):
+		check("F56: carga la especie", false, species.error)
+		return
+	var text := FileAccess.get_file_as_string(here.path_join("datos/proyecto_v1.gmolde"))
+	var data: Dictionary = project_file.from_text(text)["proyecto"]["personajes"][0]["preset"]
+	var loaded: Dictionary = Preset.from_dict(data, "humana", species.sliders)
+	check("F56: el preset de v1 abre sin error", loaded["error"] == "", loaded["error"])
+	if loaded["error"] != "":
+		return
+	var finish: Dictionary = loaded["acabado"]
+	check("F56: acabado con valores del archivo y sin claves retiradas", is_equal_approx(finish["rim_strength"], 0.25)
+		and is_equal_approx(finish["softness"], 0.04) and not finish.has("mid_shade") and not finish.has("shadow_shade"), str(finish))
+	var bad: Dictionary = data.duplicate(true)
+	bad["acabado"]["foo"] = 0.5
+	var error: String = Preset.from_dict(bad, "humana", species.sliders)["error"]
+	check("F56: clave inventada en acabado sigue dando error", error.contains("acabado desconocido 'foo'"), error)

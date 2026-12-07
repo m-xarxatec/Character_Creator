@@ -9,6 +9,9 @@ extends RefCounted
 ##   var line := EyeTexture.bake_line(uvs, EyeTexture.line_values(linea))
 ## COPIA de las cuentas de los dos shaders (mismos nombres): si cambia un shader, cambiar aquí también. probar_glb.gd
 ## compara los valores de serie y las constantes con el texto de los shaders. La luz no se hornea: el .glb la recibe.
+## M2 (ruta/pasos/M2_ojos_exportados.md): también el estilo de OV.2 de cada ojo (pupila, segundo color, rayas, brillos,
+## humedad) y la sombra del párpado; los números sueltos de pupil_cover, shine_shape, etc. van copiados tal cual
+## (no son const del shader: probar_glb no los vigila; los vigila probar_ojo_exportado.gd por su efecto).
 ## Los colores se mezclan en lineal, como en el shader, y la imagen se guarda en sRGB.
 
 const EYE_SIZE := 256  # píxeles del cuadrado de cada ojo
@@ -20,7 +23,11 @@ const PADDING := 4  # píxeles que el blanco se alarga fuera de la bolsa, para q
 const EYE_DEFAULTS := {"white_color": Color(0.92, 0.91, 0.94), "white_shadow": Color(0.78, 0.76, 0.90),
 	"white_shadow_from": 0.62, "iris_color": Color(0.55, 0.08, 0.10), "iris_size": 1.0, "iris_center": Vector2(0.0, 0.0),
 	"iris_axes": Vector2(0.0061, 0.010), "low_b": 0.007, "y_bottom": -0.007, "y_line": 0.006, "shine_side": 1.0,
-	"shine_color": Color(0.98, 0.99, 1.0)}
+	"shine_color": Color(0.98, 0.99, 1.0),
+	# M2 (OV.2 y OV.1): estilo de cada ojo y sombra del párpado. No se hornean iris_depth, iris_flat, gaze ni shine_follow
+	# (dependen de la vista o de la luz): los brillos salen fijos, como con shine_follow = 0.
+	"iris_color2": Color(0.95, 0.75, 0.25), "iris_mix": 0.0, "iris_mode": 0, "iris_lines": 0.0, "pupil_size": 1.0,
+	"pupil_shape": 0, "shine_style": 0, "shine_count": 2.0, "shine_size": 1.0, "tear": 0.0, "lid_shade": 0.0}
 const LINE_DEFAULTS := {"mode": 0, "arc_length": 0.0374, "line_color": Color(0.18, 0.07, 0.08), "w_inner": 0.00015,
 	"w_peak": 0.0030, "u_peak": 0.80, "inward": 0.85, "fade_u": 0.22, "tail_end": 1.05, "corner": 0.30,
 	"lash_u": Vector3(0.94, 0.99, 1.035), "lash_length": Vector3(0.0008, 0.0011, 0.0008), "lash_width": 0.0005,
@@ -89,10 +96,12 @@ static func bake_eye(uvs: PackedVector2Array, heights: PackedFloat32Array, indic
 		var py := center.y - ((y + 0.5) / size - 0.5) * side
 		for x in size:
 			var p := Vector2(center.x + ((x + 0.5) / size - 0.5) * side, py)
-			var color := white_a.lerp(white_b, Iris.smooth(shadow_from, 1.0, maxf(field[y * size + x], 0.0)))
+			var height := maxf(field[y * size + x], 0.0)
+			var color := white_a.lerp(white_b, Iris.smooth(shadow_from, 1.0, height))
 			if iris.near(p, pixel):
 				var layer := iris.color(p, pixel)
 				color = color.lerp(layer, layer.a)
+			color = iris.lids(color, height)
 			color = color.linear_to_srgb()
 			var i := (y * size + x) * 3
 			data[i] = clampi(roundi(color.r * 255.0), 0, 255)
@@ -165,6 +174,17 @@ class Iris:
 	var big_r: float
 	var dot_at: Vector2
 	var dot_r: float
+	var color2: Color  # M2: estilo de OV.2
+	var mix2: float
+	var mode2: int
+	var lines: float
+	var pupil_size: float
+	var pupil_shape: int
+	var shine_style: int
+	var shine_count: float
+	var shine_size: float
+	var tear: float
+	var lid_shade: float
 	var k := SHADER_CONSTANTS
 
 	func _init(v: Dictionary) -> void:
@@ -188,6 +208,17 @@ class Iris:
 		big_r = main.z * a
 		dot_at = Vector2(center.x + v["shine_side"] * dot.x * a, y_bottom + dot.y * span)
 		dot_r = dot.z * a
+		color2 = v["iris_color2"]
+		mix2 = v["iris_mix"]
+		mode2 = v["iris_mode"]
+		lines = v["iris_lines"]
+		pupil_size = v["pupil_size"]
+		pupil_shape = v["pupil_shape"]
+		shine_style = v["shine_style"]
+		shine_count = v["shine_count"]
+		shine_size = v["shine_size"]
+		tear = v["tear"]
+		lid_shade = v["lid_shade"]
 
 	## Dentro del recuadro del iris (fuera, su alfa es 0).
 	func near(p: Vector2, pixel: float) -> bool:
@@ -206,13 +237,62 @@ class Iris:
 		var moon_in := 1.0 - smooth(0.80, 0.94, ((q - Vector2(0.0, 0.32)) / Vector2(0.92, 1.0)).length())
 		var moon := (1.0 - smooth(0.86, 0.97, r)) * (1.0 - moon_in) * smooth(0.05, -0.45, q.y)
 		c = c.lerp(moon_color, moon * k["IRIS_MOON"])
-		var pupil := 1.0 - smooth(1.0 - k["PUPIL_SOFT"], 1.0, ((p - center) / axes / k["PUPIL_SIZE"]).length())
-		c = c.lerp(color_iris * k["PUPIL_SHADE"], pupil)
+		var second := smooth(0.55, 0.92, r) if mode2 == 0 else 1.0 - smooth(0.0, 0.75, t)  # M2: OV.2
+		c = c.lerp(color2 * lerpf(1.0, 0.7, smooth(0.08, 0.55, t)), second * mix2)
+		var rays := smooth(0.55, 1.0, 0.5 + 0.5 * cos(atan2(q.y, q.x) * lines)) * smooth(0.32, 0.55, r) \
+			* (1.0 - smooth(0.82, 0.95, r))
+		c = c.lerp(c * 0.55, rays * 0.6 * (1.0 if lines >= 0.5 else 0.0))
+		c = c.lerp(color_iris * k["PUPIL_SHADE"], pupil_cover(p, pixel))
 		c = c.lerp(color_iris * k["IRIS_TOP_DARK"], smooth(k["IRIS_DARK_FROM"], 0.98, s))
 		c = c.lerp(color_iris * 0.30, smooth(0.88, 1.0, r) * 0.7)
-		c = c.lerp(shine_color, maxf(_disc(p, big_at, big_r, pixel), _disc(p, dot_at, dot_r, pixel)))
+		c = c.lerp(shine_color, shine_spots(p, pixel))
 		c.a = 1.0 - smooth(1.0 - aa, 1.0 + aa, r)
 		return c
+
+	## M2: sombra del párpado (OV.1) y humedad (OV.2), que solo dependen de la altura entre párpados (UV2.x).
+	func lids(c: Color, height: float) -> Color:
+		c = c * lerpf(1.0, 1.0 - lid_shade, smooth(0.5, 1.0, height))
+		return c.lerp(shine_color, tear * 0.85 * (1.0 - smooth(0.0, 0.16, height)))
+
+	## M2: pupil_cover() del shader en p; fwidth(d), por diferencias en un píxel.
+	func pupil_cover(p: Vector2, pixel: float) -> float:
+		var scale: Vector2 = axes * k["PUPIL_SIZE"] * pupil_size
+		var q := (p - center) / scale
+		if pupil_shape == 0:
+			return 1.0 - smooth(1.0 - k["PUPIL_SOFT"], 1.0, q.length())
+		var d := _pupil_d(q)
+		var fw := absf(_pupil_d((p + Vector2(pixel, 0.0) - center) / scale) - d) \
+			+ absf(_pupil_d((p + Vector2(0.0, pixel) - center) / scale) - d)
+		var aa := maxf(fw, 0.001)
+		return 1.0 - smooth(1.0 - 0.12 - aa, 1.0, d)
+
+	func _pupil_d(q: Vector2) -> float:
+		if pupil_shape == 1:  # de gato: rendija vertical
+			return (q * Vector2(3.2, 0.85)).length()
+		if pupil_shape == 2:  # estrella de 5 puntas
+			return q.length() / lerpf(0.55, 1.15, pow(absf(cos(2.5 * atan2(q.x, q.y))), 3.0))
+		var h := q * 1.15 + Vector2(0.0, 0.15)  # corazón, con la punta abajo
+		return Vector2(h.x, h.y - sqrt(absf(h.x)) * 0.75).length() / 0.9
+
+	## M2: shine_spots() del shader con los brillos fijos (shine_layer): el grande con su estilo, el punto y otro más.
+	func shine_spots(p: Vector2, pixel: float) -> float:
+		var big := _shine_shape(p, big_at, big_r * shine_size, pixel) if shine_count >= 0.5 else 0.0
+		var small := _disc(p, dot_at, dot_r * shine_size, pixel) if shine_count >= 1.5 else 0.0
+		var third := _disc(p, big_at.lerp(dot_at, 0.5) + Vector2(0.35 * axes.x, 0.0), 0.04 * axes.x * shine_size, pixel) \
+			if shine_count >= 2.5 else 0.0
+		return maxf(maxf(big, small), third)
+
+	## shine_shape() del shader: 0 punto, 1 ventana de 4 cristales, 2 estrella de 4 puntas. fwidth(d.x) = pixel / radius.
+	func _shine_shape(p: Vector2, at: Vector2, radius: float, pixel: float) -> float:
+		if shine_style == 0:
+			return _disc(p, at, radius, pixel)
+		var d := (p - at).abs() / radius
+		var aa := maxf(pixel / radius, 0.001)
+		if shine_style == 1:
+			var box := (1.0 - smooth(1.1 - aa, 1.1 + aa, d.x)) * (1.0 - smooth(0.85 - aa, 0.85 + aa, d.y))
+			var cross := maxf(1.0 - smooth(0.12 - aa, 0.12 + aa, d.x), 1.0 - smooth(0.12 - aa, 0.12 + aa, d.y))
+			return box * (1.0 - cross)
+		return 1.0 - smooth(1.0 - aa * 2.0, 1.0 + aa * 2.0, sqrt(d.x) + sqrt(d.y))
 
 	static func _disc(p: Vector2, at: Vector2, radius: float, pixel: float) -> float:
 		var offset := p - at
