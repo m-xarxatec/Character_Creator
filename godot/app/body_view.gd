@@ -330,11 +330,10 @@ func start_export(use_cache := true) -> Dictionary:
 func finish_export(job: Dictionary, path: String) -> Error:
 	var character := GlbExporter.finish(job)
 	var hair: SpringBoneSimulator3D = HairScene.measure(job["hair"], character) if character and job["hair"] else null
-	var skeleton_path := "Armature/" + String(character.find_children("*", "Skeleton3D", true, false)[0].name) if hair else ""
 	var error := GlbExporter.write(character, job["toon"], path)
 	if hair:
 		if error == OK:
-			error = HairScene.save(hair, path, skeleton_path)
+			error = HairScene.save(hair, path)
 		hair.free()
 	return error
 

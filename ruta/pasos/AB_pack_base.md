@@ -2,7 +2,7 @@
 
 > Ficha del 2026-11-21 (Opus 5.5; no hay Fable). Diseño: propuestas/expansion_v2.md (ya no existe) §5 y `ruta/ARQUITECTURA.md` §6.
 > Pedido por el responsable: seguir el orden de la expansión sin parar. D37 (exportar los helpers): **a)**, decidida por
-> el modelo (técnica). D36, D39 y D41 siguen siendo del responsable (licencia, descargas y expresiones).
+> el modelo (técnica). D36 (licencia) decidida el 2026-12-07: CC0 y pack aparte. D39 y D41 siguen siendo del responsable (descargas y expresiones).
 
 ## 1. Objetivo y «Hecho cuando»
 

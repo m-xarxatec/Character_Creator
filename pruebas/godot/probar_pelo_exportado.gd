@@ -72,7 +72,7 @@ func _check(id: String, label: String) -> void:
 	var copied: SpringBoneSimulator3D = scene_script.measure(hair, character)
 	var name := "%s_%s" % [id, "cabeza" if VARIANTS[label] else "normal"]
 	var glb := ProjectSettings.globalize_path(OUTPUT + name + ".glb")
-	var written: bool = exporter.write(character, job["toon"], glb) == OK and scene_script.save(copied, glb, skeleton_path) == OK
+	var written: bool = exporter.write(character, job["toon"], glb) == OK and scene_script.save(copied, glb) == OK
 	copied.free()
 	species.scene.free()
 	var tag := "%s, %s" % [id, label]
@@ -107,6 +107,9 @@ func _check_loaded(tag: String, name: String, skeleton_path: String, chain_count
 	file.close()
 	var loaded: PackedScene = ResourceLoader.load(OUTPUT + name + "_prueba.tscn", "", ResourceLoader.CACHE_MODE_IGNORE)
 	var instance: Node3D = loaded.instantiate() if loaded else null
+	if instance:  # F33b: el simulador se cuelga del esqueleto al empezar (en el árbol, un fotograma después)
+		root.add_child(instance)
+		await process_frame
 	var skeleton: Skeleton3D = instance.get_node_or_null(skeleton_path) if instance else null
 	var simulator: SpringBoneSimulator3D = skeleton.get_node_or_null("FisicaPelo") if skeleton else null
 	check("%s: carga y el simulador cuelga de %s" % [tag, skeleton_path], simulator != null)
@@ -117,7 +120,6 @@ func _check_loaded(tag: String, name: String, skeleton_path: String, chain_count
 	var bones_ok := simulator.get_children().all(func(s: Node) -> bool: return skeleton.find_bone(s.bone_name) >= 0)
 	check("%s: una entrada por cadena y los choques del editor, con hueso" % tag, simulator.setting_count == chain_count
 		and _shapes(simulator) == shapes and bones_ok, "%d entradas, %s" % [simulator.setting_count, _shapes(simulator)])
-	root.add_child(instance)
 	skeleton.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
 	await process_frame  # Godot rehace las articulaciones
 	var smallest: float = Array(_radii(simulator)).min()  # HairPhysics: radio 5 mm × Cabeza (con las escalas del editor)
