@@ -8,6 +8,7 @@ extends HBoxContainer
 # - Prenda base: muestra u oculta la prenda (BodyMaterial); el .glb sale como se ve. No entra en Deshacer.
 # Paso 9.7.4: Expresión: lista con «Sin expresión» y las de VRM que tenga la especie (encima de la cara; no se guarda
 #   ni se hornea: el .glb las lleva como formas a 0). Va aquí, con las otras pruebas: la pestaña Cara y ojos aún no existe.
+#   M5: a su lado, «Intensidad» (0–100 %, de lo normal a lo extremo), visible solo con una expresión elegida.
 # Paso 5.4: test_changed avisa al cambiar Probar huesos o la lista Animación (main.gd enseña el informe).
 # Paso 7.0: Guardar preset… y Abrir preset… (preset_file.gd). Abrir se deshace con Ctrl+Z (solo los valores);
 #   look_changed avisa de que cambiaron colores y acabado (main.gd refresca el panel Acabado).
@@ -41,6 +42,7 @@ var bones_button: Button
 var animation_list: OptionButton
 var limits_check: CheckBox  # paso F22: límites al posar
 var expression_list: OptionButton  # paso 9.7.4
+var expression_weight: HSlider  # M5: intensidad de la expresión (0–100 %)
 var export_button: Button
 var garment_check: CheckBox
 var file_dialog: FileDialog
@@ -327,7 +329,14 @@ const EXPRESSION_NAMES := {"happy": "Alegría", "angry": "Enfado", "sad": "Trist
 ## Paso 9.7.4: elige una fila: 0 = sin expresión; las demás, las de EXPRESSION_NAMES que tenga la especie.
 func set_expression(index: int) -> void:
 	expression_list.select(index)
-	view.set_expression("" if index == 0 else expression_list.get_item_metadata(index))
+	view.set_expression("" if index == 0 else expression_list.get_item_metadata(index), expression_weight.value / 100.0)
+	expression_weight.visible = index != 0
+
+
+## M5: la intensidad de la expresión elegida, de 0 a 100.
+func set_expression_weight(percent: float) -> void:
+	expression_weight.set_value_no_signal(percent)
+	set_expression(expression_list.selected)
 
 
 func _add_expression_list() -> void:
@@ -343,6 +352,14 @@ func _add_expression_list() -> void:
 		if not expression_list.disabled else "Esta especie no tiene expresiones"
 	expression_list.item_selected.connect(set_expression)
 	add_child(expression_list)
+	expression_weight = HSlider.new()
+	expression_weight.value = 100.0
+	expression_weight.custom_minimum_size.x = 90.0
+	expression_weight.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	expression_weight.tooltip_text = "Intensidad de la expresión: de lo normal (izquierda) a lo extremo (derecha)"
+	expression_weight.visible = false
+	expression_weight.value_changed.connect(set_expression_weight)
+	add_child(expression_weight)
 
 
 func _add_animation_list() -> void:

@@ -28,7 +28,8 @@ const EYE_DEFAULTS := {"white_color": Color(0.92, 0.91, 0.94), "white_shadow": C
 	# (dependen de la vista o de la luz): los brillos salen fijos, como con shine_follow = 0.
 	"iris_color2": Color(0.95, 0.75, 0.25), "iris_mix": 0.0, "iris_mode": 0, "iris_lines": 0.0, "pupil_size": 1.0,
 	"pupil_shape": 0, "shine_style": 0, "shine_count": 2.0, "shine_size": 1.0, "tear": 0.0, "lid_shade": 0.0}
-const LINE_DEFAULTS := {"mode": 0, "arc_length": 0.0374, "line_color": Color(0.18, 0.07, 0.08), "w_inner": 0.00015,
+const LINE_DEFAULTS := {"mode": 0, "arc_length": 0.0374, "line_color": Color(0.18, 0.07, 0.08), "liner_thickness": 1.0,  # M4
+	"w_inner": 0.00015,
 	"w_peak": 0.0030, "u_peak": 0.80, "inward": 0.85, "fade_u": 0.22, "tail_end": 1.05, "corner": 0.30,
 	"lash_u": Vector3(0.94, 0.99, 1.035), "lash_length": Vector3(0.0008, 0.0011, 0.0008), "lash_width": 0.0005,
 	"lash_tilt": 0.9, "crease_offset": 0.0022, "crease_width": 0.00016, "crease_alpha": 0.22,
@@ -346,7 +347,8 @@ static func bake_line(uvs: PackedVector2Array, values: Dictionary, width: int = 
 static func _line_column(u: float, step: Vector2, v: Dictionary) -> PackedFloat32Array:
 	if v["mode"] == 0:
 		var w := _line_width(u, v)
-		var out := PackedFloat32Array([-v["inward"] * w, (1.0 - v["inward"]) * w, Iris.smooth(v["fade_u"] * 0.3, v["fade_u"], u)])
+		var out := PackedFloat32Array([-v["inward"] * w, (1.0 - v["inward"]) * w * v["liner_thickness"],  # M4: delineado
+			Iris.smooth(v["fade_u"] * 0.3, v["fade_u"], u)])
 		var aa := maxf(step.x * v["arc_length"] + step.y * v["lash_tilt"], 0.0000001)
 		for i in 3:
 			var at: float = v["lash_u"][i]

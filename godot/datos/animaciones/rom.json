@@ -15,6 +15,7 @@
     {"id": "tronco_delante", "nombre": "Tronco: inclinar", "hueso": "Spine", "lados": 1, "eje": [1, 0, 0], "desde": -20, "hasta": 45},
     {"id": "tronco_giro", "nombre": "Tronco: girar", "hueso": "Spine", "lados": 1, "eje": [0, 1, 0], "desde": -45, "hasta": 45},
     {"id": "cuello_giro", "nombre": "Cuello: girar", "hueso": "Neck", "lados": 1, "eje": [0, 1, 0], "desde": -70, "hasta": 70},
-    {"id": "cabeza_asentir", "nombre": "Cabeza: asentir", "hueso": "Head", "lados": 1, "eje": [1, 0, 0], "desde": -40, "hasta": 40}
+    {"id": "cabeza_asentir", "nombre": "Cabeza: asentir", "hueso": "Head", "lados": 1, "eje": [1, 0, 0], "desde": -40, "hasta": 40},
+    {"id": "mandibula", "nombre": "Mandíbula: abrir", "hueso": "Jaw", "lados": 1, "eje": [1, 0, 0], "desde": 0, "hasta": 30}
   ]
 }

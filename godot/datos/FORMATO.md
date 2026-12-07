@@ -41,7 +41,7 @@ Al cargar, el núcleo comprueba `version` y el `sha256` de cada archivo; si no c
 ## `cuerpo.glb`
 
 - La malla base de MakeHuman sin proxy (13.380 vértices) y con los pies en el suelo.
-- 56 huesos humanoides (paso 9.3: `LeftEye`, `RightEye` y `Jaw`, hijos de `Head`, sin pesos, en los cubos de articulación de MakeHuman) + 4 **huesos de anclaje** sin peso: `socket_hand_r` / `socket_hand_l` (hijos de la mano), `socket_back` (hijo de `UpperChest`) y `socket_hip` (hijo de `Hips`). Al ser huesos, se reajustan como los demás. Al exportar el personaje (paso 3.6) pasan a ser nodos vacíos, como pide `CLAUDE.md`.
+- 56 huesos humanoides (paso 9.3: `LeftEye`, `RightEye` y `Jaw`, hijos de `Head`, en los cubos de articulación de MakeHuman; los ojos sin pesos; M6: `Jaw` en `joint-mouth`, con los pesos de mandíbula del rig `default` de MakeHuman sacados de `Head`: la boca se abre girándolo) + 4 **huesos de anclaje** sin peso: `socket_hand_r` / `socket_hand_l` (hijos de la mano), `socket_back` (hijo de `UpperChest`) y `socket_hip` (hijo de `Hips`). Al ser huesos, se reajustan como los demás. Al exportar el personaje (paso 3.6) pasan a ser nodos vacíos, como pide `CLAUDE.md`.
 - Color por vértice `garment` (ver más abajo).
 - Formas (*blend shapes*): `<id>_decr` e `<id>_incr`, con `<id>` del CSV. Si `lados` = 2, hay una por lado: `<id>_incr_l`, `<id>_incr_r`.
   Un deslizador Forma sin `decr` (**de un lado**) tiene una sola forma, que se llama como su `<id>`.
@@ -49,6 +49,8 @@ Al cargar, el núcleo comprueba `version` y el `sha256` de cada archivo; si no c
 - **Formas de cara** (paso 3.14): `cuenca_plana`, `boca_anime`, `mandibula_anime`, `menton_anime` y `nariz_anime`, de un lado
   (ver más abajo).
 - **Rasgos de cara** (paso 9.2): 20 deslizadores de las zonas Ojos, Nariz, Boca, Mandíbula y Orejas, con targets de MakeHuman. Izquierda y derecha van unidas en una forma (`l-x+r-x`, `lados` = 1).
+- **Ojos** (M7): `eye_size_*`, `eye_tall_*` y `eye_corner_*` son propias (`cara_anime.OWN_EYE`): tamaño ×1,35,
+  alto ×0,50 (con los párpados tapando el ojo, `_lid_cover`) e inclinación ±22°; `eye_spacing_incr`, el target entero.
 - **Formas propias** (paso 6.1): `shoulder_height_*`, `buttocks_height_*`, `buttocks_roundness_*` y `alisado` (ver más abajo).
 - **Correcciones** de macros combinadas: nombres de formas de macro unidos por `*`, p. ej. `muscle_incr*weight_incr` (ver más abajo).
 
@@ -140,12 +142,14 @@ Filas de tipo Forma con `incr` = `propia:<forma>` (y `decr` = `propia:<forma>` s
 - Prefijo `expr_` + nombre de VRM 1.0: `expr_happy`, `expr_angry`, `expr_sad`, `expr_surprised`, `expr_blinkLeft` y
   `expr_blinkRight` (VRM `blink` = las dos). **No son deslizadores:** no están en `deslizadores.csv`, no se guardan en el
   preset y en el editor valen 0 salvo al probarlas. Van al final de las formas (no cambian las de antes).
-- Correcciones del parpadeo: `expr_blinkLeft*eye_tall_incr` (y `_decr`, y `eye_size_*`, y las de `blinkRight`), con la
-  regla del producto: el ojo se cierra también con Ojos › Alto y Tamaño en sus extremos.
-- Paso 9.8: las visemas de VRM `expr_aa`, `expr_ih`, `expr_ou`, `expr_ee` y `expr_oh`, al final (después de las
-  correcciones), de visemes02 (CC0, en `blender/visemes02/`). Abren la boca.
-- Las escribe `blender/expresiones.py`: cejas, mejillas y boca, mezcla de unidades ARKit de faceunits01 (CC0, en
-  `blender/faceunits01/`) con los pesos de `blender/expresiones.json`; parpadeo propio (`cara_anime.EyeFit.blink_delta`).
+- Paso 9.8: las visemas de VRM `expr_aa`, `expr_ih`, `expr_ou`, `expr_ee` y `expr_oh`, detrás. Abren la boca.
+- M5: al final, las correcciones de las que mueven los párpados (`happy`, `sad`, `surprised`, `blinkLeft`,
+  `blinkRight`): `expr_<nombre>*<forma de ojo>` para las 10 formas de Ojos (`eye_tall_*`, `eye_size_*`,
+  `eye_corner_*`, `eye_position_*`, `eye_spacing_*`), con la regla del producto: el ojo se cierra o se entorna igual en
+  sus extremos.
+- Las escribe `blender/expresiones.py` con las recetas de `blender/expresiones.json` (versión 2): unidades ARKit de
+  faceunits01 y visemes02 (CC0, en `blender/faceunits01/` y `blender/visemes02/`; no mueven el lazo del ojo), párpados
+  propios (`cara_anime.EyeFit.lid_delta`), giro de `Jaw` horneado (D69) y boca propia (ancho, morro, comisuras).
   No mueven huesos. Al exportar no se hornean: salen como formas del `.glb` con su nombre VRM (D31, paso 9.7.3).
 
 ## `ojos.json` (paso AC.3b)

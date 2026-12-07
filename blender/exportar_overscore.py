@@ -536,7 +536,7 @@ def body_context(basemesh, skin_count, path):
     tris = tris[(tris < skin_count).all(axis=1)]
     weights, bones = eq.body_weights(basemesh, skin_count)
     share = lambda parts: weights[:, [j for j, b in enumerate(bones) if any(p in b for p in parts)]].sum(1)
-    head, arm, hand = share(("Head",)) >= 0.5, share(ARM_BONES) >= 0.5, share(HAND_BONES) >= 0.95
+    head, arm, hand = share(("Head", "Jaw")) >= 0.5, share(ARM_BONES) >= 0.5, share(HAND_BONES) >= 0.95
     no_head = tris[~head[tris].any(1)]
     x = skin[:, 0]
     def part(mask):

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Paso 9.7.1: formas de expresion (expr_*) de cuerpo.glb, medidas sobre el .glb exportado.
 
-Comprueba: las 6 expresiones, las 8 correcciones del parpadeo y las 5 visemas del 9.8, al final de las formas; con -- <carpeta de antes>, que
+Comprueba: las 6 expresiones y las 5 visemas del 9.8 y, detras, las correcciones de las que mueven los parpados (M5),
+al final de las formas; con -- <carpeta de antes>, que
 las formas de antes, la malla, articulaciones.json y ojos.json son identicos; simetria (blinkLeft contra el reflejo de
 blinkRight); 0 cruces y 0 invertidos en la cabeza con cada expresion a 1 en la cara anime, y con el parpadeo tambien en
 los extremos de Ojos › Alto y Tamano (con sus correcciones). MEDIDA: hueco entre los arcos del lazo al parpadear.
@@ -9,7 +10,7 @@ Uso: (ulimit -v 4000000; timeout 900 blender -b -P pruebas/fase_3/probar_expresi
 Las formas esperadas salen de blender/expresiones.json (expresiones.shape_names). Sin recetas (vaciado el 2026-11-25):
 cuerpo.glb sin expr_* (y, con carpeta de antes, lo de antes identico). Con recetas, lo de abajo supone las del 9.7 y el 9.8.
 Rotura: en blender/expresiones.py, sin fp.symmetric (falla la simetria); sin las correcciones (el ojo no cierra en los
-extremos: lo mide el hueco, y lo comprueba probar_expresiones.gd).
+extremos: lo mide el hueco, y lo comprueba probar_expresiones.gd). M5: lo de M5 lo mide probar_expresiones_m5.py.
 """
 import hashlib
 import os
@@ -27,8 +28,9 @@ import expresiones as ex  # noqa: E402
 
 FOLDER = os.path.join(ROOT, "godot", "datos", "humana")
 EXPRESSIONS = ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkRight"]
-FIXES = ["%s%s*%s" % (ex.PREFIX, b, f) for b in ex.BLINKS for f in ex.BLINK_FIXES]
-VISEMES = ["aa", "ih", "ou", "ee", "oh"]  # paso 9.8: al final, detras de las correcciones
+VISEMES = ["aa", "ih", "ou", "ee", "oh"]  # paso 9.8
+LIDS = ["happy", "sad", "surprised", "blinkLeft", "blinkRight"]  # M5: las que mueven los parpados (con correcciones)
+FIXES = ["%s%s*%s" % (ex.PREFIX, n, f) for n in LIDS for f in ex.FIXES]  # M5: al final, detras de las visemas
 MAX_ASYMMETRY_MM = 0.5
 failures = []
 
@@ -37,6 +39,7 @@ def check(name, condition, detail=""):
     print(("  bien  " if condition else "  FALLO ") + name, detail)
     if not condition:
         failures.append(name)
+    return condition  # M5: sin esto, «las recetas son las de ...» paraba siempre la prueba
 
 
 def crossed(points, tris):
@@ -98,8 +101,8 @@ def main():
     if not wanted or found != wanted:
         print("RESULTADO:", "TODO BIEN" if not failures else "%d FALLOS" % len(failures))
         return
-    expected = [ex.PREFIX + e for e in EXPRESSIONS] + FIXES + [ex.PREFIX + v for v in VISEMES]
-    if not check("las recetas son las del 9.7 y el 9.8 (si no, adaptar la prueba)", wanted == expected):
+    expected = [ex.PREFIX + e for e in EXPRESSIONS + VISEMES] + FIXES
+    if not check("las recetas son las de M5 (si no, adaptar la prueba)", wanted == expected):
         print("RESULTADO: %d FALLOS" % len(failures))
         return
     basemesh = ed.build_base()[0]
@@ -134,7 +137,7 @@ def main():
     states = {e: anime + deltas[ex.PREFIX + e] for e in EXPRESSIONS + VISEMES}
     blink = deltas[ex.PREFIX + "blinkLeft"] + deltas[ex.PREFIX + "blinkRight"]
     states["blink"] = anime + blink
-    for fix in ex.BLINK_FIXES:
+    for fix in ex.FIXES:
         slider = read(fix)
         fixes = sum(deltas["%s%s*%s" % (ex.PREFIX, b, fix)] for b in ex.BLINKS)
         states["blink + " + fix] = anime + slider + blink + fixes

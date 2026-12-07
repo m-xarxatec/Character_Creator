@@ -67,7 +67,7 @@ static func head_mask(mesh: MeshInstance3D, skeleton: Skeleton3D) -> PackedByteA
 	return mask
 
 
-## Nombre del hueso de más peso de cada vértice.
+## Nombre del hueso de más peso de cada vértice (Jaw se suma a Head, M6).
 static func dominant_bones(mesh: MeshInstance3D, skeleton: Skeleton3D) -> PackedStringArray:
 	var arrays := mesh.mesh.surface_get_arrays(0)
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
@@ -75,15 +75,20 @@ static func dominant_bones(mesh: MeshInstance3D, skeleton: Skeleton3D) -> Packed
 	var bind_names := PackedStringArray()
 	for i in mesh.skin.get_bind_count():
 		var bone := mesh.skin.get_bind_bone(i)
-		bind_names.append(skeleton.get_bone_name(bone) if bone >= 0 else String(mesh.skin.get_bind_name(i)))
+		var name: String = skeleton.get_bone_name(bone) if bone >= 0 else String(mesh.skin.get_bind_name(i))
+		bind_names.append("Head" if name == "Jaw" else name)  # M6: la mandíbula cuenta como cabeza (suma con Head)
 	var names := PackedStringArray()
 	names.resize(weights.size() / 4)
 	for v in names.size():
-		var best := 0
-		for k in range(1, 4):
-			if weights[4 * v + k] > weights[4 * v + best]:
-				best = k
-		names[v] = bind_names[bones[4 * v + best]]
+		var sums := {}
+		for k in 4:
+			var name := bind_names[bones[4 * v + k]]
+			sums[name] = sums.get(name, 0.0) + weights[4 * v + k]
+		var best := ""
+		for name: String in sums:
+			if best == "" or sums[name] > sums[best]:
+				best = name
+		names[v] = best
 	return names
 
 

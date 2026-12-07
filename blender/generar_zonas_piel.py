@@ -336,7 +336,7 @@ def main(folder):
     with open(os.path.join(folder, "ojos.json"), encoding="utf-8") as file:
         eyes = json.load(file)
     points, normals = mesh["POSITION"], mesh["NORMAL"]
-    head = bone_weight(mesh, joints, "Head")
+    head = bone_weight(mesh, joints, "Head") + (bone_weight(mesh, joints, "Jaw") if "Jaw" in joints else 0.0)  # M6
     hand_parts = ("Hand", "Thumb", "Index", "Middle", "Ring", "Little")
     bones = {
         "LeftArm": bone_weight(mesh, joints, "LeftUpperArm") + bone_weight(mesh, joints, "LeftLowerArm"),

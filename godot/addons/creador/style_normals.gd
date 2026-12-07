@@ -8,13 +8,14 @@ extends RefCounted
 ##   arrays[Mesh.ARRAY_NORMAL] = StyleNormals.apply(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL], arrays[Mesh.ARRAY_INDEX], head)
 ## - smooth: cada normal pasa a la media de sus vecinas, `steps` veces (los vértices repetidos en las costuras de UV
 ##   cuentan como uno).
-## - face: la normal de un elipsoide con el centro y el tamaño de la caja de la cabeza (vértices con peso de Head > 0,5),
-##   mezclada con la de la malla según el peso de Head (en el cuello pasa poco a poco a la de siempre). `depth` < 1 quita
+## - face: la normal de un elipsoide con el centro y el tamaño de la caja de la cabeza (vértices con peso de Head + Jaw
+##   > 0,5), mezclada con la de la malla según ese peso (en el cuello pasa poco a poco a la de siempre). `depth` < 1 quita
 ##   fondo al elipsoide solo por delante: la cara mira más al frente.
 ## Lo usan GlbExporter (viajan en el .glb) y la vista en vivo del editor (paso 4.6).
 
 const SMOOTH_STEPS := 10  # elegido en el 3.12 (anatomia.png)
 const FACE_DEPTH := 0.6  # elegido en el 3.13a-2 (aplanado_hoja.png)
+const HEAD_BONES := ["Head", "Jaw"]  # M6: Jaw lleva la barbilla y el labio de abajo
 const WELD := 100000.0  # vértices a menos de 0,01 mm son el mismo
 ## X.7: ancho de la transición del fondo del elipsoide (de 1 a FACE_DEPTH), en fracción del radio z, para quitar el
 ## escalón de la sien. 0 = el corte de antes. 0,35: elegido por el responsable (D54; salto en la sien de 1,42° a 0,16°).
@@ -27,21 +28,21 @@ static func apply(vertices: PackedVector3Array, normals: PackedVector3Array, ind
 	return face(vertices, smooth(vertices, normals, indices, SMOOTH_STEPS), head_weight, 1.0, FACE_DEPTH, temple_blend)
 
 
-## Peso del hueso Head en cada vértice (0 si no lo tiene).
+## Peso de la cabeza en cada vértice (0 si no la tiene): Head más Jaw (M6: la mandíbula es cabeza).
 static func head_weights(arrays: Array, skin: Skin, skeleton: Skeleton3D) -> PackedFloat32Array:
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-	var head := -1
+	var head := {}
 	for i in skin.get_bind_count():
 		var bone := skin.get_bind_bone(i)
 		var name: String = skeleton.get_bone_name(bone) if bone >= 0 else String(skin.get_bind_name(i))
-		if name == "Head":
-			head = i
+		if name in HEAD_BONES:
+			head[i] = true
 	var result := PackedFloat32Array()
 	result.resize(weights.size() / 4)
 	for v in result.size():
 		for k in 4:
-			if bones[4 * v + k] == head:
+			if head.has(bones[4 * v + k]):
 				result[v] += weights[4 * v + k]
 	return result
 

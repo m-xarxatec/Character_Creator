@@ -347,6 +347,7 @@ static func default_finish(soft := false) -> Dictionary:
 ## Copia para un juego sin el addon (el exportador la guarda como .tres): los dos shaders van incrustados, sin ruta,
 ## con los valores de la malla y con luces (sin `unlit`). Si la malla no tiene este material, valen los valores por defecto.
 ## SH.5: si la malla está en estilo anime, la copia es de toon_soft, con su piel y el mapa de zonas (se guarda dentro).
+## M4: y los mapas de regiones, maquillaje y grosor, solo si se usan.
 static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 	var soft := mesh.material_override != null and is_soft(mesh)
 	var material := ShaderMaterial.new()
@@ -355,6 +356,7 @@ static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 		material.set_shader_parameter(name, _parameter(mesh, name))
 	if soft:
 		material.set_shader_parameter("skin_zones", _small_zones((mesh.material_override as ShaderMaterial).get_shader_parameter("skin_zones")))
+		_used_skin_maps(material, mesh.material_override as ShaderMaterial)  # M4
 	material.set_shader_parameter("unlit", false)
 	material.set_shader_parameter("hide_mask", null)  # 12.1b: sin máscara (12.5)
 	var outline := ShaderMaterial.new()
@@ -378,7 +380,20 @@ static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 static var _small_cache := {}  # id de la textura → la copia reducida
 
 
-static func _small_zones(zones: Texture2D) -> Texture2D:
+## M4 (PO.5): regiones, maquillaje y grosor, solo si se usan. Sin uso, el .tres sale igual que antes. regiones.png va
+## sin filtro: se reduce sin mezclar (si no, inventa regiones). Regiones y grosor solo leen el rojo: van en R8 (¼ del peso).
+static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> void:
+	var used := {"skin_regions": FRECKLE_REGIONS.any(func(n: String) -> bool: return copy.get_shader_parameter(n) != 1.0),
+		"skin_makeup": copy.get_shader_parameter("shadow_amount") + copy.get_shader_parameter("shadow_under")
+			+ copy.get_shader_parameter("shadow_wing") + copy.get_shader_parameter("face_shine") > 0.0,
+		"skin_thickness": copy.get_shader_parameter("translucency") > 0.0}
+	for name: String in used:
+		if used[name]:
+			copy.set_shader_parameter(name, _small_zones(source.get_shader_parameter(name), name == "skin_regions",
+				name != "skin_makeup"))
+
+
+static func _small_zones(zones: Texture2D, nearest := false, red_only := false) -> Texture2D:
 	if zones != null and _small_cache.has(zones.get_instance_id()):
 		return _small_cache[zones.get_instance_id()]
 	var image: Image = zones.get_image() if zones != null else null
@@ -386,8 +401,11 @@ static func _small_zones(zones: Texture2D) -> Texture2D:
 		return zones
 	image = image.duplicate()
 	image.clear_mipmaps()
-	image.resize(EXPORT_ZONES_SIZE, EXPORT_ZONES_SIZE, Image.INTERPOLATE_LANCZOS)
-	image.generate_mipmaps()
+	image.resize(EXPORT_ZONES_SIZE, EXPORT_ZONES_SIZE, Image.INTERPOLATE_NEAREST if nearest else Image.INTERPOLATE_LANCZOS)
+	if red_only:
+		image.convert(Image.FORMAT_R8)
+	if not nearest:  # M4: regiones.png se lee sin filtro (filter_nearest): sin mipmaps
+		image.generate_mipmaps()
 	var small := ImageTexture.create_from_image(image)
 	_small_cache[zones.get_instance_id()] = small
 	return small
