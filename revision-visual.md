@@ -148,3 +148,22 @@ Qué es: en la pestaña «Zonas» (panel izquierdo), bajo «Repetir tirada», ha
 - [ ] Escribo «orco» (y luego «elfo»): se ve un cuerpo grande y verde, y luego uno esbelto con orejas puntiagudas.
 - [ ] Escribo «alto con zorpiflor»: el cuerpo cambia y debajo sale un aviso «No entiendo: zorpiflor».
 - [ ] Marco «Fijar» en una zona (por ejemplo Global), escribo «alto» y pulso Aplicar: no cambia y avisa de que está fijada.
+
+## F26 — Sombra elegida a mano
+
+Qué es: en Acabado, con el estilo anime, al final de la sección «Piel» hay un botón «Avanzado ▸». Al abrirlo salen «Sombra elegida» y «Color de sombra».
+
+- [ ] Abro «Avanzado ▸»: empieza cerrado y, al abrirlo, la barra «Sombra elegida» está en 0.
+- [ ] Pongo la barra en 1 y elijo un color raro (por ejemplo azul): la piel en sombra se ve de ese color; el rubor y las pecas siguen viéndose.
+- [ ] Vuelvo la barra a 0: la sombra vuelve a ser como antes, aunque el color raro siga elegido.
+- [ ] Con la barra en 1, guardo el personaje, abro otro y reabro el guardado: la sombra elegida sigue igual.
+- [ ] Apago «Estilo anime»: el estilo clásico se ve como siempre y no aparece la opción.
+
+## F27 — Tono medio de la cara
+
+Qué es: en Acabado, con el estilo anime, en la sección «Piel», justo debajo de «Tono medio», hay una barra nueva «Ancho del tono medio».
+
+- [ ] Busco la barra «Ancho del tono medio» debajo de «Tono medio»: al abrir un personaje nuevo está a la mitad (0,3).
+- [ ] Subo «Tono medio» del todo y muevo «Ancho del tono medio»: la franja entre la luz y la sombra de la cara se ensancha o se estrecha.
+- [ ] Con «Tono medio» a 0, muevo la barra: no se nota nada.
+- [ ] Cambio la barra, guardo el personaje, abro otro y reabro el guardado: la barra y la cara siguen igual.

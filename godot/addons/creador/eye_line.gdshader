@@ -32,6 +32,7 @@ uniform vec3 fill_cool : source_color = vec3(0.70, 0.80, 1.0);
 uniform float rim_back : hint_range(0.0, 1.0) = 0.0;
 uniform float rim_sharp : hint_range(0.0, 1.0) = 0.0;
 uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;
+uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
 uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
 uniform vec3 line_color : source_color = vec3(0.18, 0.07, 0.08);  // burdeos muy oscuro
 uniform float liner_thickness : hint_range(0.5, 6.5) = 1.0;  // PO.2: delineado; × la parte que sale sobre el párpado (0,45 mm de serie; a 6,5, 2,9 mm: cabe en EyeMesh.LINER_ROWS, hasta 3 mm)
@@ -144,10 +145,9 @@ void light() {
 	float band = 4.0 * lit * (1.0 - lit) * edge_strength;
 	vec3 base = mix(shade_ratio, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
-	// MID_GAP más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
-	const float MID_GAP = 0.3;
+	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
 	const float MID_LIGHT = 0.55;
-	float lit_high = smoothstep(edge_from + MID_GAP - softness, edge_from + MID_GAP + softness, dot(NORMAL, LIGHT))
+	float lit_high = smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT))
 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
 	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
 	base = mix(base, ramp, mid_strength);

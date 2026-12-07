@@ -37,11 +37,11 @@ Cada una cabe en un paso corto. Hay 44.
 | F22 | Límites al posar (listo, falta revisión visual) | Que una articulación no se doble hacia donde no puede. Va con el estudio de poses (M11). |
 | F24 | Texto a personaje sin IA (listo, falta revisión visual) | Palabras como «alto», «orco» o «cuernos» eligen presets y piezas. |
 | F25 | Cámara de la prueba del ojo (listo) | `probar_pecas_maquillaje` pide la cámara a 0,12 m, pero no baja de 1 m: sus pruebas del ojo miden poco. Acercar con el campo de visión, como `probar_brillo_translucidez`. |
-| F26 | Sombra elegida a mano | Elegir a mano el color de la sombra, en un apartado «avanzado». Hoy se calcula desde el color (D48). |
-| F27 | Tono medio de la cara | Poder ajustar el umbral del tono medio de la cara como un valor más del acabado. |
-| F28 | Cuelgue de GLTFDocument | Preparar un ejemplo mínimo del cuelgue al leer un glTF con BoneAttachment y sin malla, y quizá avisar a Godot. |
-| F29 | Capturas y vídeo del README (7.2) | Elegir 3 o 4 capturas y grabar el vídeo cuando el editor esté como quieres. |
-| F30 | Publicar la 0.2.0 (7.4) | Subirla a GitHub como versión preliminar y que la pruebe otra persona sin ayuda. Si el .zip no cabe, con un enlace externo. |
+| F26 | Sombra elegida a mano (listo, falta revisión visual) | Elegir a mano el color de la sombra, en un apartado «avanzado». Hoy se calcula desde el color (D48). |
+| F27 | Tono medio de la cara (listo, falta revisión visual) | Poder ajustar el umbral del tono medio de la cara como un valor más del acabado. |
+| F28 | Cuelgue de GLTFDocument (listo: no se reproduce en 4.7.2) | Preparar un ejemplo mínimo del cuelgue al leer un glTF con BoneAttachment y sin malla, y quizá avisar a Godot. |
+| F29 | Capturas y vídeo del README (7.2) (pospuesto: tras la revisión visual) | Elegir 3 o 4 capturas y grabar el vídeo cuando el editor esté como quieres. |
+| F30 | Publicar la 0.2.0 (7.4) (pospuesto: tras F29) | Subirla a GitHub como versión preliminar y que la pruebe otra persona sin ayuda. Si el .zip no cabe, con un enlace externo. |
 | F31 | Pack base suelto (AB.14) | Decidir si lo nuestro sale CC0 y se publica también como pack aparte (D36). |
 | F32 | Descargar armas CC0 | Decidir si se bajan armas CC0 (Quaternius, Micket, KayKit) una a una, con la licencia comprobada (D39). Necesita tu permiso de red. |
 | F33 | Pelo exportado en un proyecto vacío | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
