@@ -11,6 +11,8 @@ extends SceneTree
 # sonando, que mueve el esqueleto igual con y sin BoneMap; sin pelo, el .glb es idéntico al exportado sin la escena. El
 # hijo comprueba la escena con su autoplay y luego, en otra copia sin autoplay, el pelo. Control negativo: la .tscn
 # mínima (sin «Animacion») NO pasa las comprobaciones de escena.
+# F58 (ficha `ruta/pasos/F58_prueba_ve_errores.md`): el hijo debe imprimir «HIJO: TERMINADO», salir con 0 y no escribir «Parse Error», «Failed to load» ni «SCRIPT ERROR»
+# (Detecta: quitar el print final del hijo, o `quit(3)`, o romper MOUNT -> falla «hijo ...: terminó...»).
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_pelo_proyecto_vacio.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
 # Que detecta el fallo: el control negativo (sin simulador); en HairScene.save, volver a colgar el simulador de la ruta
 # fija `Armature/Skeleton3D` -> falla «con BoneMap»; quitar el encogido de HairPhysics._inflate (F33b) -> falla «quieto»;
@@ -47,7 +49,8 @@ func _initialize() -> void:
 	await process_frame
 	if args.size() >= 2 and args[0] == "--hijo":
 		await _child(args[1])
-		quit()
+		print("HIJO: TERMINADO")  # F58: solo si llegó al final
+		quit(0)
 		return
 	await _parent()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
@@ -100,6 +103,9 @@ func _parent() -> void:
 			<= MAPPED_DIFF_MAX_MM, "%s frente a %s mm" % [mapped.get(key, "?"), plain.get(key, "?")])
 	check("control negativo: sin simulador NO pasa las comprobaciones", not _passes(negative, editor))
 	_judge_long(long, long_editor)
+	for pair in [["sin_bonemap", plain], ["con_bonemap", mapped], ["negativo", negative], ["sin_pelo", bare],
+			["sin_pelo_bonemap", bare_mapped], ["long01", long]]:
+		_judge_child(pair[0], pair[1])
 	print("  MEDIDA escena: %s | %s | %s | %s" % [plain.get("ESCENA", "-"), mapped.get("ESCENA", "-"), bare.get("ESCENA", "-"),
 		bare_mapped.get("ESCENA", "-")])
 	for pair in [["con pelo, sin BoneMap", plain], ["con pelo, con BoneMap", mapped]]:
@@ -175,16 +181,29 @@ func _passes(r: Dictionary, editor: Dictionary) -> bool:
 	return not failed
 
 
+## F58: el hijo tiene que haber llegado al final («HIJO: TERMINADO»), salir con 0 y no haber escrito errores de carga.
+func _judge_child(tag: String, r: Dictionary) -> void:
+	check("hijo %s: terminó, salió con 0 y sin errores de compilación o carga" % tag,
+		r.get("done", "0") == "1" and r.get("exit", "-1") == "0" and r.get("bad_lines", "1") == "0",
+		"terminó %s, salida %s, líneas de error %s" % [r.get("done", "?"), r.get("exit", "?"), r.get("bad_lines", "?")])
+
+
 func _run_child(dir: String) -> Dictionary:
 	var output := []
 	var script := ProjectSettings.globalize_path("res://probar_pelo_proyecto_vacio.gd")
-	OS.execute("bash", ["-c", "ulimit -v 4000000; exec timeout 120 '%s' --headless --path '%s' -s '%s' -- --hijo %s 2>&1"
+	var code := OS.execute("bash", ["-c", "ulimit -v 4000000; exec timeout 120 '%s' --headless --path '%s' -s '%s' -- --hijo %s 2>&1"
 		% [OS.get_executable_path(), tmp, script, dir]], output, true)
-	var out := {"warn": "0"}
+	var out := {"warn": "0", "exit": str(code), "done": "0", "bad_lines": "0"}
 	var text: String = output[0] if output.size() else ""
 	if OS.get_environment("F33_DEBUG") != "":
 		print(text)
 	for line in text.split("\n"):
+		if line.strip_edges() == "HIJO: TERMINADO":
+			out["done"] = "1"
+		for bad in ["Parse Error", "Failed to load", "SCRIPT ERROR"]:
+			if line.contains(bad):
+				out["bad_lines"] = str(int(out["bad_lines"]) + 1)
+				break
 		if line.begins_with("WARNING") or line.begins_with("ERROR") or line.begins_with("SCRIPT ERROR"):
 			out["warn"] = str(int(out["warn"]) + 1)
 		if line.begins_with("DATOS ") or line.begins_with("ESCENA "):
