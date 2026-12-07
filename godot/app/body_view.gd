@@ -250,6 +250,12 @@ func set_animation(id: String) -> bool:
 		turns = rom.turns_at(0.0)
 	elif id != "" and turns.is_empty() and (animations == null or not animations.play(id)):
 		return false
+	if retarget != null:  # F49: de un clip a otro, la pose pasa suave (PoseRetarget.BLEND)
+		var from_clip := clip != "" and clip != ROM_ID and pose_turns.is_empty()
+		if from_clip and id != "" and id != ROM_ID and turns.is_empty():
+			retarget.start_blend()
+		else:
+			retarget.stop_blend()
 	clip = id
 	pose_turns = turns
 	set_values(values)
@@ -273,7 +279,7 @@ func _process(delta: float) -> void:
 		StaticPose.apply(species.skeleton, pose_turns, animations.hips, animations.feet)
 	elif clip != "" and pose_turns.is_empty():
 		animations.advance(delta)
-		retarget.apply()
+		retarget.apply(delta)  # F49: con delta avanza la mezcla entre clips
 	_update_gaze()
 
 

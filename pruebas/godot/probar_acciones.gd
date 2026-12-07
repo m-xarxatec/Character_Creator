@@ -110,6 +110,7 @@ func _check_animation(bar, view) -> void:
 	var hips := skeleton.find_bone("Hips")
 	var standing := skeleton.get_bone_global_pose(hips).origin.y
 	bar.set_animation(7)
+	view._process(0.0)  # F48: la mirada mueve los ojos en el primer fotograma; la pose se mide ya con ellos asentados
 	var squat := _poses(skeleton)
 	check("elegir Sentadilla baja la cadera", view.clip == "sentadilla" and skeleton.get_bone_global_pose(hips).origin.y < standing - 0.2)
 	view._process(0.2)
@@ -118,6 +119,7 @@ func _check_animation(bar, view) -> void:
 	view.set_values(values)
 	values["head_size"] = 0.5
 	view.set_values(values)
+	view._process(0.0)  # F48: set_values deja los ojos en reposo hasta el siguiente fotograma
 	check("mover un deslizador y devolverlo deja la misma pose", _poses(skeleton) == squat)
 	bar.set_animation(0)
 	check("«Sin animación» deja el esqueleto como estaba", view.clip == "" and _poses(skeleton) == before)
