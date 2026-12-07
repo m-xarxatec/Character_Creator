@@ -7,7 +7,7 @@ extends SceneTree
 # 9.7.3 (D31): el .glb lleva las expresiones como formas VRM (cuerpo y mallas del ojo); probar una en la vista no cambia
 #   el archivo; poner una a 1 en el .glb mueve lo mismo que en el editor en pose T (≤ MAX_GLB_MM), también con Ojos ›
 #   Alto al máximo (las correcciones del parpadeo).
-# 9.7.4: la lista «Expresión» de la barra (body_actions.gd) pone y quita la expresión.
+# 9.7.4: la lista «Expresión» de la barra (body_actions.gd) pone y quita la expresión. M5: y «Intensidad», su peso.
 # 9.8: las 5 visemas (aa, ih, ou, ee, oh): sin invertidos en las 21 caras, en el .glb y en la lista.
 # Las formas que se esperan salen de blender/expresiones.json (recetas_expresiones.gd). Sin recetas (vaciado el
 # 2026-11-25): cuerpo.glb sin expr_*, el .glb exportado sin formas y la lista «Expresión» oculta. Con recetas, las
@@ -18,7 +18,6 @@ extends SceneTree
 
 const EXPRESSIONS := ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkRight"]
 const VISEMES := ["aa", "ih", "ou", "ee", "oh"]  # paso 9.8: van al final, detrás de las correcciones
-const FIXES := ["eye_tall_decr", "eye_tall_incr", "eye_size_decr", "eye_size_incr"]
 const SLIDERS := ["eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner"]
 const MAX_GAP_MM := 0.3  # PROVISIONAL (ficha 9.7 §1): hueco entre los arcos del lazo al parpadear
 const MAX_FOLLOW_MM := 0.05  # el de probar_linea_ojo.gd: la fila 0 de la línea, sobre el lazo
@@ -34,6 +33,7 @@ var shape_weights: GDScript
 var values: Dictionary
 var eyes: Array[MeshInstance3D] = []
 var head_triangles := PackedInt32Array()
+var liner_extra: int  # M5: filas de más de la línea de arriba (EyeMesh.LINER_ROWS, PO.2)
 var failures := 0
 
 
@@ -51,6 +51,7 @@ func _initialize() -> void:
 	values = load(addon.path_join("preset.gd")).from_text(species.preset_text(), species.manifest["species"], species.sliders)["valores"]
 	updater = load(addon.path_join("character_updater.gd")).new(species)
 	load(addon.path_join("body_material.gd")).apply(species.mesh)
+	liner_extra = load(addon.path_join("eye_mesh.gd")).LINER_ROWS.size()
 	eyes = load(addon.path_join("eye_mesh.gd")).build(species.mesh, species.skeleton, species.eyes)
 	for eye in eyes:
 		updater.pieces.append(eye)
@@ -210,9 +211,9 @@ func _follow(body: PackedVector3Array) -> float:
 	for side: String in ["l", "r"]:
 		var eye: Dictionary = species.eyes[side]
 		var strip: Dictionary = eye["tira_superior"]
-		var rows := int(strip["filas"])
+		var rows := int(strip["filas"]) + liner_extra  # M5: PO.2 puso filas de más en la línea de arriba
 		var zero := -1
-		for r in rows:
+		for r in int(strip["filas"]):
 			if is_equal_approx(float(strip["uv"][r][1]), 0.0):
 				zero = r
 		var line: MeshInstance3D = eyes.filter(func(n: Node) -> bool: return n.name == "linea_" + side)[0]
@@ -355,7 +356,11 @@ func _check_bar() -> void:
 	var names: PackedStringArray = shape_weights.shape_names(body.mesh)
 	_check(main.body_view.expression == "happy" and body.get_blend_shape_value(names.find("expr_happy")) == 1.0,
 		"elegir «Alegría» la pone en la cara")
+	bar.set_expression_weight(50.0)  # M5: intensidad
+	_check(is_equal_approx(body.get_blend_shape_value(names.find("expr_happy")), 0.5) and bar.expression_weight.visible,
+		"«Intensidad» al 50 % la pone a 0,5")
+	bar.set_expression_weight(100.0)
 	bar.set_expression(0)
-	_check(main.body_view.expression == "" and body.get_blend_shape_value(names.find("expr_happy")) == 0.0,
-		"«Sin expresión» la quita")
+	_check(main.body_view.expression == "" and body.get_blend_shape_value(names.find("expr_happy")) == 0.0
+		and not bar.expression_weight.visible, "«Sin expresión» la quita (y esconde «Intensidad»)")
 	main.free()

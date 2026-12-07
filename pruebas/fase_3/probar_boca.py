@@ -11,6 +11,7 @@ Uso: (ulimit -v 4000000; timeout 900 blender -b -P pruebas/fase_3/probar_boca.py
 Rotura: deform sin bags en EyeFit._socket_shapes -> falla «la bolsa conserva su fondo».
 Decidido por el responsable (2026-11-28): los invertidos no cuentan los triangulos del ojo (zona del ojo de AC.3:
 EyeFit.mask() > 0 en sus tres vertices); su bolsa se rehace a proposito y no es la boca. Los cruces, sobre toda la cabeza.
+M6 (D67): la carpeta de antes debe ser de despues de M6 (Jaw con pesos: 70 vertices del cuello dejan sitio a Jaw y shoulder_height cambia 1,67 mm); una de antes de M6 falla a proposito.
 Paso 9.8b (D58), con la carpeta de antes: COLOR_0 con verde 0 en la bolsa y 1 en el resto; lo demas del color, igual.
 """
 import hashlib

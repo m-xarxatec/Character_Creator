@@ -7,6 +7,10 @@ extends RefCounted
 ##   var image := SkinPaint.skin_image(2048, skin_color, zones_image, {"blush_amount": 0.35, "lips_amount": 0.45, "freckles": 3})
 ## zones_image: piel.png (RGBA8; R rubor, G cercanía para las pecas, B labios). Devuelve RGB8 en sRGB, del tamaño pedido,
 ## con todo color piel; GarmentTexture pone la prenda encima.
+## M4 (PO.5, ruta/pasos/M4_hornear_piel.md): con regions (regiones.png) las pecas por zona (freckle_face…) y con makeup
+## (maquillaje.png) la sombra de ojos (shadow_amount, shadow_under, shadow_wing, shadow_soft, shadow_color):
+##   SkinPaint.skin_image(2048, skin_color, zones_image, params, regions_image, makeup_image)
+## Los brillos y la translucidez son luz, no color: no se pintan (viajan en el .tres).
 
 const FRECKLE_CELLS := 240.0  # = toon_soft
 const FRECKLE_FIRST := 0.035
@@ -17,9 +21,13 @@ const FRECKLE := [0.07, 10.0, 1.35, 0.72]
 const PICKED := {"blush_color": Color(0.95, 0.45, 0.50), "lips_color": Color(0.80, 0.30, 0.35),
 	"freckle_color": Color(0.45, 0.28, 0.18)}  # PO.1: = BodyMaterial.EXTRA_COLORS (sRGB)
 const MIN_AMOUNT := 0.002  # por debajo, el píxel se deja como está
+const REGIONS := ["freckle_face", "freckle_cheeks", "freckle_neck", "freckle_shoulders", "freckle_chest", "freckle_back",
+	"freckle_arms", "freckle_hands", "freckle_legs"]  # M4: = BodyMaterial.FRECKLE_REGIONS (ids 1 a 9 de regiones.png)
+const SHADOW_COLOR := Color(0.55, 0.32, 0.42)  # M4: = BodyMaterial.EXTRA_COLORS["shadow_color"] (sRGB)
 
 
-static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary) -> Image:
+static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary, regions: Image = null,
+		makeup: Image = null) -> Image:
 	var data := PackedByteArray()
 	data.resize(size * size * 3)
 	var base := [skin.r8, skin.g8, skin.b8]
@@ -27,17 +35,19 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary)
 		data[3 * i] = base[0]
 		data[3 * i + 1] = base[1]
 		data[3 * i + 2] = base[2]
-	var source := zones.duplicate() as Image
-	source.clear_mipmaps()
-	source.convert(Image.FORMAT_RGBA8)
+	var source := _rgba(zones)
 	var blush: float = params.get("blush_amount", 0.0)
 	var lips: float = params.get("lips_amount", 0.0)
 	var freckles: float = params.get("freckles", 0.0)
 	var linear := skin.srgb_to_linear()
 	if blush > 0.0 or lips > 0.0:
 		_paint_blush(data, size, linear, source, blush, lips, params)
-	if freckles >= 0.5:
-		_paint_freckles(data, size, source, freckles, params)
+	var amounts := _region_amounts(params) if regions != null else []  # M4
+	if freckles >= 0.5 or amounts.any(func(a: float) -> bool: return a > 1.0):
+		_paint_freckles(data, size, source, freckles, params, _rgba(regions), amounts)
+	var shadow: float = params.get("shadow_amount", 0.0) + params.get("shadow_under", 0.0) + params.get("shadow_wing", 0.0)
+	if makeup != null and shadow > 0.0:  # M4: la sombra de ojos, después de las pecas (como toon_soft)
+		_paint_shadow(data, size, _rgba(makeup), params)
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, data)
 
 
@@ -68,12 +78,67 @@ static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones:
 					data[i + 2] = out.b8
 
 
+## Copia en RGBA8 sin mipmaps (null si no hay imagen).
+static func _rgba(image: Image) -> Image:
+	if image == null:
+		return null
+	var copy := image.duplicate() as Image
+	copy.clear_mipmaps()
+	copy.convert(Image.FORMAT_RGBA8)
+	return copy
+
+
+## M4: la cantidad de cada región (1 a 9), de params o 1.
+static func _region_amounts(params: Dictionary) -> Array:
+	return REGIONS.map(func(name: String) -> float: return params.get(name, 1.0))
+
+
+## M4: freckle_region de toon_soft en uv (1 fuera de las 9 regiones o sin mapa).
+static func _region(regions: Image, amounts: Array, uv: Vector2) -> float:
+	if regions == null:
+		return 1.0
+	var at := Vector2i((uv * regions.get_width()).floor()).clamp(Vector2i.ZERO, regions.get_size() - Vector2i.ONE)
+	var id := roundi(regions.get_pixelv(at).r8 / 25.0)
+	return amounts[id - 1] if id >= 1 and id <= 9 else 1.0
+
+
+## M4: sombra de ojos, como toon_soft (PO.2). Cada píxel de maquillaje.png cubre (size / su ancho)² píxeles.
+static func _paint_shadow(data: PackedByteArray, size: int, makeup: Image, params: Dictionary) -> void:
+	var width := makeup.get_width()
+	var bytes := makeup.get_data()
+	var step := float(size) / width
+	var soft: float = params.get("shadow_soft", 0.5)
+	var amounts := Vector3(params.get("shadow_amount", 0.0), params.get("shadow_under", 0.0), params.get("shadow_wing", 0.0))
+	var color: Color = params.get("shadow_color", SHADOW_COLOR)
+	var linear := color.srgb_to_linear()
+	for my in makeup.get_height():
+		for mx in width:
+			var k := 4 * (my * width + mx)
+			if bytes[k] == 0 and bytes[k + 1] == 0 and bytes[k + 2] == 0:
+				continue
+			var shadow := 0.0
+			for c in 3:
+				shadow = maxf(shadow, smoothstep(0.5 - 0.5 * soft, 0.5 + 0.5 * soft + 0.001, bytes[k + c] / 255.0) * amounts[c])
+			if shadow < MIN_AMOUNT:
+				continue
+			for y in range(int(my * step), int((my + 1) * step)):
+				for x in range(int(mx * step), int((mx + 1) * step)):
+					var i := 3 * (y * size + x)
+					var out := Color8(data[i], data[i + 1], data[i + 2]).srgb_to_linear().lerp(linear, shadow).linear_to_srgb()
+					data[i] = out.r8
+					data[i + 1] = out.g8
+					data[i + 2] = out.b8
+
+
 ## Pecas: celda a celda (FRECKLE_CELLS por unidad de UV), como freckle_cover de toon_soft.
-static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, level: float, params := {}) -> void:
+## M4: con regions, la cantidad de la región del centro de cada celda (freckle_region).
+static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, level_in: float, params := {},
+		regions: Image = null, amounts: Array = []) -> void:
 	var size_scale: float = params.get("freckle_size", 1.0)  # PO.1
 	var density_scale: float = params.get("freckle_density", 1.0)
 	var pick: float = params.get("freckle_pick", 0.0)
 	var picked := _picked(params, "freckle_color")
+	var level := maxf(level_in, 1.0)  # PO.2: con el nivel a 0, una región por encima de 1 usa el nivel 1
 	var reach := FRECKLE_FIRST * pow(1.0 / FRECKLE_FIRST, (level - 1.0) / 9.0)
 	var pixels_per_cell := size / FRECKLE_CELLS
 	for cy in int(FRECKLE_CELLS):
@@ -84,8 +149,12 @@ static func _paint_freckles(data: PackedByteArray, size: int, zones: Image, leve
 				zones.get_size() - Vector2i.ONE)).g
 			if near <= 0.0:
 				continue
+			var region := _region(regions, amounts, center)  # M4 (PO.2)
+			if (level_in < 0.5 and region <= 1.0) or region <= 0.0:
+				continue
 			var order := (1.0 - near) * (1.0 - near)
 			var zone := 1.0 - smoothstep(reach * 0.7, reach, order)
+			zone = zone * region if region <= 1.0 else lerpf(zone, 1.0, region - 1.0)
 			var density := lerpf(0.35, 0.12, clampf(order / reach, 0.0, 1.0)) * lerpf(0.5, 1.0, (level - 1.0) / 9.0) * density_scale
 			if zone <= 0.0 or h.z >= density:
 				continue

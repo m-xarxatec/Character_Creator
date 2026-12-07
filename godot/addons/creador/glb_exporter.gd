@@ -17,7 +17,8 @@ extends RefCounted
 ## multiplica, como la vista).
 ## Material: StandardMaterial3D con luz, sin brillo (metálico 0, rugosidad 1; paso 3.11a), para que reciba sombra fuera
 ## del editor, con la prenda horneada en una textura (garment_texture.gd). Con la prenda oculta, sin textura: todo color piel.
-## SH.8c: en estilo anime, la piel de esa textura lleva el rubor, los labios y las pecas (skin_paint.gd).
+## SH.8c: en estilo anime, la piel de esa textura lleva el rubor, los labios y las pecas (skin_paint.gd); M4, también las
+## pecas por zona y la sombra de ojos.
 ## Paso 9.7.3 (D31): las expresiones salen como formas (morph targets) del cuerpo y de cada malla que las tenga, con el
 ## nombre VRM; solo posiciones (las normales del estilo no tienen forma). La bolsa hundida tras el ojo las conserva.
 ## El estilo toon no viaja en el .glb: al lado se guarda heroe.tres (paso 3.11b), el material toon con el contorno y
@@ -107,10 +108,17 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var image: Image = zones.get_image() if zones != null else null
 		if image != null:
 			var params := BodyMaterial.get_skin(mesh)
-			for name: String in ["blush_color", "lips_color", "freckle_color"]:  # PO.1: los colores elegidos
+			for name: String in ["blush_color", "lips_color", "freckle_color", "shadow_color"]:  # PO.1 y M4: los elegidos
 				params[name] = BodyMaterial.get_color(mesh, name)
-			job["paint"] = {"zones": image, "params": params}
+			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
+				"makeup": _map_image(mesh, "skin_makeup")}  # M4: pecas por zona y sombra de ojos
 	return job
+
+
+## M4: la imagen de un mapa de la piel del material del cuerpo (null si no lo tiene).
+static func _map_image(mesh: MeshInstance3D, name: String) -> Image:
+	var texture: Texture2D = (mesh.material_override as ShaderMaterial).get_shader_parameter(name)
+	return texture.get_image() if texture != null else null
 
 
 ## compute_bake (OPT.3b): cualquier hilo. Formas y huesos de todas las mallas (CharacterBaker.compute_bake).
@@ -186,7 +194,8 @@ static func compute(job: Dictionary) -> void:
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var skin_image: Image = null
 	if job.has("paint"):  # SH.8c
-		skin_image = SkinPaint.skin_image(TEXTURE_SIZE, job["skin"], job["paint"]["zones"], job["paint"]["params"])
+		skin_image = SkinPaint.skin_image(TEXTURE_SIZE, job["skin"], job["paint"]["zones"], job["paint"]["params"],
+			job["paint"]["regions"], job["paint"]["makeup"])
 	if job["garment_visible"]:  # la textura lee `garment` en el rojo: antes de pasarlo al alfa
 		job["image"] = GarmentTexture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], colors, arrays[Mesh.ARRAY_INDEX],
 			TEXTURE_SIZE, job["skin"], job["garment"], skin_image)

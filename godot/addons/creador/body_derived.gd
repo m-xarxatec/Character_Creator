@@ -11,7 +11,7 @@ extends RefCounted
 const MeshBaker := preload("mesh_baker.gd")
 const MIN_DELTA := 0.00001  # metros: una forma que mueve menos la pieza no se guarda
 const MASKS := {
-	"casquete": {"huesos": ["Head"], "peso": 0.5, "zonas": [
+	"casquete": {"huesos": ["Head", "Jaw"], "peso": 0.5, "zonas": [  # M6: Jaw también es cabeza (la caja)
 		{"y_min": 0.755},  # la coronilla, hasta el nacimiento del pelo en la frente
 		{"y_min": 0.48, "z_max": 0.40, "x_max": 0.84},  # los lados, por encima y detrás de las orejas
 		{"y_min": 0.19, "z_max": 0.21}]},  # la nuca

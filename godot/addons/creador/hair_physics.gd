@@ -337,6 +337,8 @@ static func _owners(body: MeshInstance3D, skeleton: Skeleton3D) -> PackedInt32Ar
 		var bind := bones[i * per + best]
 		var bone := body.skin.get_bind_bone(bind)
 		owners[i] = bone if bone >= 0 else skeleton.find_bone(body.skin.get_bind_name(bind))
+		if owners[i] >= 0 and skeleton.get_bone_name(owners[i]) == "Jaw":  # M6: la barbilla cuenta para la esfera de la cabeza
+			owners[i] = skeleton.get_bone_parent(owners[i])
 	return owners
 
 

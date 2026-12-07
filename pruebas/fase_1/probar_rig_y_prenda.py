@@ -48,9 +48,11 @@ for body in BODIES:
     check("el pie del rig queda junto al suelo", 0 <= foot < 0.06, f"{foot:.3f}")
     face = {name: rig.matrix_world @ rig.data.bones[name].head_local for name in ("LeftEye", "RightEye", "Jaw")}
     head = rig.matrix_world @ rig.data.bones["head"].head_local
-    check("9.3: ojos y mandibula, hijos de la cabeza, de deformacion y sin pesos",
+    # M6 / D67: Jaw ahora tiene pesos (lo detalla probar_mandibula.py); los ojos siguen sin pesos.
+    check("9.3 + M6/D67: ojos y mandibula, hijos de la cabeza y de deformacion; ojos sin pesos, Jaw con pesos",
           all(rig.data.bones[n].parent.name == "head" and rig.data.bones[n].use_deform for n in face)
-          and not any(n in mesh.vertex_groups for n in face))
+          and not any(n in mesh.vertex_groups for n in ("LeftEye", "RightEye"))
+          and "Jaw" in mesh.vertex_groups and any(bone_weights(mesh, v).get("Jaw", 0) > 0 for v in skin))
     check("9.3: ojos simetricos (x opuesta, misma altura y fondo; < 1 mm)", abs(face["LeftEye"].x + face["RightEye"].x) < 0.001
           and abs(face["LeftEye"].z - face["RightEye"].z) < 0.001 and abs(face["LeftEye"].y - face["RightEye"].y) < 0.001,
           f"{face['LeftEye'][:]} / {face['RightEye'][:]}")

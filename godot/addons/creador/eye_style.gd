@@ -8,8 +8,8 @@ extends RefCounted
 ##   EyeStyle.reset(eyes)
 
 const SIDES := ["l", "r"]
-## Números: [mín, máx, paso]. Las listas (CHOICES) y los colores van aparte.
-const RANGES := {"iris_size": [0.7, 1.3, 0.01], "iris_mix": [0.0, 1.0, 0.01], "iris_lines": [0.0, 24.0, 1.0],
+## Números: [mín, máx, paso]. Las listas (CHOICES) y los colores van aparte. M7: el iris, hasta ×1,6 (antes 1,3).
+const RANGES := {"iris_size": [0.7, 1.6, 0.01], "iris_mix": [0.0, 1.0, 0.01], "iris_lines": [0.0, 24.0, 1.0],
 	"pupil_size": [0.4, 1.8, 0.01], "shine_count": [0.0, 3.0, 1.0], "shine_size": [0.5, 2.0, 0.01], "tear": [0.0, 1.0, 0.01]}
 const CHOICES := {"iris_mode": ["Anillo", "Degradado"], "pupil_shape": ["Redonda", "De gato", "Estrella", "Corazón"],
 	"shine_style": ["Puntos", "Ventana", "Estrella"]}

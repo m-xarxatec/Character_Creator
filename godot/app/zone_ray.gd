@@ -11,6 +11,7 @@ const CharacterBox := preload("character_box.gd")
 ## Hueso del perfil humanoide → zona de deslizadores.csv. Los dedos y el pulgar, por prefijo (FINGERS).
 const BONE_ZONES := {
 	"Hips": "Caderas", "Spine": "Cintura", "Chest": "Torso", "UpperChest": "Pecho", "Neck": "Cuello", "Head": "Cabeza",
+	"Jaw": "Cabeza",  # M6: la barbilla pesa a Jaw
 	"LeftShoulder": "Hombros", "RightShoulder": "Hombros",
 	"LeftUpperArm": "Brazos", "LeftLowerArm": "Brazos", "RightUpperArm": "Brazos", "RightLowerArm": "Brazos",
 	"LeftHand": "Manos", "RightHand": "Manos",

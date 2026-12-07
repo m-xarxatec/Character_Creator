@@ -9,6 +9,8 @@ nariz_anime a 0 (nariz de MakeHuman). Salida determinista y CC0 (ver README.md).
 Prueba: pruebas/fase_3/probar_cara_anime.py (la suma de las formas da la cara aprobada en la 3.13a-4).
 Ojo anime (AC.3b.1): EyeFit abre la cuenca nueva, corrige lazo, bolsa y corona, y da las 10 formas de ojo, la mascara
 del contorno (TEXCOORD_1) y ojos.json. Prueba: pruebas/fase_3/probar_forma_ojo.py.
+M7: mas recorrido (OWN_EYE) y Alto bajado que tapa el ojo (_lid_cover). Prueba: pruebas/fase_3/probar_ojos_extremos.py.
+M5: parpados propios (EyeFit.lid_delta) para el parpadeo y las expresiones. Prueba: pruebas/fase_3/probar_expresiones_m5.py.
 Tiras del ojo (AC.6a): linea de arriba (con cola para las pestanas), linea de abajo y pliegue, en ojos.json.
 Banda de la ceja (AC.6c): rejilla sobre la frente, encima de cada ojo, con el mismo formato (brow_band). Cada vertice
 es la mezcla baricentrica de 3 vertices del .glb mas un desplazamiento fijo: asi sigue a las formas y a los huesos.
@@ -62,9 +64,14 @@ EYE_PASSES = 700
 SOFT_RADIUS = 0.020  # reparto suave de las formas de ojo alrededor del lazo
 BAG_MARGIN = 0.0003  # la bolsa queda al menos a esta distancia detras de la membrana del lazo
 EYE_SHAPES = ("eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner")
-OWN_EYE = {"eye_size_decr": ("size", -0.25), "eye_size_incr": ("size", 0.16), "eye_tall_decr": ("tall", -0.20),
-           "eye_tall_incr": ("tall", 0.16), "eye_corner_decr": ("corner", -15.0), "eye_corner_incr": ("corner", 15.0)}  # 15° (antes 9°): ojos más rasgados (2026-11-25; limpio hasta 18°)
-EYE_CLIP = {"eye_spacing_incr": 0.70, "eye_position_incr": 0.65}
+# M7 (ficha ruta/pasos/M7_ojos_extremos.md): tamaño x1,35 (antes 0,16), alto x0,50 (antes -0,20) e inclinación ±22°
+# (antes ±15°); separación al 100 % del target (antes 0,70; así va con el hueso). Solos, 0 cruces; de dos en dos, 0
+# cruces (con 0,40 y 25°, sí los había)
+OWN_EYE = {"eye_size_decr": ("size", -0.25), "eye_size_incr": ("size", 0.35), "eye_tall_decr": ("tall", -0.50),
+           "eye_tall_incr": ("tall", 0.16), "eye_corner_decr": ("corner", -22.0), "eye_corner_incr": ("corner", 22.0)}
+EYE_CLIP = {"eye_position_incr": 0.65}
+LID_CORE = 0.40  # M7: con Alto bajado, esta parte central de la abertura nueva no se mueve (los párpados tapan el iris);
+# con 0,7, Alto y Tamaño bajados a la vez cruzaban la bolsa
 FLIP = np.array((-1.0, 1.0, 1.0))
 TAU = 2.0 * math.pi
 # Tiras del ojo (AC.6a; filas en metros, + hacia fuera del lazo; las de AC.4a, ac4a_hoja.gd)
@@ -85,6 +92,13 @@ BROW_RAY_FROM = 0.030  # la rejilla va en el plano del centro del ojo y el rayo 
 BROW_MAX_SNAP = 0.030  # vale cualquier piel entre el origen del rayo y 30 mm detras del plano (el prototipo no tenia limite)
 BROW_RADIUS = 0.050  # piel en la que se apoya la banda: a menos de 50 mm del centro del ojo
 BLINK_GAP = 0.0002  # paso 9.7.1: al parpadear, el arco de arriba del lazo queda 0,2 mm por encima del de abajo
+# Parpados propios (M5, EyeFit.lid_delta; ficha ruta/pasos/M5_expresiones.md)
+LID_BETA = 0.35  # al parpadear, los parpados se juntan a 0,35 de la abertura desde abajo (medido: menos invertidos que 0,25 o 0,5)
+LID_REACH = 0.012  # la piel sigue a su parpado hasta 12 mm por encima o por debajo
+LID_WIDTH = 0.002  # y se reparte hasta 2 mm hacia los lados (asi la piel de junto a las esquinas no se dobla)
+LID_KAPPA = 0.5  # la piel no se acerca a su parpado mas de la mitad de lo que la separa de el
+LID_PUSH = 0.003  # la bolsa cerrada del todo se hunde 3 mm (queda detras de la piel del parpado)
+LID_SAMPLES = 200  # columnas para repartir hacia los lados
 UPPER_ARC, LOWER_ARC = list(range(0, 21)), list(range(20, 36)) + [0]  # posiciones en EyeSide.loop (las de eye_data)
 # Bolsa de la boca (paso 9.6): lo de la zona mouth que no se ve de frente con la boca cerrada
 MOUTH_RAY = 0.10  # el rayo de visibilidad empieza 10 cm por delante (-Y de Blender) de cada vertice
@@ -295,8 +309,8 @@ def _poly_radius(poly, c, angle):
 
 
 def head_triangles(basemesh, triangles):
-    """Triangulos con algun vertice en los huesos Head o Neck."""
-    groups = {basemesh.vertex_groups[name].index for name in ("Head", "Neck")}
+    """Triangulos con algun vertice en los huesos Head, Jaw (M6) o Neck."""
+    groups = {basemesh.vertex_groups[name].index for name in ("Head", "Jaw", "Neck") if name in basemesh.vertex_groups}
     weight = np.array([sum(g.weight for g in v.groups if g.group in groups) for v in basemesh.data.vertices])
     return triangles[(weight > 0)[triangles].any(1)], weight > 0
 
@@ -550,32 +564,132 @@ class EyeFit:
         return self._soften(self._extend(raw))
 
     def blink_delta(self, state, side):
-        """Paso 9.7.1: parpadeo propio del ojo side ("l" o "r") sobre state (puntos, en el espacio de fit). Cada punto
-        del arco de arriba del lazo baja hasta el del arco de abajo con su misma x en el plano del ojo, BLINK_GAP por
-        encima; las esquinas y el arco de abajo no se mueven. El derecho se calcula sobre el reflejo (mismo ojo)."""
+        """Paso 9.7.1: parpadeo propio del ojo side ("l" o "r") sobre state (puntos, en el espacio de fit). M7: va de
+        esquina a esquina, para que el ojo inclinado tambien se cierre. M5: es lid_delta con los parpados juntandose a
+        LID_BETA de la abertura (BLINK_GAP entre los dos)."""
+        return self.lid_delta(state, side, 1.0 - LID_BETA, LID_BETA)
+
+    def lid_delta(self, state, side, upper=0.0, lower=0.0, inner=0.0):
+        """M5: parpados del ojo side sobre state. En el marco del ojo (u de esquina a esquina, v hacia arriba), en cada
+        columna u el arco de arriba baja upper (mas inner hacia la esquina interior) de lo que le separa del de abajo
+        (menos BLINK_GAP) y el de abajo sube lower; negativos, abren. La piel de encima y de debajo sigue a su parpado
+        (caida LID_REACH, repartida LID_WIDTH a los lados y sin acercarse a el: LID_KAPPA): en cada columna es monotona,
+        asi no se dobla. La bolsa deja quieta su franja central (LID_CORE) y aprieta el resto contra su parpado (el
+        parpado tapa el iris, D68); cerrada, se hunde hasta LID_PUSH. El derecho se calcula sobre el reflejo."""
         flipped = side == "r"
         g = to_godot(state[self.mirror] * FLIP if flipped else state)
-        c, u, v, _ = self.left.frame(g)
+        c, u, _, n = self.left.frame(g)
         loop = np.array(self.left.loop)
-        p = g[loop]
-        lower = p[LOWER_ARC]
-        xs = (lower - c) @ u
-        world = np.zeros_like(p)
+        axis = g[loop[UPPER_ARC[-1]]] - g[loop[UPPER_ARC[0]]]
+        axis -= (axis @ n) * n
+        u = axis / np.linalg.norm(axis) * (1.0 if axis @ u >= 0.0 else -1.0)
+        v = np.cross(n, u)
+        U, V = (g - c) @ u, (g - c) @ v
+        up_ids, up_u = _monotone(loop[UPPER_ARC], U)
+        low_ids, low_u = _monotone(loop[LOWER_ARC], U)
+        lo, hi = low_u[0], low_u[-1]
+        a, b = U[loop[UPPER_ARC[0]]], U[loop[UPPER_ARC[-1]]]
+        inner_u, outer_u = (a, b) if abs(g[loop[UPPER_ARC[0]], 0]) < abs(g[loop[UPPER_ARC[-1]], 0]) else (b, a)
+
+        def column(x):
+            """(alto del arco de arriba, del de abajo, lo que sube el de arriba, lo que sube el de abajo) en x."""
+            x = min(max(x, lo), hi)
+            top, bottom = np.interp(x, up_u, V[up_ids]), np.interp(x, low_u, V[low_ids])
+            span = max(top - bottom - BLINK_GAP, 0.0)
+            t = min(max((x - inner_u) / (outer_u - inner_u), 0.0), 1.0)
+            return top, bottom, -(upper + inner * (1.0 - t)) * span, lower * span
+
+        samples = np.linspace(lo, hi, LID_SAMPLES)
+        moves = np.array([column(x)[2:] for x in samples])
+
+        def spread(x, k):
+            """La subida de la columna k repartida hacia los lados (la mayor de las de cerca, con su signo)."""
+            near = np.clip(1.0 - np.abs(samples - x) / LID_WIDTH, 0.0, 1.0)
+            return float((np.maximum(moves[:, k], 0.0) * near).max() - (np.maximum(-moves[:, k], 0.0) * near).max())
+
+        out = np.zeros_like(g)
+        upper_points = g[up_ids]
+        for k in LOWER_ARC[1:-1]:
+            w = loop[k]
+            x = min(max(U[w], lo), hi)
+            target = np.array([np.interp(x, up_u, upper_points[:, i]) for i in range(3)]) - v * BLINK_GAP
+            out[w] = lower * (target - g[w])  # tambien el que queda fuera de la esquina roma
+        lower_points = (g + out)[low_ids]  # el arco de abajo ya movido: el de arriba se cierra sobre el
         for k in UPPER_ARC[1:-1]:
-            target = _line_point(lower, xs, float((p[k] - c) @ u))
-            if target is not None:
-                world[k] = target + v * BLINK_GAP - p[k]
-        delta = np.zeros_like(state)
-        delta[loop] = from_godot(world)
+            w = loop[k]
+            x = min(max(U[w], lo), hi)
+            t = min(max((x - inner_u) / (outer_u - inner_u), 0.0), 1.0)
+            target = np.array([np.interp(x, low_u, lower_points[:, i]) for i in range(3)]) + v * BLINK_GAP
+            out[w] = (upper + inner * (1.0 - t)) / max(1.0 - lower, 1e-9) * (target - g[w])
+        for w, ring in self.left.ring.items():
+            if ring < 1:
+                continue
+            top, bottom, rise, rise_low = column(U[w])
+            if V[w] >= top:
+                h = V[w] - top
+                out[w] = v * max(spread(U[w], 0) * _fade(h / LID_REACH), rise - LID_KAPPA * h)
+            elif V[w] <= bottom:
+                h = bottom - V[w]
+                out[w] = v * min(spread(U[w], 1) * _fade(h / LID_REACH), rise_low + LID_KAPPA * h)
+        for w in self.left.inner:
+            if not lo < U[w] < hi:
+                continue
+            top, bottom, rise, rise_low = column(U[w])
+            y = V[w]
+            if not bottom < y < top:
+                continue
+            new_top, new_bottom = top + rise, bottom + rise_low
+            edge = (1.0 - LID_CORE) / 2.0 * (new_top - new_bottom)
+            low, high = max(new_bottom + edge, bottom), min(new_top - edge, top)
+            if low >= high:
+                moved = new_bottom + (y - bottom) * (new_top - new_bottom) / (top - bottom)
+            elif y < low:
+                moved = new_bottom + (y - bottom) * (low - new_bottom) / (low - bottom)
+            elif y > high:
+                moved = high + (y - high) * (new_top - high) / (top - high)
+            else:
+                moved = y
+            closed = max(0.0, 1.0 - (new_top - new_bottom) / (top - bottom))
+            out[w] = v * (moved - y) - n * LID_PUSH * closed * closed
+        delta = from_godot(out)
         if flipped:
             mirrored = np.zeros_like(delta)
             mirrored[self.mirror] = delta * FLIP
             delta = mirrored
-        return self.face_delta(delta)
+        return delta
 
     def eye_delta(self, name, raw):
         """raw: el desplazamiento de la piel que da MakeHuman para esa forma."""
-        return self._soften(self._own_delta(name) if name in OWN_EYE else self._extend(raw * EYE_CLIP.get(name, 1.0)))
+        delta = self._soften(self._own_delta(name) if name in OWN_EYE else self._extend(raw * EYE_CLIP.get(name, 1.0)))
+        return self._lid_cover(delta, OWN_EYE[name][1]) if name == "eye_tall_decr" else delta
+
+    def _lid_cover(self, delta, value):
+        """M7: Alto bajado tapa el ojo en vez de aplastarlo. En cada columna x, la bolsa entre los arcos del lazo pasa a
+        los arcos nuevos (y escalada por 1 + value alrededor del centro, como _own_delta): la franja central (LID_CORE de
+        la abertura nueva) no se mueve y el resto se aprieta, en linea recta, contra su parpado. Solo cambia y."""
+        g = to_godot(self.anime)
+        p = g[np.array(self.left.loop)]
+        mid, s = p[:, 1].mean(), 1.0 + value
+        upper, lower = p[UPPER_ARC][:, :2], p[LOWER_ARC][:, :2]
+        out = to_godot(delta)
+        for w in self.left.inner:
+            x, y = g[w, 0], g[w, 1]
+            top, bottom = _line_y(upper, x), _line_y(lower, x)
+            if not bottom < y < top:
+                continue  # fuera de los arcos (no pasa en la bolsa de hoy): se queda como _soften
+            new_top, new_bottom = mid + s * (top - mid), mid + s * (bottom - mid)
+            edge = (1.0 - LID_CORE) / 2.0 * (new_top - new_bottom)
+            low, high = max(new_bottom + edge, bottom), min(new_top - edge, top)
+            if low >= high:
+                moved = new_bottom + (y - bottom) * (new_top - new_bottom) / (top - bottom)
+            elif y < low:
+                moved = new_bottom + (y - bottom) * (low - new_bottom) / (low - bottom)
+            elif y > high:
+                moved = high + (y - high) * (new_top - high) / (top - high)
+            else:
+                moved = y
+            out[w] = out[self.mirror[w]] = (0.0, moved - y, 0.0)
+        return from_godot(out)
 
     def fix_eye_shapes(self, shapes):
         """Sustituye en shapes {forma: (desplazamiento, huesos)} las formas de ojo: los huesos no cambian."""
@@ -647,12 +761,19 @@ def _accessor(gltf, data, index):
     return out
 
 
-def _line_point(points, xs, x):
-    """Punto de la polilinea points (3D) con coordenada x (xs: la de cada punto); None si x queda fuera."""
-    for i in range(len(points) - 1):
-        if (x - xs[i]) * (x - xs[i + 1]) <= 0.0 and xs[i] != xs[i + 1]:
-            return points[i] + (points[i + 1] - points[i]) * (x - xs[i]) / (xs[i + 1] - xs[i])
-    return None
+def _monotone(ids, along):
+    """(ids, u) de un arco del lazo ordenado de u menor a mayor, con u nunca decreciente (M5: la esquina de fuera es
+    roma y el arco vuelve un poco hacia atras)."""
+    ids = np.asarray(ids)
+    if along[ids[0]] > along[ids[-1]]:
+        ids = ids[::-1]
+    return ids, np.maximum.accumulate(along[ids]) + np.arange(len(ids)) * 1e-7
+
+
+def _fade(x):
+    """1 en 0, 0 desde 1, suave (smoothstep al reves)."""
+    x = min(max(x, 0.0), 1.0)
+    return 1.0 - x * x * (3.0 - 2.0 * x)
 
 
 def _line_y(line, x):
@@ -666,7 +787,7 @@ def _line_y(line, x):
 
 def _style_normals(anime, weights, joints, head, ids):
     """Normales del estilo en ids (StyleNormals.face: elipsoide de la caja de la cabeza), en el estado anime."""
-    head_weight = (weights * (joints == head)).sum(1)
+    head_weight = (weights * np.isin(joints, head)).sum(1)  # head: indices de los huesos de la cabeza
     box = anime[head_weight > 0.5]
     low, high = box.min(0), box.max(0)
     center, radii = (low + high) / 2.0, (high - low) / 2.0
@@ -836,7 +957,7 @@ def eye_data(fit, glb_path, preset_values):
     weights = _accessor(gltf, data, primitive["attributes"]["WEIGHTS_0"])
     weights = weights.astype(float) / (1.0 if weights.dtype == np.float32 else np.iinfo(weights.dtype).max)
     bones = [gltf["nodes"][n]["name"] for n in gltf["skins"][0]["joints"]]
-    head = bones.index("Head")
+    head = [bones.index(n) for n in ("Head", "Jaw") if n in bones]  # M6: la cabeza es Head + Jaw (como StyleNormals)
     tree = kdtree.KDTree(len(base))
     for i, q in enumerate(base):
         tree.insert(q, i)

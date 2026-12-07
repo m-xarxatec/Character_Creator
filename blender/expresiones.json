@@ -1,6 +1,79 @@
 {
-  "version": 1,
+  "version": 2,
   "fuente": "faceunits01 y visemes02 (blender/faceunits01/ y blender/visemes02/, CC0, Mika Suominen)",
-  "nota": "Vaciado el 2026-11-25: se rehacen cuando la cara este lista (IDEAS.md). Paso 9.7.1. Pesos de las unidades ARKit de cada expresion (nombres de VRM 1.0). Paso 9.8: visemas de VRM (aa, ih, ou, ee, oh) con las de visemes02. \"propio\": parpadeo de cara_anime (EyeFit.blink_delta). Para comparar con el de MakeHuman (9.7.0, A/B): blinkLeft = {\"eyeBlinkLeft\": 1.0} y blinkRight = {\"eyeBlinkRight\": 1.0}.",
-  "expresiones": {}
+  "nota": "M5 (ruta/pasos/M5_expresiones.md). Nombres de VRM 1.0. Cada receta: unidades ARKit o visemas con su peso; \"parpados\" {arriba, abajo, dentro}: fraccion de la abertura que baja el de arriba y sube el de abajo (negativo, abre); \"mandibula\": grados que gira Jaw, horneados (D69); \"boca\" {ancho: fraccion, adelante: metros, comisuras: metros hacia arriba}. \"propio\": parpadeo de cara_anime (EyeFit.blink_delta).",
+  "expresiones": {
+    "happy": {
+      "cheekSquintLeft": 0.6,
+      "cheekSquintRight": 0.6,
+      "parpados": {
+        "abajo": 0.2
+      },
+      "boca": {
+        "comisuras": 0.005,
+        "ancho": 0.1
+      }
+    },
+    "angry": {
+      "browDownLeft": 1.0,
+      "browDownRight": 1.0,
+      "noseSneerLeft": 0.4,
+      "noseSneerRight": 0.4,
+      "mouthFrownLeft": 0.6,
+      "mouthFrownRight": 0.6
+    },
+    "sad": {
+      "browInnerUp": 1.0,
+      "mouthFrownLeft": 0.8,
+      "mouthFrownRight": 0.8,
+      "parpados": {
+        "dentro": -0.2
+      }
+    },
+    "surprised": {
+      "browInnerUp": 1.0,
+      "browOuterUpLeft": 1.0,
+      "browOuterUpRight": 1.0,
+      "parpados": {
+        "arriba": -0.2,
+        "abajo": -0.05
+      },
+      "mandibula": 2,
+      "boca": {
+        "ancho": -0.15,
+        "adelante": 0.002
+      }
+    },
+    "blinkLeft": "propio",
+    "blinkRight": "propio",
+    "aa": {
+      "mandibula": 14
+    },
+    "ih": {
+      "mandibula": 5,
+      "boca": {
+        "ancho": 0.12
+      }
+    },
+    "ou": {
+      "mandibula": 4,
+      "boca": {
+        "ancho": -0.25,
+        "adelante": 0.003
+      }
+    },
+    "ee": {
+      "mandibula": 9,
+      "boca": {
+        "ancho": 0.1
+      }
+    },
+    "oh": {
+      "mandibula": 11,
+      "boca": {
+        "ancho": -0.2,
+        "adelante": 0.002
+      }
+    }
+  }
 }

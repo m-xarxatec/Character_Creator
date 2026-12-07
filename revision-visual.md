@@ -289,3 +289,43 @@ Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la piez
 - [ ] Lo abro en Blender (vista de material): lo mismo. Fallo: ojo blanco, gris o con otra textura.
 - [ ] La sombra del párpado de arriba y la humedad se ven parecidas al editor. Fallo: el ojo sale mucho más oscuro o claro que en el editor.
 - [ ] Ya sé que en el `.glb` los brillos no siguen a la luz y el ojo mira siempre al frente (la mirada llega con el VRM, M2b): no es un fallo.
+
+## M4 — Piel decorada en el .glb
+
+- [ ] En Acabado › Piel (estilo anime) pongo sombra de ojos (párpado, bajo el ojo y rabillo) con un color llamativo, pecas por zona (nivel 0 y mejillas a 2, o nivel 5 con piernas a 0) y delineado grueso (3 o más). Exporto. Fallo: error al exportar.
+- [ ] Abro el `.glb` en Godot (proyecto vacío) o en Blender (vista de material): la sombra de ojos, las pecas en sus zonas y el delineado grueso se ven como en el editor. Fallo: falta alguno, sale en otra zona o con otro color.
+- [ ] Con difuminado 0, el borde de la sombra de ojos no se ve escalonado de cerca. Fallo: se ven escalones de píxel.
+- [ ] Abro `heroe.tscn` y doy a play: la sombra de ojos y las pecas por zona se ven como en el editor (el `.tres` lleva sus mapas). Fallo: no salen o salen en todo el cuerpo.
+- [ ] Ya sé que el brillo de labios, los brillos de cara y la translucidez no salen en el `.glb` (son luz; sí en el `.tres`): no es un fallo.
+
+## M6 — Boca que se abre (hueso Jaw)
+
+- [ ] Abro el editor y elijo la animación «Rango de movimiento»: el último movimiento, «Mandíbula: abrir», abre la boca hasta 30° y la cierra. Fallo: no se abre, se mueve el labio de arriba o la cabeza entera.
+- [ ] Con la boca abierta, de frente y de lado: barbilla y labio de abajo bajan juntos; las mejillas y la papada se estiran sin pliegues raros. Fallo: picos, agujeros o piel que atraviesa el cuello.
+- [ ] Lo mismo con un cuerpo mayor (60 años), uno bajo y uno muy alto. Fallo: se rompe en alguno.
+- [ ] Con la boca cerrada, el personaje se ve igual que antes (cara, sombras, casquete). Fallo: cambia la luz de la barbilla o del cuello.
+- [ ] Exporto el `.glb` y en Blender giro el hueso `Jaw` en modo pose: la boca se abre. Fallo: `Jaw` no mueve nada.
+- [ ] Ya sé que dientes y lengua no están (pieza aparte, más adelante) y que el interior es oscuro (D58): no es un fallo.
+
+## M7 — Ojos más extremos
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime), deslizadores de la zona Ojos (Tamaño, Alto, Inclinación, Separación).
+
+- [ ] Tamaño al máximo: el ojo es mucho más grande (×1,35) y el iris crece con él. Fallo: el ojo atraviesa la ceja, la nariz o la sien, o la piel de alrededor hace picos.
+- [ ] Alto al mínimo: ojo achinado, los párpados **tapan** el iris por arriba y por abajo; el centro del iris sigue redondo. Fallo: el iris sale achatado, o se ve blanco o iris fuera de los párpados.
+- [ ] Inclinación a los dos extremos (±22°): ojo muy rasgado hacia arriba y hacia abajo. Fallo: la esquina de fuera se pliega o la línea del ojo se rompe.
+- [ ] Separación al máximo: ojos claramente más separados. Fallo: la esquina de fuera hace un pico o se mete en la sien.
+- [ ] Pestaña Cara y ojos › Iris › Tamaño al máximo (×1,6), con el ojo normal y con Tamaño al máximo. Fallo: el iris se corta raro o los brillos se salen.
+- [ ] Varios a la vez (Tamaño máx. + Inclinación máx., Alto mín. + Separación máx.) y con Complexión, Músculo y Grasa en sus extremos. Fallo: piel que atraviesa o picos alrededor del ojo.
+- [ ] Exporto el `.glb` con el ojo grande y achinado y lo abro en Godot o Blender: se ve como en el editor. Fallo: otra forma u otro iris.
+
+## M5 — Expresiones y visemas
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). En la barra de abajo, lista «Expresión» y, a su lado, el deslizador «Intensidad» (izquierda = normal, derecha = extremo). Las recetas se retocan en `blender/expresiones.json` (y se regeneran los datos).
+
+- [ ] Alegría, Enfado, Tristeza y Sorpresa al 100 % y al 50 %: se reconoce cada una; cejas, comisuras y párpados se mueven. Fallo: piel que atraviesa, picos, o la ceja se queda quieta.
+- [ ] Parpadeo y guiños: el ojo se cierra en una línea, el párpado **tapa** el iris (no se ve iris ni blanco por encima). Fallo: iris o blanco asomando, esquinas con picos o arrugas raras.
+- [ ] Vocales A, I, U, E, O: la boca se abre con la mandíbula (A la que más), I/E más anchas, U/O redondas y algo adelantadas; el interior se ve oscuro. Fallo: el labio atraviesa el interior o la barbilla se deforma.
+- [ ] Con Ojos en sus extremos (Tamaño, Alto al mínimo, Inclinación, Separación): el parpadeo sigue cerrando y las expresiones no rompen el ojo.
+- [ ] Pelo, cejas y pestañas se mueven con la cara (con un peinado puesto, Sorpresa al 100 %). Fallo: la ceja o el flequillo se quedan atrás o atraviesan.
+- [ ] Exporto el `.glb` y lo abro en Godot o Blender: lleva las 11 formas (happy, angry, sad, surprised, blinkLeft, blinkRight, aa, ih, ou, ee, oh) a 0, y a 1 se ven como en el editor (la boca se abre sin girar el hueso).

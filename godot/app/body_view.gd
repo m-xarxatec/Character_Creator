@@ -109,6 +109,7 @@ var gaze_mode := "camara"  # OV.1: uno de GAZE_MODES (preferencia del editor: se
 var updater  # CharacterUpdater
 var values: Dictionary
 var expression := ""  # paso 9.7.2: la expresión que se prueba («happy»…); "" = ninguna
+var expression_weight := 1.0  # M5: su intensidad, de 0 (normal) a 1 (extrema)
 var pose_t := false
 var animations  # AnimationSet; null si no cargó (animation_error dice por qué)
 var animation_error := ""
@@ -186,7 +187,7 @@ func _ready() -> void:
 ## Valores de Forma y Proporción juntos, como en el preset. Devuelve las claves que no aplicó.
 func set_values(new_values: Dictionary) -> Array[String]:
 	values = new_values
-	var faces := {expression: 1.0} if expression != "" else {}  # paso 9.7.2: la expresión que se prueba
+	var faces := {expression: expression_weight} if expression != "" else {}  # paso 9.7.2: la expresión que se prueba
 	var rejected: Array[String] = updater.update(values, pose_t or clip != "", faces)  # la animación parte de la pose T
 	if clip == ROM_ID:
 		_save_t_pose()
@@ -206,10 +207,12 @@ func set_values(new_values: Dictionary) -> Array[String]:
 
 ## Paso 9.7.2: prueba una expresión de VRM («happy», «blink»…) encima de la cara; "" = ninguna. No se guarda ni se
 ## exporta (el .glb lleva las expresiones como formas, a 0). Devuelve false si la especie no la tiene.
-func set_expression(name: String) -> bool:
+## M5: weight, su intensidad (0 a 1).
+func set_expression(name: String, weight := 1.0) -> bool:
 	if name != "" and not has_expression(name):
 		return false
 	expression = name
+	expression_weight = clampf(weight, 0.0, 1.0)
 	set_values(values)
 	return true
 

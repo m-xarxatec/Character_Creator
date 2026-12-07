@@ -1,23 +1,27 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Paso 9.7.1: formas de expresion (expr_*) para cuerpo.glb, con los nombres de VRM 1.0 (ficha ruta/pasos/9.7_expresiones.md).
+"""Formas de expresion (expr_*) para cuerpo.glb, con los nombres de VRM 1.0 (pasos 9.7.1 y 9.8; rehechas en M5, ficha
+ruta/pasos/M5_expresiones.md).
 
-- Cejas, mejillas y boca: mezcla de unidades ARKit de faceunits01 (CC0, Mika Suominen; copiadas en blender/faceunits01/,
-  sin cambios) con los pesos de blender/expresiones.json. Pesos propios: no se copian expresiones de MPFB.
-- Parpadeo: propio (cara_anime.EyeFit.blink_delta), por lados (D56): expr_blinkLeft y expr_blinkRight. VRM «blink» son
-  las dos a la vez. Una correccion por cada extremo de Alto y Tamano de los ojos (expr_blinkLeft*eye_tall_incr, ...,
-  peso = producto, como las de las macros), para que el ojo se cierre tambien con esos deslizadores.
-- Todo pasa por EyeFit.face_delta: la bolsa del ojo sigue al lazo y queda detras de su membrana.
-- Simetricas (promedio con el reflejo, como formas_propias). El parpadeo propio ya sale de un solo ojo.
-- Paso 9.8: visemas de VRM (aa, ih, ou, ee, oh) con las de visemes02 (CC0, Mika Suominen; copiadas en
-  blender/visemes02/, sin cambios): viseme_aa, viseme_I, viseme_U, viseme_E y viseme_O. Abren la boca: tras el 9.6
-  la bolsa de la boca ya no esta aplastada (D57).
-- Orden: las expresiones del 9.7, sus correcciones y despues las visemas (las formas de antes no cambian de sitio).
+Cada receta de blender/expresiones.json (version 2) suma:
+- Unidades ARKit de faceunits01 y visemas de visemes02 (CC0, Mika Suominen; copiadas sin cambios en blender/faceunits01/
+  y blender/visemes02/) con su peso. Pesos propios: no se copian expresiones de MPFB. M5: no mueven el lazo ni la bolsa
+  del ojo (los parpados son solo de "parpados"); la piel de alrededor se suaviza con EyeFit.face_delta.
+- "parpados": {"arriba", "abajo", "dentro"}: parpados propios (cara_anime.EyeFit.lid_delta), fraccion de la abertura que
+  baja el de arriba (dentro: de mas hacia la esquina interior) y que sube el de abajo; negativos, abren.
+- "mandibula": grados que gira el hueso Jaw (pesos de M6), horneados en la forma (D69: VRM no mueve huesos desde una
+  expresion; en el juego la forma basta).
+- "boca": {"ancho", "adelante", "comisuras"}: deformacion suave alrededor de la boca (labios y bolsa juntos, no cruzan):
+  ancho, fraccion (+ ensancha); adelante, metros hacia delante (morro); comisuras, metros hacia arriba (sonrisa).
+- "propio": parpadeo propio (EyeFit.blink_delta), por lados (D56): blinkLeft y blinkRight. VRM «blink» son los dos.
+Simetricas (promedio con el reflejo, como formas_propias), salvo los parpadeos, que salen de un solo ojo.
+Correcciones (regla del producto): cada expresion con parpados lleva expr_<nombre>*<forma de ojo> para cada forma de FIXES,
+asi se cierra o se entorna igual con los ojos de M7 (achinados, grandes, inclinados, movidos). Van al final.
 Uso (lo hace exportar_datos.export_species, con las formas de ojo ya corregidas por fit.fix_eye_shapes):
     shapes.update(expresiones.expression_shapes(basemesh, fit, shapes))
-Unidades y "Left"/"Right": el lado del personaje (Left = +X, el ojo "l" de ojos.json; comprobado con los indices de
-eyeBlinkLeft, que mueven los 36 del lazo izquierdo).
+Unidades y "Left"/"Right": el lado del personaje (Left = +X, el ojo "l" de ojos.json).
 """
 import json
+import math
 import os
 
 import numpy as np
@@ -28,30 +32,38 @@ import formas_propias as fp
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECIPES = os.path.join(HERE, "expresiones.json")
 UNITS = (os.path.join(HERE, "faceunits01"), os.path.join(HERE, "visemes02"))  # paso 9.8: tambien las visemas
+VERSION = 2  # M5: recetas con "parpados", "mandibula" y "boca"
 PREFIX = "expr_"
 OWN = "propio"
+OWN_KEYS = ("parpados", "mandibula", "boca")
 BLINKS = {"blinkLeft": "l", "blinkRight": "r"}
-BLINK_FIXES = ("eye_tall_decr", "eye_tall_incr", "eye_size_decr", "eye_size_incr")  # cambian lo que se abre el ojo
+FIXES = tuple(f"eye_{s}_{d}" for s in ("tall", "size", "corner", "position", "spacing") for d in ("decr", "incr"))
+MOUTH_REACH = 0.015  # la deformacion de la boca se apaga en 15 mm fuera de las comisuras
+MOUTH_TALL = 2.0  # y en vertical, el doble de rapido (no llega a la nariz ni a la barbilla)
+MOUTH_DEPTH = 0.030  # ni a lo que queda 30 mm por detras del fondo de la bolsa de la boca
+MOUTH_CORNER = 0.012  # las comisuras mueven la piel hasta 12 mm alrededor
 
 
 def load_recipes(path=RECIPES):
     with open(path, encoding="utf-8") as file:
         data = json.load(file)
-    if data.get("version") != 1:
-        raise ValueError("expresiones.json: version %s; este codigo lee la 1" % data.get("version"))
+    if data.get("version") != VERSION:
+        raise ValueError("expresiones.json: version %s; este codigo lee la %d" % (data.get("version"), VERSION))
+    for name, recipe in data["expresiones"].items():
+        if recipe == OWN and name not in BLINKS:
+            raise ValueError("expresiones.json: '%s' no puede ser \"propio\" (solo %s)" % (name, ", ".join(BLINKS)))
     return data["expresiones"]
 
 
+def has_lids(recipe):
+    return recipe == OWN or "parpados" in recipe
+
+
 def shape_names(recipes=None):
-    """Nombres expr_* de cuerpo.glb, en el orden de expression_shapes (lo usan las pruebas)."""
+    """Nombres expr_* de cuerpo.glb, en el orden de expression_shapes (lo usan las pruebas): las recetas y, al final,
+    las correcciones de las que mueven los parpados."""
     recipes = load_recipes() if recipes is None else recipes
-    blinks = [n for n in recipes if n in BLINKS]
-    out = []
-    for name in recipes:
-        out.append(PREFIX + name)
-        if blinks and name == blinks[-1]:
-            out += ["%s%s*%s" % (PREFIX, b, f) for b in BLINKS if recipes.get(b) == OWN for f in BLINK_FIXES]
-    return out
+    return [PREFIX + n for n in recipes] + [f"{PREFIX}{n}*{f}" for n, r in recipes.items() if has_lids(r) for f in FIXES]
 
 
 def unit_deltas(basemesh, names):
@@ -64,9 +76,8 @@ def unit_deltas(basemesh, names):
         found = [p for p in found if os.path.exists(p)]
         if not found:
             raise ValueError("Falta la unidad %s en %s" % (name, ", ".join(UNITS)))
-        path = found[0]
         key_name = "_unidad_" + name
-        TargetService.load_target(basemesh, path, weight=0.0, name=key_name)
+        TargetService.load_target(basemesh, found[0], weight=0.0, name=key_name)
         key = basemesh.data.shape_keys.key_blocks[key_name]
         co = np.empty(len(key.data) * 3)
         base = np.empty(len(key.data) * 3)
@@ -80,43 +91,87 @@ def unit_deltas(basemesh, names):
 
 
 def expression_shapes(basemesh, fit, shapes):
-    """{"expr_<nombre>": (desplazamiento, huesos quietos)}; las correcciones del parpadeo, al final."""
+    """{"expr_<nombre>": (desplazamiento, huesos quietos)}; las correcciones, al final."""
     recipes = load_recipes()
-    units = unit_deltas(basemesh, sorted({u for r in recipes.values() if r != OWN for u in r}))
+    units = unit_deltas(basemesh, sorted({u for r in recipes.values() if r != OWN for u in r if u not in OWN_KEYS}))
     world = np.array(basemesh.matrix_world)[:3, :3]
     to_local = np.linalg.inv(world)
     still = {b.name: (np.zeros(3), np.zeros(3)) for b in basemesh.parent.data.bones}
-    out = {}
-    last_blink = [n for n in recipes if n in BLINKS][-1] if any(n in BLINKS for n in recipes) else None
+    loops = np.concatenate((fit.left.loop, fit.mirror[fit.left.loop]))
+    jaw = jaw_turn(basemesh)
+    out, fixes = {}, {}
     for name, recipe in recipes.items():
-        if recipe == OWN:
-            if name not in BLINKS:
-                raise ValueError("expresiones.json: '%s' no puede ser \"propio\" (solo %s)" % (name, ", ".join(BLINKS)))
-            delta = fit.blink_delta(fit.anime, BLINKS[name]) @ to_local.T
-        else:
-            delta = sum(weight * fit.face_delta(units[unit]) for unit, weight in recipe.items())
-            # las de dos lados, simetricas; las de un lado (A/B del parpadeo), cortadas por x = 0
-            delta = fp.symmetric(delta, fit.mirror) if name not in BLINKS else _one_side(delta, fit.points, BLINKS[name])
-        out[PREFIX + name] = (delta, still)
-        if name == last_blink:  # las correcciones, justo despues del parpadeo (asi las visemas del 9.8 van al final)
-            out.update(_blink_fixes(fit, shapes, recipes, world, to_local, still))
+        delta = lids(fit, fit.anime, name, recipe)
+        if recipe != OWN:
+            for unit, weight in recipe.items():
+                if unit not in OWN_KEYS:
+                    raw = units[unit] @ world.T
+                    raw[loops] = 0.0  # M5: el lazo (y con el la bolsa) solo lo mueven los parpados propios
+                    delta = delta + weight * fit.face_delta(raw)
+            delta = delta + jaw(fit.anime, recipe.get("mandibula", 0.0)) + mouth(fit, **recipe.get("boca", {}))
+            delta = fp.symmetric(delta, fit.mirror)
+        out[PREFIX + name] = (delta @ to_local.T, still)
+        if has_lids(recipe):
+            base = lids(fit, fit.anime, name, recipe)
+            for fix in FIXES:
+                state = fit.anime + shapes[fix][0] @ world.T
+                fixes[f"{PREFIX}{name}*{fix}"] = ((lids(fit, state, name, recipe) - base) @ to_local.T, still)
+    out.update(fixes)
     return out
 
 
-def _blink_fixes(fit, shapes, recipes, world, to_local, still):
-    """{"expr_blink<lado>*<forma de ojo>": correccion} del parpadeo propio en los extremos de BLINK_FIXES."""
-    out = {}
-    for name, side in BLINKS.items():
-        if recipes.get(name) != OWN:
-            continue  # con una receta de unidades (A/B de 9.7.0) no hay correcciones
-        base = fit.blink_delta(fit.anime, side)
-        for fix in BLINK_FIXES:
-            state = fit.anime + shapes[fix][0] @ world.T
-            out["%s%s*%s" % (PREFIX, name, fix)] = ((fit.blink_delta(state, side) - base) @ to_local.T, still)
+def lids(fit, state, name, recipe):
+    """Lo que mueven los parpados de la receta sobre state (espacio de fit)."""
+    if recipe == OWN:
+        return fit.blink_delta(state, BLINKS[name])
+    lid = recipe.get("parpados")
+    if not lid:
+        return np.zeros_like(state)
+    move = (lid.get("arriba", 0.0), lid.get("abajo", 0.0), lid.get("dentro", 0.0))
+    return fit.lid_delta(state, "l", *move) + fit.lid_delta(state, "r", *move)
+
+
+def jaw_turn(basemesh):
+    """f(puntos, grados): desplazamiento de girar Jaw esos grados sobre +X (la barbilla baja), con sus pesos y su
+    articulacion, como el skinning lineal de Godot (M6)."""
+    group = basemesh.vertex_groups["Jaw"].index
+    weight = np.array([sum(g.weight for g in v.groups if g.group == group) for v in basemesh.data.vertices])
+    rig = basemesh.parent
+    center = np.array(rig.matrix_world @ rig.data.bones["Jaw"].head_local)
+
+    def turn(points, degrees):
+        a = math.radians(degrees)
+        rot = np.array(((1.0, 0.0, 0.0), (0.0, math.cos(a), -math.sin(a)), (0.0, math.sin(a), math.cos(a))))
+        return weight[:, None] * ((points - center) @ rot.T + center - points)
+    return turn
+
+
+def mouth(fit, ancho=0.0, adelante=0.0, comisuras=0.0):
+    """Ensancha (ancho > 0) o estrecha la boca, la adelanta (metros) y sube las comisuras (metros; negativo, baja), con
+    labios y bolsa juntos (una deformacion suave del espacio: no cruzan). Ancho y adelante: dentro de las comisuras todo
+    igual y fuera se apaga en MOUTH_REACH (en vertical, MOUTH_TALL veces antes); comisuras: alrededor de cada una, en
+    MOUTH_CORNER, y se abren hacia fuera un tercio de lo que suben. Todo se apaga MOUTH_DEPTH por detras de la bolsa."""
+    points = fit.anime
+    if not (ancho or adelante or comisuras):
+        return np.zeros_like(points)
+    lips = points[fit.mouth[1]]
+    center = lips.mean(0)
+    half = np.abs(lips[:, 0] - center[0]).max()
+    back = points[np.concatenate(fit.mouth[:2])][:, 1].max()  # el fondo de la bolsa (-Y de Blender es delante)
+    keep = _fade(np.clip((points[:, 1] - back) / MOUTH_DEPTH, 0.0, 1.0)) * fit.in_head
+    r = np.hypot(points[:, 0] - center[0], MOUTH_TALL * (points[:, 2] - center[2]))
+    f = _fade(np.clip((r - half) / MOUTH_REACH, 0.0, 1.0)) * keep
+    out = np.zeros_like(points)
+    out[:, 0] = ancho * (points[:, 0] - center[0]) * f
+    out[:, 1] = -adelante * f
+    for side in (1.0, -1.0):
+        corner = np.array((center[0] + side * half, center[2]))
+        c = _fade(np.clip(np.hypot(points[:, 0] - corner[0], points[:, 2] - corner[1]) / MOUTH_CORNER, 0.0, 1.0)) * keep
+        out[:, 2] += comisuras * c
+        out[:, 0] += side * abs(comisuras) / 3.0 * c
     return out
 
 
-def _one_side(delta, points, side):
-    """Solo los vertices del lado side ("l": x > 0; "r": x < 0)."""
-    keep = points[:, 0] > 0.0 if side == "l" else points[:, 0] < 0.0
-    return np.where(keep[:, None], delta, 0.0)
+def _fade(x):
+    """1 en 0 y 0 en 1, suave."""
+    return 1.0 - x * x * (3.0 - 2.0 * x)
