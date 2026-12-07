@@ -253,3 +253,16 @@ Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la piez
 - [ ] Una pieza vieja (guardada antes de F42) se abre con las casillas apagadas y sin avisos. Fallo: error al abrirla.
 - [ ] La espada no tiene casillas de reflejo (ya es simétrica a izquierda y derecha). No es fallo.
 
+
+## F44 — Acceso directo de Linux
+
+- [ ] Descomprimo el `.zip` de Linux: están `gamemolde.desktop` e `icono.png` junto al ejecutable. Fallo: falta alguno.
+- [ ] Edito `Exec` e `Icon` con la ruta completa, lo marco «Permitir lanzar» y hago doble clic: abre el programa. Fallo: no arranca.
+- [ ] Al copiarlo a `~/.local/share/applications/`, GameMolde sale en el menú con su icono. Fallo: sin icono o sin entrada.
+
+## F47 — Autoguardado del Taller
+
+- [ ] En el Taller hago una pieza (muevo la longitud de la espada o cargo una imagen), espero 2 minutos y cierro el programa a la fuerza (matar el proceso). Fallo: nada que comprobar aún.
+- [ ] Abro el programa: sale «¿Recuperar lo que había sin guardar?» con «una pieza del Taller». Fallo: no sale o no la nombra.
+- [ ] Pulso Recuperar y entro en el Taller: está la misma pieza, sin nombre de biblioteca y con Guardar activo. Fallo: pieza distinta, vacía, o ya aparece en la biblioteca.
+- [ ] La guardo; cierro a la fuerza y abro: ya no ofrece nada del Taller. Fallo: sigue ofreciéndola.

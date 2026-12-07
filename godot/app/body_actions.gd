@@ -33,6 +33,7 @@ const BLENDER_OPTION := "Para Blender"  # F41: casilla del diálogo de exportar
 const SettingsFile := preload("settings_file.gd")
 const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
+const WorkshopAutosave := preload("../addons/creador/taller_assets/workshop_autosave.gd")  # F47
 const ThemeBuilder := preload("tema/theme_builder.gd")  # paso IU.2: iconos
 
 var view: SubViewportContainer  # BodyView
@@ -132,6 +133,7 @@ func quit() -> void:
 
 func discard_autosave() -> void:
 	Autosave.clear(autosave_folder)
+	WorkshopAutosave.clear(autosave_folder)  # F47: la copia del Taller también (es otro archivo de la misma carpeta)
 	autosaved_text = ""
 
 

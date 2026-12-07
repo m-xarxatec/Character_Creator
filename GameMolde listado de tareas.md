@@ -55,10 +55,10 @@ Cada una cabe en un paso corto. Hay 48.
 | F41 | Perfil para Blender (listo, falta revisión visual) | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
 | F42 | Taller: duplicar y variar (listo, falta revisión visual; lotes descartados) | Duplicar una receta y reflejar en X e Y. Sacar en lote variantes de color o tamaño: DESCARTADO por el usuario (no se hace). |
 | F43 | Prueba de rendimiento sin ruta a mano (listo) | `probar_rendimiento.gd` pide la ruta absoluta de `cuerpo.glb`. Que la calcule sola (de la ficha 5.13). |
-| F44 | Acceso directo en el .zip de Linux | Un `.desktop` dentro del `.zip` (de la ficha P.7). |
-| F45 | Miniaturas de piezas ya hechas | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
-| F46 | Pose del estudio en un hilo | Pasar al hilo el cálculo de la pose con el patrón de `body_actions.gd` (de la ficha 10.3). |
-| F47 | Autoguardado del Taller | Que el autoguardado (F7) guarde también la pieza del Taller sin guardar, solo si se está trabajando en el Taller. |
+| F44 | Acceso directo en el .zip de Linux (listo, falta probarlo en el escritorio; por ahora se abre con `gamemolde` en la terminal: `gamemolde.sh` + alias en ~/.bashrc; icono provisional, el definitivo lo hace el usuario al final) | Un `.desktop` dentro del `.zip` (de la ficha P.7). |
+| F45 | Miniaturas de piezas ya hechas (pospuesto: al final, con la interfaz; las capturas las hace el usuario) | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
+| F46 | Pose del estudio en un hilo (listo) | Pasar al hilo el cálculo de la pose con el patrón de `body_actions.gd` (de la ficha 10.3). |
+| F47 | Autoguardado del Taller (listo, falta revisión visual) | Que el autoguardado (F7) guarde también la pieza del Taller sin guardar, solo si se está trabajando en el Taller. |
 | F48 | Prueba de pose fija | `probar_acciones` falla en «una pose fija no cambia con el tiempo» (error de archivo no abierto). Ya fallaba antes de F5-F7: arreglarla. Pista (F22): `StaticPose` usa `get_bone_global_pose`, que va atrasado dentro de él. |
 | F49 | Pelo hacia atrás al atacar | En las animaciones de ataque el pelo largo aún entra en la piel (long01 35 mm, trenza 49 mm). Solución: en esas animaciones, lanzar el pelo hacia atrás (empuje o gravedad hacia atrás mientras dura el ataque). |
 | F50 | Prueba de textura de pieza | `probar_textura_pieza` da 3 FALLOS antiguos (ajustes del shader de piezas y una referencia que falta), vistos en F22: arreglarla. |
@@ -69,6 +69,7 @@ Cada una cabe en un paso corto. Hay 48.
 | F55 | Prueba de sombra recibida | `probar_sombra.gd` da 1 FALLO («`shadow_receive 0,5`: entre la sombra y la luz»), visto en F36 sin ventana. Mirar si sale también con ventana y arreglarlo. |
 | F56 | Proyectos viejos con `mid_shade` | `pruebas/godot/datos/proyecto_v1.gmolde` ya no abre: «acabado desconocido 'mid_shade'» (`preset.gd`, `_load_finish`), visto en F39. Que un proyecto antiguo abra (ignorar o traducir la clave vieja). |
 | F57 | Expresiones vacías | `blender/expresiones.json` está vacío desde el 2026-11-25: el personaje se exporta sin expresiones VRM, aunque CLAUDE.md las da por hechas (visto en F41). Queda así hasta que hagamos las expresiones. |
+| F58 | Prueba de textura de pieza | `probar_textura_pieza` da 3 FALLOS ajenos a F46: parámetros `zone_fur*` (de MZ.7) y falta la referencia sha256 de `pruebas/capturas/13.3h/antes/plano.glb`. Visto en F46. Arreglarlo. |
 
 ## Medias
 

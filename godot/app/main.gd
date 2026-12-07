@@ -43,6 +43,7 @@ const MaterialEditor := preload("material_editor.gd")  # MZ.1
 const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const StartScreen := preload("start_screen.gd")
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
+const WorkshopAutosave := preload("../addons/creador/taller_assets/workshop_autosave.gd")  # F47
 const RandomRoll := preload("../addons/creador/random_roll.gd")
 const TextToCharacter := preload("../addons/creador/text_to_character.gd")  # paso F24
 const BodyMaterial := preload("../addons/creador/body_material.gd")  # paso F24: color de piel
@@ -242,7 +243,8 @@ func _ready() -> void:
 		_add_close_dialog()
 		get_tree().auto_accept_quit = false
 		_add_autosave()
-		if get_tree().current_scene == self and Autosave.pending(body_actions.autosave_folder) != "":
+		if get_tree().current_scene == self and _has_pending_copy():
+			recover_dialog.dialog_text = _recover_text()
 			recover_dialog.popup_centered.call_deferred()  # paso F7: antes que la pantalla de inicio
 		elif SettingsFile.get_start_screen() and get_tree().current_scene == self:  # paso PL.4: no en las pruebas
 			start_screen.show_screen.call_deferred()
@@ -320,7 +322,7 @@ func _close_body() -> void:
 func _add_autosave() -> void:
 	var timer := Timer.new()
 	timer.wait_time = Autosave.INTERVAL
-	timer.timeout.connect(body_actions.autosave)
+	timer.timeout.connect(_on_autosave_tick)
 	add_child(timer)
 	timer.start()
 	recover_dialog = ConfirmationDialog.new()
@@ -329,14 +331,36 @@ func _add_autosave() -> void:
 	recover_dialog.ok_button_text = "Recuperar"
 	recover_dialog.cancel_button_text = "Descartar"
 	recover_dialog.confirmed.connect(_on_recover)
-	recover_dialog.canceled.connect(func() -> void: Autosave.clear(body_actions.autosave_folder))
+	recover_dialog.canceled.connect(body_actions.discard_autosave)
 	add_child(recover_dialog)
 
 
 func _on_recover() -> void:
-	var path := Autosave.pending(body_actions.autosave_folder)
+	var folder: String = body_actions.autosave_folder
+	var path := Autosave.pending(folder)
 	if path != "" and body_actions.recover(path) == "":
-		Autosave.clear(body_actions.autosave_folder)
+		Autosave.clear(folder)
+	if not WorkshopAutosave.pending(folder).is_empty():
+		workshop_page.recover_autosave(folder)  # F47: la copia del Taller se queda hasta guardar o descartar la pieza
+
+
+## F47: cada tic copia el personaje (F7) y, aparte, las piezas del Taller con cambios.
+func _on_autosave_tick() -> void:
+	body_actions.autosave()
+	workshop_page.autosave(body_actions.autosave_folder)
+
+
+func _has_pending_copy() -> bool:
+	return Autosave.pending(body_actions.autosave_folder) != "" or not WorkshopAutosave.pending(body_actions.autosave_folder).is_empty()
+
+
+func _recover_text() -> String:
+	var lines := PackedStringArray()
+	if Autosave.pending(body_actions.autosave_folder) != "":
+		lines.append("el personaje")
+	if not WorkshopAutosave.pending(body_actions.autosave_folder).is_empty():
+		lines.append("una pieza del Taller (se abre sin guardar)")
+	return "¿Recuperar lo que había sin guardar?\n- " + "\n- ".join(lines)
 
 
 func _add_close_dialog() -> void:
