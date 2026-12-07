@@ -6,7 +6,7 @@ El personaje sale en estilo anime (sombra de tres tonos y borde negro), con esqu
 ## Descargar y abrir
 
 1. Descarga la última versión de la página de versiones: https://github.com/m-xarxatec/Character_Creator/releases
-2. Linux: descomprime el `.zip` y dale permiso de ejecución: `chmod +x gamemolde.x86_64`. Ábrelo con doble clic. El `.zip` trae `gamemolde.desktop` (acceso directo con icono): si no abre o no sale el icono, ponle la ruta completa en `Exec` e `Icon` y márcalo como ejecutable («Permitir lanzar»).
+2. Linux: descomprime el `.zip` y dale permiso de ejecución: `chmod +x gamemolde.x86_64`. Ábrelo con doble clic.
 3. Necesitas una tarjeta gráfica con **Vulkan**. Sin ella el programa no abre la ventana.
 
 Todo va en un solo archivo: no hace falta instalar Godot.

@@ -14,8 +14,11 @@ extends RefCounted
 ## (anclajes, o los que falten en otra especie) siguen a su padre. PE.4b: solo mueve los huesos que había al crearlo;
 ## los que se añadan después (cadenas de pelo, al final) se quedan con su pose.
 ## F22: con `limits` (JointLimits.load_file), apply recorta cada articulación a su rango; {} = sin recorte.
+## F49: `retarget.start_blend()` al cambiar de clip y `retarget.apply(delta)` en cada fotograma: la pose pasa de la de
+## antes a la nueva en BLEND s (sin `delta`, apply no avanza la mezcla). `stop_blend()` la corta.
 
 const JointLimits := preload("joint_limits.gd")
+const BLEND := 0.25  # F49, PROVISIONAL: segundos de mezcla al cambiar de clip
 
 var source: Skeleton3D
 var target: Skeleton3D
@@ -27,6 +30,9 @@ var target_hips: Vector3
 var hips_ratio := 1.0
 var limits := {}  ## F22: rangos por hueso
 var limits_ref: Array[Quaternion]  ## F22: la pose T de capture, encadenada desde la pose (no va por detrás)
+var blend_from: Array[Quaternion] = []  ## F49: giros locales del personaje al empezar la mezcla
+var blend_hips := Vector3.ZERO
+var blend_left := 0.0  ## F49: segundos de mezcla que quedan
 
 
 func _init(source_skeleton: Skeleton3D, target_skeleton: Skeleton3D, bones: Dictionary, hips_bone: String) -> void:
@@ -54,7 +60,20 @@ func capture() -> void:
 		hips_ratio = target_hips.y / source.get_bone_global_rest(pairs[hips]).origin.y
 
 
-func apply() -> void:
+## F49: guarda la pose actual del personaje para mezclar desde ella.
+func start_blend() -> void:
+	blend_from.clear()
+	for bone in mini(pairs.size(), target.get_bone_count()):
+		blend_from.append(target.get_bone_pose_rotation(bone))
+	blend_hips = target.get_bone_pose_position(hips) if hips >= 0 else Vector3.ZERO
+	blend_left = BLEND
+
+
+func stop_blend() -> void:
+	blend_left = 0.0
+
+
+func apply(delta := 0.0) -> void:
 	var globals: Array[Quaternion] = []
 	for bone in mini(pairs.size(), target_ref.size()):  # en un Skeleton3D el padre siempre va antes que el hijo
 		var parent := target.get_bone_parent(bone)
@@ -70,6 +89,19 @@ func apply() -> void:
 			_move_hips(pair, parent)
 	if not limits.is_empty():
 		JointLimits.apply(target, limits_ref, limits)
+	if blend_left > 0.0:
+		_blend(delta)
+
+
+## F49: mezcla la pose recién puesta con la guardada (peso suave: sin tirón al empezar ni al acabar).
+func _blend(delta: float) -> void:
+	blend_left = maxf(blend_left - delta, 0.0)
+	var weight := smoothstep(0.0, 1.0, 1.0 - blend_left / BLEND)
+	for bone in mini(blend_from.size(), target_ref.size()):
+		if pairs[bone] >= 0:
+			target.set_bone_pose_rotation(bone, blend_from[bone].slerp(target.get_bone_pose_rotation(bone), weight))
+	if hips >= 0 and pairs[hips] >= 0:
+		target.set_bone_pose_position(hips, blend_hips.lerp(target.get_bone_pose_position(hips), weight))
 
 
 func _move_hips(pair: int, parent: int) -> void:

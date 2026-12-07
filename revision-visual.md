@@ -266,3 +266,11 @@ Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la piez
 - [ ] Abro el programa: sale «¿Recuperar lo que había sin guardar?» con «una pieza del Taller». Fallo: no sale o no la nombra.
 - [ ] Pulso Recuperar y entro en el Taller: está la misma pieza, sin nombre de biblioteca y con Guardar activo. Fallo: pieza distinta, vacía, o ya aparece en la biblioteca.
 - [ ] La guardo; cierro a la fuerza y abro: ya no ofrece nada del Taller. Fallo: sigue ofreciéndola.
+
+## F49 — Mezcla de animaciones y pelo al atacar
+
+- [ ] Pongo el peinado long01, Animación «Reposo» y luego «Atacar»: el cuerpo pasa a la pose del ataque en un cuarto de segundo, sin saltar. Fallo: salta de golpe o tarda mucho.
+- [ ] Vuelvo a «Reposo»: pasa suave y el pelo no sale disparado. Fallo: el pelo da un latigazo o se queda hacia atrás al acabar.
+- [ ] Repito con la trenza (`claude_pelo`). Fallo: la trenza atraviesa la cara o el cuello al cambiar de clip.
+- [ ] Durante el golpe el pelo largo aún puede entrar en la piel (medido: long01 27 mm, trenza 46 mm). Anoto si se nota mucho: es lo que falta decidir.
+- [ ] De un clip a una pose fija o a «Sin animación» cambia al momento, como antes. Fallo: algo raro al cambiar.

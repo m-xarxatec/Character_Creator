@@ -128,7 +128,8 @@ func _check_untouched(soft: bool, label: String) -> void:
 	zone_colors.fill(defaults["skin_color"])
 	expected["has_zones"] = false
 	expected["zone_color"] = zone_colors
-	for name: String in ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft"]:
+	for name: String in ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft",
+			"zone_fur", "zone_fur_density", "zone_fur_layers"]:  # MZ.7: pelaje, sin pelo (todo a 0)
 		var zeros := PackedFloat32Array()
 		zeros.resize(8)
 		expected[name] = zeros
@@ -222,9 +223,11 @@ func _check_plain(view) -> void:
 		DirAccess.copy_absolute(path, reference)
 		print("  AVISO referencia guardada en ", reference)
 	var found := FileAccess.file_exists(reference)
-	check("13.3h-c: sin textura: el .glb, mismo sha256 que antes del paso", ok and found
-			and FileAccess.get_sha256(path) == FileAccess.get_sha256(reference),
-			"" if found else "falta la referencia: lanzar con -- --guardar-referencia sobre el código de antes")
+	if found:
+		check("13.3h-c: sin textura: el .glb, mismo sha256 que antes del paso", ok
+				and FileAccess.get_sha256(path) == FileAccess.get_sha256(reference))
+	else:  # la referencia es del código de antes de 13.3h-c: sin ella no hay con qué comparar, se avisa y no se inventa
+		print("  AVISO falta la referencia (sin comprobar el sha256): generar con -- --guardar-referencia sobre el código de antes de 13.3h-c")
 	var scene := _read(path) if ok else null
 	if scene != null:
 		var textured := 0
