@@ -11,6 +11,9 @@ extends RefCounted
 #   studio.apply_limits()            # F22: tras girar, cada articulación a su rango (si view.limits_on)
 #   studio.follow_head()             # la banda del pelo sigue a la cabeza
 #   studio.leave()                   # studio.pose se queda con la pose, para la próxima vez
+# Paso F46: enter_async(body_view) hace lo mismo sin congelar la ventana (compute_bake y compute en un hilo, como al
+#   exportar, P.1): vuelve enseguida y emite entered al poner el personaje; busy() mientras trabaja. Un solo hilo a la vez;
+#   salir o stop() a mitad descarta el horneado (número de turno). stop() espera al hilo (al cerrar la vista, solo).
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -18,25 +21,117 @@ const BodyView := preload("body_view.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 
+signal entered(error: Error)  # F46: enter_async puso el personaje (o no pudo: ERR_CANT_CREATE)
+
 var view: SubViewportContainer  # BodyView
 var character: Node3D  # horneado, o null fuera del estudio
 var skeleton: Skeleton3D  # el del horneado
 var hair: Array[MeshInstance3D] = []  # las mallas de pelo del horneado (banda)
 var head_axes := Basis.IDENTITY  # _head_axes(), al entrar
 var pose := {"huesos": {}, "cadera": [0, 0, 0]}  # lo que se guarda; sobrevive a salir
+var threads_started := 0  # F46: hilos lanzados (para las pruebas)
+var _thread: Thread  # F46: el hilo del horneado mientras trabaja
+var _job := {}  # F46: el trabajo en marcha (stop() libera su personaje)
+var _turn := 0  # F46: sube al salir o con stop(); un horneado de otro turno se descarta
+var _wanted := false  # F46: hay una entrada pedida que aún no está en la vista
 
 
 func enter(body_view: SubViewportContainer) -> Error:
 	if character != null:
 		return OK
+	stop()
 	view = body_view
-	var job: Dictionary = view.start_export()
-	job.erase("paint")  # el cuerpo lleva encima el toon de la vista: sin su textura del .glb (de 1,7 s a 0,8 s, medido)
-	job["garment_visible"] = false
+	var job := _start_job()
 	GlbExporter.compute_bake(job)
 	GlbExporter.after_bake(job)
 	GlbExporter.compute(job)
-	character = GlbExporter.finish(job)
+	return _place(GlbExporter.finish(job))
+
+
+## F46: como enter, sin congelar la ventana. Si ya trabaja, no lanza otro hilo: la petición queda apuntada.
+func enter_async(body_view: SubViewportContainer) -> void:
+	_wanted = true
+	view = body_view
+	if character != null or _thread != null:
+		return
+	if not view.is_inside_tree():  # sin árbol no hay fotogramas que esperar: como enter
+		entered.emit(enter(view))
+		return
+	if not view.tree_exiting.is_connected(stop):
+		view.tree_exiting.connect(stop)
+	_bake_async()
+
+
+func busy() -> bool:
+	return _thread != null
+
+
+## F46: espera al hilo y descarta su horneado. Bloquea como mucho lo que le quede (al cerrar la vista y en enter).
+func stop() -> void:
+	_turn += 1
+	_wanted = false
+	if _thread != null:
+		_thread.wait_to_finish()
+		_thread = null
+	_drop(_job)
+	_job = {}
+
+
+## F46: hornea por partes hasta poner un personaje del turno de ahora (o hasta que ya nadie lo pida).
+func _bake_async() -> void:
+	while _wanted and character == null:
+		var turn := _turn
+		_job = _start_job()
+		if not await _in_thread(GlbExporter.compute_bake.bind(_job)):
+			return  # stop() ya descartó
+		if turn != _turn:
+			continue
+		GlbExporter.after_bake(_job)
+		if not await _in_thread(GlbExporter.compute.bind(_job)):
+			return
+		if turn != _turn:
+			_drop(_job)
+			continue
+		var job := _job
+		_job = {}
+		entered.emit(_place(GlbExporter.finish(job)))
+	_job = {}
+
+
+## F46: una parte en el hilo, dibujando mientras tanto (patrón de body_actions.gd). false si stop() lo recogió antes.
+func _in_thread(work: Callable) -> bool:
+	var tree := view.get_tree()
+	var thread := Thread.new()
+	_thread = thread
+	threads_started += 1
+	thread.start(work)
+	while _thread == thread and thread.is_alive():
+		await tree.process_frame
+	if _thread != thread:
+		return false
+	thread.wait_to_finish()
+	_thread = null
+	return true
+
+
+static func _drop(job: Dictionary) -> void:
+	var baked: Node = job.get("character")
+	if baked != null:
+		baked.free()
+	job.erase("character")
+
+
+func _start_job() -> Dictionary:
+	var job: Dictionary = view.start_export()
+	job.erase("paint")  # el cuerpo lleva encima el toon de la vista: sin su textura del .glb (de 1,7 s a 0,8 s, medido)
+	job["garment_visible"] = false
+	return job
+
+
+## El horneado, a la vista en lugar del vivo, con la última pose.
+func _place(baked: Node3D) -> Error:
+	_wanted = false
+	character = baked
 	if character == null:
 		return ERR_CANT_CREATE
 	skeleton = character.find_children("*", "Skeleton3D", true, false)[0]
@@ -57,6 +152,8 @@ func apply_limits() -> void:
 
 
 func leave() -> void:
+	_turn += 1  # F46: un horneado en marcha se descarta
+	_wanted = false
 	if character == null:
 		return
 	pose["huesos"] = WorldPose.to_data(WorldPose.capture(skeleton))

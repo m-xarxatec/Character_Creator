@@ -22,6 +22,7 @@ const ImageSource := preload("../../addons/creador/taller_assets/image_source.gd
 const ImageMask := preload("../../addons/creador/taller_assets/image_mask.gd")
 const SilhouetteMesh := preload("../../addons/creador/taller_assets/silhouette_mesh.gd")
 const AssetStore := preload("../../addons/creador/taller_assets/asset_store.gd")
+const WorkshopAutosave := preload("../../addons/creador/taller_assets/workshop_autosave.gd")  # F47
 const SwordPanel := preload("sword_panel.gd")
 const Presets := preload("../../addons/creador/taller_assets/sword_presets.gd")
 const ImagePanel := preload("image_panel.gd")
@@ -86,6 +87,8 @@ var last_author := ""
 var library_loaded := false
 var _saving := false
 var current_mode := -1
+var autosaved_text := ""  # F47: el texto de la última copia automática
+var _autosaved_png_sha := ""  # F47: la imagen que ya está en la copia (se escribe solo cuando cambia)
 
 
 func _ready() -> void:
@@ -249,6 +252,83 @@ func has_changes() -> bool:
 ## TA.5c: al cerrar el programa con cambios en el Taller; action sigue con el cierre si se confirma.
 func confirm_close(action: Callable) -> void:
 	_ask_discard("Hay piezas del Taller sin guardar. Si sales ahora, se pierden.", "Salir sin guardar", action)
+
+
+## F47: copia automática de las piezas con cambios sin guardar. Devuelve true si escribió.
+## Sin cambios no escribe; si ya había escrito antes y ahora no hay cambios (se guardó o se descartó), borra la copia.
+func autosave(folder: String) -> bool:
+	if not has_changes():
+		if autosaved_text != "":
+			WorkshopAutosave.clear(folder)
+			autosaved_text = ""
+			_autosaved_png_sha = ""
+		return false
+	var sword: Dictionary = sword_recipe.duplicate(true) if _has_changes(SWORD) else {}
+	var image := {}
+	if _has_changes(IMAGE) and not image_contour.is_empty():
+		image = {"valores": image_values.duplicate(true), "ajustes": image_options.duplicate(), "contorno": image_contour,
+			"origen": image_origin.duplicate()}
+	var text: String = WorkshopAutosave.encode(sword, image)
+	if text == autosaved_text or (sword.is_empty() and image.is_empty()):
+		return false
+	var png := PackedByteArray()
+	if not image.is_empty() and image_origin.get("sha256", "") != _autosaved_png_sha and FileAccess.file_exists(image_origin_path):
+		png = FileAccess.get_file_as_bytes(image_origin_path)
+	if WorkshopAutosave.save(folder, text, png) != OK:
+		return false
+	autosaved_text = text
+	if not image.is_empty() and (not png.is_empty() or image_origin.get("sha256", "") == _autosaved_png_sha):
+		_autosaved_png_sha = image_origin.sha256
+	return true
+
+
+## F47: deja en el Taller lo de la copia como piezas sin guardar y sin ruta (no toca la biblioteca). Devuelve true si recuperó algo.
+func recover_autosave(folder: String) -> bool:
+	var found: Dictionary = WorkshopAutosave.pending(folder)
+	var mode := -1
+	if found.has("espada"):
+		var normalized: Dictionary = Recipe.normalize(found.espada)
+		if normalized.error == "":
+			sword_recipe = normalized.receta
+			sword_panel.show_recipe(sword_recipe)
+			generate_sword()
+			open_pieces[SWORD] = {}
+			mode = SWORD
+	if found.has("imagen"):
+		_restore_image(found.imagen, found.ruta_png)
+		open_pieces[IMAGE] = {}
+		mode = IMAGE
+	if mode >= 0:
+		library_panel.select_piece("")
+		select_mode(mode)
+		_refresh_piece()
+		_fit_view()
+	return mode >= 0
+
+
+func _restore_image(data: Dictionary, png_path: String) -> void:
+	contour_timer.stop()
+	image_values = {"parametros": data.valores.parametros.duplicate(), "colores": data.valores.colores.duplicate(),
+		"simetria": data.valores.get("simetria", {"x": false, "y": false}).duplicate()}
+	image_options = ImageMask.DEFAULTS.duplicate().merged(data.ajustes, true)
+	image_contour_options = image_options.duplicate()
+	image_problem = ""
+	image_panel.show_values(image_values, image_options)
+	image_source = {}
+	image_origin_path = ""
+	var loaded: Dictionary = ImageSource.load_png(png_path) if png_path != "" else {"error": "sin imagen"}
+	if loaded.error == "" and loaded.sha256 == data.origen.sha256:
+		image_source = loaded
+		image_source.archivo = data.origen.archivo
+		image_source.ruta = png_path
+		image_origin_path = png_path
+		image_panel.show_source(loaded.imagen, data.origen.archivo.get_file())
+		image_panel.show_contour(data.contorno, loaded.imagen.get_size())
+	else:
+		image_panel.show_missing_source(data.origen.archivo.get_file())
+	image_panel.set_contour_enabled(not image_source.is_empty())
+	_autosaved_png_sha = data.origen.sha256 if not image_source.is_empty() else ""
+	_build_image_piece(data.contorno, data.origen)
 
 
 ## TA.5c: borra una pieza ya confirmada. Lo que hay en pantalla se queda; Guardar la crearía de nuevo.
