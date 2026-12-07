@@ -65,6 +65,7 @@ Todo va en un solo archivo: no hace falta instalar Godot.
 | --- | --- |
 | `godot/` | El programa: `addons/creador/` es el núcleo y `app/` la interfaz. |
 | `godot/datos/` | El cuerpo base ya preparado y las animaciones de prueba; viaja dentro del programa. |
+| `godot/datos/ejemplos/` | Personajes de ejemplo (`.gmolde`) que enseña el menú «Ejemplos»; léase su `README.md`. |
 | `godot/packs/` | Piezas que se ponen al personaje (pelo, ropa, accesorios): el pack base, CC0. |
 | `blender/` | Scripts que preparan el cuerpo base con Blender. |
 | `pruebas/` | Pruebas automáticas y sus resultados. |

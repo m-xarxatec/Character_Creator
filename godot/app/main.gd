@@ -29,6 +29,7 @@ const WorkshopPage := preload("taller_assets/workshop_page.gd")
 const SliderPanel := preload("slider_panel.gd")
 const BodyEditor := preload("body_editor.gd")
 const BodyActions := preload("body_actions.gd")
+const ExampleList := preload("example_list.gd")
 const FinishPanel := preload("finish_panel.gd")
 const EyesPanel := preload("eyes_panel.gd")  # OV.2
 const ReportSection := preload("report_section.gd")
@@ -365,6 +366,13 @@ func _fill_top_bar() -> void:
 	new_button.tooltip_text = "Empezar con Femenino, Masculino, Neutro, al azar o desde un archivo reciente"
 	new_button.pressed.connect(start_screen.show_screen)
 	top_bar.add_action(new_button)
+	var examples := MenuButton.new()  # paso F39
+	examples.text = "Ejemplos"
+	examples.tooltip_text = "Abrir un personaje de ejemplo (como personaje nuevo)"
+	examples.about_to_popup.connect(_fill_examples.bind(examples))
+	examples.get_popup().index_pressed.connect(func(index: int) -> void:
+		body_actions.open_example(examples.get_popup().get_item_metadata(index)))
+	top_bar.add_action(examples)
 	for button: Button in [body_actions.open_button, body_actions.save_button, body_actions.copy_code_button,
 			body_actions.paste_code_button, body_actions.export_button]:
 		top_bar.add_action(button)
@@ -376,6 +384,19 @@ func _fill_top_bar() -> void:
 	timer.start()
 	editor.changed.connect(refresh_top_bar)  # paso IU.6b: Deshacer/Rehacer al momento, sin esperar al temporizador
 	refresh_top_bar()
+
+
+## Paso F39: la lista del menú «Ejemplos»; sin ejemplos, una entrada desactivada.
+func _fill_examples(menu: MenuButton) -> void:
+	var popup := menu.get_popup()
+	popup.clear()
+	var paths := ExampleList.list()
+	for i in paths.size():
+		popup.add_item(ExampleList.title(paths[i]), i)
+		popup.set_item_metadata(i, paths[i])
+	if paths.is_empty():
+		popup.add_item("No hay ejemplos")
+		popup.set_item_disabled(0, true)
 
 
 ## Nombre del archivo con • si hay cambios, y Deshacer/Rehacer activos solo si se puede.

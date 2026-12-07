@@ -1,6 +1,6 @@
 # SH.7 — Cierre de la Fase SH: el anime pasa a ser el estilo por defecto
 
-> Ficha del 2026-11-23 (nivel: fuerte). **Hecha el 2026-11-23 en el código; §3 en el PC el 2026-11-24: 1–4 hechos (falta el OK del coste de la sombra); queda el 5.** Decisión: D55.
+> Ficha del 2026-11-23 (nivel: fuerte). El punto 5 pasó a `revision-visual.md` (F36, 2026-12-07). **Hecha el 2026-11-23 en el código; §3 en el PC el 2026-11-24: 1–4 hechos (falta el OK del coste de la sombra); queda el 5.** Decisión: D55.
 
 ## 1. Qué cambia
 

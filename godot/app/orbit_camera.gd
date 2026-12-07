@@ -8,6 +8,7 @@ extends Camera3D
 # Paso IU.9: con instant («Reducir animaciones»), frame() llega de golpe.
 # Paso F13: vistas rápidas (look_view, teclas 1-4), zoom hacia el ratón (zoom_toward), doble clic para centrar
 # (center_on) y espejo de la vista (mirrored: solo cambia cómo se lee el ratón; la imagen la voltea body_view.gd).
+# Paso F38: modo presentación (spinning, tecla P): la cámara gira sola, despacio; arrastrar para girar lo apaga.
 # Paso IU.10a: rotated avisa de cada giro (no del zoom ni del desplazamiento): la vista oculta su pista.
 
 const MIN_PITCH := -10.0  # grados: un poco por debajo de la cintura, sin darse la vuelta
@@ -20,6 +21,7 @@ const FRAME_MARGIN := 1.15  # aire alrededor del personaje
 const EASE := 8.0  # rapidez del movimiento hacia el encuadre nuevo (1/s)
 const MAX_PAN := 1.5  # metros: lo más lejos que se puede desplazar el punto mirado
 const VIEW_PITCH := 5.0  # grados: casi a la altura del personaje, para comparar proporciones
+const SPIN_SPEED := 18.0  # grados por segundo: una vuelta cada 20 s (modo presentación)
 const VIEW_EASE := 12.0  # rapidez del giro hacia la vista rápida (1/s)
 ## Paso F13: vista → [yaw, tecla, tecla del teclado numérico]. El personaje mira a +Z: yaw 0 = la cámara de frente.
 ## «perfil» alterna el lado si ya se está en él.
@@ -41,6 +43,11 @@ var goal_distance := 3.2
 var pan := Vector3.ZERO  # paso P.8a: desplazamiento del punto mirado
 var instant := false  # paso IU.9: «Reducir animaciones»
 
+var spinning := false:  # paso F38: modo presentación
+	set(on):
+		if on != spinning:
+			spinning = on
+			spin_changed.emit(on)
 var goal_yaw := NAN  # paso F13: hacia dónde gira la vista rápida (NAN = ninguna en curso)
 var goal_pitch := 0.0
 var pick_point := Callable()  # paso F13: (posición en la vista) → punto del cuerpo bajo ella, o Vector3.INF
@@ -52,6 +59,7 @@ var mirrored := false:  # paso F13: espejo de la vista
 
 signal rotated  # paso IU.10a
 signal mirror_changed(on: bool)  # paso F13
+signal spin_changed(on: bool)  # paso F38
 
 
 func _ready() -> void:
@@ -81,6 +89,8 @@ func _on_key(keycode: Key) -> void:
 		recenter()
 	elif keycode == KEY_M:
 		mirrored = not mirrored
+	elif keycode == KEY_P:
+		spinning = not spinning
 	else:
 		for id: String in VIEWS:
 			if keycode == VIEWS[id][1] or keycode == VIEWS[id][2]:
@@ -89,6 +99,9 @@ func _on_key(keycode: Key) -> void:
 
 func _process(delta: float) -> void:
 	_ease_view(delta)
+	if spinning and is_nan(goal_yaw):
+		yaw = fposmod(yaw + SPIN_SPEED * delta, 360.0)
+		_place()
 	if target.is_equal_approx(goal_target) and is_equal_approx(fit_distance, goal_distance):
 		return
 	var t := 1.0 - exp(-EASE * delta)
@@ -125,6 +138,7 @@ func _update_distance() -> void:
 
 ## pixels: lo que se ha arrastrado el ratón (x gira alrededor, y sube o baja).
 func rotate_by(pixels: Vector2) -> void:
+	spinning = false
 	goal_yaw = NAN
 	pixels = _screen(pixels)
 	yaw = fposmod(yaw - pixels.x * DEGREES_PER_PIXEL, 360.0)
