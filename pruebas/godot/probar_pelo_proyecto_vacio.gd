@@ -15,6 +15,8 @@ extends SceneTree
 # Que detecta el fallo: el control negativo (sin simulador); en HairScene.save, volver a colgar el simulador de la ruta
 # fija `Armature/Skeleton3D` -> falla «con BoneMap»; quitar el encogido de HairPhysics._inflate (F33b) -> falla «quieto»;
 # en ExportScene.read, no hornear la animación -> fallan las cuatro «Animacion en autoplay» (F40).
+# F52 (ficha `ruta/pasos/F52_tiras_pelo_pose_a.md`): exporta también long01 y, sin BoneMap, lo compara con el editor
+# (las tiras se miden en pose A). Detecta: en HairScene.measure, no pasar «pose_a» -> falla «long01: cabeza como el editor».
 
 const CELLS := 7  # cadenas de la trenza
 const SHAPES := 26  # choques que lleva la .tscn
@@ -28,6 +30,7 @@ const MAPPED_DIFF_MAX_MM := DIFF_MAX_MM  # PROVISIONAL (F33b): con BoneMap frent
 const MIN_TRACKS := 53  # PROVISIONAL (F40): pistas de giro, una por hueso con pareja en humanoide.json (medido 53)
 const HAND_MIN_MM := 100.0  # PROVISIONAL (F40): la mano, lejos de la pose T al empezar la animación (medido 615,4)
 const MAPPED_HAND_MAX_MM := 5.0  # PROVISIONAL (F40): la mano con BoneMap donde sin BoneMap, a los 0,5 s (medido 0,00)
+const LONG_DIFF_MAX_MM := 5.0  # PROVISIONAL (F52): long01 frente al editor; medido cabeza 0,3 y tronco 0,2 (antes 30,6 y 0,6)
 const PACK := "claude_pelo"
 const PIECE := "cabello_trenza"
 var failures := 0
@@ -63,13 +66,14 @@ func check(label: String, ok: bool, detail := "") -> void:
 func _parent() -> void:
 	tmp = ProjectSettings.globalize_path("user://f33_vacio")
 	_remove(tmp)
-	for d in ["sin_bonemap", "con_bonemap", "negativo", "sin_pelo", "sin_pelo_bonemap"]:
+	for d in ["sin_bonemap", "con_bonemap", "negativo", "sin_pelo", "sin_pelo_bonemap", "long01"]:
 		DirAccess.make_dir_recursive_absolute(tmp.path_join(d))
 	var file := FileAccess.open(tmp.path_join("project.godot"), FileAccess.WRITE)
 	file.store_string("config_version=5\n\n[application]\n\nconfig/name=\"Pelo exportado vacio\"\nconfig/features=PackedStringArray(\"4.7\")\n")
 	file.close()
 	var editor: Dictionary = await _export(tmp.path_join("sin_bonemap/heroe.glb"), true)
 	await _export(tmp.path_join("sin_pelo/heroe.glb"), false)
+	var long_editor: Dictionary = await _export(tmp.path_join("long01/heroe.glb"), true, ["makehuman", "long01"])  # F52
 	for ext in ["glb", "tres", "tscn"]:
 		DirAccess.copy_absolute(tmp.path_join("sin_bonemap/heroe." + ext), tmp.path_join("con_bonemap/heroe." + ext))
 		DirAccess.copy_absolute(tmp.path_join("sin_bonemap/heroe." + ext), tmp.path_join("negativo/heroe." + ext))
@@ -84,6 +88,7 @@ func _parent() -> void:
 	var negative := _run_child("negativo")
 	var bare := _run_child("sin_pelo")
 	var bare_mapped := _run_child("sin_pelo_bonemap")
+	var long := _run_child("long01")
 	print("  MEDIDA editor: cabeza %.1f mm, tronco %.1f mm | sin BoneMap: %s, quieto %s mm | con BoneMap: %s, quieto %s mm, %s"
 		% [editor["lag_neck"], editor["lag_spine"], plain.get("MOV", "-"), plain.get("still", "-"), mapped.get("MOV", "-"),
 		mapped.get("still", "-"), mapped.get("INFO", "-")])
@@ -94,6 +99,7 @@ func _parent() -> void:
 		check("con BoneMap: %s como sin BoneMap" % key, absf(float(mapped.get(key, "999")) - float(plain.get(key, "0")))
 			<= MAPPED_DIFF_MAX_MM, "%s frente a %s mm" % [mapped.get(key, "?"), plain.get(key, "?")])
 	check("control negativo: sin simulador NO pasa las comprobaciones", not _passes(negative, editor))
+	_judge_long(long, long_editor)
 	print("  MEDIDA escena: %s | %s | %s | %s" % [plain.get("ESCENA", "-"), mapped.get("ESCENA", "-"), bare.get("ESCENA", "-"),
 		bare_mapped.get("ESCENA", "-")])
 	for pair in [["con pelo, sin BoneMap", plain], ["con pelo, con BoneMap", mapped]]:
@@ -123,6 +129,17 @@ func _judge(tag: String, r: Dictionary, editor: Dictionary) -> void:
 		"%s frente a %.1f mm" % [r.get("lag_neck", "?"), editor["lag_neck"]])
 	check("%s: tronco como el editor" % tag, absf(float(r.get("lag_spine", "999")) - editor["lag_spine"]) <= TORSO_DIFF_MAX_MM,
 		"%s frente a %.1f mm" % [r.get("lag_spine", "?"), editor["lag_spine"]])
+
+
+## F52: long01 sin BoneMap, frente al editor (cabeza y tronco).
+func _judge_long(r: Dictionary, editor: Dictionary) -> void:
+	print("  MEDIDA long01 editor: cabeza %.1f mm, tronco %.1f mm | exportado: %s, quieto %s mm" % [editor["lag_neck"],
+		editor["lag_spine"], r.get("MOV", "-"), r.get("still", "-")])
+	check("long01: carga heroe.tscn sin errores ni avisos", r.get("load", "") == "1" and r.get("warn", "1") == "0", "avisos " + r.get("warn", "?"))
+	check("long01: quieto no se mueve", float(r.get("still", "999")) <= STILL_MAX_MM, "%s mm" % r.get("still", "?"))
+	for key in ["lag_neck", "lag_spine"]:
+		check("long01: %s como el editor" % ("cabeza" if key == "lag_neck" else "tronco"),
+			absf(float(r.get(key, "999")) - editor[key]) <= LONG_DIFF_MAX_MM, "%s frente a %.1f mm" % [r.get(key, "?"), editor[key]])
 
 
 ## F40: el .tres en el cuerpo y «Animacion» en autoplay, sonando, con sus pistas y moviendo la mano.
@@ -222,7 +239,7 @@ func _remove(path: String) -> void:
 
 ## Exporta como el editor (con la trenza o sin pelo) y devuelve lo que el editor mide con el mismo movimiento.
 ## F40: sin pelo, exporta otra vez sin ExportScene.read y compara el .glb byte a byte.
-func _export(glb: String, with_hair: bool) -> Dictionary:
+func _export(glb: String, with_hair: bool, piece := [PACK, PIECE]) -> Dictionary:
 	var library = load(addon.path_join("pack_library.gd")).new()
 	library.scan(PackedStringArray([root_dir.path_join("godot/packs")]))
 	var species = load(addon.path_join("species_data.gd")).new()
@@ -243,7 +260,7 @@ func _export(glb: String, with_hair: bool) -> Dictionary:
 	var editor := {}
 	var hair := {}
 	if with_hair:
-		var mesh: MeshInstance3D = pieces.attach(library.load_piece(PACK, PIECE), skeleton)
+		var mesh: MeshInstance3D = pieces.attach(library.load_piece(piece[0], piece[1]), skeleton)
 		pieces.follow(mesh, species.mesh)
 		updater.pieces.append(mesh)
 		worn.append(mesh)
@@ -251,7 +268,7 @@ func _export(glb: String, with_hair: bool) -> Dictionary:
 	if with_hair:
 		var physics: GDScript = load(addon.path_join("hair_physics.gd"))
 		var chains: Array[PackedStringArray] = load(addon.path_join("hair_chains.gd")).build(worn[0], skeleton)
-		var simulator: SpringBoneSimulator3D = physics.attach(skeleton, chains, species.mesh, physics.settings_of(library.piece(PACK, PIECE)))
+		var simulator: SpringBoneSimulator3D = physics.attach(skeleton, chains, species.mesh, physics.settings_of(library.piece(piece[0], piece[1])))
 		await process_frame
 		editor = await _motion(skeleton, simulator)
 		hair = scene_script.read(simulator)

@@ -13,6 +13,8 @@ extends RefCounted
 ## Paso F12: cada choque crece hacia la piel mientras no toque el pelo quieto (la esfera de la cabeza, a su caja) y
 ## cada peinado puede traer sus valores (`settings_of`, campo «fisica» de pack.json).
 ## Paso PE.5: con el ajuste «escalas» ({hueso: escala}, de HairScene), refit usa esas (en el .glb todas son 1).
+## Paso F52: con el ajuste «pose_a» ({hueso: giro del mundo de pose T a pose A}, de HairScene), refit mide las tiras con
+## el cuerpo en esa pose y devuelve el esqueleto a la suya; lo demás, en la pose que tiene.
 
 const MeshBaker := preload("mesh_baker.gd")
 
@@ -70,6 +72,7 @@ static func attach(skeleton: Skeleton3D, chains: Array[PackedStringArray], body:
 	simulator.set_meta("percentil", config["percentil"])
 	simulator.set_meta("radio", config["radio"])
 	simulator.set_meta("escalas", config.get("escalas", {}))
+	simulator.set_meta("pose_a", config.get("pose_a", {}))  # F52
 	simulator.set_meta("ajustes", settings)  # F12: los del peinado, para HairScene.read
 	skeleton.add_child(simulator)
 	for entry: Array in COLLIDERS:
@@ -117,12 +120,39 @@ static func refit(simulator: SpringBoneSimulator3D, body: MeshInstance3D) -> voi
 	var grow := _scale(simulator, skeleton, globals, skeleton.find_bone(simulator.get_root_bone_name(0)))  # crece con la cabeza
 	var base: float = simulator.get_meta("radio") * grow
 	_inflate(simulator, skeleton, globals, base + HOLGURA["margen"])
+	var turns: Dictionary = simulator.get_meta("pose_a", {})
+	var strip_points := points
+	var strip_globals := globals
+	if not turns.is_empty():  # F52: las tiras, en pose A; luego, la pose de antes tal cual (el .glb no cambia)
+		var saved := _turn(skeleton, turns, globals)
+		strip_points = MeshBaker.bake(body, skeleton)["vertices"]
+		strip_globals = MeshBaker.global_poses(skeleton)
+		for bone in skeleton.get_bone_count():
+			skeleton.set_bone_pose_position(bone, saved[bone][0])
+			skeleton.set_bone_pose_rotation(bone, saved[bone][1])
 	for entry: Array in STRIPS:
 		if skeleton.find_bone(entry[0]) >= 0:
-			_strip(simulator, skeleton, entry, points, owners, globals, grow)
+			_strip(simulator, skeleton, entry, strip_points, owners, strip_globals, grow)
 	_retreat(simulator, skeleton, globals, base + HOLGURA["margen"])
 	_joint_radii(simulator, skeleton, globals, base)
 	simulator.reset()
+
+
+## F52: gira cada hueso en el mundo con su giro de «turns» (de padre a hijo; el hijo sigue al padre) desde las poses
+## globales «before». Devuelve la pose local de antes ([posición, giro] por hueso) para reponerla.
+static func _turn(skeleton: Skeleton3D, turns: Dictionary, before: Array[Transform3D]) -> Array:
+	var saved := []
+	var after: Array[Transform3D] = before.duplicate()
+	for bone in skeleton.get_bone_count():  # en un Skeleton3D el padre siempre va antes que el hijo
+		saved.append([skeleton.get_bone_pose_position(bone), skeleton.get_bone_pose_rotation(bone)])
+		var parent := skeleton.get_bone_parent(bone)
+		var turn: Basis = turns.get(skeleton.get_bone_name(bone), Basis.IDENTITY)
+		var origin: Vector3 = before[bone].origin if parent < 0 else after[parent] * (before[parent].affine_inverse() * before[bone].origin)
+		after[bone] = Transform3D(turn * before[bone].basis, origin)
+		var local: Transform3D = after[bone] if parent < 0 else after[parent].affine_inverse() * after[bone]
+		skeleton.set_bone_pose_position(bone, local.origin)
+		skeleton.set_bone_pose_rotation(bone, local.basis.get_rotation_quaternion())
+	return saved
 
 
 ## Una tira: el hueso en franjas; en cada una, una cápsula a lo largo con su cara en la piel (percentil «piel»).
