@@ -33,6 +33,8 @@ extends RefCounted
 ## la copia se hunde EYE_SINK detrás del ojo (sin depth_pull, dos superficies iguales parpadearían). El lazo no se mueve.
 ## Paso MZ.5: una pieza con zonas sale con una superficie y un material glTF por zona (zone_export.gd); sin zonas, igual
 ## que antes.
+## Paso F41 (D64): for_blender = true (perfil Blender) saca los huesos sin los ejes del perfil (cada uno apunta a su hijo
+## en Blender) y solo el .glb, sin .tres. Sin él, el archivo sale igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -52,8 +54,8 @@ const EYE_THREADS := 2  # hilos para las texturas del ojo: con más, la ventana 
 ## El personaje que se exporta, en memoria (quien llama lo libera). null si no se puede (ver Sockets.error).
 ## En pose T, los huesos salen con los ejes del perfil humanoide (D11, paso 5.16): un juego lo anima sin «Overwrite Axis».
 static func build(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool, pieces: Array = [],
-		rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}) -> Node3D:
-	var job := prepare(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data)
+		rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, for_blender := false) -> Node3D:
+	var job := prepare(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, null, for_blender)
 	compute(job)
 	return finish(job)
 
@@ -62,8 +64,9 @@ static func build(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 ## Orden: start (principal) → compute_bake (hilo) → after_bake (principal) → compute (hilo) → finish (principal) → write.
 ## prepare = start + compute_bake + after_bake, todo seguido (para quien no usa hilos).
 static func prepare(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool,
-		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null) -> Dictionary:
-	var job := start(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, cache)
+		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null,
+		for_blender := false) -> Dictionary:
+	var job := start(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, cache, for_blender)
 	compute_bake(job)
 	after_bake(job)
 	return job
@@ -73,7 +76,8 @@ static func prepare(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Ar
 ## cache (paso OPT.3a): las formas del cuerpo que la vista ya tiene (StyleView.shape_cache()); así no se piden a la malla
 ## (335–386 ms con ventana). Solo se le añaden las que falten; el archivo sale igual.
 static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool,
-		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null) -> Dictionary:
+		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null,
+		for_blender := false) -> Dictionary:
 	var colors := {}  # paso AB.7 y AB.11: color del editor de cada pieza y accesorio, por nombre
 	var textures := {}  # paso 13.3h-c: textura de las que la tienen, por nombre
 	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
@@ -93,8 +97,8 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var is_eye := String(eye.name).begins_with("ojo_")
 		eye_values.append({"name": eye.name, "is_eye": is_eye,
 			"values": EyeTexture.eye_values(eye) if is_eye else EyeTexture.line_values(eye)})
-	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose, pieces + eyes, rigid, cache),
-		"sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "eye_values": eye_values, "eye_data": eye_data,
+	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose and not for_blender, pieces + eyes, rigid,
+		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
 		"garment_visible": BodyMaterial.is_garment_visible(mesh)}
@@ -268,8 +272,9 @@ static func _material(job: Dictionary) -> StandardMaterial3D:
 
 
 static func save(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, path: String, t_pose: bool,
-		pieces: Array = []) -> Error:
-	return write(build(mesh, skeleton, socket_names, t_pose, pieces), BodyMaterial.standalone(mesh), path)
+		pieces: Array = [], for_blender := false) -> Error:
+	var toon: ShaderMaterial = null if for_blender else BodyMaterial.standalone(mesh)
+	return write(build(mesh, skeleton, socket_names, t_pose, pieces, [], [], {}, for_blender), toon, path)
 
 
 ## Paso AB.7: material de cada pieza exportada (todas las mallas detrás de la primera), con el color del editor.
@@ -288,7 +293,7 @@ static func _color_pieces(character: Node3D, colors: Dictionary, skip: Array = [
 		exported.mesh.surface_set_material(0, material)
 
 
-## write: hilo principal. Escribe el .glb y, al lado, el material toon (.tres). Libera el personaje.
+## write: hilo principal. Escribe el .glb y, al lado, el material toon (.tres; sin él si toon es null). Libera el personaje.
 static func write(character: Node3D, toon: ShaderMaterial, path: String) -> Error:
 	if character == null:
 		return ERR_INVALID_DATA
@@ -299,7 +304,7 @@ static func write(character: Node3D, toon: ShaderMaterial, path: String) -> Erro
 	var error := document.append_from_scene(character, state)
 	if error == OK:
 		error = document.write_to_filesystem(state, path)
-	if error == OK:
+	if error == OK and toon != null:
 		error = ResourceSaver.save(toon, path.get_basename() + ".tres")
 	character.free()
 	return error

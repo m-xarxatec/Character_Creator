@@ -1,8 +1,9 @@
 extends SceneTree
 # Paso 2.3: con todas las formas de datos/ activas, el maniquí se mueve fluido al arrastrar un deslizador.
 # Necesita ventana (no --headless): sin ella Godot no usa la tarjeta gráfica.
-# Uso: godot --path pruebas/godot -s probar_rendimiento.gd -- godot/datos/humana/cuerpo.glb 2>&1 | grep -E 'FALLO|RESULTADO|ERROR'
+# Uso: godot --path pruebas/godot -s probar_rendimiento.gd [-- ruta.glb] 2>&1 | grep -E 'FALLO|RESULTADO|ERROR'
 # La ruta al .glb puede ser absoluta o relativa a la raíz del repositorio (paso B0.3).
+# Paso F43: sin ruta usa godot/datos/humana/cuerpo.glb.
 # Simula arrastrar "Músculo" de 0 a 1 y vuelta. Peor caso: todas las demás formas a 0,3 (también _decr e _incr
 # a la vez, cosa que el editor no hará), para que entren todas las correcciones.
 
@@ -10,6 +11,7 @@ const WARMUP := 60  # fotogramas que no se miden (carga de shaders)
 const FRAMES := 600
 const MAX_AVERAGE_MS := 1000.0 / 60.0  # media de 60 fps o más
 const MAX_P99_MS := 1000.0 / 30.0  # y casi ningún tirón por debajo de 30 fps
+const DEFAULT_GLB := "godot/datos/humana/cuerpo.glb"
 const DRAGGED := "muscle"
 
 var mesh: MeshInstance3D
@@ -20,7 +22,8 @@ var frame := 0
 
 ## Ruta del .glb: la absoluta tal cual; la relativa, desde la raíz del repositorio (donde se lanzan las pruebas).
 func glb_path() -> String:
-	var path := OS.get_cmdline_user_args()[0]
+	var args := OS.get_cmdline_user_args()
+	var path: String = args[0] if args.size() > 0 else DEFAULT_GLB
 	if path.is_absolute_path():
 		return path
 	return ProjectSettings.globalize_path("res://").path_join("../..").path_join(path).simplify_path()

@@ -176,6 +176,7 @@ func analyze_image() -> bool:
 func reset_image() -> void:
 	contour_timer.stop()
 	image_values = Recipe.DEFAULTS["extrusion_imagen"].duplicate(true)
+	image_values.simetria = {"x": false, "y": false}
 	image_options = ImageMask.DEFAULTS.duplicate()
 	image_panel.show_values(image_values, image_options)
 	if not image_source.is_empty():
@@ -264,6 +265,18 @@ func delete_piece(id: String) -> String:
 	return ""
 
 
+## F42: guarda una copia de una pieza de la biblioteca. No cambia lo que hay en pantalla. Devuelve {error, id} o {error}.
+func duplicate_piece(id: String) -> Dictionary:
+	var result: Dictionary = store.duplicate_piece(id)
+	if result.error != "":
+		library_panel.show_notes(PackedStringArray([result.error]))
+		return result
+	refresh_library()
+	library_panel.select_piece(result.id)
+	library_panel.show_notes(PackedStringArray(["Copia guardada: «%s»." % result.nombre]))
+	return result
+
+
 ## TA.5c: abre el diálogo para exportar la pieza actual como .glb.
 func request_export() -> void:
 	if _export_mesh() == null:
@@ -347,6 +360,8 @@ func _build_image_piece(contour: PackedVector2Array, origin: Dictionary) -> bool
 	# El autor y la licencia definitivos llegan al guardar en la biblioteca (TA.5).
 	var data := {"formato": Recipe.FORMAT, "version": 1, "id": "imagen", "modo": "extrusion_imagen", "autor": "Taller",
 		"licencia": "propia", "fuente": origin, "parametros": image_values.parametros, "colores": image_values.colores}
+	if image_values.get("simetria", {}).values().has(true):  # sin reflejo, la receta queda como antes
+		data.simetria = image_values.simetria.duplicate()
 	var result: Dictionary = SilhouetteMesh.generate(data, contour)
 	if result.error != "":
 		_fail_image("No se pudo crear la pieza: " + result.error)
@@ -468,7 +483,8 @@ func _show_opened_sword(opened: Dictionary) -> void:
 func _show_opened_image(opened: Dictionary) -> void:
 	contour_timer.stop()
 	var recipe: Dictionary = opened.receta.duplicate(true)
-	image_values = {"parametros": recipe.parametros.duplicate(), "colores": recipe.colores.duplicate()}
+	image_values = {"parametros": recipe.parametros.duplicate(), "colores": recipe.colores.duplicate(),
+		"simetria": recipe.get("simetria", {"x": false, "y": false}).duplicate()}
 	image_options = opened.ajustes.duplicate()
 	image_contour_options = opened.ajustes.duplicate()
 	image_contour = opened.contorno
@@ -649,6 +665,7 @@ func _build_image_tools() -> void:
 func _build_library_tools() -> void:
 	library_panel.piece_chosen.connect(request_open)
 	library_panel.delete_confirmed.connect(delete_piece)
+	library_panel.duplicate_requested.connect(duplicate_piece)
 	save_button.pressed.connect(request_save)
 	save_dialog.save_requested.connect(_on_save_requested)
 	add_child(save_dialog)

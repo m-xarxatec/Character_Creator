@@ -34,6 +34,7 @@ var choose_button := Button.new()
 var file_label := Label.new()
 var preview := Preview.new()
 var invert_box := CheckBox.new()
+var mirror_boxes := {"x": CheckBox.new(), "y": CheckBox.new()}  # F42
 var color_button := ColorPickerButton.new()
 var notes := Label.new()
 var reset_button := Button.new()
@@ -53,6 +54,7 @@ func _init() -> void:
 		for key: String in FIELDS[section]:
 			_add_field(list, key, FIELDS[section][key])
 	_add_invert(list)
+	_add_mirror(list)
 	_heading(list, "Color")
 	_add_color(list)
 	notes.theme_type_variation = "Pista"
@@ -74,6 +76,8 @@ func show_values(values: Dictionary, options: Dictionary) -> void:
 		sliders[key].value = round(value * _factor(key))
 		numbers[key].text = _text(key, sliders[key].value)
 	invert_box.button_pressed = options.invertir
+	for axis: String in mirror_boxes:
+		mirror_boxes[axis].button_pressed = values.get("simetria", {}).get(axis, false)
 	color_button.color = Color.html(values.colores.principal)
 	_loading = false
 
@@ -186,6 +190,20 @@ func _add_invert(list: VBoxContainer) -> void:
 		if not _loading:
 			edited.emit("contorno", "invertir", on))
 	list.add_child(invert_box)
+
+
+## F42: reflejar la silueta de izquierda a derecha (X) o de arriba abajo (Y).
+func _add_mirror(list: VBoxContainer) -> void:
+	var texts := {"x": ["Reflejar en X", "Voltear la pieza de izquierda a derecha"],
+		"y": ["Reflejar en Y", "Voltear la pieza de arriba abajo"]}
+	for axis: String in mirror_boxes:
+		var box: CheckBox = mirror_boxes[axis]
+		box.text = texts[axis][0]
+		box.tooltip_text = texts[axis][1]
+		box.toggled.connect(func(on: bool) -> void:
+			if not _loading:
+				edited.emit("simetria", axis, on))
+		list.add_child(box)
 
 
 func _add_color(list: VBoxContainer) -> void:

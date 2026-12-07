@@ -51,10 +51,10 @@ Cada una cabe en un paso corto. Hay 48.
 | F37 | Temporizador de poses (pospuesto: opcional o extensión, cuando el editor esté listo) | Para practicar dibujo: la pose cambia sola cada 30 s, 1, 2 o 5 min. Va con el estudio de poses (M11). |
 | F38 | Modo presentación (listo, falta revisión visual) | El personaje gira solo en la vista. |
 | F39 | Personajes de ejemplo (listo, falta revisión visual) | Unos proyectos .gmolde ya hechos para empezar desde ellos. |
-| F40 | Proyecto de ejemplo de Godot | Una escena lista junto al .glb, con el material y una animación. |
-| F41 | Perfil para Blender | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
-| F42 | Taller: duplicar y variar | Duplicar una receta, simetría en X e Y, y sacar en lote variantes de color o tamaño. |
-| F43 | Prueba de rendimiento sin ruta a mano | `probar_rendimiento.gd` pide la ruta absoluta de `cuerpo.glb`. Que la calcule sola (de la ficha 5.13). |
+| F40 | Proyecto de ejemplo de Godot (listo, falta revisión visual) | Una escena lista junto al .glb, con el material y una animación. |
+| F41 | Perfil para Blender (listo, falta revisión visual) | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
+| F42 | Taller: duplicar y variar (listo, falta revisión visual; lotes descartados) | Duplicar una receta y reflejar en X e Y. Sacar en lote variantes de color o tamaño: DESCARTADO por el usuario (no se hace). |
+| F43 | Prueba de rendimiento sin ruta a mano (listo) | `probar_rendimiento.gd` pide la ruta absoluta de `cuerpo.glb`. Que la calcule sola (de la ficha 5.13). |
 | F44 | Acceso directo en el .zip de Linux | Un `.desktop` dentro del `.zip` (de la ficha P.7). |
 | F45 | Miniaturas de piezas ya hechas | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
 | F46 | Pose del estudio en un hilo | Pasar al hilo el cálculo de la pose con el patrón de `body_actions.gd` (de la ficha 10.3). |
@@ -68,6 +68,7 @@ Cada una cabe en un paso corto. Hay 48.
 | F54 | Prueba de brillos del iris | `probar_iris` da 1 FALLO antiguo («los brillos caen del mismo lado»), visto en F35; seguramente viene de `shine_follow` (OV.1). Arreglarlo. |
 | F55 | Prueba de sombra recibida | `probar_sombra.gd` da 1 FALLO («`shadow_receive 0,5`: entre la sombra y la luz»), visto en F36 sin ventana. Mirar si sale también con ventana y arreglarlo. |
 | F56 | Proyectos viejos con `mid_shade` | `pruebas/godot/datos/proyecto_v1.gmolde` ya no abre: «acabado desconocido 'mid_shade'» (`preset.gd`, `_load_finish`), visto en F39. Que un proyecto antiguo abra (ignorar o traducir la clave vieja). |
+| F57 | Expresiones vacías | `blender/expresiones.json` está vacío desde el 2026-11-25: el personaje se exporta sin expresiones VRM, aunque CLAUDE.md las da por hechas (visto en F41). Queda así hasta que hagamos las expresiones. |
 
 ## Medias
 

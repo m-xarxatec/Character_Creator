@@ -55,6 +55,7 @@ const FloorShadow := preload("floor_shadow.gd")
 const ViewBar := preload("view_bar.gd")  # paso F13
 const ZoneRay := preload("zone_ray.gd")
 const HairScene := preload("../addons/creador/hair_scene.gd")  # paso PE.5
+const ExportScene := preload("../addons/creador/export_scene.gd")  # paso F40
 const PackLibrary := preload("../addons/creador/pack_library.gd")  # paso AB.4
 const BodyPiece := preload("../addons/creador/body_piece.gd")
 const BodyFit := preload("../addons/creador/body_fit.gd")  # paso MP.1b
@@ -306,8 +307,8 @@ func _mouse_target() -> Vector3:
 
 
 ## Exporta en pose T, sea cual sea la pose de la vista (el exportador la fija), con el .tres al lado.
-func export_glb(path: String, use_cache := true) -> Error:
-	var job := start_export(use_cache)
+func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
+	var job := start_export(use_cache, for_blender)
 	GlbExporter.compute_bake(job)
 	GlbExporter.after_bake(job)
 	GlbExporter.compute(job)
@@ -318,22 +319,27 @@ func export_glb(path: String, use_cache := true) -> Error:
 ## GlbExporter.after_bake entre las dos, paso OPT.3b). start_export lee el personaje tal como está ahora; lo que cambie
 ## después no entra en el archivo.
 ## OPT.3a: con las formas de la caché de la vista; use_cache = false las pide a la malla (para comparar en las pruebas).
-func start_export(use_cache := true) -> Dictionary:
+## F41: for_blender = perfil Blender (GlbExporter, D64): huesos sin los ejes del perfil y solo el .glb.
+func start_export(use_cache := true, for_blender := false) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true, pieces.values(),
-		accessories.values(), eyes, species.eyes, cache)  # AC.6b: con los ojos
+		accessories.values(), eyes, species.eyes, cache, for_blender)  # AC.6b: con los ojos
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
 	return job
 
 
-## Paso PE.5: con un peinado con cadenas, también <archivo>.tscn con la física del pelo (HairScene).
+## Paso F40: también <archivo>.tscn, lista para «play» (ExportScene): el .tres al cuerpo, el primer clip en autoplay y,
+## con un peinado con cadenas, la física del pelo (HairScene, PE.5).
 func finish_export(job: Dictionary, path: String) -> Error:
+	if job["for_blender"]:  # F41 (D64): solo el .glb, sin .tres ni .tscn
+		return GlbExporter.write(GlbExporter.finish(job), null, path)
 	var character := GlbExporter.finish(job)
 	var hair: SpringBoneSimulator3D = HairScene.measure(job["hair"], character) if character and job["hair"] else null
+	var scene := ExportScene.read(character, animations, retarget.limits if retarget else {}) if character else {}
 	var error := GlbExporter.write(character, job["toon"], path)
+	if error == OK:
+		error = ExportScene.save(path, scene, HairScene.prepare(hair) if hair else null)
 	if hair:
-		if error == OK:
-			error = HairScene.save(hair, path)
 		hair.free()
 	return error
 

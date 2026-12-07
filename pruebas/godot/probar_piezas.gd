@@ -8,7 +8,7 @@ extends SceneTree
 # Paso PE.5: el .glb lleva los mismos x_pelo_* que el editor y la piel del peinado apunta a ellos; en pose A, igual que
 # sin cadenas; pasa CharacterChecks. Que detecta el fallo: volver al CharacterBaker de PE.4b (sin cadenas y sus binds a
 # la cabeza) -> falla «PE.5: el .glb lleva los huesos de pelo del editor» (solo el `break`: la exportación se rompe).
-# Exportar con bob02 deja también la .tscn (HairScene); con el rapado, no. Que detecta el fallo: en
+# Exportar con bob02 deja también la .tscn (HairScene); con el rapado, también (F40: la escena sale siempre). Que detecta el fallo: en
 # BodyView.finish_export, no llamar a HairScene.save -> falla «PE.5: exportar con bob02 deja .glb, .tres y .tscn».
 # Paso MP.1b: una pieza con mapa (pack de prueba en user://, borrado al empezar y al acabar) se pone con sus formas,
 # sigue a Complexión y a Grasa desde el neutro y se exporta (el .glb queda en user://mapa_glb para probar_glb.gd
@@ -1138,7 +1138,7 @@ func _check_hair_physics(main: Control, view) -> void:
 	view.set_piece("quaternius", "hair_buzzed", true)
 	check("PE.4b: el rapado no lleva cadenas", view.hair_physics.is_empty() and skeleton.get_bone_count() == base,
 		"%d huesos" % skeleton.get_bone_count())
-	check("PE.5: exportar con el rapado no deja .tscn", _exported_files(view) == [true, true, false])
+	check("F40: exportar con el rapado deja también la .tscn (siempre sale)", _exported_files(view) == [true, true, true])
 	view.set_piece("quaternius", "hair_buzzed", false)
 
 

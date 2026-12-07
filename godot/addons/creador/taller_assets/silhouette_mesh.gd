@@ -15,7 +15,7 @@ static func generate(data: Dictionary, contour: PackedVector2Array) -> Dictionar
 	var recipe: Dictionary = result.receta
 	if recipe.modo != "extrusion_imagen":
 		return {"error": "Se necesita una receta de extrusion_imagen"}
-	var outline := _clean(contour)
+	var outline := _clean(_mirrored(contour, recipe.get("simetria", {})))
 	if outline.size() < 3:
 		return {"error": "El contorno no forma una superficie válida"}
 	if not _is_simple(outline):
@@ -37,6 +37,18 @@ static func generate(data: Dictionary, contour: PackedVector2Array) -> Dictionar
 	mesh.surface_set_name(0, "principal")
 	mesh.surface_set_material(0, material)
 	return {"error": "", "malla": mesh}
+
+
+## F42: refleja la silueta (signo del eje). Al reflejar uno solo, el giro del contorno se invierte;
+## generate() lo detecta con _signed_area y lo endereza, así las caras siguen mirando hacia fuera.
+static func _mirrored(points: PackedVector2Array, mirror: Dictionary) -> PackedVector2Array:
+	var flip := Vector2(-1.0 if mirror.get("x", false) else 1.0, -1.0 if mirror.get("y", false) else 1.0)
+	if flip == Vector2.ONE:
+		return points
+	var result := PackedVector2Array()
+	for point in points:
+		result.append(point * flip)
+	return result
 
 
 ## Quita puntos repetidos y en línea. Un valor no finito o un retroceso devuelve un contorno vacío.

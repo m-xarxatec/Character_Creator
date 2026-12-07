@@ -6,6 +6,7 @@ extends VBoxContainer
 
 signal piece_chosen(id: String)
 signal delete_confirmed(id: String)
+signal duplicate_requested(id: String)
 
 const ThemeBuilder := preload("../tema/theme_builder.gd")
 const ICON_SIZE := 48
@@ -16,6 +17,7 @@ var notes := Label.new()
 var ids := PackedStringArray()
 var names := PackedStringArray()
 var delete_button := Button.new()
+var duplicate_button := Button.new()
 var delete_dialog := ConfirmationDialog.new()
 var _to_delete := ""
 
@@ -37,6 +39,12 @@ func _init() -> void:
 	list.item_activated.connect(_choose)
 	list.item_selected.connect(func(_index: int) -> void: _refresh_delete())
 	add_child(list)
+	duplicate_button.text = "Duplicar"
+	duplicate_button.tooltip_text = "Guardar una copia de la pieza seleccionada con otro nombre"
+	duplicate_button.disabled = true
+	duplicate_button.hide()
+	duplicate_button.pressed.connect(_ask_duplicate)
+	add_child(duplicate_button)
 	delete_button.text = "Eliminar"
 	delete_button.tooltip_text = "Borrar de la biblioteca la pieza seleccionada"
 	delete_button.disabled = true
@@ -66,6 +74,7 @@ func show_pieces(cards: Array, warnings: PackedStringArray, selected := "") -> v
 	empty_label.visible = cards.is_empty()
 	list.visible = not cards.is_empty()
 	delete_button.visible = not cards.is_empty()
+	duplicate_button.visible = not cards.is_empty()
 	show_notes(warnings)
 	select_piece(selected)
 
@@ -115,6 +124,13 @@ func _choose(index: int) -> void:
 
 func _refresh_delete() -> void:
 	delete_button.disabled = list.get_selected_items().is_empty()
+	duplicate_button.disabled = delete_button.disabled
+
+
+func _ask_duplicate() -> void:
+	var selected := list.get_selected_items()
+	if not selected.is_empty():
+		duplicate_requested.emit(ids[selected[0]])
 
 
 func _ask_delete() -> void:

@@ -9,14 +9,13 @@ extends RefCounted
 ## Uso (body_view.gd):
 ##   var hair := HairScene.read(simulator)                  # al empezar a exportar: cadenas, escalas y ajustes (F12)
 ##   var copy := HairScene.measure(hair, character)          # tras GlbExporter.finish y antes de GlbExporter.write
-##   HairScene.save(copy, "…/heroe.glb")                     # tras write
+##   ExportScene.save("…/heroe.glb", scene, HairScene.prepare(copy))   # tras write (F40: export_scene.gd escribe)
 ##   copy.free()
 ## Comprobado en Godot 4.7.2: una copia (duplicate) del simulador no rehace sus articulaciones al cambiar de esqueleto;
 ## al cargar la .tscn, Godot las rehace con valores de serie (el .glb leído ordena los huesos de otra forma), así que lo
 ## de cada articulación va en curvas del ajuste; un choque solo guarda su posición si su `bone` está resuelto.
 
 const HairPhysics := preload("hair_physics.gd")
-const TEMP := "user://pelo_exportado.tscn"
 ## F33b: el script del simulador en la .tscn (texto: el programa exportado no guarda el código de sus .gd). Comillas
 ## simples: con dobles, la .tscn llevaría «\"» y la prueba de rutas (sin «\») fallaría.
 const MOUNT := """extends SpringBoneSimulator3D
@@ -94,37 +93,13 @@ static func _to_curves(simulator: SpringBoneSimulator3D, i: int) -> void:
 	simulator.set_gravity(i, values[2])
 
 
-## Escribe <glb sin extensión>.tscn: hereda del .glb y lleva el simulador en la raíz, con MOUNT incrustado.
-static func save(simulator: SpringBoneSimulator3D, glb_path: String) -> Error:
+## F40: el simulador listo para la .tscn (ExportScene.save la escribe): con MOUNT incrustado y sin los meta.
+static func prepare(simulator: SpringBoneSimulator3D) -> SpringBoneSimulator3D:
 	for node: Node in [simulator] + simulator.get_children():
-		if node != simulator:
-			node.owner = simulator
 		for key in node.get_meta_list():
 			node.remove_meta(key)
 	var mount := GDScript.new()
 	mount.source_code = MOUNT
 	mount.reload()
 	simulator.set_script(mount)
-	var packed := PackedScene.new()
-	var error := packed.pack(simulator)
-	if error == OK:
-		error = ResourceSaver.save(packed, TEMP)
-	if error != OK:
-		return error
-	var text := FileAccess.get_file_as_string(TEMP)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP))
-	var name := glb_path.get_file().get_basename()
-	var body := text.substr(text.find("\n[")).strip_edges()  # sin la cabecera [gd_scene …]
-	var first := body.find("[node ")
-	body = body.substr(0, first) + "[node name=\"%s\" instance=ExtResource(\"1_glb\")]\n\n" % name + body.substr(first)
-	body = body.replace("parent=\".\"", "parent=\"%s\"" % simulator.name)
-	body = body.replace("[node name=\"%s\" type=\"SpringBoneSimulator3D\"" % simulator.name,
-		"[node name=\"%s\" type=\"SpringBoneSimulator3D\" parent=\".\"" % simulator.name)
-	# sin unique_id ni índices de hueso: al leer el .glb, Godot ordena los huesos de otra forma (se resuelven por nombre)
-	body = RegEx.create_from_string("( unique_id=\\d+|\\n(settings/\\d+/root_|settings/\\d+/end_)?bone = -?\\d+)").sub(body, "", true)
-	var file := FileAccess.open(glb_path.get_basename() + ".tscn", FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string("[gd_scene format=3]\n\n[ext_resource type=\"PackedScene\" path=\"%s\" id=\"1_glb\"]\n\n%s\n"
-		% [glb_path.get_file(), body])
-	return OK
+	return simulator

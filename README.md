@@ -18,13 +18,15 @@ Todo va en un solo archivo: no hace falta instalar Godot.
 3. **Deshacer** (Ctrl+Z) y **Rehacer** (Ctrl+Y) si te equivocas; «Restablecer zona» la deja como al principio.
 4. **Probar huesos** (abajo): el personaje se pone en pose T; con la lista de animaciones lo ves caminar, atacar o
    sentarse, y un informe te avisa si alguna articulación se deforma demasiado.
-5. **Exportar .glb**: elige dónde guardarlo. Al lado se escribe un `.tres` con el material.
+5. **Exportar .glb**: elige dónde guardarlo. Al lado se escriben un `.tres` con el material y un `.tscn`: la escena
+   lista para Godot (material puesto y animación de reposo; con pelo con física, también el pelo).
 
 «Guardar preset…» y «Abrir preset…» guardan tu trabajo en un `.json` para seguir otro día.
 
 ## Usar el personaje en Godot
 
-1. Copia el `.glb` y el `.tres` a tu proyecto de Godot 4.
+1. Copia el `.glb`, el `.tres` y el `.tscn` a tu proyecto de Godot 4. Lo más rápido: abre el `.tscn` y pulsa F6
+   (se ve con el material y en reposo; en el editor, sin jugar, sale en pose T con el material sencillo).
 2. Selecciona el `.glb` → pestaña «Import» → «Advanced…» → nodo `Skeleton3D` → «Retarget» → «Bone Map» → nuevo
    `BoneMap` con el perfil `SkeletonProfileHumanoid` (se rellena solo: los huesos ya tienen esos nombres) →
    «Reimport». **No hace falta «Overwrite Axis»**: los huesos ya salen con los ejes del perfil humanoide.
@@ -41,13 +43,21 @@ Todo va en un solo archivo: no hace falta instalar Godot.
 5. Animaciones: sirve cualquier animación humanoide con BoneMap, por ejemplo la
    [Universal Animation Library de Quaternius](https://quaternius.com/packs/universalanimationlibrary.html) (CC0).
 
+## Usar el personaje en Blender
+
+1. Al exportar, marca **«Para Blender»** en el diálogo: los huesos salen apuntando a su hijo (con los ejes del perfil
+   de Godot, los dedos, las piernas y la columna se verían torcidos). Sale solo el `.glb`.
+2. En Blender: «File» → «Import» → «glTF 2.0», con las opciones por defecto.
+3. Si lo vuelves a exportar a `.glb`, en «Data» → «Mesh» → «Vertex Colors» pon «Use Vertex Color» en **«Active»**:
+   con la opción por defecto se pierde la prenda base (va en el alfa del color por vértice).
+
 ## Qué sale en el `.glb`
 
 | Regla | Valor |
 | --- | --- |
 | Unidades y ejes | Metros; Y arriba; mirando a +Z |
 | Pose de reposo | Pose T |
-| Esqueleto | 56 huesos con nombres de `SkeletonProfileHumanoid` (los ojos y la mandíbula, sin pesos: para animar la mirada o la boca más adelante), con los ejes del perfil |
+| Esqueleto | 56 huesos con nombres de `SkeletonProfileHumanoid` (los ojos y la mandíbula, sin pesos: para animar la mirada o la boca más adelante), con los ejes del perfil (con «Para Blender», sin ellos) |
 | Pesos | Máximo 4 influencias por vértice, y suman 1 |
 | Malla | La base completa de MakeHuman (unos 27.000 triángulos), sin detalle anatómico; prenda base pintada, que se puede quitar |
 | Anclajes | `socket_hand_r`, `socket_hand_l`, `socket_back`, `socket_hip`: nodos vacíos hijos del hueso |
