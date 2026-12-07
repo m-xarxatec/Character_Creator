@@ -6,6 +6,7 @@ extends HBoxContainer
 const LABELS := {"frente": "Frente", "tres_cuartos": "¾", "perfil": "Perfil", "espalda": "Espalda"}
 
 var mirror_button: Button
+var spin_button: Button  # paso F38
 
 
 func _init(camera: Camera3D) -> void:
@@ -18,6 +19,10 @@ func _init(camera: Camera3D) -> void:
 	mirror_button.toggle_mode = true
 	mirror_button.toggled.connect(func(on: bool) -> void: camera.mirrored = on)
 	camera.mirror_changed.connect(func(on: bool) -> void: mirror_button.set_pressed_no_signal(on))
+	spin_button = _chip("Girar", "Modo presentación: el personaje gira solo (tecla P). Arrastrar lo apaga.")
+	spin_button.toggle_mode = true
+	spin_button.toggled.connect(func(on: bool) -> void: camera.spinning = on)
+	camera.spin_changed.connect(func(on: bool) -> void: spin_button.set_pressed_no_signal(on))
 
 
 func _chip(text: String, tip: String) -> Button:

@@ -47,10 +47,10 @@ Cada una cabe en un paso corto. Hay 48.
 | F33 | Pelo exportado en un proyecto vacío (listo, falta revisión visual) | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
 | F34 | Reservas viejas del revisor (listo, falta revisión visual) | Mirar si siguen: 762 caras de la cabeza con la normal al revés, `TANGENT` en el .glb y dedos que entran en el muslo al sentarse. |
 | F35 | Ojo hundido en tres cuartos (listo, falta revisión visual) | En tres cuartos el ojo se curvaba hacia dentro (AC.4). Mirar si sigue con los ojos nuevos. |
-| F36 | Revisor-visual del shader anime (SH.7) | Quedó pendiente, junto con tu OK del coste de la sombra. |
-| F37 | Temporizador de poses | Para practicar dibujo: la pose cambia sola cada 30 s, 1, 2 o 5 min. Va con el estudio de poses (M11). |
-| F38 | Modo presentación | El personaje gira solo en la vista. |
-| F39 | Personajes de ejemplo | Unos proyectos .gmolde ya hechos para empezar desde ellos. |
+| F36 | Revisor-visual del shader anime (SH.7) (listo, falta revisión visual) | Quedó pendiente, junto con tu OK del coste de la sombra. |
+| F37 | Temporizador de poses (pospuesto: opcional o extensión, cuando el editor esté listo) | Para practicar dibujo: la pose cambia sola cada 30 s, 1, 2 o 5 min. Va con el estudio de poses (M11). |
+| F38 | Modo presentación (listo, falta revisión visual) | El personaje gira solo en la vista. |
+| F39 | Personajes de ejemplo (listo, falta revisión visual) | Unos proyectos .gmolde ya hechos para empezar desde ellos. |
 | F40 | Proyecto de ejemplo de Godot | Una escena lista junto al .glb, con el material y una animación. |
 | F41 | Perfil para Blender | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
 | F42 | Taller: duplicar y variar | Duplicar una receta, simetría en X e Y, y sacar en lote variantes de color o tamaño. |
@@ -66,6 +66,8 @@ Cada una cabe en un paso corto. Hay 48.
 | F52 | Tiras del pelo medidas en pose A al exportar | Visto en F33b: long01 en el `.tscn` exportado se queda atrás 30 mm menos que en el editor al girar la cabeza (257,7 frente a 288,3 mm) porque las tiras de la espalda se miden en el cuerpo en pose T. Propuesta: medir solo las tiras con el cuerpo exportado puesto en la pose A del editor (todo en pose A deja la trenza quieta a 33 mm en pose T). |
 | F53 | Mano y dedos dentro del muslo al sentarse | Visto en F34 (reserva vieja del revisor, 5.10): en «Sentarse», con los límites de F22 encendidos, vértices de la mano entran 58 mm (neutro) y 71 mm (todo a 1) en el muslo; sin límites 52 y 103 mm. Los límites no lo arreglan. Medida con `pruebas/godot/probar_reservas_revisor.gd` (pose T, mitad del clip). |
 | F54 | Prueba de brillos del iris | `probar_iris` da 1 FALLO antiguo («los brillos caen del mismo lado»), visto en F35; seguramente viene de `shine_follow` (OV.1). Arreglarlo. |
+| F55 | Prueba de sombra recibida | `probar_sombra.gd` da 1 FALLO («`shadow_receive 0,5`: entre la sombra y la luz»), visto en F36 sin ventana. Mirar si sale también con ventana y arreglarlo. |
+| F56 | Proyectos viejos con `mid_shade` | `pruebas/godot/datos/proyecto_v1.gmolde` ya no abre: «acabado desconocido 'mid_shade'» (`preset.gd`, `_load_finish`), visto en F39. Que un proyecto antiguo abra (ignorar o traducir la clave vieja). |
 
 ## Medias
 

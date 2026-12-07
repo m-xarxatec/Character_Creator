@@ -215,6 +215,16 @@ func open_preset(path: String, remember := true) -> String:
 	return ""
 
 
+## Paso F39: abre un ejemplo como proyecto nuevo: sin ruta y «con cambios», así Guardar pide dónde y no pisa el ejemplo.
+## Devuelve el error ("" si fue bien).
+func open_example(path: String) -> String:
+	var error := open_preset(path, false)
+	if error == "":
+		current_path = ""
+		saved_text = ""
+	return error
+
+
 ## Pone el personaje leído (de un archivo o de un código) en la vista y avisa de lo que falte.
 func _apply(loaded: Dictionary, is_project: bool, path: String, remember := true) -> void:
 	PresetFile.apply(loaded["preset"] if is_project else loaded, view, editor)

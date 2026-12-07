@@ -18,6 +18,7 @@ const COMMANDS := [
 	["Inicio", "Volver a centrar la cámara"],
 	["1 · 2 · 3 · 4", "Vista de frente · de ¾ · de perfil (otra vez: el otro lado) · de espalda"],
 	["M", "Espejo de la vista (solo para mirar)"],
+	["P", "Modo presentación: la cámara gira sola"],
 ]
 
 var grid: GridContainer

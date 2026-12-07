@@ -193,3 +193,29 @@ Qué es: en la vista ¾ el iris se curvaba hacia dentro de la cara, como hundido
 - [ ] Lo mismo con Ojos › Tamaño al mínimo y al máximo (con el mínimo puede quedar una curva leve).
 - [ ] De frente (tecla 1) los ojos se ven igual que antes.
 - [ ] Giro despacio alrededor de la cabeza: el iris no salta ni se despega de los párpados.
+
+## F36 — Shader anime (SH.7)
+
+Qué es: lo último que quedaba de SH.7 (el anime como estilo por defecto): mirar los colores, la ropa negra y darme el OK al coste de la sombra.
+
+- [ ] Hoja de colores: abro `pruebas/capturas/shader_linea/hoja_colores.png` (se regenera con `godot --path pruebas/godot -s probar_linea.gd`, con ventana). Veo 8 colores de piel con el estilo anime: dos tonos suaves, contorno fino y teñido. Fallo: un color de piel con manchas, sombra sucia o contorno negro grueso.
+- [ ] Ropa negra: en el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pongo una prenda negra (p. ej. el bikini) y giro el personaje. Se ven los pliegues y el volumen, no una mancha plana. Fallo: todo un negro sin forma o el contorno se pierde.
+- [ ] Coste de la sombra: medido sin ventana (`probar_sombra.gd`, Forward+): sin sombra 8,94 ms por fotograma, con sombra 6,90 ms. Esta cifra NO vale (renderizador de pruebas sin tarjeta gráfica, y la prueba dio 1 FALLO: `shadow_receive 0,5`). Con ventana, el editor debe ir fluido con la sombra encendida; ¿te vale el coste? Fallo: tirones al girar o mover luces.
+
+## F38 — Modo presentación
+
+Qué es: el personaje gira solo, despacio, para verlo desde todos lados sin tocar el ratón.
+
+- [ ] Pulso la tecla P (o el botón «Girar», arriba junto a «Espejo»): el personaje da una vuelta completa en unos 20 segundos, suave, sin tirones.
+- [ ] Pulso P otra vez: se para donde esté. El botón «Girar» se ve apagado.
+- [ ] Con el giro encendido, arrastro con el ratón: se para y me deja girar a mano. Fallo: sigue girando solo.
+- [ ] Con el giro encendido, pulso una vista rápida (1-4): llega a ella sin pelearse con el giro.
+
+## F39 — Personajes de ejemplo
+
+Qué es: un menú «Ejemplos» que abre los `.gmolde` de `godot/datos/ejemplos/` como personaje nuevo.
+
+- [ ] Con la carpeta vacía (como está ahora), abro el menú «Ejemplos» (arriba, junto a «Nuevo…»): sale una sola entrada gris «No hay ejemplos». Fallo: sale vacío, no se abre o da error.
+- [ ] Copio un `.gmolde` (guardado desde el programa, nombre en minúsculas) a `godot/datos/ejemplos/` y reabro el menú: sale su nombre sin la extensión. Fallo: no aparece o sale con `.gmolde`.
+- [ ] Lo elijo: el personaje se carga y arriba pone «Personaje nuevo» con el • de cambios. Fallo: pone el nombre del ejemplo.
+- [ ] Pulso «Guardar…»: me pide dónde guardar y el ejemplo no se modifica. Fallo: lo guarda encima sin preguntar.
