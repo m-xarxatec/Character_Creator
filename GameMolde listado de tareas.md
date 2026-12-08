@@ -85,6 +85,8 @@ Cada una cabe en un paso corto. Hay 48.
 | F71 (listo) | Dos pruebas en rojo heredadas | `probar_textura_pieza`: 2 FALLOS, porque no conoce los parámetros nuevos del contorno (`face_scale`, `hand_scale`, `hand_max_mm`, `has_zones` y, desde M19, `glass_zones`). `probar_licencias`: `godot/CREDITOS.txt` no es copia exacta de `CREDITOS.md` (ya pasaba en HEAD). Visto en M20a. |
 | F72 | Objetos en la espalda, ya girados (listo, falta revisión visual) | Visto en M20b: al llevar un escudo a `socket_back` con «Colocar», la cara mira hacia delante y se mete en el cuerpo; hay que girarlo 180° a mano. Que cada punto de agarre traiga su giro de partida. |
 | F73 | Objetos de pack en la pestaña Accesorios (listo, falta revisión visual) | Visto en F72: la pestaña Accesorios no lista las piezas rígidas de pack con archivo (bastón, hacha, maza, escudos), así que no se pueden poner desde el editor. |
+| F74 | Otras dos pruebas en rojo heredadas | Visto en M24a: `probar_material` (no conoce `contorno/has_zones` ni `glass_zones`, como F71) y `probar_brillo_translucidez` (falta `grosor.png` en el manifiesto). |
+| F75 | Deshacer en Acabado | Visto en M24a: Ctrl+Z no deshace los cambios del panel Acabado (maquillaje, pintura facial, estilo). |
 
 ## Medias
 
@@ -120,10 +122,13 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M20c | Hacha y maza de muestra (listo, falta revisión visual) | Solo una de cada, en `claude_objetos`, para probar el agarre (con el bastón y los escudos). El resto de armas lo hace el usuario con sus assets. |
 | M21 | Memoria (investigada: ver ficha) | Investigar los 0,48 GB de RAM de más al arrancar. |
 | M22 | Pelo de varios colores (listo, falta revisión visual) | Mechas, puntas de otro color y degradado. Idea nueva. |
-| M23 | Cicatrices, lunares y marcas | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
-| M24 | Maquillaje completo | Maquillaje de toda la cara y pintura facial. |
-| M25 | Piel con sudor o mojada | Más brillo por zonas. |
-| M26 | Materiales para la piel | El editor de materiales de las piezas, también para la piel (brillante, metálico…). |
+| M23 | Cicatrices, lunares y marcas (después de D1 · PO.3, aprobado: 16 diseños procedurales con color desde el tono de piel) | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
+| M24 | Maquillaje completo (partida en M24a y M24b; investigación: `ruta/investigacion_maquillaje.md`) | Maquillaje de toda la cara y pintura facial. |
+| M24a | Pintura facial (listo, falta revisión visual) | 12 diseños por código (ficha `ruta/pasos/M24a_pintura_facial.md`) con color, intensidad, grosor, difuminado, variante y lado. |
+| M24b | Resto del maquillaje de cara | Base, contorno e iluminador; formas de labios y de rubor. Sobre el mismo sistema (SkinPaint y toon_soft). |
+| M25 | Piel con sudor o mojada (listo, falta revisión visual) | Más brillo por zonas (ficha `ruta/pasos/M25_piel_mojada.md`): Mojado y Tipo (sudor o mojada) en Acabado. |
+| M26 | Materiales para la piel (listo, falta revisión visual) | Ficha `ruta/pasos/M26_materiales_piel.md`: «Material» en Acabado, con Piel normal y los 10 de serie de `materiales.json` (brillo, metal, borde y emisión). |
+| M74 | Más materiales para piel y piezas | Visto en M26: añadir «Porcelana» y «Piedra» a `materiales.json`, y poder usar en la piel los materiales propios del usuario (hoy solo los de serie). |
 | M27 | Texturas en la ropa | Trama de tela, metal rayado y escamas, como opción de cada material. |
 | M29 | Ojos de serie | Estilos completos de ojo (anime brillante, mate, chibi) con un clic. |
 | M30 | Más deslizadores de cuerpo | Pies, dedos y orejas. |
@@ -173,7 +178,7 @@ Cada una es una fase entera. Hay 27. De D1 a D3 son de las Fases PO y SL.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
-| D1 | PO.3 Tatuajes (pospuesto) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
+| D1 | PO.3 Tatuajes (aprobada por el usuario el 2026-12-08: va antes de M23) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
 | D2 | PO.4 Piercings | Piezas que siguen un punto de la piel (oreja, nariz, labio, ombligo). |
 | D3 | SL.3 Brillos de cara (listo) | Brillos en la cara y piel que deja pasar un poco la luz. |
 | D4 | TA.6 Equipar la espada del Taller | Ponerla en la mano y exportarla con el personaje. |

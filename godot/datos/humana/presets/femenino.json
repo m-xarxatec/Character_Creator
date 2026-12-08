@@ -31,6 +31,11 @@
 			0.3,
 			0.35
 		],
+		"paint_color": [
+			0.72,
+			0.1,
+			0.14
+		],
 		"shade_color": [
 			0.62,
 			0.42,
@@ -81,6 +86,12 @@
 		"mid_gap": 0.3,
 		"mid_strength": 0.5,
 		"outline_tint": 0.8,
+		"paint_amount": 0.85,
+		"paint_design": 0.0,
+		"paint_side": 0.0,
+		"paint_soft": 0.15,
+		"paint_variant": 0.0,
+		"paint_width": 1.0,
 		"rim_back": 0.5,
 		"rim_sharp": 0.0,
 		"shade_pick": 0.0,
@@ -88,7 +99,10 @@
 		"shadow_soft": 0.5,
 		"shadow_under": 0.0,
 		"shadow_wing": 0.0,
-		"translucency": 0.0
+		"skin_material": 0.0,
+		"translucency": 0.0,
+		"wet_amount": 0.0,
+		"wet_mode": 0.0
 	},
 	"prenda_visible": true,
 	"valores": {

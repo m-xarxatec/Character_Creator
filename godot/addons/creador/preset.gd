@@ -49,7 +49,7 @@ const RETIRED_FINISH_KEYS := ["mid_shade", "shadow_shade"]
 const COLORS := ["skin_color", "garment_color"]
 ## AC.6c.4a: colores opcionales (BodyMaterial.EXTRA_COLORS): se escriben siempre y, si faltan al leer, va el de serie.
 ## Así un preset o un .gmolde de antes se abre igual, sin subir VERSION ni tocar los presets de serie.
-const OPTIONAL_COLORS := ["brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color"]  # PO.1: rubor, labios y pecas; PO.2: maquillaje de ojos; F26: sombra a mano
+const OPTIONAL_COLORS := ["brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "paint_color"]  # M24a: pintura facial; PO.1: rubor, labios y pecas; PO.2: maquillaje de ojos; F26: sombra a mano
 const DECIMALS := 0.0001
 
 

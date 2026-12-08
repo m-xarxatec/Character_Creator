@@ -523,3 +523,39 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña P
 - [ ] En un peinado corto, uno largo y uno de Quaternius: ¿la raíz y la punta caen donde se espera?
 - [ ] Ctrl+Z deshace cada cambio (un arrastre, un paso); guardar y abrir lo conserva.
 - [ ] El `.glb` exportado, abierto en otro programa: ¿se ve igual (el borde, algo más suave según la malla)?
+
+## M24 — Maquillaje y pintura facial
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado con estilo anime, sección «Pintura facial»
+(Diseño, Variante, Intensidad, Grosor, Difuminado, Lado y Color). Prueba con piel clara y con piel oscura.
+
+- [ ] ¿Hay variedad? Recorre los 12 diseños y unas cuantas variantes de cada uno.
+- [ ] ¿Se ve armoniosa con piel clara y oscura? (color de serie, un rojo; prueba también blanco, negro y azul).
+- [ ] ¿Cae cada diseño en su sitio (mejillas, frente, rabillo, barbilla) y simétrico en los dos lados?
+- [ ] ¿Quedan limpios los ojos y los labios? ¿Se corta raro donde se aparta del ojo (zorro, rombos, antifaz)?
+- [ ] Grosor y Difuminado: ¿el trazo fino sigue limpio y el difuminado no ensucia?
+- [ ] Lado izquierdo y derecho: ¿cae en el lado que dice?
+- [ ] Guardar y abrir el proyecto: ¿vuelve igual? Restablecer acabado: ¿la quita?
+- [ ] El `.glb` exportado, abierto en otro programa: ¿se ve igual que en el editor?
+
+## M25 — Piel con sudor o mojada
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado con estilo anime, sección «Piel mojada»
+(Mojado y Tipo: Sudor o Mojada). Prueba con piel clara y con piel oscura, de frente y de lado.
+
+- [ ] Sudor: ¿brillan cara (frente, nariz, mejillas), cuello, hombros y pecho, y menos espalda y brazos? ¿Nada en manos ni piernas?
+- [ ] Mojada: ¿brilla toda la piel y queda un poco más oscura, sin parecer sucia?
+- [ ] ¿Los brillos son limpios y suaves, tipo anime, y no plástico? ¿El valor de serie del brillo (1,2) va bien?
+- [ ] Mojado a 0: ¿la piel queda exactamente como antes?
+- [ ] Guardar y abrir el proyecto: ¿vuelve igual? Restablecer acabado: ¿lo quita?
+- [ ] El `.glb` exportado: ¿sale sin mojado (D66: solo va en el `.tres`)?
+
+## M26 — Materiales para la piel
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado → «Material de piel».
+
+- [ ] Metal, Plástico, Satinado, Látex, Cristal y Neón, con piel clara y oscura, de frente y de lado: ¿se lee el material y sigue siendo anime?
+- [ ] Metal: ¿parece robot o estatua, sin perder la cara (ojos, labios, rubor)?
+- [ ] Piel normal: ¿queda exactamente como antes? Tela: ¿igual que la normal?
+- [ ] Guardar y abrir el proyecto: ¿vuelve el material? Restablecer acabado: ¿lo quita?
+- [ ] El `.glb` con Metal, en otro visor: ¿la piel sale metálica y la prenda base no?

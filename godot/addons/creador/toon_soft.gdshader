@@ -74,6 +74,27 @@ uniform float shadow_soft : hint_range(0.0, 1.0) = 0.5;  // difuminado: 0 borde 
 uniform float face_shine : hint_range(0.0, 1.0) = 0.0;
 uniform float translucency : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D skin_thickness : hint_default_black, filter_linear_mipmap, repeat_disable;
+// M24a: pintura facial (face_paint.gd). Trazos en unidades de la cara: paint_frame.xy el centro entre los ojos (UV),
+// .zw hacia la barbilla con largo = media distancia entre ojos; x hacia la izquierda del personaje. Dos vec4 por trazo:
+// [a, b] y [r0, r1]. paint_side: 0 los dos lados, 1 solo el izquierdo, 2 solo el derecho.
+uniform float paint_design : hint_range(0.0, 12.0, 1.0) = 0.0;  // 0: ninguno
+uniform float paint_variant : hint_range(0.0, 9.0, 1.0) = 0.0;
+uniform float paint_amount : hint_range(0.0, 1.0) = 0.85;
+uniform float paint_width : hint_range(0.5, 2.5) = 1.0;
+uniform float paint_soft : hint_range(0.0, 1.0) = 0.15;
+uniform float paint_side : hint_range(0.0, 2.0, 1.0) = 0.0;
+uniform vec3 paint_color : source_color = vec3(0.72, 0.10, 0.14);
+uniform vec4 paint_frame = vec4(0.0);
+uniform vec4 paint_strokes[32];
+// M25: piel con sudor o mojada: brillos (y, mojada, un poco más oscura); solo aquí y en el .tres, no en el .glb (D66).
+uniform float wet_amount : hint_range(0.0, 1.0) = 0.0;  // 0: seca, como antes
+uniform float wet_mode : hint_range(0.0, 1.0, 1.0) = 0.0;  // 0: sudor (por regiones); 1: mojada (toda la piel)
+// M26: material de la piel (materiales.json, BodyMaterial.set_skin «skin_material»): brillo, metal, borde y emisión.
+// Todo a 0: piel normal, como antes. Solo en la piel (las piezas componen desde aquí con skin = 0).
+uniform float skin_mat_gloss : hint_range(0.0, 1.0) = 0.0;
+uniform float skin_mat_metal : hint_range(0.0, 1.0) = 0.0;
+uniform float skin_mat_rim : hint_range(0.0, 1.0) = 0.0;
+uniform float skin_mat_emission : hint_range(0.0, 1.0) = 0.0;
 uniform float shadow_receive : hint_range(0.0, 1.0) = 1.0;  // SH.4: sombra proyectada que recibe; 0 = ninguna
 uniform float face_shadow_receive : hint_range(0.0, 1.0) = 1.0;
 uniform float face_light : hint_range(0.0, 0.5) = 0.0;
@@ -219,6 +240,47 @@ vec3 hash3(vec2 p) {
 	return fract((q.xxy + q.yzz) * q.zyx);
 }
 
+// M24a: distancia al trazo (cápsula con el radio de r0 a r1), negativa dentro.
+float stroke_distance(vec2 p, vec4 ends, vec4 radii) {
+	vec2 pa = p - ends.xy;
+	vec2 ba = ends.zw - ends.xy;
+	float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+	return length(pa - ba * h) - mix(radii.x, radii.y, h) * paint_width;
+}
+
+// M24a: cuánto tapa la pintura facial (0–1), como FacePaint.paint. face: A de skin_zones (0 en la cara); lips: su B.
+float paint_cover(vec2 uv, float face, float lips) {
+	float k = dot(paint_frame.zw, paint_frame.zw);
+	float side = floor(paint_side + 0.5);  // como FacePaint.whole
+	if (floor(paint_design + 0.5) < 0.5 || paint_amount <= 0.0 || k <= 0.0) {
+		return 0.0;
+	}
+	vec2 rel = uv - paint_frame.xy;
+	vec2 p = vec2(dot(rel, vec2(paint_frame.w, -paint_frame.z)), dot(rel, paint_frame.zw)) / k;
+	if (p.x < -3.6 || p.x > 3.6 || p.y < -3.4 || p.y > 4.8) {  // FacePaint.REACH
+		return 0.0;
+	}
+	float best = 1e3;
+	for (int i = 0; i < 16; i++) {
+		vec4 radii = paint_strokes[2 * i + 1];
+		if (radii.x + radii.y <= 0.0) {
+			continue;
+		}
+		if (side < 1.5) {
+			best = min(best, stroke_distance(p, paint_strokes[2 * i], radii));
+		}
+		if (side < 0.5 || side > 1.5) {
+			best = min(best, stroke_distance(vec2(-p.x, p.y), paint_strokes[2 * i], radii));
+		}
+	}
+	float edge = mix(0.03, 0.3, paint_soft);
+	float cover = 1.0 - smoothstep(-edge, edge, best);
+	cover *= smoothstep(1.0, 1.2, length(vec2(abs(p.x) - 1.0, p.y) / vec2(0.55, 0.25)));  // la abertura del ojo, limpia
+	cover *= 1.0 - smoothstep(0.15, 0.5, lips);
+	cover *= 1.0 - smoothstep(0.3, 0.7, face);
+	return cover * paint_amount;
+}
+
 // Cuánto tapa una peca este punto (0–1). near: canal G de skin_zones. El nivel N llega hasta la distancia
 // FRECKLE_FIRST · (1 / FRECKLE_FIRST)^((N - 1) / 9): 1 = nariz y mejillas, 3 = la cara, 5 = cuello y pecho, 10 = todo.
 // Más lejos del centro, menos pecas, y el nivel 1 lleva la mitad que el 10. Cuando una peca ocupa menos de un píxel, se apaga en vez de parpadear.
@@ -267,6 +329,16 @@ float freckle_cover(vec2 uv, float near) {
 // negro puro se lee gris muy oscuro (D47) y la línea (casi 0) se distingue. Más de 14/255 movería el negro 0,05 de SH.2.
 const float DARK_FLOOR = 14.0 / 255.0;
 
+// M25: cuánto brilla aquí la piel mojada. Sudor: por región de regiones.png (0 fuera, como sin mapa); mojada: toda.
+const float WET_SHINE = 1.2;  // por el lóbulo del brillo de piel (el ancho de los brillos de cara aclaraba toda la cara)
+const float WET_DARK = 0.12;  // mojada: cuánto oscurece la piel
+float wet_cover(vec2 uv, float skin, float mouth) {
+	int id = clamp(int(round(texture(skin_regions, uv).r * 255.0 / 25.0)), 0, 9);
+	// sin región, cara, nariz y mejillas, cuello, hombros, pecho, espalda, brazos, manos, piernas
+	float sweat[10] = float[10](0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.5, 0.6, 0.0, 0.0);
+	return wet_amount * (wet_mode >= 0.5 ? 1.0 : sweat[id]) * skin * mouth;
+}
+
 vec3 floor_dark(vec3 color) {
 	vec3 hsv = rgb_to_hsv(to_srgb(clamp(color, 0.0, 1.0)));
 	return hsv.z < DARK_FLOOR ? to_linear(hsv_to_rgb(vec3(hsv.xy, DARK_FLOOR))) : color;
@@ -297,11 +369,23 @@ void fragment() {
 		float shadow = max(max(cut.r * shadow_amount, cut.g * shadow_under), cut.b * shadow_wing);
 		color = mix(color, shadow_color, shadow * skin);
 	}
+	color = mix(color, paint_color, paint_cover(UV, all_zones.a, zones.b) * skin);  // M24a: pintura facial
 	color = mix(color, mouth_color, (1.0 - COLOR.g) * skin);  // 9.8b (D58): el verde es 0 en la bolsa de la boca
 	if (detail_amount > 0.0) {
 		color *= mix(vec3(1.0), texture(detail_tex, UV).rgb / 0.266, detail_amount);
 	}
+	float wet = (wet_amount > 0.0 && !unlit) ? wet_cover(UV, skin, COLOR.g) : 0.0;  // M25
+	if (wet > 0.0 && wet_mode >= 0.5) {
+		color *= 1.0 - WET_DARK * wet;
+	}
 	color = floor_dark(color);
+	float mat_on = (!unlit && skin_mat_gloss + skin_mat_metal + skin_mat_rim + skin_mat_emission > 0.0) ? skin : 0.0;  // M26
+	if (mat_on > 0.0) {  // metal: las franjas del reflejo, como PieceShader; borde: rim teñido
+		vec3 mat_reflect = reflect(-VIEW, NORMAL);
+		float mat_bands = 0.3 + 0.6 * smoothstep(-0.06, 0.06, mat_reflect.y) + 0.5 * smoothstep(0.5, 0.56, mat_reflect.y);
+		float mat_rim = smoothstep(1.0 - rim_width, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+		color *= mix(1.0, mat_bands, skin_mat_metal * mat_on) * (vec3(1.0) + rim_color * mat_rim * skin_mat_rim * mat_on);
+	}
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	shade_ratio = shade_of(color) / max(color, vec3(0.0001));
@@ -310,10 +394,19 @@ void fragment() {
 	shade_ratio = mix(shade_ratio, mix(vec3(1.0), shade_color / max(floor_dark(skin_color), vec3(0.0001)), shade_strength),
 		shade_pick * skin);
 	edge_ratio = edge_of(color) / max(color, vec3(0.0001));
+	if (mat_on > 0.0) {  // M26: el metal no lleva sombra toon (como tone → franjas en PieceShader)
+		shade_ratio = mix(shade_ratio, vec3(1.0), skin_mat_metal * mat_on);
+		edge_ratio = mix(edge_ratio, vec3(1.0), skin_mat_metal * mat_on);
+	}
 	gloss_mask = unlit ? 0.0 : 1.0 - garment;
 	lips_shine = unlit ? 0.0 : zones.b * lips_gloss * skin;  // PO.1
 	face_spot = unlit ? 0.0 : smoothstep(0.35, 0.65, texture(skin_makeup, UV).a) * face_shine * skin;  // SL.3
+	lips_shine += wet * WET_SHINE;  // M25: por la vía del brillo de labios (sin tocar el bloque común); con 0, nada
+	lips_shine += skin_mat_gloss * mat_on;  // M26: brillo del material, por la misma vía
 	through_amount = unlit ? 0.0 : texture(skin_thickness, UV).r * translucency * skin;  // SL.3
+	if (mat_on > 0.0 && skin_mat_emission > 0.0) {
+		EMISSION = color * skin_mat_emission * mat_on * 3.0;  // M26: neón (PieceShader.EMISSION_SCALE)
+	}
 	if (unlit) {
 		ALBEDO = vec3(0.0);
 		EMISSION = color;

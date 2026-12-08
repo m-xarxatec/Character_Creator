@@ -11,7 +11,9 @@ extends RefCounted
 ## (maquillaje.png) la sombra de ojos (shadow_amount, shadow_under, shadow_wing, shadow_soft, shadow_color):
 ##   SkinPaint.skin_image(2048, skin_color, zones_image, params, regions_image, makeup_image)
 ## Los brillos y la translucidez son luz, no color: no se pintan (viajan en el .tres).
+## M24a: y la pintura facial (FacePaint.paint; claves paint_*, paint_color y paint_frame), después de la sombra de ojos.
 
+const FacePaint := preload("face_paint.gd")  # M24a
 const FRECKLE_CELLS := 240.0  # = toon_soft
 const FRECKLE_FIRST := 0.035
 const FRECKLE_OPACITY := 0.6
@@ -48,6 +50,8 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 	var shadow: float = params.get("shadow_amount", 0.0) + params.get("shadow_under", 0.0) + params.get("shadow_wing", 0.0)
 	if makeup != null and shadow > 0.0:  # M4: la sombra de ojos, después de las pecas (como toon_soft)
 		_paint_shadow(data, size, _rgba(makeup), params)
+	if params.get("paint_design", 0.0) >= 0.5:  # M24a: la pintura facial, después (como toon_soft)
+		FacePaint.paint(data, size, source, params)
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, data)
 
 

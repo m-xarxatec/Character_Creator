@@ -10,7 +10,7 @@ extends RefCounted
 const Preset := preload("../addons/creador/preset.gd")
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const EyeStyle := preload("../addons/creador/eye_style.gd")
-const COLORS := ["skin_color", "garment_color", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color"]  # AC.6c.4a: ceja; PO.1; PO.2; F26
+const COLORS := ["skin_color", "garment_color", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "paint_color"]  # AC.6c.4a: ceja; PO.1; PO.2; F26; M24a
 
 
 static func save(path: String, view: SubViewportContainer, values: Dictionary) -> Error:
