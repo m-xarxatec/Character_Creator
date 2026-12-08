@@ -169,7 +169,8 @@ func _check_texture(soft: bool, label: String) -> void:
 	check(label + "null la quita del material y del contorno", _carries(mesh, null))
 	BodyMaterial.set_color(mesh, "skin_color", plain["skin_color"])
 	var left := _parameters(mesh).keys().filter(func(k: String) -> bool: return _parameters(mesh)[k] != plain[k])
-	left.erase("contorno/width_px")  # set_style pone el grosor del estilo
+	# set_style pone los parámetros propios del contorno (grosor, zonas...): solo cuenta del contorno su textura
+	left = left.filter(func(k: String) -> bool: return not k.begins_with("contorno/") or k == "contorno/base_tex")
 	check(label + "quitada, queda como sin textura", left.is_empty(), str(left))
 	BodyMaterial.set_base_texture(mesh, texture)
 	var copy := MeshInstance3D.new()

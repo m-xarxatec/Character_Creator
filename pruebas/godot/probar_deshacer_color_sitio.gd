@@ -9,6 +9,8 @@ const RigidPiece := preload("res://../../godot/addons/creador/rigid_piece.gd")
 const COAT := "claude_bomber/bomber_verde"
 const HALO := "base/halo"
 const WINGS := "claude_alas/alas_demonio"
+const PieceImport := preload("res://../../godot/addons/creador/piece_import.gd")
+const DIR := "user://deshacer_propio"
 
 var failures := 0
 
@@ -34,6 +36,7 @@ func _initialize() -> void:
 		if wings != null:
 			wings.buttons[WINGS].button_pressed = true
 			_check_adjust(view, editor, wings)
+	_check_own_color(main)
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -121,3 +124,52 @@ func _check_adjust(view, editor, panel: Node) -> void:
 	var slider: HSlider = panel.adjust_boxes[WINGS].find_children("*", "HSlider", true, false)[0]
 	slider.value = slider.max_value
 	_round(view, editor, "ajustar", before, 1)
+
+
+## F69: pieza importada con colores propios (sin «principal»): elegir un color y deshacer devuelve el de cada parte.
+func _check_own_color(main: Control) -> void:
+	var view = main.body_view
+	var editor = main.editor
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var dagger := Node3D.new()
+	for k: int in 2:
+		var box := BoxMesh.new()
+		box.size = Vector3(0.05, 0.1 + 0.1 * k, 0.05)
+		var instance := MeshInstance3D.new()
+		instance.mesh = box
+		var material := StandardMaterial3D.new()
+		material.albedo_color = [Color(0.35, 0.1, 0.05), Color(0.7, 0.72, 0.75)][k]
+		instance.material_override = material
+		dagger.add_child(instance)
+		instance.owner = dagger
+	var state := GLTFState.new()
+	var glb := DIR.path_join("daga.glb")
+	GLTFDocument.new().append_from_scene(dagger, state)
+	GLTFDocument.new().write_to_filesystem(state, glb)
+	dagger.free()
+	var read := PieceImport.read(glb)
+	var meta := {"nombre": "Daga F69", "autor": "", "origen": "", "especie": "humana", "hueso": "socket_hand_r"}
+	var saved := PieceImport.save(read["partes"], meta, "user://packs")
+	var id: String = saved.get("pack", "")
+	check("F69: pieza propia guardada", read["error"] == "" and saved["error"] == "" and id != "")
+	if id != "":
+		view.rescan_packs()
+		var key := id.path_join(id)
+		check("F69: se pone con colores propios", view.set_piece(id, id, true) and view.accessories[key].has_meta("own_colors"))
+		var before: Array = ProjectIO.undo_state(view)
+		check("F69: sin color principal", before.any(func(p: Dictionary) -> bool: return p["pieza"] == id and p["colores"].is_empty()))
+		editor.begin_change()
+		view.set_piece_color(key, Color(0.2, 0.9, 0.3))
+		editor.end_change()
+		_round(view, editor, "F69: color de pieza con colores propios", before, 1)
+		view.set_piece(id, id, false)
+		_remove_tree("user://packs/" + id)
+	_remove_tree(DIR)
+
+
+func _remove_tree(folder: String) -> void:
+	for name: String in DirAccess.get_directories_at(folder):
+		_remove_tree(folder.path_join(name))
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
