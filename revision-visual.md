@@ -461,6 +461,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas 
 - [ ] Cambiar su hueso o pulsar «Restablecer» y Ctrl+Z: ¿vuelve? ¿el desplegable de hueso lo refleja?
 - [ ] «Ajustar ▸» (alas, colas): Ctrl+Z y Ctrl+Y siguen bien.
 
+- [ ] F69: en una pieza importada con colores propios (Accesorios), elegir un color y Ctrl+Z: ¿vuelve cada parte a su color?
 ## M73 — Botones de Deshacer y Rehacer (ya existían)
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, barra superior.
@@ -478,6 +479,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña A
 - [ ] En estilo anime y clásico, ¿se ve bien?
 - [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el visor sale transparente?
 - [ ] Con «Borrar la piel tapada» y el casco puesto: ¿la cara detrás del visor sigue entera?
+- [ ] F70: pon una prenda con máscara (p. ej. medias) y cambia su material a «Cristal»: ¿se ve la piel a través, sin hueco? Vuelve a «Tela»: ¿la piel tapada se oculta otra vez?
 
 ## M20a — Objetos de pack en los puntos de agarre (bastón de prueba)
 
@@ -489,3 +491,14 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña A
 - [ ] Con una animación, ¿sigue a la mano sin temblar?
 - [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el bastón sale en la mano con sus 3 colores?
 - [ ] ¿La forma (1,67 m, sencilla) sirve como base para los bastones de M20e?
+
+## M20b — Escudos
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios: Escudo redondo, Escudo de cometa y Escudo rectangular.
+
+- [ ] En la mano izquierda (de serie): ¿la cara mira hacia fuera y el asa queda en la mano (o se arregla con mover y girar)?
+- [ ] ¿Se ven las 3 zonas (madera, metal y cuero) y se puede cambiar el color y el material de cada una?
+- [ ] Con Colocar en la espalda y girado 180° en Y: ¿queda apoyado sin meterse en el cuerpo?
+- [ ] ¿Los tamaños (redondo 62 cm, cometa 98 cm, rectangular 82 cm) parecen razonables para un adulto y para un niño?
+- [ ] ¿Las caras planas (low poly) encajan con el estilo, o hace falta más suavizado?
+- [ ] Exporta el `.glb` y ábrelo en otro visor: ¿el escudo sale en su sitio con sus 3 colores?

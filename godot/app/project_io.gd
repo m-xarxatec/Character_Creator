@@ -243,8 +243,13 @@ static func wear_state(view: SubViewportContainer, state: Array) -> void:
 
 
 ## M72: a una pieza que sigue puesta le devuelve su color, sus zonas y, si es accesorio, su hueso y su sitio exacto,
-## solo lo que cambió (un color de partes propias, sin «principal», no se toca).
+## solo lo que cambió. F69: un accesorio de colores propios (sin «principal») al que se eligió un color se vuelve a
+## poner, para que sus partes recuperen cada una el suyo (sus zonas y su sitio se devuelven después).
 static func _restore_look(view: SubViewportContainer, key: String, piece: Dictionary) -> void:
+	var worn: BoneAttachment3D = view.accessories.get(key)
+	if piece["colores"].is_empty() and worn != null and not worn.has_meta("own_colors"):
+		view.set_piece(key.get_base_dir(), key.get_file(), false)
+		view.set_piece(key.get_base_dir(), key.get_file(), true)
 	var color: Variant = piece["colores"].get("principal")
 	if color is Array and color.size() == 3 and view.piece_color(key) != PackLibrary.to_color(color):
 		view.set_piece_color(key, PackLibrary.to_color(color))

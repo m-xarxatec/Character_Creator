@@ -1,0 +1,248 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_escudos",
+ "nombre": "Escudos",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "escudo_redondo",
+   "nombre": "Escudo redondo",
+   "archivo": "escudo_redondo.glb",
+   "sha256": "1ac69b91b66d52a842d02c67314940035ebdbbc58e914306fd14a95c6141d2b5",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.5,
+    0.33,
+    0.18
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera",
+     "material": "satinado",
+     "color": [
+      0.5,
+      0.33,
+      0.18
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
+  },
+  {
+   "id": "escudo_cometa",
+   "nombre": "Escudo de cometa",
+   "archivo": "escudo_cometa.glb",
+   "sha256": "f415603d78d31b9f56cfece551cbeeebb06b9420e20528580b099c2b00ee5ea5",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.5,
+    0.33,
+    0.18
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera",
+     "material": "satinado",
+     "color": [
+      0.5,
+      0.33,
+      0.18
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
+  },
+  {
+   "id": "escudo_rectangular",
+   "nombre": "Escudo rectangular",
+   "archivo": "escudo_rectangular.glb",
+   "sha256": "98cfc4bf713cbfc1a31c3724a3a9e33983fa096929e517b56699e0048f7536a4",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.5,
+    0.33,
+    0.18
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera",
+     "material": "satinado",
+     "color": [
+      0.5,
+      0.33,
+      0.18
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
+  }
+ ]
+}

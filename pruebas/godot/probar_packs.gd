@@ -61,6 +61,7 @@ const CLAUDE_MAX_BYTES := {
 	"claude_conjunto_tecno": 7046408,
 	"claude_pelo": 2202196,
 	"claude_corazas": 11456844,
+	"claude_escudos": 313484,  # M20b: medida real 2026-12-08
 	"claude_evas": 14714004,
 	"claude_faldas": 4929640,
 	"claude_gorras": 8639148,

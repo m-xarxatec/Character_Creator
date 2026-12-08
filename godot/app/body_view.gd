@@ -72,6 +72,7 @@ const SkinHide := preload("../addons/creador/skin_hide.gd")  # paso 12.1b
 const PieceImport := preload("../addons/creador/piece_import.gd")  # paso 13.3d
 const MaterialLibrary := preload("../addons/creador/material_library.gd")  # MZ.2
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.2
+const SkinCull := preload("../addons/creador/skin_cull.gd")  # F70
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
@@ -792,7 +793,8 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 func _update_hide() -> void:
 	var images: Array[Image] = []
 	for key: String in pieces:
-		images.append(_hide_image(key))
+		if not SkinCull.see_through(pieces[key]):  # F70: una pieza transparente no oculta piel (la misma regla que M14)
+			images.append(_hide_image(key))
 	BodyMaterial.set_hide_mask(species.mesh, SkinHide.union(images))
 
 
@@ -1070,6 +1072,7 @@ func set_zone_material(key: String, code: int, material_id: String) -> bool:
 		return false
 	piece_zones[key][code]["material"] = material_id
 	_paint_zone(key, code)
+	_update_hide()  # F70: «Cristal» deja de ocultar piel y otro material la vuelve a ocultar
 	return true
 
 
@@ -1079,6 +1082,7 @@ func refresh_material(material_id: String) -> void:
 		for code: int in piece_zones[key]:
 			if piece_zones[key][code]["material"] == material_id:
 				_paint_zone(key, code)
+	_update_hide()
 
 
 ## MZ.4: las zonas con old pasan a new (al borrar un material propio, el de serie del que salía).
@@ -1088,6 +1092,7 @@ func replace_material(old: String, new: String) -> void:
 			if piece_zones[key][code]["material"] == old:
 				piece_zones[key][code]["material"] = new
 				_paint_zone(key, code)
+	_update_hide()
 
 
 ## MZ.4: los materiales propios que usan las piezas puestas (van completos en el .gmolde).
