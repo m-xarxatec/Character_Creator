@@ -159,11 +159,12 @@ func _ready() -> void:
 		body_view.zone_touched.connect(_on_zone_touched)  # paso IU.7a: igual que elegirla en la silueta
 		body_actions.setup(body_view, editor)
 		finish_panel.setup(body_view)
-		eyes_panel.setup(body_view)  # OV.2
+		eyes_panel.setup(body_view, editor)  # OV.2; F63b: con Deshacer
 		for tab_name: String in piece_panels:  # paso AB.13
 			piece_panels[tab_name].setup(body_view, PIECE_TABS[tab_name])
 		body_actions.test_changed.connect(update_report)
 		body_actions.look_changed.connect(finish_panel.refresh)
+		body_actions.look_changed.connect(eyes_panel.reload)  # F63
 		report_panel.zone_chosen.connect(_on_zone_chosen)
 		_fill_top_bar()
 		_start_measures()
@@ -407,6 +408,7 @@ func _fill_top_bar() -> void:
 	add_child(timer)
 	timer.start()
 	editor.changed.connect(refresh_top_bar)  # paso IU.6b: Deshacer/Rehacer al momento, sin esperar al temporizador
+	editor.extra_changed.connect(refresh_top_bar)  # F63b
 	refresh_top_bar()
 
 

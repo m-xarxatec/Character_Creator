@@ -1,11 +1,13 @@
 extends RefCounted
 ## Paso OV.2 (ruta/pasos/po_piel_y_ojos.md §B.2): estilo de cada ojo (iris, pupila, brillos y humedad), en los uniforms
 ## de eye_layers.gdshader del blanco y del iris (su next_pass) de ojo_l y ojo_r. Sin interfaz. Los de serie (DEFAULTS)
-## dejan el ojo como antes de OV.2. Aún no se guarda en el preset ni en el .gmolde (PO.5) ni se hornea en el .glb (OV.3).
+## dejan el ojo como antes de OV.2. F63: se guarda en el preset ("ojos", con style/apply_style) y así en el .gmolde.
 ## Uso:
 ##   EyeStyle.set_value(eyes, "l", "pupil_shape", 1)   # "l", "r" o "" (los dos)
 ##   var value = EyeStyle.get_value(eyes, "l", "iris_color")
 ##   EyeStyle.reset(eyes)
+##   var both := EyeStyle.style(eyes)       # {"l": {clave: valor…}, "r": {…}} (F63: lo que guarda el preset)
+##   EyeStyle.apply_style(eyes, both)       # lo que falte, el de serie
 
 const SIDES := ["l", "r"]
 ## Números: [mín, máx, paso]. Las listas (CHOICES) y los colores van aparte. M7: el iris, hasta ×1,6 (antes 1,3).
@@ -24,9 +26,9 @@ const DEFAULTS := {"iris_color": Color(0.55, 0.08, 0.10), "iris_color2": Color(0
 static func set_value(eyes: Array, side: String, key: String, value: Variant) -> bool:
 	if not DEFAULTS.has(key):
 		return false
-	var clean: Variant = _clean(key, value)
+	var cleaned: Variant = clean(key, value)
 	for material: ShaderMaterial in _materials(eyes, side):
-		material.set_shader_parameter(key, clean)
+		material.set_shader_parameter(key, cleaned)
 	return true
 
 
@@ -52,7 +54,21 @@ static func reset(eyes: Array) -> void:
 		set_value(eyes, "", key, DEFAULTS[key])
 
 
-static func _clean(key: String, value: Variant) -> Variant:
+## F63: los dos ojos, como los guarda el preset.
+static func style(eyes: Array) -> Dictionary:
+	return {"l": values(eyes, "l"), "r": values(eyes, "r")}
+
+
+## F63: pone los dos ojos como `both` (lo que dé Preset: completo); la clave o el lado que falte, el de serie.
+static func apply_style(eyes: Array, both: Dictionary) -> void:
+	for side: String in SIDES:
+		var source: Dictionary = both.get(side, {})
+		for key: String in DEFAULTS:
+			set_value(eyes, side, key, source.get(key, DEFAULTS[key]))
+
+
+## El valor recortado a su rango (los colores que no son Color y las listas, a lo válido).
+static func clean(key: String, value: Variant) -> Variant:
 	if COLORS.has(key):
 		return value if value is Color else DEFAULTS[key]
 	if CHOICES.has(key):

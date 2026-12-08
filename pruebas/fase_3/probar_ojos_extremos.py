@@ -4,13 +4,14 @@
 Comprueba: el recorrido de los 4 extremos pedidos (Tamano, Alto bajado, Inclinacion y Separacion; MEDIDA); con Alto
 bajado, el centro de la bolsa no se mueve en vertical (los parpados tapan el ojo, no lo aplastan); en cada extremo la
 bolsa queda dentro del lazo; 0 cruces y 0 invertidos nuevos en la cabeza en cada extremo y 0 cruces en cada pareja
-(sus invertidos, MEDIDA), con la cara anime (tambien con nariz_anime); con 5 cuerpos del editor, solo MEDIDA; el parpadeo propio
+(sus invertidos, MEDIDA), con la cara anime (tambien con nariz_anime); con 5 cuerpos del editor (F62: con la correccion
+de la cuenca, EyeFit.socket_fixes, como en el programa), 0 cruces en reposo y los extremos solo MEDIDA; el parpadeo propio
 (cara_anime.EyeFit.blink_delta, el de M5) cierra en cada extremo; el iris de eye_style.gd llega a IRIS_MAX.
 Uso: (ulimit -v 4000000; timeout 900 blender -b -P pruebas/fase_3/probar_ojos_extremos.py 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO')
 Sobre otra carpeta de datos: ... -P pruebas/fase_3/probar_ojos_extremos.py -- <carpeta de la especie>
 Rotura: con los datos de antes de M7 (-- <copia>) fallan los 5 recorridos y «el centro no se aplasta» (0,66 mm);
 blink_delta con x en horizontal (como antes) -> falla el parpadeo (2,7 mm con Inclinacion); eye_style.gd con iris_size
-hasta 1,3 -> falla el iris.
+hasta 1,3 -> falla el iris. F62 (comprobada): socket_fixes que devuelve {} -> falla «cuerpos del editor + anime: 0 cruces en reposo» (30).
 """
 import os
 import re
@@ -41,7 +42,8 @@ BLINK_GAP_MM = 0.3  # PROVISIONAL (M7): hueco maximo entre parpados al parpadear
 IRIS_MAX = 1.6  # M7: Cara y ojos > Iris > Tamano (eye_style.gd)
 EYES = ("eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner")
 # Cuerpos que da el editor (Complexion, Musculo y Grasa; la edad y la altura son la escala de Root: no cambian la cara).
-# Sus cruces son solo MEDIDA: con las formas de ojo de antes de M7 ya salian (se miden sobre el neutro anime).
+# Sus cruces con los extremos son solo MEDIDA: las formas de ojo se miden sobre el neutro anime (F62: 7860 sin la
+# correccion de la cuenca).
 BODIES = {"delgada": {"gender": 0.0, "weight": 0.0}, "gruesa": {"gender": 0.0, "weight": 1.0},
           "masculino": {"gender": 1.0}, "fuerte": {"gender": 1.0, "weight": 1.0, "muscle": 1.0},
           "flaco": {"gender": 1.0, "weight": 0.0, "muscle": 0.0}}
@@ -237,8 +239,13 @@ def main():
     check_crossings("anime", anime, deltas, sets)
     check_crossings("anime + nariz_anime", anime + shapes["nariz_anime"], deltas, sets)
     face = anime - fit.points  # como en Godot: la cara anime del neutro sumada a cada cuerpo
-    total = sum(check_crossings(label + " + anime", fp.mesh_arrays(build({"macros": macros}))[0] + face, deltas, sets, True)
-                for label, macros in BODIES.items())
+    total, rest = 0, {}
+    for label, macros in BODIES.items():
+        body = fp.mesh_arrays(build({"macros": macros}))[0]
+        body = body + sum((d for d, _ in fit.socket_fixes({label: (body - fit.points, {})}).values()), np.zeros_like(body))  # F62
+        rest[label] = len(crossing(body + face, fit.head))
+        total += check_crossings(label + " + anime", body + face, deltas, sets, True)
+    check("cuerpos del editor + anime: 0 cruces en reposo (F62)", not any(rest.values()), str(rest))
     print("MEDIDA cuerpos: %d cruces e invertidos nuevos en total (5 cuerpos x 50 estados)" % total)
     print("RESULTADO:", "TODO BIEN" if not failures else f"{len(failures)} FALLOS")
 

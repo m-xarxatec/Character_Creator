@@ -8,9 +8,13 @@ extends RefCounted
 #   editor.undo(); editor.redo()
 # Con simetría, mover un lado pone el mismo valor en el otro (ShapeWeights.set_value del núcleo).
 # Con relative (F10, y simetría), el otro lado suma lo que se movió este y conserva la diferencia.
-# Deshacer solo deshace valores (no la simetría) y guarda hasta MAX_HISTORY cambios.
+# Deshacer deshace valores y `extra` (no la simetría) y guarda hasta MAX_HISTORY cambios.
+# F63b: `extra` es más estado que entra en Deshacer sin ser un deslizador (el estilo de los ojos, eyes_panel.gd):
+#   editor.set_extra(estado)   # quien lo cambia ya lo ha puesto; suelto = un cambio; entre begin/end_change, uno solo
+#   editor.extra_changed.connect(…)   # deshacer o rehacer lo cambió: quien lo usa lo vuelve a poner
 
 signal changed  ## los valores han cambiado: deslizador, deshacer, rehacer, igualar o restablecer
+signal extra_changed  ## F63b: deshacer o rehacer cambiaron `extra`
 
 const ShapeWeights := preload("../addons/creador/shape_weights.gd")
 const MAX_HISTORY := 200
@@ -20,9 +24,10 @@ var values: Dictionary
 var symmetry := true
 var relative := false  ## F10: con simetría, el otro lado conserva su diferencia en vez de copiar
 var rows: Array  ## filas de deslizadores.csv
+var extra := {}  ## F63b: estado que no es de deslizadores y entra en Deshacer ({} si nadie lo usa)
 var _undo: Array[Dictionary] = []
 var _redo: Array[Dictionary] = []
-var _before := {}  ## valores al empezar el cambio en curso ({} si no hay ninguno)
+var _before := {}  ## estado (_snapshot) al empezar el cambio en curso ({} si no hay ninguno)
 
 
 func _init(slider_rows: Array, start_values: Dictionary) -> void:
@@ -32,13 +37,24 @@ func _init(slider_rows: Array, start_values: Dictionary) -> void:
 
 func begin_change() -> void:
 	if _before.is_empty():
-		_before = values.duplicate()
+		_before = _snapshot()
 
 
 func end_change() -> void:
-	if not _before.is_empty() and _before != values:
+	if not _before.is_empty() and _before != _snapshot():
 		_push(_before)
 	_before = {}
+
+
+## F63b: pone `extra` (sin avisar: quien lo cambia ya lo ha aplicado). Suelto, es un cambio para Deshacer.
+func set_extra(new_extra: Dictionary) -> void:
+	if new_extra == extra:
+		return
+	var alone := _before.is_empty()
+	begin_change()
+	extra = new_extra.duplicate(true)
+	if alone:
+		end_change()
 
 
 ## Recorta a [0, 1]. false (y nada cambia) si la clave no existe o el valor no es un número válido.
@@ -64,18 +80,16 @@ func can_redo() -> bool:
 func undo() -> bool:
 	if _undo.is_empty():
 		return false
-	_redo.append(values.duplicate())
-	values = _undo.pop_back()
-	changed.emit()
+	_redo.append(_snapshot())
+	_restore(_undo.pop_back())
 	return true
 
 
 func redo() -> bool:
 	if _redo.is_empty():
 		return false
-	_undo.append(values.duplicate())
-	values = _redo.pop_back()
-	changed.emit()
+	_undo.append(_snapshot())
+	_restore(_redo.pop_back())
 	return true
 
 
@@ -126,9 +140,27 @@ func _keys(row: Dictionary) -> Array[String]:
 func _replace(edited: Dictionary) -> void:
 	if edited == values:
 		return
-	_push(values)
+	var alone := _before.is_empty()
+	begin_change()
 	values = edited
+	if alone:
+		end_change()
 	changed.emit()
+
+
+func _snapshot() -> Dictionary:
+	return {"valores": values.duplicate(), "extra": extra.duplicate(true)}
+
+
+func _restore(snapshot: Dictionary) -> void:
+	var old_values := values
+	var old_extra := extra
+	values = snapshot["valores"]
+	extra = snapshot["extra"]
+	if values != old_values:
+		changed.emit()
+	if extra != old_extra:
+		extra_changed.emit()
 
 
 func _push(snapshot: Dictionary) -> void:

@@ -1,5 +1,6 @@
 extends SceneTree
-# Paso 3.7: presets en JSON (preset.gd). Paso 4.7: versión 2, con el acabado. SH.7a: versión 3, con estilo y piel. Sin ventana.
+# Paso 3.7: presets en JSON (preset.gd). Paso 4.7: versión 2, con el acabado. SH.7a: versión 3, con estilo y piel. F63: versión 4, con
+# los ojos (_check_eyes). Sin ventana.
 # Paso PL.2: su miniatura (presets/<id>.png). Paso PL.1b: plantillas de serie (TEMPLATES): completas, con la cara y el aspecto de anime.json, y en la ventana sin
 # errores del informe en pose T y en «Atacar»; sus proporciones (godot/app/measures.gd) en los rangos de GUIA_ESTILO.md §2.
 # Uso: godot --headless --path pruebas/godot -s probar_presets.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
@@ -38,6 +39,7 @@ func _initialize() -> void:
 	_check_finish()
 	_check_style()
 	_check_brow()
+	_check_eyes()
 	_check_values()
 	_check_errors()
 	_check_style_presets()
@@ -119,7 +121,7 @@ func _check_text() -> void:
 	var loaded: Dictionary = preset.from_text(text, "humana", species.sliders)
 	var again: String = preset.to_text(preset.to_dict(loaded["nombre"], "humana", loaded["valores"], loaded["colores"], loaded["prenda_visible"]))
 	check("cargar y volver a guardar da el mismo texto", again == text)
-	check("el texto es legible: 'version' al final, una clave por línea", text.count("\n") > values.size() and text.contains("\"version\": 3"))
+	check("el texto es legible: 'version' al final, una clave por línea", text.count("\n") > values.size() and text.contains("\"version\": 4"))
 
 
 func _check_look() -> void:
@@ -218,7 +220,59 @@ func _without_brow(data: Dictionary) -> Dictionary:
 	data["colores"].erase("brow_color")
 	for key: String in material.BROW_SKIN:
 		data["piel"].erase(key)
+	data.erase("ojos")  # F63: siguen en la versión 3 (sin ojos); se leen con los de serie
+	data["version"] = 3
 	return data
+
+
+## F63: el estilo de cada ojo viaja en el preset (versión 4); uno de la versión 3 (sin "ojos") abre con los de serie.
+func _check_eyes() -> void:
+	var eye_style: GDScript = load(root_dir.path_join("godot/addons/creador/eye_style.gd"))
+	var defaults: Dictionary = eye_style.DEFAULTS
+	var left := {"iris_color": Color(0.1, 0.4, 0.8), "iris_color2": Color(0.9, 0.9, 0.2), "iris_mix": 0.6, "iris_mode": 1,
+		"iris_lines": 12.0, "iris_size": 1.3, "pupil_size": 0.7, "pupil_shape": 3, "shine_style": 2, "shine_count": 3.0,
+		"shine_size": 1.5, "tear": 0.4}
+	var right := left.duplicate()
+	right["iris_color"] = Color(0.2, 0.7, 0.1)
+	right["pupil_shape"] = 1
+	var data: Dictionary = preset.to_dict("Ojos", "humana", _neutral(), {"skin_color": Color(0.9, 0.8, 0.7),
+		"garment_color": Color(0.1, 0.2, 0.3)}, true, {}, "anime", {}, {"l": left, "r": right})
+	var loaded: Dictionary = preset.from_text(preset.to_text(data), "humana", species.sliders)
+	check("ojos: guardar y cargar da el mismo estilo (ojos distintos)", loaded.get("error") == ""
+		and _same_eye(loaded["ojos"]["l"], left) and _same_eye(loaded["ojos"]["r"], right), str(loaded.get("ojos", loaded.get("error"))))
+	check("ojos: el texto los lleva (versión 4)", data["version"] == 4 and data["ojos"]["l"].size() == defaults.size()
+		and data["ojos"]["r"].size() == defaults.size())
+	var old := _valid_dict()
+	old.erase("ojos")
+	old["version"] = 3
+	loaded = _load(old)
+	check("versión 3 (sin ojos): carga con los ojos de serie", loaded["error"] == "" and _same_eye(loaded["ojos"]["l"], defaults)
+		and _same_eye(loaded["ojos"]["r"], defaults), loaded["error"])
+	check("y el preset de la versión 3 no cambia al cargarlo", old["version"] == 3 and not old.has("ojos"))
+	loaded = _load(_with("ojos", {"l": {"tear": 7, "pupil_shape": 9}}))
+	check("ojos: lo que falta, de serie; lo de fuera de rango, recortado", loaded["error"] == "" and loaded["ojos"]["l"]["tear"] == 1.0
+		and loaded["ojos"]["l"]["pupil_shape"] == 3 and _same_eye(loaded["ojos"]["r"], defaults), loaded["error"])
+	_expect_error("versión 3 con ojos", _with("version", 3), "versión")
+	_expect_error("ojos que no es objeto", _with("ojos", [1]), "tipo de campo")
+	_expect_error("ojo inventado", _with("ojos", {"c": {}}), "ojo desconocido")
+	_expect_error("clave de ojo inventada", _with("ojos", {"l": {"brillo_magico": 1}}), "ojo desconocido")
+	_expect_error("color de ojo mal escrito", _with("ojos", {"r": {"iris_color": [0.5, 2.0, 0.5]}}), "'iris_color'")
+	_expect_error("número de ojo que es texto", _with("ojos", {"l": {"tear": "mucho"}}), "'tear'")
+
+
+## Igual hasta el redondeo del formato (4 decimales).
+func _same_eye(a: Dictionary, b: Dictionary) -> bool:
+	if a.size() != b.size():
+		return false
+	for key: String in b:
+		if not a.has(key):
+			return false
+		if b[key] is Color:
+			if not a[key] is Color or not _same_rgb([a[key].r, a[key].g, a[key].b], b[key]):
+				return false
+		elif absf(float(a[key]) - float(b[key])) > MAX_ROUNDING:
+			return false
+	return true
 
 
 ## AC.6c.4a: Altura, Grosor, Tamaño y Color de la ceja viajan en el preset; un archivo sin ellos se abre con los de serie.
@@ -314,7 +368,7 @@ func _without(field: String) -> Dictionary:
 
 
 func _check_errors() -> void:
-	_expect_error("versión 4", _with("version", 4), "versión")
+	_expect_error("versión 5", _with("version", 5), "versión")
 	_expect_error("versión que no es número", _with("version", "1"), "versión")
 	_expect_error("otra especie", _with("especie", "elfa"), "especie")
 	for field: String in preset.FIELDS:

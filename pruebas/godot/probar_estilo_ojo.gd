@@ -3,6 +3,8 @@ extends SceneTree
 # - EyeStyle: un ojo o los dos, recorte a su rango, listas, clave que no existe.
 # - Panel: con «Ojos iguales», cambia los dos; apagado, solo el elegido (heterocromía); al volver a encenderlo, el
 #   derecho copia al izquierdo. «Restablecer ojos».
+# - F63b: Deshacer/Rehacer (body_editor.gd): un cambio vuelve y se rehace; un arrastre o un color del selector, un
+#   solo paso; «Ojos iguales» también. Que lo detecta: sin _remember() en eyes_panel.set_value, fallan los de F63b.
 # - Con --ventana: los de serie puestos a mano dejan el ojo igual (0 píxeles distintos); corazón y humedad lo cambian.
 # Uso: (ulimit -v 8000000; timeout 300 godot [--headless] --path pruebas/godot -s probar_estilo_ojo.gd [-- --ventana] 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
 # Que detecta el fallo: en eye_layers.gdshader pupil_cover, devolver siempre la redonda -> «el corazón cambia el ojo».
@@ -20,6 +22,7 @@ func _initialize() -> void:
 	var eyes: Array = view.eyes
 	_check_style(eyes)
 	_check_panel(main, eyes)
+	_check_undo(main, eyes)
 	if "--ventana" in OS.get_cmdline_user_args():
 		await _check_render(main)
 	main.free()
@@ -66,6 +69,54 @@ func _check_panel(main: Control, eyes: Array) -> void:
 			child.pressed.emit()
 	check("«Restablecer ojos»", EyeStyle.values(eyes, "l") == EyeStyle.DEFAULTS
 		and (panel.controls["iris_color"] as ColorPickerButton).color == EyeStyle.DEFAULTS["iris_color"])
+
+
+## F63b: el estilo de los ojos entra en Deshacer como `extra` del editor.
+func _check_undo(main: Control, eyes: Array) -> void:
+	var panel = main.eyes_panel
+	var editor = main.editor
+	var before: Dictionary = EyeStyle.style(eyes)
+	var steps: int = editor._undo.size()
+	var shape: OptionButton = panel.controls["pupil_shape"]
+	shape.select(3)
+	shape.item_selected.emit(3)
+	var after: Dictionary = EyeStyle.style(eyes)
+	check("F63b: un cambio de ojos es un paso de Deshacer", editor._undo.size() == steps + 1, str(editor._undo.size() - steps))
+	check("F63b: deshacer vuelve el estilo de antes y el panel lo enseña", editor.undo() and EyeStyle.style(eyes) == before
+		and shape.selected == 0, str(EyeStyle.get_value(eyes, "l", "pupil_shape")))
+	check("F63b: rehacer vuelve el nuevo", editor.redo() and EyeStyle.style(eyes) == after and shape.selected == 3)
+	steps = editor._undo.size()
+	var slider: HSlider = panel.controls["tear"]
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	slider.gui_input.emit(press)
+	for value: float in [0.1, 0.2, 0.3, 0.4, 0.5]:  # un arrastre: varios valores seguidos
+		slider.value = value
+	slider.drag_ended.emit(true)
+	check("F63b: un arrastre es un solo paso", editor._undo.size() == steps + 1 and is_equal_approx(EyeStyle.get_value(eyes, "r", "tear"), 0.5),
+		str(editor._undo.size() - steps))
+	editor.undo()
+	check("F63b: deshacer el arrastre vuelve al valor de antes de arrastrar", EyeStyle.style(eyes) == after)
+	steps = editor._undo.size()
+	var color: ColorPickerButton = panel.controls["iris_color"]
+	color.pressed.emit()
+	for c: Color in [Color(0.1, 0.1, 0.9), Color(0.2, 0.2, 0.8), Color(0.3, 0.3, 0.7)]:
+		color.color_changed.emit(c)
+	color.popup_closed.emit()
+	check("F63b: un color elegido en el selector es un solo paso", editor._undo.size() == steps + 1, str(editor._undo.size() - steps))
+	panel.same_box.button_pressed = false
+	panel.side_option.select(1)
+	panel.side_option.item_selected.emit(1)
+	shape.select(1)
+	shape.item_selected.emit(1)
+	editor.undo()
+	editor.undo()
+	check("F63b: «Ojos iguales» también se deshace", panel.same_box.button_pressed and panel.side_option.disabled)
+	editor.redo()
+	editor.redo()
+	check("F63b: y se rehace (ojos distintos, «Ojos iguales» apagado)", not panel.same_box.button_pressed
+		and EyeStyle.get_value(eyes, "r", "pupil_shape") == 1 and EyeStyle.get_value(eyes, "l", "pupil_shape") == 3)
 
 
 func _check_render(main: Control) -> void:

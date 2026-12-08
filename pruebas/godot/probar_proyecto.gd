@@ -269,3 +269,6 @@ func _check_fixed_preset() -> void:
 	bad["acabado"]["foo"] = 0.5
 	var error: String = Preset.from_dict(bad, "humana", species.sliders)["error"]
 	check("F56: clave inventada en acabado sigue dando error", error.contains("acabado desconocido 'foo'"), error)
+	var eye_defaults: Dictionary = load(addon.path_join("eye_style.gd")).DEFAULTS
+	check("F63: el proyecto viejo (sin ojos) abre con los ojos de serie", loaded["ojos"]["l"] == eye_defaults
+		and loaded["ojos"]["r"] == eye_defaults, str(loaded["ojos"]))

@@ -11,6 +11,8 @@ Ojo anime (AC.3b.1): EyeFit abre la cuenca nueva, corrige lazo, bolsa y corona, 
 del contorno (TEXCOORD_1) y ojos.json. Prueba: pruebas/fase_3/probar_forma_ojo.py.
 M7: mas recorrido (OWN_EYE) y Alto bajado que tapa el ojo (_lid_cover). Prueba: pruebas/fase_3/probar_ojos_extremos.py.
 M5: parpados propios (EyeFit.lid_delta) para el parpadeo y las expresiones. Prueba: pruebas/fase_3/probar_expresiones_m5.py.
+F62: correcciones cuenca_plana*<forma> (EyeFit.socket_fixes): con la cuenca anime, la bolsa y la corona del ojo siguen
+al lazo tambien en las formas de cuerpo. Prueba: pruebas/fase_3/probar_mandibula.py y probar_ojos_extremos.py.
 Tiras del ojo (AC.6a): linea de arriba (con cola para las pestanas), linea de abajo y pliegue, en ojos.json.
 Banda de la ceja (AC.6c): rejilla sobre la frente, encima de cada ojo, con el mismo formato (brow_band). Cada vertice
 es la mezcla baricentrica de 3 vertices del .glb mas un desplazamiento fijo: asi sigue a las formas y a los huesos.
@@ -27,6 +29,7 @@ Como deforma:
 - mandibula / menton: de la boca hacia abajo, estrecha la mandibula (X) y sube el menton (Z), con caida suave.
 - Paso 9.6: con bags (la bolsa de la boca, mouth_bag), el relajado no aplasta la bolsa interior: tras cada paso de
   relajar, la bolsa sigue a su borde con un operador armonico (como la bolsa del ojo). La piel que se ve no cambia.
+  F61: ese operador pesa cada vecino por 1/largo de arista; asi no se cruza en otros cuerpos (probar_mandibula.py).
 Cada forma es lo que mueven sus pasos, aplicados en el orden de STEPS sobre el resultado del anterior: la suma de
 todas a 1 da la cara entera. La nariz va la ultima, para que nariz_anime = 0 deje la nariz sin escalones.
 """
@@ -70,6 +73,9 @@ EYE_SHAPES = ("eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner
 OWN_EYE = {"eye_size_decr": ("size", -0.25), "eye_size_incr": ("size", 0.35), "eye_tall_decr": ("tall", -0.50),
            "eye_tall_incr": ("tall", 0.16), "eye_corner_decr": ("corner", -22.0), "eye_corner_incr": ("corner", 22.0)}
 EYE_CLIP = {"eye_position_incr": 0.65}
+# F62 (ficha ruta/pasos/F62_piel_ojo_cuerpos.md): una forma de cuerpo que mueve la bolsa del ojo mas que esto distinto que
+# su lazo lleva correccion cuenca_plana*<forma>. Medido: 9 formas, de 0,095 a 6,2 mm; las demas, menos de 0,005 mm
+SOCKET_FIX_MIN = 0.00005
 LID_CORE = 0.40  # M7: con Alto bajado, esta parte central de la abertura nueva no se mueve (los párpados tapan el iris);
 # con 0,7, Alto y Tamaño bajados a la vez cruzaban la bolsa
 FLIP = np.array((-1.0, 1.0, 1.0))
@@ -236,8 +242,9 @@ def _adjacency(tris):
     return adj
 
 
-def _harmonic(free, adj):
-    """(ids libres, ids frontera, matriz): valores libres = matriz @ valores frontera (media de vecinos)."""
+def _harmonic(free, adj, points=None):
+    """(ids libres, ids frontera, matriz): valores libres = matriz @ valores frontera (media de vecinos).
+    Con points (F61), cada vecino pesa 1/largo de la arista: lo cercano se mueve casi igual."""
     index = {v: i for i, v in enumerate(free)}
     border = sorted({o for v in free for o in adj[v] if o not in index})
     border_index = {v: i for i, v in enumerate(border)}
@@ -245,11 +252,12 @@ def _harmonic(free, adj):
     B = np.zeros((len(free), len(border)))
     for v, i in index.items():
         for o in adj[v]:
-            A[i, i] += 1.0
+            w = 1.0 if points is None else 1.0 / float(np.linalg.norm(points[v] - points[o]))
+            A[i, i] += w
             if o in index:
-                A[i, index[o]] -= 1.0
+                A[i, index[o]] -= w
             else:
-                B[i, border_index[o]] += 1.0
+                B[i, border_index[o]] += w
     return np.array(free), np.array(border), np.linalg.solve(A, B)
 
 
@@ -287,7 +295,7 @@ def mouth_bag(points, head, edges, zones, mirror):
         raise ValueError("Bolsa de la boca: ningun vertice de la zona mouth queda tapado")
     largest = max(pieces, key=len)
     bag = sorted(set(largest) | {int(mirror[v]) for v in largest})
-    return _harmonic(bag, adj)
+    return _harmonic(bag, adj, points)  # F61: con pesos, la bolsa no cruza el labio en otros cuerpos
 
 
 def _poly_radius(poly, c, angle):
@@ -696,6 +704,20 @@ class EyeFit:
         for name, (delta, joints) in list(shapes.items()):
             if "*" not in name and name.startswith(EYE_SHAPES):
                 shapes[name] = (self.eye_delta(name, delta), joints)
+
+    def socket_fixes(self, shapes):
+        """F62: {«cuenca_plana*<forma>»: (correccion, huesos quietos)} de las formas de shapes (no de ojo) que mueven la
+        bolsa distinto que su lazo: con ellas, la bolsa y la corona siguen al lazo (_extend, como las formas de ojo).
+        Su peso es cuenca_plana x la forma: con cuenca_plana a 0, el cuerpo sigue siendo el de MPFB."""
+        bag = np.concatenate((self.left.inner, self.mirror[self.left.inner]))
+        fixes = {}
+        for name, (delta, joints) in shapes.items():
+            if "*" not in name and name.startswith(EYE_SHAPES):
+                continue
+            fix = self._extend(delta) - delta
+            if np.linalg.norm(fix[bag], axis=1).max() >= SOCKET_FIX_MIN:
+                fixes["cuenca_plana*" + name] = (fix, {bone: (np.zeros(3), np.zeros(3)) for bone in joints})
+        return fixes
 
     def mask(self):
         """Mascara del contorno, por vertice: 1 en bolsa, lazo y anillos 1-5; 0,5 en el anillo 6; 0 en el resto."""

@@ -233,6 +233,7 @@ func open_example(path: String) -> String:
 
 ## Pone el personaje leído (de un archivo o de un código) en la vista y avisa de lo que falte.
 func _apply(loaded: Dictionary, is_project: bool, path: String, remember := true) -> void:
+	editor.begin_change()  # F63b: valores y ojos (eyes_panel.reload, por look_changed), un solo cambio para Deshacer
 	PresetFile.apply(loaded["preset"] if is_project else loaded, view, editor)
 	project = loaded["proyecto"] if is_project else {}
 	if is_project:  # paso AB.13: sus piezas, en lugar de las puestas
@@ -245,6 +246,7 @@ func _apply(loaded: Dictionary, is_project: bool, path: String, remember := true
 		SettingsFile.add_recent(path)  # paso PL.4
 	garment_check.set_pressed_no_signal(BodyMaterial.is_garment_visible(view.species.mesh))
 	look_changed.emit()
+	editor.end_change()
 	if is_project and not loaded["avisos"].is_empty():
 		_tell("Abrir", "Abierto, con estos avisos:\n%s" % "\n".join(loaded["avisos"]))
 	elif not is_project and not loaded["desconocidas"].is_empty():
