@@ -119,10 +119,16 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var image: Image = zones.get_image() if zones != null else null
 		if image != null:
 			var params := BodyMaterial.get_skin(mesh)
-			for name: String in ["blush_color", "lips_color", "freckle_color", "shadow_color"]:  # PO.1 y M4: los elegidos
+			for name: String in ["blush_color", "lips_color", "freckle_color", "shadow_color", "paint_color"]:  # PO.1, M4 y M24a
 				params[name] = BodyMaterial.get_color(mesh, name)
+			params["paint_frame"] = (mesh.material_override as ShaderMaterial).get_shader_parameter("paint_frame")  # M24a
 			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
 				"makeup": _map_image(mesh, "skin_makeup")}  # M4: pecas por zona y sombra de ojos
+		var skin_values := BodyMaterial.skin_material_values(roundi(BodyMaterial.get_skin(mesh)["skin_material"]))
+		if not skin_values.is_empty():  # M26: metal y rugosidad de la piel, como una zona de pieza (sin alfa ni emisión)
+			skin_values.merge({"color": Color.WHITE, "zone_alpha": 0.0, "zone_emission": 0.0}, true)
+			var pbr := ZoneExport.material(skin_values, "cuerpo")
+			job["skin_pbr"] = [pbr.metallic, pbr.roughness]
 	var hide: Texture2D = BodyMaterial.get_hide_mask(mesh) if cull else null  # M14: la máscara de piel oculta del editor
 	if hide != null:
 		job["cull"] = hide.get_image()
@@ -226,6 +232,9 @@ static func compute(job: Dictionary) -> void:
 			TEXTURE_SIZE, job["skin"], job["garment"], skin_image)
 	elif skin_image != null:
 		job["image"] = skin_image
+	if job.has("skin_pbr") and job["garment_visible"]:  # M26: metal y rugosidad solo en la piel (G rugosidad, B metal)
+		job["orm"] = GarmentTexture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], colors, arrays[Mesh.ARRAY_INDEX], TEXTURE_SIZE,
+			Color(1.0, job["skin_pbr"][1], job["skin_pbr"][0]), Color(1.0, 1.0, 0.0), null)
 	for i in colors.size():  # 9.8b: el RGB, blanco salvo en la boca (el verde de los datos es 0 en su bolsa)
 		var light := lerpf(MOUTH_DARK, 1.0, colors[i].g)
 		colors[i] = Color(light, light, light, colors[i].r)
@@ -364,6 +373,16 @@ static func _material(job: Dictionary) -> StandardMaterial3D:
 	material.resource_name = "cuerpo"
 	material.metallic = 0.0  # PBR sin brillo
 	material.roughness = 1.0
+	if job.has("orm"):  # M26: con la prenda, en textura (Godot la escribe como metallicRoughnessTexture)
+		var orm := ImageTexture.create_from_image(job["orm"])
+		material.metallic = 1.0
+		material.metallic_texture = orm
+		material.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		material.roughness_texture = orm
+		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	elif job.has("skin_pbr"):  # M26: sin prenda, toda la malla es piel
+		material.metallic = job["skin_pbr"][0]
+		material.roughness = job["skin_pbr"][1]
 	if job.has("image"):
 		material.albedo_texture = ImageTexture.create_from_image(job["image"])
 	else:

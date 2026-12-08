@@ -82,13 +82,13 @@
    "sha256": "87c8f2f44a825c6f21358e431317c94e1c38bb56a3fce1f8dce1aa6c466b0b33"
   },
   "presets/anime.json": {
-   "sha256": "57a72625273efd2d224e96418a1dcb6e32bbab43d2f2541dd3d4e76130a68949"
+   "sha256": "28f21254fe3309ae756417a22d523dc4859adacef2926f38d921d09d9d7d03a9"
   },
   "presets/femenino.json": {
-   "sha256": "fb7c08682fccc26710f9215780e56bb2238bbd347fd106e1413be7d5d7921099"
+   "sha256": "9a972aa97542aaaefd142a5f6ba68804591b6078a43d7730a1fd05f2980f4e31"
   },
   "presets/masculino.json": {
-   "sha256": "fe61b4477e50a363eddcf86878127fb7cd08279f17884d857885b079d5442cbb"
+   "sha256": "328caf10dc584d3edea8078b820a2777820b77a23794b8398abc106e3824de25"
   }
  },
  "pose": "A",

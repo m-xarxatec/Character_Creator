@@ -14,10 +14,15 @@ extends VBoxContainer
 # SL.3: en Piel, «Brillos de cara» y «Translucidez» (BodyMaterial.SKIN; a 0 de serie hasta que se elijan).
 # F27: tras «Tono medio», «Ancho del tono medio» (0,3 de serie: el de SL.4).
 # F26: al final de Piel, «Avanzado ▸» (plegado): «Sombra elegida» y su color (D48: de serie, la calculada).
+# M24a: sección «Pintura facial» (diseño, variante, intensidad, grosor, difuminado, lado y color); diseño y lado
+# llevan su nombre al lado de la barra (NAMED).
+# M25: sección «Piel mojada» (Mojado y Tipo: sudor o mojada, con su nombre al lado).
+# M26: sección «Material de piel» (Material: «Piel normal» o uno de serie de materiales.json, con su nombre al lado).
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
+const FacePaint := preload("../addons/creador/face_paint.gd")  # M24a
 const SKIN := "skin_color"
 const NAMES := {"softness": "Suavidad de la sombra", "rim_strength": "Brillo de borde", "rim_width": "Ancho del brillo",
 	"width_px": "Grosor de la línea"}
@@ -61,7 +66,19 @@ const SECTIONS := [
 		"shadow_under": ["Bajo el ojo", "La misma sombra bajo el ojo"], "shadow_wing": ["Rabillo", "La sombra se alarga hacia fuera"],
 		"shadow_soft": ["Difuminado", "0: borde marcado; 1: muy difuminado"],
 		"liner_thickness": ["Delineado", "Grosor de la línea de arriba del ojo"]},
-		{"shadow_color": ["Color de sombra", "El color de la sombra de ojos"], "liner_color": ["Color del delineado", "El color de la línea de arriba del ojo"]}]]
+		{"shadow_color": ["Color de sombra", "El color de la sombra de ojos"], "liner_color": ["Color del delineado", "El color de la línea de arriba del ojo"]}],
+	["Pintura facial", {"paint_design": ["Diseño", "Dibujo pintado en la cara (0: ninguno)"],  # M24a
+		"paint_variant": ["Variante", "0: el diseño tal cual; 1 a 9: el mismo, un poco movido y girado"],
+		"paint_amount": ["Intensidad", "Lo que tapa la piel: menos de 1 deja ver un poco su tono"],
+		"paint_width": ["Grosor", "Trazos más finos o más gruesos"], "paint_soft": ["Difuminado", "0: borde limpio; 1: muy difuminado"],
+		"paint_side": ["Lado", "En los dos lados de la cara o solo en uno"]},
+		{"paint_color": ["Color", "El color de la pintura"]}],
+	["Piel mojada", {"wet_amount": ["Mojado", "0: piel seca; más: brillos de sudor o de agua donde da la luz"],  # M25
+		"wet_mode": ["Tipo", "Sudor: cara, cuello, hombros, pecho y brazos; mojada: toda la piel, un poco más oscura"]}, {}],
+	["Material de piel", {"skin_material": ["Material", "Piel normal o uno de los materiales de las piezas: brillo, metal, borde y luz propia"]}, {}]]  # M26
+## M24a: barras de uno en uno que muestran un nombre a su lado.
+const NAMED := {"paint_design": FacePaint.NAMES, "paint_side": FacePaint.SIDES, "wet_mode": ["Sudor", "Mojada"],  # M25
+	"skin_material": []}  # M26: los nombres salen de materiales.json (_named)
 ## F26: el apartado Avanzado (plegado): la sombra de la piel a mano, como los colores elegidos de PO.1.
 const ADVANCED := {"shade_pick": ["Sombra elegida", "0: sombra calculada desde el color de piel; 1: el color elegido abajo"]}
 const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la piel en sombra, si la barra de arriba está en 1"]}
@@ -84,6 +101,7 @@ var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → ColorPickerButt
 var reset_button: Button
 var advanced_button: Button  # F26: abre o pliega advanced_box
 var advanced_box: VBoxContainer
+var named_labels := {}  # M24a: clave de NAMED → Label con el nombre de su valor
 
 
 func setup(body_view: SubViewportContainer) -> void:
@@ -164,6 +182,19 @@ func refresh() -> void:
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
 	for key: String in skin_sliders:
 		skin_sliders[key].set_value_no_signal(skin[key])
+	_show_names()
+
+
+## M24a: el nombre de cada barra de NAMED, el de su valor.
+func _show_names() -> void:
+	for key: String in named_labels:
+		var names := _named(key)
+		named_labels[key].text = names[clampi(roundi(skin_sliders[key].value), 0, names.size() - 1)]
+
+
+## M26: los nombres de una barra de NAMED (los del material de piel, de materiales.json).
+func _named(key: String) -> Array:
+	return BodyMaterial.skin_material_names() if key == "skin_material" else NAMED[key]
 
 
 ## SH.7a: cuerpo y piezas al estilo anime o al clásico; el acabado vuelve al del estilo.
@@ -236,17 +267,24 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 	slider.min_value = limits[0]
 	slider.max_value = limits[1]
 	var brow := key in BROW_NAMES  # AC.6c.4b
-	slider.step = 1.0 if key == "freckles" else 0.0 if brow or key == "liner_thickness" else (limits[1] - limits[0]) / STEPS  # PO.2: sin paso, el 1 de serie exacto
+	slider.step = 1.0 if key in BodyMaterial.WHOLE_SKIN else 0.0 if brow or key == "liner_thickness" else (limits[1] - limits[0]) / STEPS  # PO.2: sin paso, el 1 de serie exacto
 	slider.scrollable = false
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(value: float) -> void:
 		BodyMaterial.set_skin(mesh, key, value)
 		if key in SYNC_KEYS or brow:  # PO.2: también el delineado (antes no llegaba a la línea del ojo)
-			view.sync_lines())
+			view.sync_lines()
+		if key in NAMED:
+			_show_names())
 	slider.tooltip_text = help if help != "" else BROW_HELP[key] if brow else SKIN_HELP[key]
 	skin_sliders[key] = slider
 	_add_row(title if title != "" else BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, parent if parent else skin_box)
+	if key in NAMED:  # M24a
+		var label := Label.new()
+		label.custom_minimum_size.x = NAME_WIDTH
+		named_labels[key] = label
+		slider.get_parent().add_child(label)
 
 
 ## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra. PO.2: y los del maquillaje de ojos.

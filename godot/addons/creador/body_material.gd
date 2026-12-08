@@ -29,6 +29,12 @@ extends RefCounted
 
 const SHADER := preload("toon.gdshader")
 const PieceShader := preload("piece_shader.gd")  # MZ.1–MZ.2: las piezas usan el shader con zonas
+const FacePaint := preload("face_paint.gd")  # M24a: pintura facial
+const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la piel
+const SKIN_MATERIALS := 10  # M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
+const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
+	"skin_mat_emission": "zone_emission"}  # M26: uniform de toon_soft → valor de MaterialLibrary.to_shader
+static var _skin_library: MaterialLibrary  # M26: los de serie, leídos una vez
 const OUTLINE_SHADER := preload("outline.gdshader")
 const DEFAULTS := {
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true, "unlit": false,
@@ -80,7 +86,11 @@ const SOFT_DEFAULTS := {
 	"freckle_legs": 1.0, "shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5,
 	"shadow_receive": 1.0, "face_shadow_receive": 1.0, "face_light": 0.0, "hair_band_strength": 0.0, "hair_band_height": 0.55,
 	"hair_band_width": 0.07, "hair_band_softness": 0.05, "hair_band_color": Color(1.0, 0.98, 0.95),
-	"hair_head": Transform3D.IDENTITY}
+	"hair_head": Transform3D.IDENTITY,
+	"paint_design": 0.0, "paint_variant": 0.0, "paint_amount": 0.85, "paint_width": 1.0, "paint_soft": 0.15,  # M24a
+	"paint_side": 0.0, "paint_color": Color(0.72, 0.10, 0.14), "paint_frame": Vector4.ZERO, "paint_strokes": null,  # los trazos: FacePaint.strokes (set_skin)
+	"wet_amount": 0.0, "wet_mode": 0.0,  # M25
+	"skin_mat_gloss": 0.0, "skin_mat_metal": 0.0, "skin_mat_rim": 0.0, "skin_mat_emission": 0.0}  # M26 (set_skin «skin_material»)
 static var soft_enabled := false  # estilo por defecto de apply() (SH.2); cada malla cambia con set_style (SH.7a)
 static var _soft_piece_shader: Shader
 ## Acabado: borde entre tonos, rim (fuerza y ancho) y grosor del contorno, con su rango (el hint_range de los shaders).
@@ -99,7 +109,13 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"freckle_chest": [0.0, 2.0], "freckle_back": [0.0, 2.0], "freckle_arms": [0.0, 2.0], "freckle_hands": [0.0, 2.0],
 	"freckle_legs": [0.0, 2.0],
 	"shadow_amount": [0.0, 1.0], "shadow_under": [0.0, 1.0], "shadow_wing": [0.0, 1.0], "shadow_soft": [0.0, 1.0],  # PO.2
-	"liner_thickness": [0.5, 6.5], "shade_pick": [0.0, 1.0]}  # F26: sombra elegida (0: la calculada, D48)  # PO.2: hasta 2,9 mm sobre el lazo (eye_line.gdshader)
+	"liner_thickness": [0.5, 6.5],
+	"paint_design": [0.0, 12.0], "paint_variant": [0.0, 9.0], "paint_amount": [0.0, 1.0], "paint_width": [0.5, 2.5],  # M24a
+	"paint_soft": [0.0, 1.0], "paint_side": [0.0, 2.0],
+	"wet_amount": [0.0, 1.0], "wet_mode": [0.0, 1.0],  # M25: piel mojada (0: seca); tipo 0 sudor, 1 mojada
+	"skin_material": [0.0, 10.0],  # M26: 0 piel normal; n, el n-ésimo de serie de materiales.json (SKIN_MATERIALS)
+	"shade_pick": [0.0, 1.0]}  # F26: sombra elegida (0: la calculada, D48)  # PO.2: hasta 2,9 mm sobre el lazo (eye_line.gdshader)
+const WHOLE_SKIN := ["freckles", "paint_design", "paint_variant", "paint_side", "wet_mode", "skin_material"]  # sus barras van de uno en uno (M24a, M25, M26)
 const OUTLINE_SKIN := ["outline_tint", "face_line"]  # SH.4b: van al material del contorno
 ## Al pasar el cuerpo al estilo anime: banda y brillo elegidos (D52); rubor y labios, la propuesta de la hoja de SH.8.
 ## D54: sin sombra proyectada en la cara (la A); luz en la cara, línea teñida y línea en la cara, propuestas de SH.4b y X.7.
@@ -116,6 +132,9 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"freckle_face": 1.0, "freckle_cheeks": 1.0, "freckle_neck": 1.0, "freckle_shoulders": 1.0, "freckle_chest": 1.0,  # PO.2
 	"freckle_back": 1.0, "freckle_arms": 1.0, "freckle_hands": 1.0, "freckle_legs": 1.0,
 	"shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5, "liner_thickness": 1.0,  # PO.2: por revisar
+	"paint_design": 0.0, "paint_variant": 0.0, "paint_amount": 0.85, "paint_width": 1.0, "paint_soft": 0.15, "paint_side": 0.0,  # M24a
+	"wet_amount": 0.0, "wet_mode": 0.0,  # M25
+	"skin_material": 0.0,  # M26: piel normal
 	"shade_pick": 0.0}  # F26: de serie, la sombra calculada (D48)
 const BROW_SKIN := ["brow_lift", "brow_thickness", "brow_size"]
 ## PO.2: pecas por región (× la cantidad del nivel; 1 = como el nivel, 2 = toda la región aunque el nivel no llegue).
@@ -128,13 +147,15 @@ const LINER_SKIN := ["liner_thickness"]  # PO.2: la vista lo copia a las líneas
 const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Color(0.95, 0.45, 0.50),
 	"lips_color": Color(0.80, 0.30, 0.35), "freckle_color": Color(0.45, 0.28, 0.18),  # PO.1: los elegidos de rubor, labios y pecas
 	"shadow_color": Color(0.55, 0.32, 0.42), "liner_color": Color(0.18, 0.07, 0.08),  # PO.2: sombra de ojos (por revisar) y delineado (el de eye_line)
-	"shade_color": Color(0.62, 0.42, 0.45)}  # F26: la sombra de la piel a mano (por revisar); no es la de ojos
+	"shade_color": Color(0.62, 0.42, 0.45),  # F26: la sombra de la piel a mano (por revisar); no es la de ojos
+	"paint_color": Color(0.72, 0.10, 0.14)}  # M24a: la pintura facial
 const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la base aprobada en SH.1
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
 const EXPORT_LINE_SIZE := 128  # M9: los mapas que solo lee el contorno (cara en LA8, manos en R8), aún más pequeños
-const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "has_zones", "zone_color", "zone_gloss",
+const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "paint_color", "paint_frame", "paint_strokes", "has_zones", "zone_color", "zone_gloss",
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex",
-	"hair2_color", "hair2_mode", "hair2_at", "hair2_soft"]  # M22: el pelo de varios colores
+	"hair2_color", "hair2_mode", "hair2_at", "hair2_soft",  # M22: el pelo de varios colores
+	"skin_mat_gloss", "skin_mat_metal", "skin_mat_rim", "skin_mat_emission"]  # M26: salen de «skin_material», como paint_strokes
 
 
 static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) -> ShaderMaterial:
@@ -267,7 +288,48 @@ static func set_skin(mesh: MeshInstance3D, name: String, value: float) -> bool:
 	if name in OUTLINE_SKIN:
 		material = material.get_meta("outline")
 	material.set_shader_parameter(name, roundf(clamped) if name == "freckles" else clamped)
+	if name == "skin_material":  # M26: los valores del material en sus uniforms
+		var shader_values := skin_material_values(roundi(clamped))
+		for key: String in SKIN_MATERIAL_KEYS:
+			material.set_shader_parameter(key, shader_values.get(SKIN_MATERIAL_KEYS[key], 0.0))
+	if name in ["paint_design", "paint_variant"]:  # M24a: los trazos del diseño (el entero más cercano, como el shader)
+		material.set_shader_parameter("paint_strokes", FacePaint.strokes(FacePaint.whole(_number(material, "paint_design")),
+			FacePaint.whole(_number(material, "paint_variant"))))
 	return true
+
+
+## M26: MaterialLibrary.to_shader del material de piel n (1 a SKIN_MATERIALS: los de serie, en su orden); 0, {}.
+static func skin_material_values(index: int) -> Dictionary:
+	var ids := skin_material_ids()
+	if index < 1 or index > ids.size():
+		return {}
+	return MaterialLibrary.to_shader(_skin_library.values(ids[index - 1]))
+
+
+## M26: los id de los materiales de serie, en su orden (los de la barra «Material»).
+static func skin_material_ids() -> Array[String]:
+	if _skin_library == null:
+		_skin_library = MaterialLibrary.new()
+		_skin_library.load_all()
+	var ids: Array[String] = []
+	for id: String in _skin_library.ids():
+		if not _skin_library.is_own(id):  # solo los de serie
+			ids.append(id)
+	return ids
+
+
+## M26: el nombre de cada material de piel (0: «Piel normal»).
+static func skin_material_names() -> Array:
+	var names: Array = ["Piel normal"]
+	for id: String in skin_material_ids():
+		names.append(_skin_library.material_name(id))
+	return names
+
+
+## M24a: un número del material (0 si no lo tiene).
+static func _number(material: ShaderMaterial, name: String) -> float:
+	var value: Variant = material.get_shader_parameter(name)
+	return value if value != null else 0.0
 
 
 ## SH.7a: {clave de SKIN: valor} de la malla; si no está en estilo anime, SKIN_START.
@@ -293,6 +355,7 @@ static func set_skin_maps(mesh: MeshInstance3D, regions: Texture2D, makeup: Text
 	_set_both(mesh, "skin_regions", regions)
 	_set_both(mesh, "skin_makeup", makeup)
 	_set_both(mesh, "skin_thickness", thickness)
+	_set_both(mesh, "paint_frame", FacePaint.frame_of(makeup))  # M24a: el marco de la cara para la pintura facial
 
 
 ## Paso 12.1b: máscara de piel oculta (PNG RGBA sobre las UV del cuerpo; A > 0,5 = no se dibuja, tampoco el contorno).
@@ -493,7 +556,8 @@ static var _small_cache := {}  # id de la textura → la copia reducida
 ## M4 (PO.5): regiones, maquillaje y grosor, solo si se usan. Sin uso, el .tres sale igual que antes. regiones.png va
 ## sin filtro: se reduce sin mezclar (si no, inventa regiones). Regiones y grosor solo leen el rojo: van en R8 (¼ del peso).
 static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> void:
-	var used := {"skin_regions": FRECKLE_REGIONS.any(func(n: String) -> bool: return copy.get_shader_parameter(n) != 1.0),
+	var used := {"skin_regions": FRECKLE_REGIONS.any(func(n: String) -> bool: return copy.get_shader_parameter(n) != 1.0)
+			or (copy.get_shader_parameter("wet_amount") > 0.0 and copy.get_shader_parameter("wet_mode") < 0.5),  # M25: sudor
 		"skin_makeup": copy.get_shader_parameter("shadow_amount") + copy.get_shader_parameter("shadow_under")
 			+ copy.get_shader_parameter("shadow_wing") + copy.get_shader_parameter("face_shine") > 0.0,
 		"skin_thickness": copy.get_shader_parameter("translucency") > 0.0}
