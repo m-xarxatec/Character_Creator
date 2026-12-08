@@ -73,7 +73,7 @@
 | Pose de reposo | Pose T (MPFB sale en pose A, que rompe los brazos al animar) |
 | Esqueleto | 56 huesos con nombres de `SkeletonProfileHumanoid` (`LeftEye` y `RightEye` desde el paso 9.3, sin pesos; `Jaw` en la articulación de la mandíbula, con pesos desde M6: la boca se abre girándolo); solo huesos de deformación. En Godot hay que asignar un BoneMap humanoide al importar |
 | Pesos | Máximo 4 influencias por vértice, y suman 1 |
-| Malla | La base completa de MakeHuman, sin proxy; sin Draco |
+| Malla | La base completa de MakeHuman, sin proxy; sin Draco. Con «Borrar la piel tapada» (desactivada por defecto; nunca con prendas transparentes) se quitan los triángulos que tapa la ropa ceñida, nunca cara ni manos (D74) |
 | Formas | Ninguna (se hornean), salvo las expresiones VRM (`happy`, `angry`, `sad`, `surprised`, `blinkLeft`, `blinkRight` y las visemas `aa`, `ih`, `ou`, `ee`, `oh`) en el cuerpo y en las mallas que las tienen: solo posiciones, a 0 (D31, paso 9.7.3); las que abren la boca llevan dentro el giro de `Jaw` (D69, M5) |
 | Puntos de anclaje | `socket_hand_r`, `socket_hand_l`, `socket_back`, `socket_hip`: nodos vacíos hijos del hueso |
 | Cuerpo | De 5 a 60 años (D42), sin deslizador Edad: con Altura (desde ×0,65) y los demás deslizadores; neutro, sin detalle anatómico |

@@ -38,6 +38,8 @@ extends RefCounted
 ## que antes.
 ## Paso F41 (D64): for_blender = true (perfil Blender) saca los huesos sin los ejes del perfil (cada uno apunta a su hijo
 ## en Blender) y solo el .glb, sin .tres. Sin él, el archivo sale igual que antes.
+## M14: cull = true borra del cuerpo la piel tapada por la ropa (SkinCull, con la máscara del editor). Sin máscara o
+## con cull = false, el archivo sale igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -48,6 +50,7 @@ const StyleNormals := preload("style_normals.gd")
 const EyeTexture := preload("eye_texture.gd")  # AC.6b
 const ZoneExport := preload("zone_export.gd")  # MZ.5
 const MeshBaker := preload("mesh_baker.gd")  # paso 9.7.3
+const SkinCull := preload("skin_cull.gd")  # M14
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -58,8 +61,8 @@ const LINE_CHUNK_PIXELS := 32768  # F67: píxeles de cada trozo de línea (32 fi
 ## El personaje que se exporta, en memoria (quien llama lo libera). null si no se puede (ver Sockets.error).
 ## En pose T, los huesos salen con los ejes del perfil humanoide (D11, paso 5.16): un juego lo anima sin «Overwrite Axis».
 static func build(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool, pieces: Array = [],
-		rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, for_blender := false) -> Node3D:
-	var job := prepare(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, null, for_blender)
+		rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, for_blender := false, cull := false) -> Node3D:
+	var job := prepare(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, null, for_blender, cull)
 	compute(job)
 	return finish(job)
 
@@ -69,8 +72,8 @@ static func build(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 ## prepare = start + compute_bake + after_bake, todo seguido (para quien no usa hilos).
 static func prepare(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool,
 		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null,
-		for_blender := false) -> Dictionary:
-	var job := start(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, cache, for_blender)
+		for_blender := false, cull := false) -> Dictionary:
+	var job := start(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, cache, for_blender, cull)
 	compute_bake(job)
 	after_bake(job)
 	return job
@@ -81,7 +84,7 @@ static func prepare(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Ar
 ## (335–386 ms con ventana). Solo se le añaden las que falten; el archivo sale igual.
 static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool,
 		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null,
-		for_blender := false) -> Dictionary:
+		for_blender := false, cull := false) -> Dictionary:
 	var colors := {}  # paso AB.7 y AB.11: color del editor de cada pieza y accesorio, por nombre
 	var textures := {}  # paso 13.3h-c: textura de las que la tienen, por nombre
 	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
@@ -115,6 +118,12 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 				params[name] = BodyMaterial.get_color(mesh, name)
 			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
 				"makeup": _map_image(mesh, "skin_makeup")}  # M4: pecas por zona y sombra de ojos
+	var hide: Texture2D = BodyMaterial.get_hide_mask(mesh) if cull else null  # M14: la máscara de piel oculta del editor
+	if hide != null:
+		job["cull"] = hide.get_image()
+		# M14: las piezas que en el editor dejan ver a través (pasada transparente) no tapan piel
+		job["cull_skip"] = colored.filter(func(p: MeshInstance3D) -> bool: return SkinCull.see_through(p)).map(
+			func(p: Node) -> StringName: return p.name)
 	return job
 
 
@@ -157,6 +166,9 @@ static func after_bake(job: Dictionary) -> void:
 	job["morphs"] = body_morphs  # paso 9.7.3: las expresiones (desplazamientos)
 	job["head"] = StyleNormals.head_weights(job["arrays"], exported.skin, exported.get_parent() as Skeleton3D)
 	job["eyes"] = _prepare_eyes(character, job["eye_values"], job["eye_data"], morphs)
+	if job.has("cull"):  # M14: huesos y prendas (sin los ojos ni las transparentes)
+		job["cull_data"] = SkinCull.read(character, job["eye_values"].map(func(e: Dictionary) -> StringName: return e["name"])
+			+ job["cull_skip"])
 
 
 ## AC.6b: de cada malla del ojo, sus arrays horneados y sus uniforms (leídos en start); de cada ojo con datos, los
@@ -213,6 +225,11 @@ static func compute(job: Dictionary) -> void:
 		WorkerThreadPool.wait_for_group_task_completion(eye_task)
 	_finish_eyes(eyes)
 	_sink_eyes(eyes, arrays)
+	if job.has("cull"):  # M14: al final, sobre los arrays ya hechos (las normales y la bolsa no cambian)
+		var culled := SkinCull.apply(arrays, job["morphs"], SkinCull.removable(arrays, job["cull"], job["cull_data"]))
+		job["arrays"] = culled["arrays"]
+		job["morphs"] = culled["morphs"]
+		job["kept"] = culled["kept"]
 
 
 ## AC.6b: hunde la bolsa del cuerpo detrás de cada ojo, después de las normales del estilo (que así no cambian).

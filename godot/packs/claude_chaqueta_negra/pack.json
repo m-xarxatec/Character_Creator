@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "chaqueta_negra",
+   "largos": ["manga"],
    "nombre": "Chaqueta negra con forro rojo",
    "archivo": "chaqueta_negra.glb",
    "sha256": "24a30a63dbc0057d4e2c2a113b2b36ec5483e9ccbd55612b2bec498cbd2ed7f8",

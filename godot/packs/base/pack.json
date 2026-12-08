@@ -34,6 +34,7 @@
    ],
    "fisica": [],
    "id": "tights",
+   "largos": ["manga", "pernera"],
    "miniatura": "",
    "nombre": "Malla de cuerpo completo",
    "oculta": {

@@ -14,6 +14,8 @@ extends RefCounted
 # Paso 13.3g: y las ocultas de la biblioteca (con su propio aviso).
 # Paso MZ.4: cada pieza con zonas guarda las suyas (código, material y color) y el proyecto lleva completos los
 # materiales propios que usan («materiales»): al abrirlo en otro ordenador, los que falten se añaden a su biblioteca.
+# M15: los largos de una prenda (manga, pernera, falda; 0–1) van en "parametros": {"largos": {…}}, solo los < 1
+# (sin ninguno, "parametros": {} como antes). Sin formato nuevo: "parametros" ya era un objeto libre.
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -112,10 +114,20 @@ static func worn_pieces(view: SubViewportContainer) -> Array:
 			"ranura": card.get("ranura", ""), "hueso": "Root" if holder == null else String(holder.bone_name),
 			"transform": ProjectFile.NO_TRANSFORM.duplicate() if holder == null
 				else RigidPiece.to_array(RigidPiece.get_place(holder)),
-			"colores": {} if own else {"principal": [color.r, color.g, color.b]}, "parametros": {}})
+			"colores": {} if own else {"principal": [color.r, color.g, color.b]}, "parametros": _worn_lengths(view, key)})
 		if card.has("zonas") and view.piece_zones.has(key):  # MZ.4
 			worn[-1]["zonas"] = worn_zones(view.zones_of(key))
 	return worn
+
+
+## M15: {"largos": {largo: valor}} con los largos acortados de la pieza; {} si no tiene ninguno.
+static func _worn_lengths(view: SubViewportContainer, key: String) -> Dictionary:
+	var short := {}
+	var lengths: Dictionary = view.lengths_of(key)
+	for kind: String in lengths:
+		if lengths[kind] < 1.0:
+			short[kind] = lengths[kind]
+	return {} if short.is_empty() else {"largos": short}
 
 
 ## MZ.4: las zonas de una pieza (código → {nombre, material, color}) como van en el proyecto, por código.
@@ -155,6 +167,7 @@ static func wear_pieces(view: SubViewportContainer, pieces: Array, project_mater
 		if color is Array and color.size() == 3:
 			view.set_piece_color(key, PackLibrary.to_color(color))
 		warnings.append_array(_wear_zones(view, key, piece.get("zonas", [])))
+		warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
 		if not view.accessories.has(key) or piece["hueso"] == "Root":
 			continue
 		if not _is_place(piece["transform"]):
@@ -174,6 +187,17 @@ static func _wear_zones(view: SubViewportContainer, key: String, zones: Array) -
 			warnings.append("la pieza %s ya no tiene la zona %s" % [key.get_file(), str(zone["codigo"])])
 		elif not view.set_zone_material(key, code, zone["material"]):
 			warnings.append("la pieza %s: falta el material «%s» (se queda el del pack)" % [key.get_file(), zone["material"]])
+	return warnings
+
+
+## M15: pone los largos del proyecto a una pieza puesta. Uno que la pieza no admite o que no es un número, con aviso.
+static func _wear_lengths(view: SubViewportContainer, key: String, lengths: Variant) -> Array[String]:
+	var warnings: Array[String] = []
+	if typeof(lengths) != TYPE_DICTIONARY:
+		return ["la pieza %s: 'largos' no es válido (se ignora)" % key.get_file()]
+	for kind: Variant in lengths:
+		if not (lengths[kind] is float or lengths[kind] is int) or not view.set_piece_length(key, str(kind), lengths[kind]):
+			warnings.append("la pieza %s no admite el largo «%s» (se ignora)" % [key.get_file(), kind])
 	return warnings
 
 

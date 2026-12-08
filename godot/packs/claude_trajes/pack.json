@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "mono_rosa",
+   "largos": ["pernera"],
    "nombre": "Mono rosa",
    "archivo": "mono_rosa.glb",
    "sha256": "e08f1964d7afec9cda5b8be98dee32dfb0d2ed765e2dfbfaf2c54ee41b2e9bfc",
@@ -91,6 +92,7 @@
   },
   {
    "id": "chaqueta_capucha",
+   "largos": ["manga"],
    "nombre": "Chaqueta corta con capucha",
    "archivo": "chaqueta_capucha.glb",
    "sha256": "8f73216e5e2c6d7a327708df91ce01d26252bff60d148ec168a1de3d8a0ed9cc",

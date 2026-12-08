@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "vestido_mangas_3",
+   "largos": ["manga"],
    "nombre": "Conjunto gris y rojo con mangas abullonadas",
    "archivo": "vestido_mangas_3.glb",
    "sha256": "49e4955431f28a6a525691457db3886e6e379cd9e14eb2218671e4b07f8d4e2e",

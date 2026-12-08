@@ -391,3 +391,41 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña *
 - [ ] Bloquear «Brazo izquierdo», subirlo con los deslizadores y tocar otra pose: ese brazo no cambia, lo demás sí.
 - [ ] Gestos en cada mano: Puño, Abierta, Señalar y Paz. ¿Los dedos cierran hacia la palma y el pulgar queda bien?
 - [ ] Con el dedo (o ratón): los botones y casillas se tocan bien, sin quedar pequeños.
+
+## M13 — Foto del estudio
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estudio**, y bajar el panel hasta «Foto». Las imágenes salen en la carpeta que dice el panel (`user://imagenes/`).
+
+- [ ] Dibujo: probar Silueta, Contorno, Color plano, Facetado, Maniquí de cajas, Normales y Profundidad. ¿Cada uno se entiende en la vista? ¿«Normal (estilo)» lo devuelve todo como estaba?
+- [ ] Maniquí de cajas: girar un brazo con los deslizadores: ¿las cajas le siguen y tienen un tamaño razonable?
+- [ ] Lente: mover de 24 a 135 mm. ¿El personaje sigue encuadrado y a 24 mm se nota la perspectiva exagerada?
+- [ ] «Vista ortográfica»: ¿desaparece la perspectiva? ¿La rueda sigue acercando?
+- [ ] Guardar imagen a 1×, 2× y 4× y abrir los PNG: ¿la misma imagen, más grande, con el contorno igual de grueso y fondo transparente?
+- [ ] Guardar hoja de giro: ¿frente, ¾, lado y espalda alineados, a la misma escala y con fondo transparente?
+- [ ] Al volver a Cuerpo, ¿la cámara y el resplandor están como antes?
+- [ ] Parpadeo al guardar: al guardar a 2× o 4×, durante 2 fotogramas la vista muestra el contorno más grueso, y al guardar la hoja de giro se ve al personaje girando. ¿Te molesta o se puede quedar así?
+
+## M14 — Borrar la piel tapada al exportar
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle la **Malla de cuerpo completo** (u otra prenda con máscara), «Exportar .glb» con la casilla «Borrar la piel tapada» marcada y otra vez sin marcar (otro nombre). Abrir los dos `.glb` en Blender o en un proyecto de Godot. Ya exportados por la prueba: `pruebas/fase_3/salida/piel_tapada/con.glb` y `sin.glb`.
+
+- [ ] La casilla viene apagada. Al activarla: ¿el personaje se ve igual que en el editor, sin piel que asome por la ropa en reposo?
+- [ ] Al activarla con una prenda semitransparente (Material → Transparencia): ¿la piel bajo esa prenda sigue entera?
+- [ ] Ocultando la prenda en Blender: ¿falta piel solo bajo la ropa? ¿Cara, manos, cuello y bordes de la prenda siguen con piel?
+- [ ] Animándolo (o en poses de rango de movimiento): ¿se ve algún agujero en axilas, ingles, codos o rodillas?
+- [ ] Expresiones (formas `happy`, `aa`…) y la boca abierta con `Jaw`: ¿siguen igual?
+- [ ] Sin la casilla: ¿el `.glb` es como antes (piel entera)?
+
+
+## M15 — Largo de manga, pernera y falda
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Ropa, poner la **Malla de cuerpo completo**, el **Vestido negro con mangas campana** o el **Cargo futurista**, y «Largo ▸» (recorta al soltar el deslizador). Ya exportado por la prueba: `pruebas/fase_3/salida/largo_prendas/corta.glb` (malla de cuerpo con manga y pernera a 0,3).
+
+- [ ] ¿El borde cortado se ve limpio y recto (sin dientes ni tela estirada), en manga, pernera y falda?
+- [ ] Con la manga muy corta (deslizador a 0), ¿el borde junto al hombro se ve bien?
+- [ ] ¿La piel que la prenda deja a la vista se ve entera (sin agujeros junto al borde)?
+- [ ] Por dentro del borde se ve el brazo o la pierna (la tela tiene una cara): ¿vale así o quieres dobladillo?
+- [ ] Con el deslizador a la derecha, ¿la prenda está igual que antes?
+- [ ] Guardar el proyecto, abrirlo: ¿sale con el mismo largo? ¿Y el `.glb` exportado (con y sin «Borrar la piel tapada»)?
+- [ ] ¿Tarda demasiado al soltar el deslizador con el vestido (~0,9 s)?
+- [ ] ¿Falta el largo en alguna prenda que lo quieras (lista en la ficha §6)?

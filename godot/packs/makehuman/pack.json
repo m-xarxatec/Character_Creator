@@ -212,6 +212,7 @@
    ],
    "fisica": [],
    "id": "female_casualsuit01",
+   "largos": ["pernera"],
    "miniatura": "",
    "nombre": "Traje informal (mujer 1)",
    "oculta": {
@@ -254,6 +255,7 @@
    ],
    "fisica": [],
    "id": "female_sportsuit01",
+   "largos": ["pernera"],
    "miniatura": "",
    "nombre": "Traje deportivo (mujer)",
    "oculta": {
@@ -296,6 +298,7 @@
    ],
    "fisica": [],
    "id": "male_casualsuit02",
+   "largos": ["manga", "pernera"],
    "miniatura": "",
    "nombre": "Traje informal (hombre 2)",
    "oculta": {
@@ -338,6 +341,7 @@
    ],
    "fisica": [],
    "id": "male_casualsuit04",
+   "largos": ["pernera"],
    "miniatura": "",
    "nombre": "Traje informal (hombre 4)",
    "oculta": {
@@ -1280,6 +1284,7 @@
    ],
    "fisica": [],
    "id": "toigo_fisherman_sweater",
+   "largos": ["manga"],
    "miniatura": "",
    "nombre": "Suéter de pescador",
    "oculta": {

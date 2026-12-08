@@ -45,7 +45,7 @@ static func read(character: Node3D, animations, limits: Dictionary) -> Dictionar
 		for child in copy.get_children():
 			copy.remove_child(child)
 			child.free()
-		(Engine.get_main_loop() as SceneTree).root.add_child(copy)  # poses globales al día
+		# la copia no entra en el árbol (F66: en plena _ready de la ventana la raíz está ocupada y add_child falla)
 		scene["animation"] = _bake(copy, animations, limits)
 		copy.free()
 	return scene

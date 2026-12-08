@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "chaqueta_cyber",
+   "largos": ["manga"],
    "nombre": "Chaqueta cyberpunk",
    "archivo": "chaqueta_cyber.glb",
    "sha256": "bb72d5cb15465d5a4f0bc17cf01f007890f2b6e214d8cf040cc4b9c91c1b4434",

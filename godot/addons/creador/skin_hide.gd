@@ -5,7 +5,7 @@ extends RefCounted
 ## Uso:
 ##   var mask := SkinHide.union([library.hide_image("makehuman", "cortu_jeans_shorts"), …])  # null si no hay ninguna
 ##   BodyMaterial.set_hide_mask(species.mesh, mask)
-##   var hidden := SkinHide.hidden_vertices(species.mesh, mask)  # 1 por vértice oculto (prueba y 12.5)
+##   var hidden := SkinHide.hidden_vertices(species.mesh, mask)  # 1 por vértice oculto (prueba y M14)
 
 
 ## Las máscaras unidas en una textura (sin mipmaps: el shader la lee con filter_nearest); null si no hay ninguna.
@@ -28,13 +28,16 @@ static func union(images: Array[Image]) -> ImageTexture:
 
 ## 1 en los vértices de `mesh` (superficie 0) cuya UV cae en un píxel con A > 0,5 (lo mismo que descarta el shader).
 static func hidden_vertices(mesh: MeshInstance3D, mask: Texture2D) -> PackedByteArray:
-	var uvs: PackedVector2Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+	return hidden_uvs(mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV], mask.get_image() if mask != null else null)
+
+
+## M14: lo mismo sobre unas UV y la imagen de la máscara (null: ninguno). Solo arrays e Image: vale en un hilo.
+static func hidden_uvs(uvs: PackedVector2Array, image: Image) -> PackedByteArray:
 	var hidden := PackedByteArray()
 	hidden.resize(uvs.size())
 	hidden.fill(0)
-	if mask == null:
+	if image == null:
 		return hidden
-	var image := mask.get_image()
 	var size := image.get_size()
 	for i in uvs.size():
 		var x := clampi(int(uvs[i].x * size.x), 0, size.x - 1)

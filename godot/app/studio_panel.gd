@@ -11,6 +11,9 @@ extends VBoxContainer
 # espejo, mezcla de dos poses, partes bloqueadas y gestos de mano. Los cálculos son del núcleo (pose_tools.gd); todo
 # pasa por _put, que respeta las partes bloqueadas.
 #   panel.apply_entry(i)    panel.mirror("Left" | "Right" | "all")    panel.blend_to(0.5)    panel.set_gesture("fist", "Left")
+# M13 (ficha ruta/pasos/M13_foto_estudio.md): sección «Foto»: modo de dibujo, vista ortográfica, lente en mm, tamaño
+# (1×, 2×, 4×), «Guardar imagen» y «Guardar hoja de giro» (studio_view.gd hace el trabajo).
+#   panel.save_image()    panel.save_sheet()     (con el modo, la lente y el tamaño elegidos)
 
 const StudioView := preload("studio_view.gd")
 const BoneLabels := preload("bone_labels.gd")
@@ -24,6 +27,10 @@ const AXIS_NAMES := {"x": "Eje X (de lado)", "y": "Eje Y (vertical)", "z": "Eje 
 const IMAGES := "user://imagenes"
 const BUILTIN_POSES := "res://datos/poses"  # M12: las poses de serie
 const MIRRORS := {"Left": "Izq. → der.", "Right": "Der. → izq.", "all": "Espejo completo"}
+const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
+const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
+const SCALES := [1.0, 2.0, 4.0]  # M13: tamaño de la imagen × la vista
+const LENS_START := 35.0  # M13: el campo de la cámara de la vista (OrbitCamera), para la posición inicial de la lente
 
 var studio := StudioView.new()
 var view: SubViewportContainer  # BodyView
@@ -44,6 +51,11 @@ var _syncing := false  # al poner los deslizadores desde la pose, no se gira
 var _touch_was := false  # «Tocar zonas» antes de entrar
 var _opened := false  # open() sin su close()
 var _press_at := Vector2.INF
+var mode_list: OptionButton  # M13
+var ortho_box: CheckBox
+var lens_slider: HSlider
+var lens_label: Label
+var scale_list: OptionButton
 
 
 func _ready() -> void:
@@ -76,7 +88,7 @@ func _ready() -> void:
 	add_child(HSeparator.new())
 	_build_m12()
 	add_child(HSeparator.new())
-	_button(_row(), "Guardar imagen (PNG)", save_image)
+	_build_photo()
 	_set_ready(false)
 
 
@@ -224,13 +236,39 @@ func _put(own: Dictionary) -> void:
 
 
 func save_image() -> Error:
-	var stamp := Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "_")
-	var path := IMAGES.path_join("estudio_%s.png" % stamp)
+	var path := _image_path("estudio")
 	status.text = "Guardando la imagen…"
-	var error: Error = await studio.save_png(path)
-	status.text = ("Imagen guardada: %s" % ProjectSettings.globalize_path(path)) if error == OK \
-		else "No se pudo guardar la imagen."
+	var error: Error = await studio.save_png(path, chosen_scale())
+	_say_saved(error, path, "Imagen guardada")
 	return error
+
+
+## M13: frente, ¾, lado y espalda en un PNG.
+func save_sheet() -> Error:
+	var path := _image_path("hoja_de_giro")
+	status.text = "Guardando la hoja de giro…"
+	var error: Error = await studio.save_sheet(path, chosen_scale())
+	_say_saved(error, path, "Hoja de giro guardada")
+	return error
+
+
+func chosen_scale() -> float:
+	return SCALES[maxi(scale_list.selected, 0)]
+
+
+func _image_path(prefix: String) -> String:
+	var stamp := Time.get_datetime_string_from_system().replace("-", "").replace(":", "").replace("T", "_")
+	return IMAGES.path_join("%s_%s.png" % [prefix, stamp])
+
+
+func _say_saved(error: Error, path: String, done: String) -> void:
+	if error != OK:
+		status.text = "No se pudo guardar la imagen."
+		return
+	var size: Vector2i = studio.last_size
+	var capped := done == "Imagen guardada" and size.y < floori(view.viewport.size.y * chosen_scale())
+	status.text = "%s (%d × %d px%s): %s" % [done, size.x, size.y, ", reducida al tope de memoria" if capped else "",
+		ProjectSettings.globalize_path(path)]
 
 
 func _on_entered(error: Error) -> void:
@@ -337,6 +375,70 @@ func _build_m12() -> void:
 		flow = _flow()
 		for gesture: String in PoseTools.GESTURE_NAMES:
 			_button(flow, PoseTools.GESTURE_NAMES[gesture], func() -> void: set_gesture(gesture, side))
+
+
+## M13: la sección «Foto». Listas, casilla y deslizador: valen con el dedo.
+func _build_photo() -> void:
+	_subtitle("Foto")
+	mode_list = _option("Dibujo")
+	for key: String in DrawModes.MODES:
+		mode_list.add_item(DrawModes.MODES[key])
+		mode_list.set_item_metadata(mode_list.item_count - 1, key)
+	mode_list.item_selected.connect(func(index: int) -> void:
+		studio.set_draw_mode(mode_list.get_item_metadata(index))
+		status.text = "Dibujo: " + mode_list.get_item_text(index))
+	ortho_box = CheckBox.new()
+	ortho_box.text = "Vista ortográfica (sin perspectiva)"
+	ortho_box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	ortho_box.toggled.connect(func(_on: bool) -> void: _set_lens())
+	add_child(ortho_box)
+	buttons.append(ortho_box)
+	var row := _row()
+	var label := Label.new()
+	label.text = "Lente"
+	row.add_child(label)
+	lens_slider = HSlider.new()
+	lens_slider.min_value = StudioView.MIN_FOCAL
+	lens_slider.max_value = StudioView.MAX_FOCAL
+	lens_slider.step = 1.0
+	lens_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lens_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lens_slider.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	lens_slider.set_value_no_signal(roundf(StudioPhoto.focal_for(LENS_START)))
+	lens_slider.value_changed.connect(func(_value: float) -> void: _set_lens())
+	row.add_child(lens_slider)
+	sliders.append(lens_slider)
+	lens_label = Label.new()
+	lens_label.custom_minimum_size.x = 64
+	lens_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lens_label.text = "%d mm" % lens_slider.value
+	row.add_child(lens_label)
+	scale_list = _option("Tamaño")
+	for scale: float in SCALES:
+		scale_list.add_item("%d× la vista" % scale)
+	var flow := _flow()
+	_button(flow, "Guardar imagen (PNG)", save_image)
+	_button(flow, "Guardar hoja de giro (PNG)", save_sheet)
+
+
+func _set_lens() -> void:
+	lens_label.text = "%d mm" % lens_slider.value
+	studio.set_lens(lens_slider.value, ortho_box.button_pressed)
+	status.text = "Vista ortográfica" if ortho_box.button_pressed else "Lente: %d mm" % lens_slider.value
+
+
+## Una fila «nombre + lista» que se toca bien con el dedo.
+func _option(text: String) -> OptionButton:
+	var row := _row()
+	var label := Label.new()
+	label.text = text
+	row.add_child(label)
+	var list := OptionButton.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	row.add_child(list)
+	buttons.append(list)
+	return list
 
 
 func _set_ready(on: bool) -> void:

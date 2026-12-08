@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "bomber_verde",
+   "largos": ["manga"],
    "nombre": "Bomber verde (bomber y shorts)",
    "archivo": "bomber_verde.glb",
    "sha256": "65c3b7de0db68cb7b70f4916d7a5affb4a9b1fd15a5d0aaba3200b89b38cfd8b",

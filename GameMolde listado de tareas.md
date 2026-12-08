@@ -77,8 +77,9 @@ Cada una cabe en un paso corto. Hay 48.
 | F63 (listo) | Guardar el estilo de los ojos en el proyecto | Visto en M4: el estilo de ojos (OV.2) no se guarda en el preset ni en el .gmolde; al reabrir se pierde. Cambia el formato del proyecto (subir versión). Recomendado y aprobado por el usuario (2026-12-08); con Deshacer (F63b). |
 | F64 | Corrección del parpadeo para Cabeza › Alto y Ancho | Visto en M5: con Cabeza › Alto el parpadeo deja un hueco de hasta 1,84 mm (Ancho 0,60). Arreglo: 8 formas de corrección más (unos 7 MB, sin medir). Decidir después de la revisión visual del parpadeo. |
 | F65 | Nariz anime que cruza en reposo (listo, con F61) | Visto en F61: en el neutro, cara anime + `nariz_anime` cruzaba 6 triángulos en reposo (MEDIDA de `probar_mandibula.py`). Eran de la bolsa de la boca (el paso «nose+mouth» la mueve): con el arreglo de F61, 0 (lo comprueba `probar_mandibula.py`). |
-| F66 | ERROR de `add_child` en la autoprueba | Visto en M9: la autoprueba muestra un ERROR de `add_child` en `export_scene.gd:48` aunque termina bien. Averiguar desde cuándo sale y quitarlo. |
+| F66 | ERROR de `add_child` en la autoprueba (listo) | Visto en M9: la autoprueba muestra un ERROR de `add_child` en `export_scene.gd:48` aunque termina bien. Averiguar desde cuándo sale y quitarlo. |
 | F67 (listo) | Ojos y líneas en paralelo (entrar al estudio < 1 s) | Diagnóstico «Estudio lento» (`PLAN.md`), opción «c» aprobada: entrar tarda ~1300 ms (límite 1000) y casi todo es hornear las texturas de los ojos y líneas. Repartirlas mejor entre hilos y no hornear dos veces lo mismo, con el resultado idéntico byte a byte. Ficha `ruta/pasos/F67_ojos_en_paralelo.md`. |
+| F68 | Los generadores de packs no escriben `"largos"` | Visto en M15: los `"largos"` (manga, pernera, falda) se añadieron a mano en el `pack.json` de 26 prendas; si se regenera un pack, se pierden. Que los generadores los escriban. |
 
 ## Medias
 
@@ -99,9 +100,9 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M10 | Windows (pospuesto: cuando el programa esté listo para lanzarse, con F51 y F30) | Build, paquete .zip y pruebas con rutas que tienen tildes. |
 | M11 | Estudio de poses (listo, falta revisión visual) | La parte interna ya está. Falta la pestaña para girar huesos, guardar la pose y sacar un PNG transparente. Aprobado por el usuario (2026-12-08): crear la pestaña nueva sin interferir ni solapar con lo que ya hay. |
 | M12 | Poses (listo, falta revisión visual) | Biblioteca de poses, pose en espejo, mezcla de dos poses, partes bloqueadas y gestos de mano. |
-| M13 | Foto del estudio | Lente, vista ortográfica, alta resolución, hoja de giro y modos de dibujo (silueta, contorno, color plano, facetado, maniquí de cajas, normales y profundidad). |
-| M14 | Borrar la piel tapada al exportar | Un .glb más ligero y sin piel que asome bajo la ropa. |
-| M15 | Largo de manga, pernera y falda | Como deslizadores de cada prenda. |
+| M13 | Foto del estudio (listo, falta revisión visual) | Lente, vista ortográfica, alta resolución, hoja de giro y modos de dibujo (silueta, contorno, color plano, facetado, maniquí de cajas, normales y profundidad). |
+| M14 | Borrar la piel tapada al exportar (listo, falta revisión visual) | Un .glb más ligero y sin piel que asome bajo la ropa. |
+| M15 | Largo de manga, pernera y falda (listo, falta revisión visual) | Como deslizadores de cada prenda. |
 | M16 | Deshacer con piezas | Hoy no se puede deshacer poner o quitar una pieza. |
 | M17 | Assets con deslizadores | Tamaño y posición de alas, colas, tentáculos y cola de tiburón. |
 | M18 | Arreglos de assets | Falda con pesos de piernas, kigurumi sin rasgarse y juntar piezas sueltas en una sola. |
@@ -154,6 +155,7 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M68 | Dientes y colmillos | Idea del usuario (2026-12-08): pieza de dientes (aparte, como dijo M6) con colmillos de tamaño ajustable: arriba, abajo o ambos, cada uno con su propio selector, y que puedan crecer hasta salir de la boca (vampiro, orco, bestia). Que sigan a `Jaw` y no atraviesen los labios con la boca cerrada ni en las visemas. |
 | M69 | Definición muscular en la piel | Idea del usuario (2026-12-08): que la piel no se vea plana: músculos que se notan sobre la piel con sombras o pintado (no músculos rojos, sino sombras naturales), con un deslizador de cuánto se ven. Elegir lo que mejor vaya (mapa de normales, oclusión pintada o sombra en el shader) y que salga también en el .glb si se puede. |
 | M70 | Color del contorno en Acabado | Visto en M9: el color propio del contorno por zona hoy se elige en el archivo del estilo. Poder elegirlo en Acabado exige guardarlo en el preset (cambia el formato). |
+| M71 | Dobladillo y prendas más largas | Visto en M15: hoy el largo solo acorta con un borde recto. Añadir dobladillo opcional y poder alargar más que la prenda original. |
 
 ## Difíciles
 
