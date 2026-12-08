@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "jersey_rosa",
+   "largos": ["manga"],
    "nombre": "Jersey corto rosa con body crema",
    "archivo": "jersey_rosa.glb",
    "sha256": "8965951e54fa8ae975d26ecded5d0a5d8cb7959985496fccfdcd1bd8dbf7fba4",

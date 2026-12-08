@@ -72,6 +72,7 @@ const SkinHide := preload("../addons/creador/skin_hide.gd")  # paso 12.1b
 const PieceImport := preload("../addons/creador/piece_import.gd")  # paso 13.3d
 const MaterialLibrary := preload("../addons/creador/material_library.gd")  # MZ.2
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.2
+const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
 	"cabeza": 3, "accesorio": 4}
@@ -103,6 +104,8 @@ var pieces := {}  # paso AB.4: "pack/pieza" → MeshInstance3D puesta
 var accessories := {}  # paso AB.11: "pack/pieza" → BoneAttachment3D de un accesorio rígido
 var materials  # MZ.2: MaterialLibrary (los de serie y los propios)
 var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–7: {"nombre", "material", "color"}}
+var piece_lengths := {}  # M15: "pack/pieza" → {"valores": {largo: 0–1}, "entera", "medidas", "cortes", "mascara"}
+var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
@@ -330,10 +333,11 @@ func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
 ## después no entra en el archivo.
 ## OPT.3a: con las formas de la caché de la vista; use_cache = false las pide a la malla (para comparar en las pruebas).
 ## F41: for_blender = perfil Blender (GlbExporter, D64): huesos sin los ejes del perfil y solo el .glb.
-func start_export(use_cache := true, for_blender := false) -> Dictionary:
+## M14: cull = borrar la piel tapada por la ropa (GlbExporter, SkinCull).
+func start_export(use_cache := true, for_blender := false, cull := false) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true, pieces.values(),
-		accessories.values(), eyes, species.eyes, cache, for_blender)  # AC.6b: con los ojos
+		accessories.values(), eyes, species.eyes, cache, for_blender, cull)  # AC.6b: con los ojos
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
 	return job
 
@@ -718,6 +722,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 				BodyPiece.detach(pieces[key])
 			pieces.erase(key)
 			piece_zones.erase(key)  # MZ.2
+			piece_lengths.erase(key)  # M15
 			hair.erase(key)
 			_update_hide()
 			pieces_changed.emit()
@@ -784,8 +789,56 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 func _update_hide() -> void:
 	var images: Array[Image] = []
 	for key: String in pieces:
-		images.append(library.hide_image(key.get_base_dir(), key.get_file()))
+		images.append(_hide_image(key))
 	BodyMaterial.set_hide_mask(species.mesh, SkinHide.union(images))
+
+
+## M15: la máscara de la pieza, sin la piel que su largo deja a la vista (guardada hasta que cambie el largo).
+func _hide_image(key: String) -> Image:
+	var image: Image = library.hide_image(key.get_base_dir(), key.get_file())
+	var entry: Dictionary = piece_lengths.get(key, {})
+	if image == null or entry.get("cortes", {}).is_empty():
+		return image
+	if not entry.has("mascara"):
+		var kinds: Array = GarmentLength.FIELD.keys()
+		if body_lengths.is_empty():
+			body_lengths = GarmentLength.fields(species.mesh.mesh.surface_get_arrays(0), species.mesh.skin, species.skeleton,
+				species.joints, kinds)
+		var arrays: Array = species.mesh.mesh.surface_get_arrays(0)
+		entry["mascara"] = GarmentLength.trim_mask(image, arrays[Mesh.ARRAY_TEX_UV], arrays[Mesh.ARRAY_INDEX],
+			body_lengths, entry["cortes"])
+	return entry["mascara"]
+
+
+## M15: los largos que admite la pieza puesta, con su valor (0–1; 1 = el de la prenda). {} si no admite ninguno.
+func lengths_of(key: String) -> Dictionary:
+	var found := {}
+	if not pieces.has(key):
+		return found
+	var values: Dictionary = piece_lengths.get(key, {}).get("valores", {})
+	for kind: String in GarmentLength.kinds_of(library.piece(key.get_base_dir(), key.get_file())):
+		found[kind] = values.get(kind, 1.0)
+	return found
+
+
+## M15: cambia un largo de la pieza puesta (recorta su malla y su máscara de piel). false si no lo admite.
+func set_piece_length(key: String, kind: String, value: float) -> bool:
+	if not lengths_of(key).has(kind) or not is_finite(value):
+		return false
+	var mesh: MeshInstance3D = pieces[key]
+	var entry: Dictionary = piece_lengths.get_or_add(key, {"valores": {}, "entera": mesh.mesh})
+	if not entry.has("medidas"):
+		entry["medidas"] = GarmentLength.fields(entry["entera"].surface_get_arrays(0), mesh.skin, species.skeleton,
+			species.joints, lengths_of(key).keys())
+	entry["valores"][kind] = clampf(value, 0.0, 1.0)
+	entry["cortes"] = GarmentLength.cuts(entry["medidas"], entry["valores"])
+	entry.erase("mascara")
+	var trimmed: ArrayMesh = GarmentLength.trim(entry["entera"], entry["medidas"], entry["cortes"])
+	if trimmed != mesh.mesh:
+		mesh.mesh = trimmed
+		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
+	_update_hide()
+	return true
 
 
 ## Paso PE.4b: con el cuerpo nuevo, colisiones medidas otra vez y simulación reiniciada (al dejar los deslizadores).

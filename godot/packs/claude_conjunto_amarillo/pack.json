@@ -231,6 +231,7 @@
   },
   {
    "id": "mallas_franja",
+   "largos": ["pernera"],
    "nombre": "Mallas grises con franja blanca",
    "archivo": "mallas_franja.glb",
    "sha256": "0145f04842f4658169cfab0a7583b422590e836fc0a733254c665c5db8139006",

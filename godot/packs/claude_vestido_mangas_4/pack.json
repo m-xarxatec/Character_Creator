@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "vestido_mangas_4",
+   "largos": ["manga", "falda"],
    "nombre": "Vestido menta y negro con lazo y mangas abullonadas",
    "archivo": "vestido_mangas_4.glb",
    "sha256": "66a990263c5fb5f2b265b2eac9ed8bc1bf73cfe330132e762ae617bc65aa4901",

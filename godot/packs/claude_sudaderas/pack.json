@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "sudadera_capucha",
+   "largos": ["manga"],
    "nombre": "Sudadera oversize con capucha",
    "archivo": "sudadera_capucha.glb",
    "sha256": "d0d92efad29f163d3ad1b46f43b28a72bf8ee0d7bf7d8ecabfd2161ccd4116a6",

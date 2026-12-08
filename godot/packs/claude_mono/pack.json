@@ -123,6 +123,7 @@
   },
   {
    "id": "mono_largo",
+   "largos": ["manga", "pernera"],
    "nombre": "Mono largo utilitario",
    "archivo": "mono_largo.glb",
    "sha256": "dfb75aec7d53b57229bc09d1e3869e0cd2d12b9e1aafa6f62ffda45cb7037f48",

@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "traje_futurista",
+   "largos": ["manga", "pernera"],
    "nombre": "Traje futurista azul",
    "archivo": "traje_futurista.glb",
    "sha256": "e124aebb031156ea0fabb61cb3985e8eb964861ca5092ccb8617a3696e9905c2",

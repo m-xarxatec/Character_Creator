@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "cargo_futurista",
+   "largos": ["pernera"],
    "nombre": "Pantalón cargo futurista",
    "archivo": "cargo_futurista.glb",
    "sha256": "6caaebeb1194efc51b1cc24fe8438c38bcb311dd501e33020886845f019e2aff",

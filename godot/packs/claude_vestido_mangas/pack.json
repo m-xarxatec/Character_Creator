@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "vestido_mangas",
+   "largos": ["manga", "falda"],
    "nombre": "Vestido negro con mangas campana",
    "archivo": "vestido_mangas.glb",
    "sha256": "af01018885fe0a15ba6c58b15709c508b4bfe9830be240937b406b510cd61bb8",

@@ -119,6 +119,10 @@ func _parent() -> void:
 		var gap := _hand(pair[1]).distance_to(_hand(pair[2])) * 1000.0
 		check("%s: con BoneMap la animación pone la mano donde sin BoneMap" % pair[0], gap <= MAPPED_HAND_MAX_MM, "%.2f mm" % gap)
 	check("control negativo: la .tscn mínima NO pasa las comprobaciones de escena", not _scene_passes(negative))
+	# F66: el horneado no mete nada en la raíz del árbol (en la _ready de la ventana la raíz está ocupada: «Parent node is busy»)
+	var source := FileAccess.get_file_as_string(root_dir.path_join("godot/addons/creador/export_scene.gd"))
+	check("F66: export_scene.gd no cuelga nada de la raíz del árbol", source != "" and not _adds_to_root(source))
+	check("control negativo F66: un horneado que hace root.add_child SÍ se detecta", _adds_to_root("x\n\t(Engine.get_main_loop() as SceneTree).root.add_child(copy)\n"))
 	if OS.get_environment("F33_DEBUG") == "":
 		_remove(tmp)
 	DirAccess.remove_absolute("user://f33_bonemap.tres")
@@ -426,3 +430,10 @@ func _motion(skeleton: Skeleton3D, sim: SpringBoneSimulator3D) -> Dictionary:
 		await process_frame
 	skeleton.skeleton_updated.disconnect(on_update)
 	return res
+
+
+func _adds_to_root(source: String) -> bool:
+	for line in source.split("\n"):
+		if not line.strip_edges().begins_with("#") and line.contains("root.add_child"):
+			return true
+	return false

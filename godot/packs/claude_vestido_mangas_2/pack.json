@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "vestido_mangas_2",
+   "largos": ["manga", "falda"],
    "nombre": "Vestido blanco y negro con mangas abullonadas",
    "archivo": "vestido_mangas_2.glb",
    "sha256": "94ef7d75466b0c420595a0478ae33c9e1c9a11fc7d1bcf58d423ca149f4507eb",

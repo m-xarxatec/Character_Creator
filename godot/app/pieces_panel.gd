@@ -7,6 +7,8 @@ extends ScrollContainer
 # quitar la pieza o cambiar de pestaña la cierra. Con la fila abierta, el botón dice «Aplicar».
 # Paso MZ.4 (maqueta: diseno/maqueta_zonas.html, por revisar): las piezas con «zonas» llevan «Zonas ▸» (solo puestas):
 # abre debajo una fila por zona con su color, su material (de serie o propio, «·») y «Editar» (edit_material).
+# M15 (ruta/pasos/M15_largo_prendas.md): las prendas con «largos» llevan «Largo ▸» (solo puestas): abre debajo un
+# deslizador por largo (manga, pernera o falda; 1 = el de la prenda). Se recorta al soltarlo (o con el teclado).
 # Uso: panel.setup(body_view, "pelo")
 
 ## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
@@ -14,6 +16,8 @@ signal edit_material(key: String, code: int)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PlaceRow := preload("place_row.gd")
+const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
+const LENGTH_NAMES := {"manga": "Manga", "pernera": "Pernera", "falda": "Falda"}
 
 var view: SubViewportContainer  # BodyView
 var piece_type := ""
@@ -25,6 +29,8 @@ var place_row: PlaceRow  # la abierta, o null
 var placing := ""  # su "pack/pieza"
 var zone_buttons := {}  # MZ.4: "pack/pieza" → Button «Zonas»
 var zone_boxes := {}  # MZ.4: "pack/pieza" → VBoxContainer con sus zonas (solo las abiertas)
+var length_buttons := {}  # M15: "pack/pieza" → Button «Largo»
+var length_boxes := {}  # M15: "pack/pieza" → VBoxContainer con sus deslizadores (solo las abiertas)
 
 
 func _init() -> void:
@@ -85,6 +91,16 @@ func _add_row(card: Dictionary) -> void:
 		zones_button.toggled.connect(func(on: bool) -> void: show_zones(key, on))
 		row.add_child(zones_button)
 		zone_buttons[key] = zones_button
+	if not GarmentLength.kinds_of(card).is_empty():  # M15
+		var length_button := Button.new()
+		length_button.toggle_mode = true
+		length_button.text = "Largo ▸"
+		length_button.theme_type_variation = "BotonFantasma"
+		length_button.tooltip_text = "Largo de manga, pernera o falda"
+		length_button.disabled = not view.is_on(key)
+		length_button.toggled.connect(func(on: bool) -> void: show_lengths(key, on))
+		row.add_child(length_button)
+		length_buttons[key] = length_button
 	list.add_child(row)
 	buttons[key] = button
 	pickers[key] = picker
@@ -159,6 +175,50 @@ func show_zones(key: String, on: bool) -> void:
 	zone_boxes[key] = box
 
 
+## M15: abre o cierra los deslizadores de largo de una pieza puesta, debajo de su fila.
+func show_lengths(key: String, on: bool) -> void:
+	if length_boxes.has(key):
+		length_boxes[key].queue_free()
+		list.remove_child(length_boxes[key])
+		length_boxes.erase(key)
+	length_buttons[key].set_pressed_no_signal(on and view.is_on(key))
+	length_buttons[key].text = "Largo ▾" if length_buttons[key].button_pressed else "Largo ▸"
+	if not length_buttons[key].button_pressed:
+		return
+	var box := VBoxContainer.new()
+	var lengths: Dictionary = view.lengths_of(key)
+	for kind: String in lengths:
+		box.add_child(_length_row(key, kind, lengths[kind]))
+	list.add_child(box)
+	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	length_boxes[key] = box
+
+
+## M15: «Manga» y su deslizador; recorta al soltarlo (arrastrando, cada paso tardaría) o con cada tecla.
+func _length_row(key: String, kind: String, value: float) -> Control:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "    " + LENGTH_NAMES[kind]
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = value
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.tooltip_text = "Más corto a la izquierda; a la derecha, el largo de la prenda"
+	slider.drag_started.connect(func() -> void: slider.set_meta("arrastrando", true))
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		slider.remove_meta("arrastrando")
+		view.set_piece_length(key, kind, slider.value))
+	slider.value_changed.connect(func(new_value: float) -> void:
+		if not slider.has_meta("arrastrando"):
+			view.set_piece_length(key, kind, new_value))
+	row.add_child(slider)
+	return row
+
+
 func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	var label := Label.new()
@@ -205,6 +265,10 @@ func refresh() -> void:
 		zone_buttons[key].disabled = not view.is_on(key)
 		if zone_boxes.has(key) or zone_buttons[key].button_pressed:
 			show_zones(key, view.is_on(key))
+	for key: String in length_buttons:  # M15: solo con la pieza puesta; abiertas, con sus valores (al abrir un proyecto)
+		length_buttons[key].disabled = not view.is_on(key)
+		if length_boxes.has(key) or length_buttons[key].button_pressed:
+			show_lengths(key, view.is_on(key))
 	for key: String in place_buttons:  # paso 13.1b
 		place_buttons[key].disabled = not view.accessories.has(key)
 	if place_row != null and not view.accessories.has(placing):

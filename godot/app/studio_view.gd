@@ -19,6 +19,12 @@ extends RefCounted
 #   studio.reset_bone(bone); studio.load_pose(datos["huesos"])                 # datos: PoseFile
 #   var bone := studio.pick_bone(event.position)     # toque en la vista → índice del hueso más cercano, o -1
 #   var error: Error = await studio.save_png("user://imagenes/estudio.png")   # fondo transparente; sin ventana, ERR_UNAVAILABLE
+# M13 (ficha ruta/pasos/M13_foto_estudio.md): la foto. Lente y modo duran mientras el programa está abierto (no se
+#   guardan); al salir, la cámara y el resplandor vuelven como estaban. Los cálculos son del núcleo (StudioPhoto, DrawModes).
+#   studio.set_lens(85.0, false)          # mm (24-135) y ortográfica
+#   studio.set_draw_mode("silueta")       # una clave de DrawModes.MODES; «normal» = el estilo
+#   var image: Image = await studio.render_image(2.0)            # 1× = la vista; 2× y 4× aparte, con tope
+#   await studio.save_png(ruta, 4.0); await studio.save_sheet(ruta, 1.0)   # last_size: lo que midió el último PNG
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -26,9 +32,17 @@ const BodyView := preload("body_view.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 const BoneLabels := preload("bone_labels.gd")  # M11: los huesos que se pueden elegir
+const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
+const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
 
 const PICK_PX := 24.0  # M11: distancia máxima en pantalla del toque al hueso (cómoda con el dedo)
 const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento sigue al cuello × esto
+const MIN_FOCAL := 24.0  # M13: mm
+const MAX_FOCAL := 135.0
+const LENS_MAX_DISTANCE := 40.0  # M13: metros; con 135 mm el encuadre pide ~12 m (la vista se queda en 8)
+const SHEET_TOP := 0.4  # M13: metros sobre el hueso más alto (cabeza, pelo) en la hoja de giro
+const SHEET_SIDE := 0.35  # y a los lados (dedos) y bajo los pies
+const DEPTH_MARGIN := 0.3  # M13: metros que el gris de profundidad abarca más allá de los huesos
 
 signal entered(error: Error)  # F46: enter_async puso el personaje (o no pudo: ERR_CANT_CREATE)
 
@@ -44,6 +58,13 @@ var _job := {}  # F46: el trabajo en marcha (stop() libera su personaje)
 var _turn := 0  # F46: sube al salir o con stop(); un horneado de otro turno se descarta
 var _wanted := false  # F46: hay una entrada pedida que aún no está en la vista
 var reference: Array[Quaternion] = []  # M11: la pose T del horneado (JointLimits.t_reference), al entrar
+var focal := 0.0  # M13: mm de la lente; 0 = la cámara de la vista, sin tocar
+var orthographic := false  # M13
+var draw_mode := "normal"  # M13
+var modes: DrawModes  # M13: los del horneado
+var last_size := Vector2i.ZERO  # M13: el tamaño del último PNG guardado
+var _camera_was := {}  # M13: campo y distancia máxima de la cámara antes de cambiar la lente
+var _glow_was := -1.0  # M13: el resplandor antes de un modo de dibujo (−1: sin tocar)
 
 
 func enter(body_view: SubViewportContainer) -> Error:
@@ -156,6 +177,11 @@ func _place(baked: Node3D) -> Error:
 	WorldPose.apply(skeleton, WorldPose.from_data(pose["huesos"]))
 	apply_limits()
 	follow_head()
+	modes = DrawModes.new(character, character.find_children("*", "MeshInstance3D", true, false)[0])  # M13
+	if focal > 0.0 or orthographic:
+		_apply_lens()
+	if draw_mode != "normal":
+		_apply_mode()
 	return OK
 
 
@@ -174,8 +200,10 @@ func leave() -> void:
 	character.free()
 	character = null
 	skeleton = null
+	modes = null
 	hair.clear()
 	_show_live(true)
+	_restore_view()  # M13
 
 
 ## Vuelve a la pose T.
@@ -253,16 +281,158 @@ func pick_bone(at: Vector2) -> int:
 
 ## M11: guarda lo que se ve en la vista como PNG con fondo transparente (transparent_bg de la vista; en el estudio no
 ## hay sombra de suelo). Espera dos fotogramas dibujados. Sin ventana no hay imagen: ERR_UNAVAILABLE.
-func save_png(path: String) -> Error:
+## M13: scale 2 o 4 dibuja aparte, más grande (StudioPhoto.photo_size pone el tope); last_size dice lo que salió.
+func save_png(path: String, scale := 1.0) -> Error:
+	return _save(await render_image(scale), path)
+
+
+## M13: lo que se ve, como imagen: 1× lee la vista (M11); más, un SubViewport aparte con el contorno × escala.
+func render_image(scale := 1.0) -> Image:
+	if DisplayServer.get_name() == "headless" or character == null:
+		return null
+	_update_depth()
+	if scale <= 1.0:
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		return view.viewport.get_texture().get_image()
+	var size := StudioPhoto.photo_size(view.viewport.size, scale)
+	return await _render(view.camera, size, float(size.y) / view.viewport.size.y)
+
+
+## M13: hoja de giro (StudioPhoto.SHEET_YAWS), ortográfica y a la altura del personaje, misma escala en todas. Se gira
+## el personaje, no la cámara: la luz le da igual en todas las vistas.
+func save_sheet(path: String, scale := 1.0) -> Error:
 	if DisplayServer.get_name() == "headless" or character == null:
 		return ERR_UNAVAILABLE
-	await RenderingServer.frame_post_draw
-	await RenderingServer.frame_post_draw
-	var image: Image = view.viewport.get_texture().get_image()
+	var camera := _sheet_camera()
+	var side := StudioPhoto.sheet_side(view.viewport.size.y, scale, StudioPhoto.SHEET_YAWS.size())
+	var views: Array[Image] = []
+	for yaw: float in StudioPhoto.SHEET_YAWS:
+		character.rotation.y = deg_to_rad(-yaw)
+		follow_head()
+		_update_depth()
+		var image := await _render(camera, Vector2i(side, side), float(side) / view.viewport.size.y)
+		if image == null or character == null:
+			break
+		views.append(image)
+	camera.queue_free()
+	if character == null:
+		return ERR_UNAVAILABLE
+	character.rotation.y = 0.0
+	follow_head()
+	if views.size() < StudioPhoto.SHEET_YAWS.size():
+		return ERR_UNAVAILABLE
+	return _save(StudioPhoto.sheet(views), path)
+
+
+## M13: mm de la lente (MIN_FOCAL-MAX_FOCAL) y vista ortográfica; se reencuadra.
+func set_lens(mm: float, ortho: bool) -> void:
+	focal = clampf(mm, MIN_FOCAL, MAX_FOCAL)
+	orthographic = ortho
+	if character != null:
+		_apply_lens()
+
+
+## M13: un modo de dibujo (DrawModes.MODES); false si no existe.
+func set_draw_mode(mode: String) -> bool:
+	if not DrawModes.MODES.has(mode):
+		return false
+	draw_mode = mode
+	if character != null:
+		_apply_mode()
+	return true
+
+
+func _save(image: Image, path: String) -> Error:
 	if image == null or image.is_empty():
 		return ERR_UNAVAILABLE
+	last_size = image.get_size()
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	return image.save_png(path)
+
+
+func _render(camera: Camera3D, size: Vector2i, outline_scale: float) -> Image:
+	var drawing := modes
+	drawing.set_outline_scale(outline_scale)
+	var image: Image = await StudioPhoto.render(camera, size, view.viewport)
+	if drawing == modes:  # si se salió a mitad, el horneado ya no está
+		drawing.set_outline_scale(1.0)
+	return image
+
+
+## M13: la cámara de la hoja: ortográfica, de frente y a media altura, con sitio para el personaje girado entero.
+func _sheet_camera() -> Camera3D:
+	var heads := _posed_heads()
+	var origin := character.global_position
+	var low := INF
+	var high := -INF
+	var reach := 0.0
+	for head: Vector3 in heads:
+		low = minf(low, head.y)
+		high = maxf(high, head.y)
+		reach = maxf(reach, Vector2(head.x - origin.x, head.z - origin.z).length())
+	low -= SHEET_SIDE
+	high += SHEET_TOP
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = maxf(high - low, 2.0 * (reach + SHEET_SIDE))
+	camera.far = 100.0
+	view.viewport.add_child(camera)  # current sigue siendo la de la vista
+	camera.global_position = Vector3(origin.x, (low + high) / 2.0, origin.z + 10.0)
+	return camera
+
+
+func _apply_lens() -> void:
+	var camera: Camera3D = view.camera
+	if _camera_was.is_empty():
+		_camera_was = {"fov": camera.fov, "max_distance": camera.max_distance}
+	camera.max_distance = LENS_MAX_DISTANCE
+	if focal > 0.0:
+		camera.fov = StudioPhoto.fov_for(focal)
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL if orthographic else Camera3D.PROJECTION_PERSPECTIVE
+	view.frame_character()
+	camera.snap()
+
+
+func _apply_mode() -> void:
+	_update_depth()
+	modes.apply(draw_mode)
+	if draw_mode == "normal":
+		_restore_glow()
+	elif _glow_was < 0.0:  # el resplandor cambiaría los colores exactos (normales, profundidad, silueta)
+		_glow_was = view.get_glow()
+		view.set_glow(0.0)
+
+
+## M13: la profundidad, centrada en los huesos de ahora.
+func _update_depth() -> void:
+	if modes == null:
+		return
+	var heads := _posed_heads()
+	var box := AABB(heads[0], Vector3.ZERO)
+	for head: Vector3 in heads:
+		box = box.expand(head)
+	modes.set_depth(box.get_center(), box.size.length() / 2.0 + DEPTH_MARGIN)
+
+
+## M13: al salir, la cámara y el resplandor como estaban.
+func _restore_view() -> void:
+	_restore_glow()
+	if _camera_was.is_empty():
+		return
+	var camera: Camera3D = view.camera
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	camera.fov = _camera_was["fov"]
+	camera.max_distance = _camera_was["max_distance"]
+	_camera_was = {}
+	view.frame_character()
+	camera.snap()
+
+
+func _restore_glow() -> void:
+	if _glow_was >= 0.0:
+		view.set_glow(_glow_was)
+		_glow_was = -1.0
 
 
 ## Origen de cada hueso en el mundo, en la pose de ahora.

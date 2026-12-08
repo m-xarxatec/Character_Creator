@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "cargo_tactico",
+   "largos": ["pernera"],
    "nombre": "Pantalón cargo táctico",
    "archivo": "cargo_tactico.glb",
    "sha256": "56c89c3ac8b37f5d04103e20edebf46991cdc77990b77f039dc1b135a5ea5987",

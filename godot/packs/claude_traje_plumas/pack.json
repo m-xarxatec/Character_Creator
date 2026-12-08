@@ -9,6 +9,7 @@
  "piezas": [
   {
    "id": "traje_plumas",
+   "largos": ["manga", "pernera"],
    "nombre": "Traje rojo y azul con plumas",
    "archivo": "traje_plumas.glb",
    "sha256": "27563fdf0fd7b5b0d26044fa04b4f32b07bea795ec99e476d4991b5f28221335",

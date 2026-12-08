@@ -10,6 +10,8 @@ extends Camera3D
 # (center_on) y espejo de la vista (mirrored: solo cambia cómo se lee el ratón; la imagen la voltea body_view.gd).
 # Paso F38: modo presentación (spinning, tecla P): la cámara gira sola, despacio; arrastrar para girar lo apaga.
 # Paso IU.10a: rotated avisa de cada giro (no del zoom ni del desplazamiento): la vista oculta su pista.
+# M13: max_distance (el estudio la sube para los teleobjetivos) y, en ortográfica, size = lo que se ve a la distancia
+#   del punto mirado (se ve igual de grande que en perspectiva y la rueda sigue acercando).
 
 const MIN_PITCH := -10.0  # grados: un poco por debajo de la cintura, sin darse la vuelta
 const MAX_PITCH := 60.0
@@ -42,6 +44,7 @@ var goal_target := target
 var goal_distance := 3.2
 var pan := Vector3.ZERO  # paso P.8a: desplazamiento del punto mirado
 var instant := false  # paso IU.9: «Reducir animaciones»
+var max_distance := MAX_DISTANCE  # M13
 
 var spinning := false:  # paso F38: modo presentación
 	set(on):
@@ -132,7 +135,7 @@ func snap() -> void:
 
 
 func _update_distance() -> void:
-	distance = clampf(fit_distance * zoom, MIN_DISTANCE, MAX_DISTANCE)
+	distance = clampf(fit_distance * zoom, MIN_DISTANCE, max_distance)
 	_place()
 
 
@@ -164,7 +167,7 @@ func recenter() -> void:
 
 ## steps > 0 aleja, < 0 acerca.
 func zoom_by(steps: float) -> void:
-	zoom = clampf(zoom * pow(ZOOM_STEP, steps), MIN_DISTANCE / fit_distance, MAX_DISTANCE / fit_distance)
+	zoom = clampf(zoom * pow(ZOOM_STEP, steps), MIN_DISTANCE / fit_distance, max_distance / fit_distance)
 	_update_distance()
 
 
@@ -249,3 +252,5 @@ func _place() -> void:
 	var p := deg_to_rad(pitch)
 	position = target + pan + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * distance
 	look_at(target + pan)
+	if projection == PROJECTION_ORTHOGONAL:  # M13
+		size = 2.0 * distance * tan(deg_to_rad(fov) / 2.0)
