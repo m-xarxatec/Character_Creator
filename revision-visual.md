@@ -346,3 +346,48 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje 
 - [ ] Cabeza › Ancho al mínimo y al máximo, y Cabeza › Alto al mínimo: lo mismo. (Ancho al mínimo aún deja algún cruce pequeño medido: mirar la esquina de dentro.)
 - [ ] Con Complexión al máximo, parpadeo y expresiones (lista «Expresión»): los párpados cierran como en el cuerpo neutro.
 - [ ] Comparado con antes, la zona del ojo de un cuerpo masculino no ha perdido forma (cambio de hasta 0,7 mm).
+
+## M8 — Estilo como archivo
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. El aspecto no debe cambiar (mismos valores, medido); cambia el control de Acabado.
+
+- [ ] Acabado: arriba sale la lista «Estilo» con «Anime» y «Clásico» (antes era el interruptor «Estilo anime»).
+- [ ] Elegir «Clásico»: sombra de 3 tonos y contorno negro, como antes. Volver a «Anime»: como antes, con la sección Piel.
+- [ ] Con una prenda puesta, cambiar de estilo: la prenda cambia con el cuerpo.
+- [ ] Guardar un preset en Clásico, abrirlo de nuevo: sale en Clásico y la lista lo marca.
+
+## M9 — Contorno por zona
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. Los números (grosor y máximo en mm de cada zona) están en `godot/addons/creador/estilos/anime.json` y `clasico.json`, bajo `"zonas"`: se cambian ahí si no gustan.
+
+- [ ] Anime, cuerpo entero (de lejos): los dedos se ven separados, sin bolas de línea.
+- [ ] Anime, mano de cerca: la línea de los dedos es fina pero se ve (no a trozos).
+- [ ] Anime, cara de cerca: la línea de la cara es algo más fina que antes.
+- [ ] Clásico: lo mismo (dedos sin bolas, cara más fina); el resto del cuerpo, como antes.
+- [ ] Muñeca y cuello: la línea cambia de grosor sin escalón.
+- [ ] Pelo y ropa: la línea, como antes.
+
+## M11 — Estudio de poses
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (con alguna pieza puesta), y la pestaña **Estudio** (la última, a la derecha del Taller). Las poses se guardan en `~/.local/share/godot/app_userdata/GameMolde/poses/` y las imágenes en `.../imagenes/` (el panel dice la ruta exacta).
+
+- [ ] Al entrar sale «Preparando el estudio…» y luego el personaje con sus piezas, como en Cuerpo.
+- [ ] Elegir «Brazo izquierdo» en la lista y mover los tres deslizadores: el brazo gira y el antebrazo y la mano le siguen.
+- [ ] Tocar con el ratón el antebrazo, la cabeza y una pierna en la vista: se elige ese hueso (su nombre sale arriba).
+- [ ] El codo y la rodilla no se doblan al revés (el deslizador se para en su límite).
+- [ ] «Restablecer hueso» deja solo ese hueso recto; «Pose de reposo» deja todo en pose T.
+- [ ] Escribir un nombre, «Guardar pose», «Pose de reposo» y luego tocarla en la Biblioteca (M12: sustituye a «Abrir pose»): vuelve la misma pose.
+- [ ] «Guardar imagen (PNG)» y abrir el PNG: el personaje sin fondo (transparente).
+- [ ] Volver a Cuerpo: el personaje vivo, como estaba; las demás pestañas, igual que antes.
+
+## M12 — Poses (biblioteca, espejo, mezcla, bloqueos y gestos)
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estudio**, y bajar el panel. Lado = el del personaje (su izquierda).
+
+- [ ] Biblioteca: tocar «brazos abajo», «brazos en jarra» y «saludo»: cada una se pone con un toque. ¿Se ven naturales (manos en la cadera, mano saludando)?
+- [ ] Una pose guardada por ti sale en la Biblioteca con «(mía)» y también se pone con un toque.
+- [ ] Espejo: con «saludo», «Der. → izq.» sube también el brazo izquierdo; «Izq. → der.» baja el derecho; «Espejo completo» saluda con la otra mano.
+- [ ] Mezcla: A = «brazos abajo», B = «saludo»; mover el deslizador: el brazo sube poco a poco, sin doblarse raro.
+- [ ] Bloquear «Brazo izquierdo», subirlo con los deslizadores y tocar otra pose: ese brazo no cambia, lo demás sí.
+- [ ] Gestos en cada mano: Puño, Abierta, Señalar y Paz. ¿Los dedos cierran hacia la palma y el pulgar queda bien?
+- [ ] Con el dedo (o ratón): los botones y casillas se tocan bien, sin quedar pequeños.

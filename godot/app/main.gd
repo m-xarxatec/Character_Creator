@@ -23,6 +23,8 @@ extends Control
 # presupuesto.
 # Paso IU.9: botón «Ajustes» (delante de «Comandos») con el tema, el tamaño de la interfaz y «Reducir animaciones»
 # (settings_dialog.gd); se aplican al momento y se recuerdan (settings_file.gd).
+# M11: pestaña «Estudio» al final, tras el Taller (las de antes no cambian de sitio): la vista y las zonas de Cuerpo con
+# el panel studio_panel.gd a la derecha; al entrar hornea y posa (studio_view.gd), al salir vuelve el vivo.
 
 const BodyView := preload("body_view.gd")
 const WorkshopPage := preload("taller_assets/workshop_page.gd")
@@ -54,6 +56,9 @@ const Tokens := preload("tema/tokens.gd")
 const ZonePicker := preload("zone_picker.gd")
 const Motion := preload("motion.gd")
 const PiecesPanel := preload("pieces_panel.gd")  # paso AB.13
+const StudioPanel := preload("studio_panel.gd")  # M11
+const Platform := preload("platform.gd")  # M11: el estudio, solo donde la plataforma lo tiene
+const STUDIO := "Estudio"  # M11: la última pestaña de arriba
 const PIECE_TABS := {"Pelo": "pelo", "Ropa": "ropa", "Accesorios": "accesorio"}  # pestaña → tipo de pieza
 const TAB_NAMES := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Estilo"]
 const WORKSHOP := "Taller de Assets"
@@ -72,6 +77,7 @@ var body_actions: HBoxContainer
 var finish_panel: VBoxContainer
 var eyes_panel: ScrollContainer  # OV.2: pestaña Cara y ojos
 var piece_panels := {}  # paso AB.13: pestaña → PiecesPanel
+var studio_panel: StudioPanel  # M11 (null si la plataforma no tiene estudio)
 var report_panel: ScrollContainer  # ReportPanel, dentro de report_section
 var report_section: VBoxContainer
 var editor  # BodyEditor (null si la especie no cargó)
@@ -117,7 +123,8 @@ func _ready() -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(column)
 	top_bar = TopBar.new()
-	top_bar.setup(TAB_NAMES + [WORKSHOP], TAB_ICONS + ["prenda"], SOON)
+	var studio_tab := [STUDIO] if Platform.can("estudio") else []  # M11
+	top_bar.setup(TAB_NAMES + [WORKSHOP] + studio_tab, TAB_ICONS + ["prenda"] + (["vistas"] if not studio_tab.is_empty() else []), SOON)
 	column.add_child(top_bar)
 	character_page = _body()
 	column.add_child(character_page)
@@ -160,6 +167,8 @@ func _ready() -> void:
 		body_actions.setup(body_view, editor)
 		finish_panel.setup(body_view)
 		eyes_panel.setup(body_view, editor)  # OV.2; F63b: con Deshacer
+		if studio_panel != null:  # M11
+			studio_panel.setup(body_view)
 		for tab_name: String in piece_panels:  # paso AB.13
 			piece_panels[tab_name].setup(body_view, PIECE_TABS[tab_name])
 		body_actions.test_changed.connect(update_report)
@@ -435,7 +444,8 @@ func refresh_top_bar() -> void:
 
 
 func _select_page(index: int) -> void:
-	var character := index < TAB_NAMES.size()
+	var studio := studio_panel != null and index == TAB_NAMES.size() + 1  # M11: tras el Taller
+	var character := index < TAB_NAMES.size() or studio
 	character_page.visible = character
 	workshop_page.visible = not character
 	status_bar.visible = character
@@ -443,11 +453,16 @@ func _select_page(index: int) -> void:
 	top_bar.file_label.visible = character
 	if editor != null:
 		for control: Control in [body_actions.bones_button, body_actions.animation_list, body_actions.garment_check]:
-			control.visible = character
+			control.visible = character and not studio  # M11: mueven el vivo, que en el estudio está oculto
 	if character:
-		tabs.current_tab = index
+		tabs.current_tab = tabs.get_tab_count() - 1 if studio else index
 		if editor != null:
 			refresh_top_bar()
+	if studio_panel != null and editor != null:  # M11: entrar hornea y posa; salir devuelve el vivo
+		if studio:
+			studio_panel.open()
+		else:
+			studio_panel.close()
 
 
 func _icon_button(icon_name: String, help: String, action: Callable) -> Button:
@@ -722,6 +737,11 @@ func _body() -> Control:
 			else (_piece_panel(tab_name) if PIECE_TABS.has(tab_name) else _soon_page(SOON[tab_name])))
 		panel.name = tab_name  # el nombre de la página es el de la pestaña
 		tabs.add_child(panel)
+	if Platform.can("estudio"):  # M11: la última página, para la última pestaña de arriba
+		studio_panel = StudioPanel.new()
+		var studio_page := _scroll(studio_panel)
+		studio_page.name = STUDIO
+		tabs.add_child(studio_page)
 	return page
 
 

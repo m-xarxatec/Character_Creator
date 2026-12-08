@@ -6,6 +6,8 @@ extends RefCounted
 ##   var limits := JointLimits.load_file("res://datos/animaciones/limites.json")   # {} si no se puede leer
 ##   var reference := JointLimits.t_reference(skeleton)        # pose T: el reposo (horneado); false = la pose actual (vivo en T)
 ##   JointLimits.apply(skeleton, reference, limits)            # recorta la pose actual (solo giros de pose)
+##   M11 (estudio): var row := JointLimits.dial_limit(limits, "LeftLowerArm", true)
+##   JointLimits.set_own_degrees(skeleton, reference, bone, Vector3(0, -90, 0), row)   # y own_degrees para leerlos
 ## Giro propio de un hueso = lo que gira respecto a su padre, medido desde la pose T y en los ejes del personaje
 ## (X a su izquierda, Y arriba, Z al frente), como StaticPose y rom.gd: own = ref[padre] * pose_local * ref[hueso]⁻¹.
 ## No depende de los ejes locales de los huesos: vale igual para el vivo (MakeHuman) y el horneado (perfil de Godot).
@@ -71,11 +73,50 @@ static func clamp_turn(turn: Quaternion, limit: Dictionary) -> Quaternion:
 		clamped[i] = clampf(angles[i], bounds[0], bounds[1])
 	if clamped == angles:
 		return turn
+	return compose(clamped, limit)
+
+
+## M11: lo contrario de degrees: el giro propio con esos grados por eje (balanceo hasta MAX_SWING).
+static func compose(angles: Vector3, limit: Dictionary) -> Quaternion:
 	var axis: Vector3 = AXES[limit["giro"]]
-	var swing := (clamped - axis * clamped.dot(axis)).limit_length(MAX_SWING)  # más de 180° daría la vuelta
+	var swing := (angles - axis * angles.dot(axis)).limit_length(MAX_SWING)  # más de 180° daría la vuelta
 	var swing_q := Quaternion(swing.normalized(), deg_to_rad(swing.length())) if swing.length() > 0.0 else Quaternion.IDENTITY
-	var result := swing_q * Quaternion(axis, deg_to_rad(clamped.dot(axis)))
+	var result := swing_q * Quaternion(axis, deg_to_rad(angles.dot(axis)))
 	return _mirror(result) if limit["espejo"] else result
+
+
+## M11 (estudio): la fila con la que se mueve un hueso a mano. Con límites, la de la tabla; sin fila o sin límites,
+## ±180° en los tres ejes (giro sobre Y, o el de su fila). El lado derecho, en espejo.
+static func dial_limit(limits: Dictionary, bone: String, limited: bool) -> Dictionary:
+	var row: Dictionary = limits.get(bone, {})
+	if limited and not row.is_empty():
+		return row
+	var free := [-180.0, 180.0]
+	return {"giro": row.get("giro", "y"), "x": free, "y": free, "z": free, "espejo": bone.begins_with("Right")}
+
+
+## M11: grados propios del hueso en la pose actual (como apply: respecto a su padre, desde la pose T).
+static func own_degrees(skeleton: Skeleton3D, reference: Array[Quaternion], bone: int, limit: Dictionary) -> Vector3:
+	return degrees(_parent_ref(skeleton, reference, bone) * skeleton.get_bone_pose_rotation(bone)
+		* reference[bone].inverse(), limit)
+
+
+## M11: pone el giro propio del hueso con esos grados, recortados a su fila. Solo escribe su giro de pose: los hijos
+## le siguen. Devuelve los grados que quedan.
+static func set_own_degrees(skeleton: Skeleton3D, reference: Array[Quaternion], bone: int, angles: Vector3,
+		limit: Dictionary) -> Vector3:
+	var clamped := Vector3()
+	for i in 3:
+		var bounds: Array = limit["xyz"[i]]
+		clamped[i] = clampf(angles[i], bounds[0], bounds[1])
+	var parent_ref := _parent_ref(skeleton, reference, bone)
+	skeleton.set_bone_pose_rotation(bone, (parent_ref.inverse() * compose(clamped, limit) * reference[bone]).normalized())
+	return clamped
+
+
+static func _parent_ref(skeleton: Skeleton3D, reference: Array[Quaternion], bone: int) -> Quaternion:
+	var parent := skeleton.get_bone_parent(bone)
+	return Quaternion.IDENTITY if parent < 0 else reference[parent]
 
 
 ## Grados por eje del personaje (lado izquierdo): en el eje del hueso, el giro; en los otros dos, el balanceo.

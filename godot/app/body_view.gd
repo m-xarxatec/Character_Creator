@@ -36,6 +36,7 @@ const SpeciesData := preload("../addons/creador/species_data.gd")
 const CharacterUpdater := preload("../addons/creador/character_updater.gd")
 const Preset := preload("../addons/creador/preset.gd")
 const BodyMaterial := preload("../addons/creador/body_material.gd")
+const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const ShapeWeights := preload("../addons/creador/shape_weights.gd")  # paso 9.7.2
 const AnimationSet := preload("../addons/creador/animation_set.gd")
@@ -643,7 +644,7 @@ func _load_character() -> String:
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)
 	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup, species.skin_thickness)  # PO.2, SL.3
 	Preset.apply_look(species.mesh, loaded)
-	_set_shadow(BodyMaterial.is_soft(species.mesh))
+	_set_shadow(_casts_shadow())  # M8: lo dice el archivo del estilo
 	set_values(loaded["valores"])
 	eyes = EyeMesh.build(species.mesh, species.skeleton, species.eyes)
 	for eye in eyes:  # siguen a las formas; no son piezas del pack
@@ -752,6 +753,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 			if PackLibrary.conflicts(library.piece(other.get_base_dir(), other.get_file()), card):
 				set_piece(other.get_base_dir(), other.get_file(), false)
 	BodyMaterial.apply(mesh, true, BodyMaterial.is_soft(species.mesh))  # AB.6: se adelanta y tapa la piel que asoma
+	StyleLibrary.use(mesh, BodyMaterial.style_id(species.mesh), true)  # M8: el estilo del cuerpo (anime o clásico: nada)
 	(mesh.material_override as ShaderMaterial).set_shader_parameter("depth_pull",
 		BodyMaterial.PIECE_PULL * LAYERS.get(card["ranura"], 1))
 	var color: Color = library.color_of(card)  # el de partida, de pack.json
@@ -812,6 +814,7 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 	for k: int in meshes.size():
 		var color: Color = library.color_of(card) if parts.is_empty() else parts[k]["color"]
 		BodyMaterial.apply(meshes[k], true, BodyMaterial.is_soft(species.mesh))
+		StyleLibrary.use(meshes[k], BodyMaterial.style_id(species.mesh), true)  # M8
 		BodyMaterial.set_color(meshes[k], "skin_color", color)
 		BodyMaterial.set_color(meshes[k], "garment_color", color)
 		_copy_line(meshes[k])
@@ -836,17 +839,27 @@ func _imported_parts(key: String) -> Array:
 ## SH.7a: estilo anime (true) o clásico en el cuerpo, las piezas y los accesorios, sin perder colores. Las piezas
 ## copian el acabado del cuerpo, como al ponerlas.
 func set_anime_style(on: bool) -> void:
-	BodyMaterial.set_style(species.mesh, on)
+	set_style_name("anime" if on else "clasico")
+
+
+## M8: cuerpo y piezas al estilo de ese nombre (StyleLibrary: estilos/<nombre>.json), y la sombra de la luz.
+## Devuelve "" o el error (y entonces no cambia nada).
+func set_style_name(style_name: String) -> String:
+	var error := StyleLibrary.use(species.mesh, style_name)
+	if error != "":
+		push_warning(error)
+		return error
 	var finish: Dictionary = BodyMaterial.get_finish(species.mesh)
 	var meshes: Array = pieces.values()
 	for holder in accessories.values():
 		meshes.append_array(RigidPiece.meshes(holder))
 	for mesh: MeshInstance3D in meshes:
-		BodyMaterial.set_style(mesh, on, true)
+		StyleLibrary.use(mesh, style_name, true)
 		for name: String in finish:
 			BodyMaterial.set_finish(mesh, name, finish[name])
 	sync_lines()
-	_set_shadow(on)
+	_set_shadow(_casts_shadow())
+	return ""
 
 
 ## SH.4b: las piezas y los accesorios llevan la línea teñida como el cuerpo (cada una, del color de la pieza).
@@ -869,6 +882,7 @@ func sync_lines() -> void:
 func _copy_band(mesh: MeshInstance3D) -> void:
 	var strength: float = BodyMaterial.get_skin(species.mesh)["hair_band"] if BodyMaterial.is_soft(species.mesh) else 0.0
 	(mesh.material_override as ShaderMaterial).set_shader_parameter("hair_band_strength", strength)
+	BodyMaterial.set_line_zone(mesh, "pelo")  # M9: la línea del pelo, con su zona del estilo
 
 
 ## AC.6c.4a: Altura, Grosor, Tamaño y Color de la ceja, del material del cuerpo a la ceja (EyeTexture los lee de ella).
@@ -914,6 +928,12 @@ func _set_shadow(on: bool) -> void:
 	light.shadow_bias = SHADOW["bias"]
 	light.shadow_normal_bias = SHADOW["normal_bias"]
 	light.shadow_blur = SHADOW["blur"]
+
+
+## M8: si el estilo del cuerpo pide sombra proyectada («luz» de su archivo; si no se lee, sin sombra).
+func _casts_shadow() -> bool:
+	var style := StyleLibrary.read(BodyMaterial.style_id(species.mesh))
+	return style["error"] == "" and style["luz"]["sombra_proyectada"]
 
 
 func is_anime_style() -> bool:

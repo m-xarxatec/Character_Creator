@@ -1,0 +1,36 @@
+{
+  "cadera": [
+    0,
+    0,
+    0
+  ],
+  "especie": "humana",
+  "formato": "gamemolde-pose",
+  "huesos": {
+    "LeftLowerArm": [
+      -0.06144,
+      -0.084565,
+      -0.584565,
+      0.804585
+    ],
+    "LeftUpperArm": [
+      0.0,
+      0.0,
+      -0.587785,
+      0.809017
+    ],
+    "RightLowerArm": [
+      -0.06144,
+      0.084565,
+      0.584565,
+      0.804585
+    ],
+    "RightUpperArm": [
+      0.0,
+      0.0,
+      0.587785,
+      0.809017
+    ]
+  },
+  "version": 1
+}

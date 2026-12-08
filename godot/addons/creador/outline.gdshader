@@ -6,6 +6,9 @@
 // SH.4b: línea teñida (outline_tint: 0 = outline_color, como siempre; 1 = el color de la zona, oscuro y algo más
 // saturado: piel, prenda con min(COLOR.r, COLOR.a) y show_garment, o el color de la pieza) y más fina en la cara
 // (face_line × grosor donde el canal A de skin_zones es 0). Con los valores por defecto, igual que antes.
+// M9 (ruta/pasos/M9_contorno_zona.md): grosor y color por zona, por vértice: cara (A de skin_zones = 0), manos con dedos
+// (región 8 de skin_regions) y base (el resto: cuerpo, pelo o pieza). Cada zona: × su factor y, con *_max_mm > 0, como
+// mucho esos mm del mundo (adelgaza al alejarse: dedos sin grumos). Por defecto, neutros: igual que antes.
 shader_type spatial;
 render_mode unshaded, cull_front;
 
@@ -19,6 +22,17 @@ uniform float face_line : hint_range(0.0, 1.0) = 1.0;
 uniform sampler2D skin_zones : hint_default_black, filter_linear, repeat_disable;
 uniform sampler2D hide_mask : hint_default_transparent, filter_nearest, repeat_disable;  // 12.1b: piel bajo la ropa
 uniform sampler2D base_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;  // 13.3h: textura de la pieza
+uniform sampler2D skin_regions : hint_default_black, filter_nearest, repeat_disable;  // M9: R = región × 25 (8 = manos)
+uniform float base_scale : hint_range(0.0, 4.0) = 1.0;  // M9: × grosor en la base; color: outline_color
+uniform float base_max_mm : hint_range(0.0, 20.0) = 0.0;  // M9: máximo en mm del mundo (0: sin máximo)
+uniform float face_scale : hint_range(0.0, 4.0) = 1.0;  // M9: en la cara (además de face_line)
+uniform float face_max_mm : hint_range(0.0, 20.0) = 0.0;
+uniform vec3 face_color : source_color = vec3(0.07, 0.05, 0.06);
+uniform float hand_scale : hint_range(0.0, 4.0) = 1.0;  // M9: en las manos y los dedos
+uniform float hand_max_mm : hint_range(0.0, 20.0) = 0.0;
+uniform vec3 hand_color : source_color = vec3(0.07, 0.05, 0.06);
+
+varying vec2 zone;  // M9: x = cara, y = manos (base = el resto)
 
 const float LINE_VALUE = 0.42;  // la línea teñida: valor del color × esto (en sRGB)
 const float LINE_SATURATION = 1.4;  // y saturación × esto
@@ -44,12 +58,23 @@ vec3 hsv_to_rgb(vec3 c) {
 	return c.z * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), c.y);
 }
 
+// M9: px, sin pasar de max_mm milímetros del mundo a esta profundidad (px_per_m); max_mm 0: sin máximo.
+float capped(float px, float max_mm, float px_per_m) {
+	return max_mm > 0.0 ? min(px, max_mm * 0.001 * px_per_m) : px;
+}
+
 void vertex() {
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	vec3 normal = (PROJECTION_MATRIX * vec4(MODELVIEW_NORMAL_MATRIX * NORMAL, 0.0)).xyz;
 	vec2 direction = normalize(normal.xy + vec2(1e-6));
+	float face = 1.0 - textureLod(skin_zones, UV, 0.0).a;  // SH.4b: A = 0 en la cara
+	float hand = (1.0 - face) * step(abs(textureLod(skin_regions, UV, 0.0).r * 255.0 / 25.0 - 8.0), 0.5);  // M9
+	zone = vec2(face, hand);
 	if (!IN_SHADOW_PASS) {  // SH.4: en el pase de sombra no se ensancha, así su sombra es la del cuerpo
-		float width = width_px * mix(face_line, 1.0, textureLod(skin_zones, UV, 0.0).a);  // SH.4b: A = 0 en la cara
+		float px_per_m = abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y * 0.5 / clip.w;  // M9: el signo de Y cambia según la API
+		float width = capped(width_px * base_scale, base_max_mm, px_per_m) * (1.0 - face - hand)
+			+ capped(width_px * face_scale * face_line, face_max_mm, px_per_m) * face
+			+ capped(width_px * hand_scale, hand_max_mm, px_per_m) * hand;
 		clip.xy += direction * width * (1.0 - UV2.x) * 2.0 / VIEWPORT_SIZE * clip.w;
 		clip.z *= 1.0 - 0.99 * UV2.x;
 	}
@@ -61,5 +86,6 @@ void fragment() {
 	float garment = show_garment ? min(COLOR.r, COLOR.a) : 0.0;
 	vec3 hsv = rgb_to_hsv(to_srgb(clamp(mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb, 0.0, 1.0)));
 	vec3 tinted = to_linear(hsv_to_rgb(vec3(hsv.x, min(hsv.y * LINE_SATURATION, 1.0), hsv.z * LINE_VALUE)));
-	ALBEDO = mix(outline_color, tinted, outline_tint);
+	vec3 line = outline_color * (1.0 - zone.x - zone.y) + face_color * zone.x + hand_color * zone.y;  // M9
+	ALBEDO = mix(line, tinted, outline_tint);
 }

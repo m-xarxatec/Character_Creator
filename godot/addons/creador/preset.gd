@@ -24,8 +24,8 @@ class_name Preset
 ## Carga estricta: los diez campos son obligatorios y no hay otros; los deslizadores de dos lados llevan _l y _r.
 ## "acabado" (paso 4.7; claves y rangos en BodyMaterial.FINISH): el que falta toma su valor por defecto (el del
 ## estilo), el de fuera de rango se recorta y el desconocido es un error.
-## "estilo" (SH.7a): "clasico" o "anime". "piel" (SH.7a; claves y rangos en BodyMaterial.SKIN): como "acabado"; el que
-## falta toma BodyMaterial.SKIN_START. Solo se usa con estilo "anime".
+## "estilo" (SH.7a): "clasico" o "anime"; M8: el nombre de cualquier estilo que StyleLibrary lea bien. "piel" (SH.7a; claves y rangos en BodyMaterial.SKIN): como "acabado"; el que
+## falta toma BodyMaterial.SKIN_START. Solo se usa con un estilo de sombreado anime (toon_soft).
 ## "ojos" (F63; claves, rangos y de serie en EyeStyle): se escriben los dos ojos completos; al leer, el lado o la clave
 ## que falta toma el de serie, el de fuera de rango se recorta y el lado o la clave desconocidos son un error.
 ## Se siguen leyendo la versión 1 (sin "acabado": el acabado por defecto), la 2 (sin "estilo" ni "piel": estilo
@@ -36,12 +36,12 @@ class_name Preset
 
 const BodyMaterial := preload("body_material.gd")
 const EyeStyle := preload("eye_style.gd")
+const StyleLibrary := preload("style_library.gd")  # M8
 const Proportions := preload("proportions.gd")
 const ShapeWeights := preload("shape_weights.gd")
 
 const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
-const STYLES := ["clasico", "anime"]
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -66,7 +66,7 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 		if not rgb.has(color_name):
 			var c: Color = BodyMaterial.EXTRA_COLORS[color_name]
 			rgb[color_name] = [snappedf(c.r, DECIMALS), snappedf(c.g, DECIMALS), snappedf(c.b, DECIMALS)]
-	var rounded_finish: Dictionary = BodyMaterial.default_finish(style == "anime")
+	var rounded_finish: Dictionary = StyleLibrary.default_finish(style)
 	for key: String in rounded_finish:
 		rounded_finish[key] = snappedf(finish.get(key, rounded_finish[key]), DECIMALS)
 	var rounded_skin: Dictionary = BodyMaterial.SKIN_START.duplicate()
@@ -123,7 +123,7 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 			or typeof(data["acabado"]) != TYPE_DICTIONARY or typeof(data["piel"]) != TYPE_DICTIONARY \
 			or typeof(data["ojos"]) != TYPE_DICTIONARY:
 		return _fail("tipo de campo no válido")
-	if typeof(data["estilo"]) != TYPE_STRING or not data["estilo"] in STYLES:
+	if typeof(data["estilo"]) != TYPE_STRING or StyleLibrary.read(data["estilo"])["error"] != "":
 		return _fail("estilo '%s' desconocido" % data["estilo"])
 	var values := _load_values(data["valores"], sliders)
 	if values.has("error"):
@@ -131,7 +131,7 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 	var colors := _load_colors(data["colores"])
 	if colors.has("error"):
 		return colors
-	var finish := _load_finish(data["acabado"], data["estilo"] == "anime")
+	var finish := _load_finish(data["acabado"], data["estilo"])
 	if finish.has("error"):
 		return finish
 	var skin := _load_skin(data["piel"])
@@ -146,10 +146,12 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
-## (BodyMaterial.apply ya hecho). Las piezas las pasa al estilo quien las tiene (BodyView.set_anime_style).
+## (BodyMaterial.apply ya hecho). Las piezas las pasa al estilo quien las tiene (BodyView.set_style_name).
 static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
-	var anime: bool = loaded.get("estilo", "clasico") == "anime"
-	BodyMaterial.set_style(mesh, anime)
+	var error := StyleLibrary.use(mesh, loaded.get("estilo", "clasico"))  # M8
+	if error != "":
+		push_error(error)
+	var anime := BodyMaterial.is_soft(mesh)
 	for color_name: String in loaded["colores"]:
 		BodyMaterial.set_color(mesh, color_name, loaded["colores"][color_name])
 	BodyMaterial.set_garment_visible(mesh, loaded["prenda_visible"])
@@ -232,8 +234,8 @@ static func _load_skin(source: Dictionary) -> Dictionary:
 	return {"piel": skin}
 
 
-static func _load_finish(source: Dictionary, soft := false) -> Dictionary:
-	var finish: Dictionary = BodyMaterial.default_finish(soft)
+static func _load_finish(source: Dictionary, style := "clasico") -> Dictionary:
+	var finish: Dictionary = StyleLibrary.default_finish(style)  # M8: el del archivo del estilo
 	for key: Variant in source:
 		if key in RETIRED_FINISH_KEYS:
 			continue

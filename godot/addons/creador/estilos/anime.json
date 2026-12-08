@@ -1,0 +1,19 @@
+{
+	"formato": "gamemolde-estilo",
+	"version": 1,
+	"nombre": "Anime",
+	"orden": 1,
+	"sombreado": "toon_soft",
+	"material": {
+		"threshold": 0.05, "softness": 0.09, "shade_strength": 1.0, "ground_weight": 0.025, "detail_amount": 0.0,
+		"rim_color": [1.0, 0.95, 0.92], "rim_strength": 0.075, "rim_width": 0.3, "rim_back_color": [1.0, 0.86, 0.74],
+		"gloss_size": 0.05, "gloss_softness": 0.05, "gloss_color": [1.0, 0.96, 0.94],
+		"fill_warm": [1.0, 0.72, 0.58], "fill_cool": [0.70, 0.80, 1.0], "shadow_receive": 1.0,
+		"hair_band_height": 0.55, "hair_band_width": 0.07, "hair_band_softness": 0.05, "hair_band_color": [1.0, 0.98, 0.95]
+	},
+	"contorno": {"grosor_px": 1.25, "color": [0.07, 0.05, 0.06], "zonas": {
+		"cuerpo": {"grosor": 1.0, "max_mm": 0.0}, "cara": {"grosor": 0.8, "max_mm": 0.0},
+		"manos": {"grosor": 0.6, "max_mm": 1.0}, "pelo": {"grosor": 1.0, "max_mm": 0.0}, "piezas": {"grosor": 1.0, "max_mm": 0.0}
+	}},
+	"luz": {"sombra_proyectada": true}
+}

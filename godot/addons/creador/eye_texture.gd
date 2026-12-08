@@ -7,6 +7,7 @@ extends RefCounted
 ##   var values := EyeTexture.eye_values(ojo)                 # hilo principal: uniforms del editor + los de serie
 ##   var baked := EyeTexture.bake_eye(uvs, heights, indices, values)   # {"image", "uv"}: textura y UV de 0 a 1
 ##   var line := EyeTexture.bake_line(uvs, EyeTexture.line_values(linea))
+##   F67: o por partes, repartiendo filas: line_plan → line_rows(plan, desde, hasta) → line_image(plan, trozos).
 ## COPIA de las cuentas de los dos shaders (mismos nombres): si cambia un shader, cambiar aquí también. probar_glb.gd
 ## compara los valores de serie y las constantes con el texto de los shaders. La luz no se hornea: el .glb la recibe.
 ## M2 (ruta/pasos/M2_ojos_exportados.md): también el estilo de OV.2 de cada ojo (pupila, segundo color, rayas, brillos,
@@ -315,6 +316,14 @@ class Iris:
 
 ## Línea: {"image": RGBA8 (color de la línea y su alfa), "uv": UV de 0 a 1}. uvs: (u, fila en metros), de EyeMesh.
 static func bake_line(uvs: PackedVector2Array, values: Dictionary, width: int = LINE_WIDTH) -> Dictionary:
+	var plan := line_plan(uvs, values, width)
+	return {"image": line_image(plan, [line_rows(plan, 0, plan["height"])]), "uv": plan["uv"]}
+
+
+## F67: bake_line en tres partes, para repartir las filas entre hilos. line_plan: lo que no depende de la fila (UV,
+## alto, color y las columnas). line_rows: los bytes de las filas [from, to); solo lee el plan. line_image: junta los
+## trozos en orden (dan la misma imagen que de una vez).
+static func line_plan(uvs: PackedVector2Array, values: Dictionary, width: int = LINE_WIDTH) -> Dictionary:
 	var low := uvs[0]
 	var high := uvs[0]
 	for p in uvs:
@@ -327,19 +336,38 @@ static func bake_line(uvs: PackedVector2Array, values: Dictionary, width: int = 
 		out.append(Vector2((p.x - low.x) / span.x, (high.y - p.y) / span.y))
 	var color: Color = values["lower_color"] if values["mode"] == 2 else values["brow_color"] if values["mode"] == 3 \
 		else values["line_color"]
-	var rgb := PackedByteArray([color.r8, color.g8, color.b8])
-	var data := PackedByteArray()
-	data.resize(width * height * 4)
 	var step := Vector2(span.x / width, span.y / height)
+	var columns := []
 	for x in width:
-		var column := _line_column(low.x + (x + 0.5) * step.x, step, values)
-		for y in height:
-			var i := (y * width + x) * 4
+		columns.append(_line_column(low.x + (x + 0.5) * step.x, step, values))
+	return {"uv": out, "width": width, "height": height, "top": high.y, "step": step, "columns": columns,
+		"rgb": PackedByteArray([color.r8, color.g8, color.b8])}
+
+
+static func line_rows(plan: Dictionary, from: int, to: int) -> PackedByteArray:
+	var width: int = plan["width"]
+	var top: float = plan["top"]
+	var step: Vector2 = plan["step"]
+	var columns: Array = plan["columns"]
+	var rgb: PackedByteArray = plan["rgb"]
+	var data := PackedByteArray()
+	data.resize(width * (to - from) * 4)
+	for x in width:
+		var column: PackedFloat32Array = columns[x]
+		for y in range(from, to):
+			var i := ((y - from) * width + x) * 4
 			data[i] = rgb[0]
 			data[i + 1] = rgb[1]
 			data[i + 2] = rgb[2]
-			data[i + 3] = clampi(roundi(_line_alpha(high.y - (y + 0.5) * step.y, step.y, column) * 255.0), 0, 255)
-	return {"image": Image.create_from_data(width, height, false, Image.FORMAT_RGBA8, data), "uv": out}
+			data[i + 3] = clampi(roundi(_line_alpha(top - (y + 0.5) * step.y, step.y, column) * 255.0), 0, 255)
+	return data
+
+
+static func line_image(plan: Dictionary, chunks: Array) -> Image:
+	var data := PackedByteArray()
+	for chunk: PackedByteArray in chunks:
+		data.append_array(chunk)
+	return Image.create_from_data(plan["width"], plan["height"], false, Image.FORMAT_RGBA8, data)
 
 
 ## Lo que solo depende de u en fragment() de eye_line.gdshader (modos 0 a 3): [banda baja, banda alta, factor] y, en la línea de
