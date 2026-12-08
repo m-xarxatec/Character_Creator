@@ -7,6 +7,8 @@ extends RefCounted
 ## - t_pose: true = pose T horneada; false = pose A.
 ## Sin congelar la ventana (paso P.1): job = prepare(…) → compute(job) en un hilo → write(finish(job), job["toon"], ruta).
 ## OPT.3b: también el horneado va en un hilo; ver start.
+## F67 (ruta/pasos/F67_ojos_en_paralelo.md): las texturas de los ojos, en tareas parejas (líneas en trozos) y sin
+## repetir las líneas iguales de los dos lados; salen idénticas byte a byte.
 ## Hornea (character_baker.gd), pasa los anclajes a nodos (sockets.gd) y escribe con GLTFDocument.
 ## Normales del estilo (paso 3.16, style_normals.gd): torso suavizado y cara de elipsoide; viajan en el .glb.
 ## En el archivo: Character → Armature → huesos, malla y anclajes (misma estructura que los .glb de Blender).
@@ -50,6 +52,7 @@ const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medi
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
 const EYE_THREADS := 2  # hilos para las texturas del ojo: con más, la ventana pierde fluidez al exportar (medido)
+const LINE_CHUNK_PIXELS := 32768  # F67: píxeles de cada trozo de línea (32 filas de 1024): reparte bien entre los hilos
 
 
 ## El personaje que se exporta, en memoria (quien llama lo libera). null si no se puede (ver Sockets.error).
@@ -186,7 +189,8 @@ static func compute(job: Dictionary) -> void:
 	if job["character"] == null:
 		return
 	var eyes: Array = job["eyes"]  # AC.6b: sus texturas, en paralelo con la del cuerpo (no dependen de ella)
-	var eye_task := WorkerThreadPool.add_group_task(_bake_eye.bind(eyes), eyes.size(), EYE_THREADS) if not eyes.is_empty() else -1
+	var tasks := _eye_tasks(eyes)  # F67: ojos enteros y líneas en trozos; las repetidas no se hornean
+	var eye_task := WorkerThreadPool.add_group_task(_bake_eye.bind(tasks), tasks.size(), EYE_THREADS) if not tasks.is_empty() else -1
 	var arrays: Array = job["arrays"]
 	arrays[Mesh.ARRAY_NORMAL] = StyleNormals.apply(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL],
 		arrays[Mesh.ARRAY_INDEX], job["head"])
@@ -207,6 +211,7 @@ static func compute(job: Dictionary) -> void:
 	arrays[Mesh.ARRAY_COLOR] = colors
 	if eye_task >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(eye_task)
+	_finish_eyes(eyes)
 	_sink_eyes(eyes, arrays)
 
 
@@ -221,22 +226,82 @@ static func _sink_eyes(eyes: Array, body_arrays: Array) -> void:
 	body_arrays[Mesh.ARRAY_VERTEX] = body_vertices
 
 
-## AC.6b: la textura de una malla del ojo (una tarea de WorkerThreadPool por malla) y sus UV de 0 a 1.
-static func _bake_eye(index: int, eyes: Array) -> void:
+## F67: las tareas de los ojos, primero los ojos enteros ({"entry"}) y luego las líneas en trozos de filas
+## ({"plan", "from", "to"}, que rellenan los huecos de los hilos). Una malla con las mismas entradas que otra anterior
+## (las líneas de los dos lados) no se hornea: entry["same"] = la otra, y _finish_eyes la copia.
+static func _eye_tasks(eyes: Array) -> Array:
+	var whole := []
+	var chunks := []
+	for index in eyes.size():
+		var entry: Dictionary = eyes[index]
+		var twin: Variant = _twin(eyes, index)
+		if twin != null:
+			entry["same"] = twin
+		elif entry["is_eye"]:
+			whole.append({"entry": entry})
+		else:
+			var plan := EyeTexture.line_plan(entry["arrays"][Mesh.ARRAY_TEX_UV], entry["values"])
+			var rows := maxi(1, LINE_CHUNK_PIXELS / int(plan["width"]))
+			entry["plan"] = plan
+			entry["chunks"] = []
+			for from in range(0, plan["height"], rows):
+				var chunk := {"plan": plan, "from": from, "to": mini(from + rows, plan["height"])}
+				entry["chunks"].append(chunk)
+				chunks.append(chunk)
+	return whole + chunks
+
+
+## F67: la primera malla anterior con las mismas entradas del horneado (tipo, valores, UV, alturas e índices), o null.
+static func _twin(eyes: Array, index: int) -> Variant:
 	var entry: Dictionary = eyes[index]
 	var arrays: Array = entry["arrays"]
-	var baked: Dictionary
-	if entry["is_eye"]:
-		var heights := PackedFloat32Array()
-		for h: Vector2 in arrays[Mesh.ARRAY_TEX_UV2]:
-			heights.append(h.x)
-		baked = EyeTexture.bake_eye(arrays[Mesh.ARRAY_TEX_UV], heights, arrays[Mesh.ARRAY_INDEX], entry["values"])
-	else:
-		baked = EyeTexture.bake_line(arrays[Mesh.ARRAY_TEX_UV], entry["values"])
+	for other: Dictionary in eyes.slice(0, index):
+		var same: Array = other["arrays"]
+		if other["is_eye"] == entry["is_eye"] and other["values"] == entry["values"] \
+				and same[Mesh.ARRAY_TEX_UV] == arrays[Mesh.ARRAY_TEX_UV] and same[Mesh.ARRAY_TEX_UV2] == arrays[Mesh.ARRAY_TEX_UV2] \
+				and same[Mesh.ARRAY_INDEX] == arrays[Mesh.ARRAY_INDEX]:
+			return other
+	return null
+
+
+## AC.6b: una tarea de WorkerThreadPool: un ojo entero (textura y UV de 0 a 1) o, F67, un trozo de filas de una línea.
+## Solo Image, arrays y su propio diccionario: nada del RenderingServer.
+static func _bake_eye(index: int, tasks: Array) -> void:
+	var task: Dictionary = tasks[index]
+	if task.has("plan"):
+		task["data"] = EyeTexture.line_rows(task["plan"], task["from"], task["to"])
+		return
+	var entry: Dictionary = task["entry"]
+	var arrays: Array = entry["arrays"]
+	var heights := PackedFloat32Array()
+	for h: Vector2 in arrays[Mesh.ARRAY_TEX_UV2]:
+		heights.append(h.x)
+	var baked := EyeTexture.bake_eye(arrays[Mesh.ARRAY_TEX_UV], heights, arrays[Mesh.ARRAY_INDEX], entry["values"])
 	arrays[Mesh.ARRAY_TEX_UV] = baked["uv"]
 	arrays[Mesh.ARRAY_TEX_UV2] = null
 	arrays[Mesh.ARRAY_TANGENT] = null
 	entry["image"] = baked["image"]
+
+
+## F67: tras las tareas, la imagen de cada línea (sus trozos, en orden) y la copia de las repetidas (imagen propia).
+static func _finish_eyes(eyes: Array) -> void:
+	for entry: Dictionary in eyes:
+		var arrays: Array = entry["arrays"]
+		if entry.has("same"):
+			var twin: Dictionary = entry["same"]
+			entry["image"] = (twin["image"] as Image).duplicate()
+			arrays[Mesh.ARRAY_TEX_UV] = twin["arrays"][Mesh.ARRAY_TEX_UV]
+		elif entry.has("plan"):
+			entry["image"] = EyeTexture.line_image(entry["plan"], entry["chunks"].map(func(c: Dictionary) -> PackedByteArray:
+				return c["data"]))
+			arrays[Mesh.ARRAY_TEX_UV] = entry["plan"]["uv"]
+		else:
+			continue
+		arrays[Mesh.ARRAY_TEX_UV2] = null
+		arrays[Mesh.ARRAY_TANGENT] = null
+	for entry: Dictionary in eyes:
+		for key in ["same", "plan", "chunks"]:
+			entry.erase(key)
 
 
 ## finish: hilo principal. Crea la malla y el material; devuelve el personaje (null si no se pudo).

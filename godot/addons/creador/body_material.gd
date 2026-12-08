@@ -14,9 +14,12 @@ extends RefCounted
 ##   BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)   # SH.8: rubor, labios y pecas (null: sin zonas)
 ##   BodyMaterial.set_skin_maps(species.mesh, regions, makeup, thickness)  # PO.2 y SL.3: pecas por zona, maquillaje, grosor
 ##   BodyMaterial.set_style(species.mesh, true)          # SH.7a: estilo anime (toon_soft) en esta malla; false: clásico
+##   StyleLibrary.use(species.mesh, "anime")             # M8: un estilo por nombre (estilos/<nombre>.json)
+##   var id := BodyMaterial.style_id(species.mesh)        # M8: el nombre del estilo de la malla
 ##   BodyMaterial.set_skin(species.mesh, "freckles", 3)   # SH.7a: piel del estilo anime (claves de SKIN), solo el cuerpo
 ##   BodyMaterial.set_hide_mask(species.mesh, mask)       # 12.1b: piel que no se dibuja (A > 0,5 sobre las UV; null: nada)
 ##   BodyMaterial.set_base_texture(piece_mesh, texture)   # 13.3h: textura de una pieza, teñida por su color (null: ninguna)
+##   BodyMaterial.set_line_zone(hair_mesh, "pelo")        # M9: la línea de esa pieza, con la zona «pelo» de su estilo
 ## Paso AB.6: una pieza usa una copia del toon que se adelanta PIECE_PULL metros hacia la cámara: tapa la piel que
 ## asoma a menos de esa distancia al moverse (sin borrar nada). El shader del cuerpo no cambia.
 ## El interruptor de la prenda, los colores y el grosor son parámetros del material: el exportador (paso 3.6) lee
@@ -33,8 +36,18 @@ const DEFAULTS := {
 	"mid_shade": 0.9, "shadow_shade": 0.73, "mid_threshold": 0.45,
 	"shadow_threshold": 0.0, "softness": 0.04, "rim_color": Color(1.0, 0.95, 0.92), "rim_strength": 0.25, "rim_width": 0.3}
 const OUTLINE_DEFAULTS := {"outline_color": Color(0.07, 0.05, 0.06), "width_px": 2.5, "outline_tint": 0.0, "face_line": 1.0,
-	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true}
-const OUTLINE_SYNC := ["skin_color", "garment_color", "show_garment", "skin_zones", "hide_mask", "base_tex"]  # SH.4b: los lee también el contorno
+	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true,
+	"base_scale": 1.0, "base_max_mm": 0.0, "face_scale": 1.0, "face_max_mm": 0.0, "face_color": Color(0.07, 0.05, 0.06),  # M9
+	"hand_scale": 1.0, "hand_max_mm": 0.0, "hand_color": Color(0.07, 0.05, 0.06)}
+const OUTLINE_SYNC := ["skin_color", "garment_color", "show_garment", "skin_zones", "hide_mask", "base_tex", "skin_regions"]  # SH.4b: los lee también el contorno; M9: las regiones (manos)
+## M9 (ruta/pasos/M9_contorno_zona.md): contorno por zona. Cada zona: {"grosor": × width_px, "max_mm": máximo en mm del
+## mundo (0: sin máximo), "color"}. En el shader: cara y manos con su uniform; la base es el cuerpo o la pieza entera.
+const LINE_ZONES := {"cuerpo": "base", "cara": "face", "manos": "hand", "pelo": "base", "piezas": "base"}
+const LINE_ZONE_LIMITS := {"grosor": [0.0, 4.0], "max_mm": [0.0, 20.0]}  # el hint_range de outline.gdshader
+## Las de los estilos de serie (las mismas que estilos/anime.json y clasico.json, como SOFT_OUTLINE_PX); color: el del
+## contorno. Provisionales: los juzga el usuario.
+const SOFT_LINE_ZONES := {"cara": {"grosor": 0.8}, "manos": {"grosor": 0.6, "max_mm": 1.0}}
+const CLASSIC_LINE_ZONES := {"cara": {"grosor": 0.5}, "manos": {"grosor": 0.6, "max_mm": 1.0}}
 const MAX_OUTLINE_PX := 10.0  # el máximo de width_px en outline.gdshader
 const PIECE_PULL := 0.005  # metros (paso AB.6)
 const PULL_CODE := """uniform float depth_pull = 0.0;
@@ -118,6 +131,7 @@ const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Col
 	"shade_color": Color(0.62, 0.42, 0.45)}  # F26: la sombra de la piel a mano (por revisar); no es la de ojos
 const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la base aprobada en SH.1
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
+const EXPORT_LINE_SIZE := 128  # M9: los mapas que solo lee el contorno (cara en LA8, manos en R8), aún más pequeños
 const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "has_zones", "zone_color", "zone_gloss",
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex"]
 
@@ -156,8 +170,13 @@ static func _set_both(mesh: MeshInstance3D, name: String, value: Variant) -> voi
 ## SH.7a: cambia el estilo de la malla (soft: anime, toon_soft; si no, clásico) sin perder colores, prenda, unlit,
 ## adelanto de pieza ni zonas de piel. El acabado vuelve al del estilo nuevo y, en el cuerpo anime, la piel a SKIN_START.
 ## piece: si la malla es una pieza (usa la copia con depth_pull). Si ya está en ese estilo, no cambia nada.
-static func set_style(mesh: MeshInstance3D, soft: bool, piece := false) -> void:
-	if is_soft(mesh) == soft and mesh.material_override != null:
+## M8: style (StyleLibrary.read; mejor StyleLibrary.use): sus valores, su acabado y su color de línea sobre los del
+## shader. Sin él, los del shader, como antes, con el nombre "anime" o "clasico".
+static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style := {}) -> void:
+	var id: String = style.get("id", "anime" if soft else "clasico")
+	if is_soft(mesh) == soft and mesh.material_override != null and style_id(mesh) == id:
+		if not mesh.material_override.has_meta("zonas_contorno"):  # M9: recién hecho con apply(): solo faltan las zonas
+			_use_line_zones(mesh, soft, piece, style)
 		return
 	if mesh.material_override == null:
 		apply(mesh, piece, soft)
@@ -170,17 +189,19 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false) -> void:
 		if value != null:
 			kept[name] = value
 	material.shader = piece_shader(soft) if piece else body_shader(soft)
-	var defaults := SOFT_DEFAULTS if soft else DEFAULTS
+	var defaults: Dictionary = (SOFT_DEFAULTS if soft else DEFAULTS).merged(style.get("material", {}), true)
 	for name: String in defaults:
 		material.set_shader_parameter(name, defaults[name])
 	for name: String in kept:
 		_set_both(mesh, name, kept[name])
-	var finish := default_finish(soft)
+	var finish: Dictionary = style.get("acabado", default_finish(soft))
 	for name: String in finish:
 		set_finish(mesh, name, finish[name])
 	var outline := material.get_meta("outline") as ShaderMaterial
 	for name: String in OUTLINE_SKIN:
 		outline.set_shader_parameter(name, OUTLINE_DEFAULTS[name])
+	_use_line_zones(mesh, soft, piece, style)  # M9
+	material.set_meta("estilo", id)
 	if soft and not piece:
 		for name: String in SKIN_START:
 			set_skin(mesh, name, SKIN_START[name])
@@ -188,6 +209,44 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false) -> void:
 	if piece:
 		PieceShader.sync_glass(mesh)  # MZ.2: la pasada transparente, al estilo nuevo
 		PieceShader.sync_fur(mesh)  # MZ.7: y las capas de pelaje
+
+
+## M9: las zonas del estilo (sin estilo, las de serie) en la malla; base: «piezas» en una pieza, «cuerpo» si no.
+static func _use_line_zones(mesh: MeshInstance3D, soft: bool, piece: bool, style: Dictionary) -> void:
+	mesh.material_override.set_meta("zonas_contorno", style.get("zonas_contorno", line_zones(
+		SOFT_LINE_ZONES if soft else CLASSIC_LINE_ZONES, style.get("outline_color", OUTLINE_DEFAULTS["outline_color"]))))
+	set_line_zone(mesh, "piezas" if piece else "cuerpo")
+
+
+## M9: las 5 zonas completas desde unas parciales ({zona: {grosor?, max_mm?, color?}}): lo que falta, 1, 0 y color.
+static func line_zones(partial: Dictionary, color: Color) -> Dictionary:
+	var zones := {}
+	for name: String in LINE_ZONES:
+		zones[name] = {"grosor": 1.0, "max_mm": 0.0, "color": color}.merged(partial.get(name, {}), true)
+	return zones
+
+
+## M9: la línea de la malla con las zonas de su estilo; base: «cuerpo», «pelo» o «piezas». Cara y manos, siempre las
+## suyas (en una pieza no hay cara ni manos: no tiene esos mapas). Sin nuestro material, nada.
+static func set_line_zone(mesh: MeshInstance3D, base: String) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null or not material.has_meta("outline") or not material.has_meta("zonas_contorno"):
+		return
+	var outline := material.get_meta("outline") as ShaderMaterial
+	var zones: Dictionary = material.get_meta("zonas_contorno")
+	for name: String in [base, "cara", "manos"]:
+		var prefix: String = LINE_ZONES[name]
+		outline.set_shader_parameter(prefix + "_scale", zones[name]["grosor"])
+		outline.set_shader_parameter(prefix + "_max_mm", zones[name]["max_mm"])
+		outline.set_shader_parameter("outline_color" if prefix == "base" else prefix + "_color", zones[name]["color"])
+
+
+## M8: el nombre del estilo de la malla (el de set_style; sin él, "anime" o "clasico" según el shader).
+static func style_id(mesh: MeshInstance3D) -> String:
+	var material := mesh.material_override as ShaderMaterial
+	if material != null and material.has_meta("estilo"):
+		return material.get_meta("estilo")
+	return "anime" if is_soft(mesh) else "clasico"
 
 
 ## SH.7a: true si la malla lleva el estilo anime (toon_soft, del cuerpo o de pieza).
@@ -361,7 +420,7 @@ static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 	material.set_shader_parameter("hide_mask", null)  # 12.1b: sin máscara (12.5)
 	var outline := ShaderMaterial.new()
 	outline.shader = _embedded(OUTLINE_SHADER)
-	outline.set_shader_parameter("outline_color", OUTLINE_DEFAULTS["outline_color"])
+	outline.set_shader_parameter("outline_color", _outline_color(mesh))  # M8: el del estilo
 	outline.set_shader_parameter("width_px", get_outline_width(mesh))
 	for name: String in ["skin_color", "garment_color", "show_garment"]:
 		outline.set_shader_parameter(name, material.get_shader_parameter(name))
@@ -370,9 +429,59 @@ static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 		for name: String in OUTLINE_SKIN:
 			outline.set_shader_parameter(name, source.get_shader_parameter(name))
 		outline.set_shader_parameter("skin_zones", material.get_shader_parameter("skin_zones"))
+	_copy_line_zones(mesh, outline)  # M9
 	material.next_pass = outline
 	material.set_meta("outline", outline)  # como apply(): set_unlit la necesita para devolver el contorno
 	return material
+
+
+## M9: las zonas del contorno al .tres, con sus mapas solo si la zona no es neutra: cara, el de zonas (en anime ya va;
+## en clásico, solo su A en LA8 de EXPORT_LINE_SIZE²); manos, regiones.png en R8 de EXPORT_LINE_SIZE², sin mezclar.
+static func _copy_line_zones(mesh: MeshInstance3D, outline: ShaderMaterial) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null or not material.has_meta("outline"):
+		return
+	var source := material.get_meta("outline") as ShaderMaterial
+	for name: String in ["base_scale", "base_max_mm", "face_scale", "face_max_mm", "face_color", "hand_scale",
+			"hand_max_mm", "hand_color"]:
+		var value: Variant = source.get_shader_parameter(name)
+		outline.set_shader_parameter(name, value if value != null else OUTLINE_DEFAULTS[name])
+	for prefix: String in ["face", "hand"]:
+		var neutral: bool = outline.get_shader_parameter(prefix + "_scale") == 1.0 \
+			and outline.get_shader_parameter(prefix + "_max_mm") == 0.0 \
+			and outline.get_shader_parameter(prefix + "_color") == outline.get_shader_parameter("outline_color")
+		var map: Texture2D = source.get_shader_parameter("skin_zones" if prefix == "face" else "skin_regions")
+		if neutral or map == null:
+			continue
+		if prefix == "face" and outline.get_shader_parameter("skin_zones") == null:
+			outline.set_shader_parameter("skin_zones", line_map(map, false))
+		elif prefix == "hand":
+			outline.set_shader_parameter("skin_regions", line_map(map, true))
+
+
+## M9: copia de EXPORT_LINE_SIZE² de un mapa para el contorno del .tres, sin mipmaps (lo lee en vertex() con LOD 0).
+## regions: regiones.png, sin mezclar, en R8; si no, el de zonas en LA8 (la A, la cara). En caché; sin imagen, la misma.
+static func line_map(texture: Texture2D, regions: bool) -> Texture2D:
+	var key := "linea %d %s" % [texture.get_instance_id(), regions]
+	if _small_cache.has(key):
+		return _small_cache[key]
+	var image: Image = texture.get_image()
+	if image == null:
+		return texture
+	image = image.duplicate()
+	image.clear_mipmaps()
+	image.resize(EXPORT_LINE_SIZE, EXPORT_LINE_SIZE, Image.INTERPOLATE_NEAREST if regions else Image.INTERPOLATE_BILINEAR)
+	image.convert(Image.FORMAT_R8 if regions else Image.FORMAT_LA8)
+	_small_cache[key] = ImageTexture.create_from_image(image)
+	return _small_cache[key]
+
+
+## M8: el color de la línea de la malla (el del estilo); sin nuestro contorno, el de serie.
+static func _outline_color(mesh: MeshInstance3D) -> Color:
+	var material := mesh.material_override as ShaderMaterial
+	var value: Variant = (material.get_meta("outline") as ShaderMaterial).get_shader_parameter("outline_color") \
+		if material != null and material.has_meta("outline") else null
+	return value if value != null else OUTLINE_DEFAULTS["outline_color"]
 
 
 ## SH.5: copia de EXPORT_ZONES_SIZE² del mapa de zonas, con mipmaps (en caché: reducirla cuesta ~100 ms).

@@ -4,6 +4,8 @@ extends VBoxContainer
 # (BodyMaterial), así que el .glb y el .tres salen como se ve. No entra en Deshacer: tiene su botón Restablecer acabado.
 # Paso P.5a: nombres en español claro y una ayuda de una línea en cada deslizador (sin «Rim»).
 # SH.7a: interruptor «Estilo anime (beta)» (cuerpo y piezas a toon_soft) y, solo con él, la sección Piel (BodyMaterial.SKIN).
+# M8: el interruptor pasa a la lista «Estilo», con los estilos de StyleLibrary (un archivo nuevo sale solo). La sección
+# Piel se ve con los de sombreado anime (toon_soft).
 # AC.6c.4b: y la sección Cejas (Altura, Grosor, Tamaño: BodyMaterial.BROW_SKIN; Color: brow_color). Van al material del
 # cuerpo y la vista los copia a las cejas (sync_lines). Sus barras no tienen paso: así el valor de serie es exacto.
 # PO.2: secciones «Pecas por zona» (BodyMaterial.FRECKLE_REGIONS) y «Maquillaje de ojos» (sombra: párpado, bajo el ojo,
@@ -15,6 +17,7 @@ extends VBoxContainer
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
+const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const SKIN := "skin_color"
 const NAMES := {"softness": "Suavidad de la sombra", "rim_strength": "Brillo de borde", "rim_width": "Ancho del brillo",
 	"width_px": "Grosor de la línea"}
@@ -74,7 +77,7 @@ var view: SubViewportContainer
 var skin_button: ColorPickerButton
 var sliders := {}  # clave de BodyMaterial.FINISH → HSlider
 var skin_sliders := {}  # SH.7a: clave de BodyMaterial.SKIN → HSlider
-var anime_button: CheckButton
+var style_button: OptionButton  # M8: la lista de estilos (metadata de cada opción: su nombre de archivo)
 var skin_box: VBoxContainer  # SH.7a: la sección Piel, visible solo en estilo anime
 var brow_button: ColorPickerButton  # AC.6c.4b: color de la ceja (dentro de skin_box, con la sección Cejas)
 var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → ColorPickerButton
@@ -89,11 +92,14 @@ func setup(body_view: SubViewportContainer) -> void:
 	var title := Label.new()
 	title.text = "Acabado"
 	add_child(title)
-	anime_button = CheckButton.new()
-	anime_button.text = "Estilo anime"
-	anime_button.tooltip_text = "Sombra suave con color, piel con rubor, brillo y pecas. Apagado: el estilo clásico"
-	anime_button.toggled.connect(set_anime)
-	add_child(anime_button)
+	style_button = OptionButton.new()
+	style_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	style_button.tooltip_text = "Cómo se pintan sombras, contorno y luz. Anime: sombra suave con color y piel con rubor"
+	for style_name: String in StyleLibrary.names():
+		style_button.add_item(StyleLibrary.read(style_name)["nombre"])
+		style_button.set_item_metadata(style_button.item_count - 1, style_name)
+	style_button.item_selected.connect(func(index: int) -> void: set_style(style_button.get_item_metadata(index)))
+	_add_row("Estilo", style_button)
 	skin_button = ColorPickerButton.new()
 	skin_button.edit_alpha = false
 	skin_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -150,7 +156,10 @@ func refresh() -> void:
 	for key: String in sliders:
 		sliders[key].set_value_no_signal(finish[key])
 	var anime := BodyMaterial.is_soft(mesh)
-	anime_button.set_pressed_no_signal(anime)
+	var id := BodyMaterial.style_id(mesh)
+	for index: int in style_button.item_count:
+		if style_button.get_item_metadata(index) == id:
+			style_button.select(index)
 	skin_box.visible = anime
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
 	for key: String in skin_sliders:
@@ -159,7 +168,12 @@ func refresh() -> void:
 
 ## SH.7a: cuerpo y piezas al estilo anime o al clásico; el acabado vuelve al del estilo.
 func set_anime(on: bool) -> void:
-	view.set_anime_style(on)
+	set_style("anime" if on else "clasico")
+
+
+## M8: cuerpo y piezas al estilo de ese nombre; el acabado vuelve al del estilo.
+func set_style(style_name: String) -> void:
+	view.set_style_name(style_name)
 	refresh()
 
 
@@ -170,7 +184,7 @@ func reset() -> void:
 	for name: String in pick_buttons:  # PO.1
 		BodyMaterial.set_color(mesh, name, BodyMaterial.EXTRA_COLORS[name])
 	var anime := BodyMaterial.is_soft(mesh)
-	var finish: Dictionary = BodyMaterial.default_finish(anime)
+	var finish: Dictionary = StyleLibrary.default_finish(BodyMaterial.style_id(mesh))  # M8: el del archivo
 	for key: String in finish:
 		BodyMaterial.set_finish(mesh, key, finish[key])
 	if anime:

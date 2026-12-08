@@ -14,12 +14,21 @@ extends RefCounted
 # Paso F46: enter_async(body_view) hace lo mismo sin congelar la ventana (compute_bake y compute en un hilo, como al
 #   exportar, P.1): vuelve enseguida y emite entered al poner el personaje; busy() mientras trabaja. Un solo hilo a la vez;
 #   salir o stop() a mitad descarta el horneado (número de turno). stop() espera al hilo (al cerrar la vista, solo).
+# M11 (ficha ruta/pasos/M11_estudio_poses.md): lo que usa la pestaña (studio_panel.gd).
+#   studio.own_degrees(bone) / studio.set_own_degrees(bone, Vector3(x, y, z))   # grados propios, dentro de su rango
+#   studio.reset_bone(bone); studio.load_pose(datos["huesos"])                 # datos: PoseFile
+#   var bone := studio.pick_bone(event.position)     # toque en la vista → índice del hueso más cercano, o -1
+#   var error: Error = await studio.save_png("user://imagenes/estudio.png")   # fondo transparente; sin ventana, ERR_UNAVAILABLE
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
 const BodyView := preload("body_view.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
+const BoneLabels := preload("bone_labels.gd")  # M11: los huesos que se pueden elegir
+
+const PICK_PX := 24.0  # M11: distancia máxima en pantalla del toque al hueso (cómoda con el dedo)
+const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento sigue al cuello × esto
 
 signal entered(error: Error)  # F46: enter_async puso el personaje (o no pudo: ERR_CANT_CREATE)
 
@@ -34,6 +43,7 @@ var _thread: Thread  # F46: el hilo del horneado mientras trabaja
 var _job := {}  # F46: el trabajo en marcha (stop() libera su personaje)
 var _turn := 0  # F46: sube al salir o con stop(); un horneado de otro turno se descarta
 var _wanted := false  # F46: hay una entrada pedida que aún no está en la vista
+var reference: Array[Quaternion] = []  # M11: la pose T del horneado (JointLimits.t_reference), al entrar
 
 
 func enter(body_view: SubViewportContainer) -> Error:
@@ -71,6 +81,9 @@ func stop() -> void:
 	_turn += 1
 	_wanted = false
 	if _thread != null:
+		while _thread.is_alive():  # el hilo puede pedir algo al RenderingServer (formas del cuerpo, _morphs): sin
+			RenderingServer.force_sync()  # vaciar su cola desde aquí, los dos se esperan para siempre
+			OS.delay_msec(1)
 		_thread.wait_to_finish()
 		_thread = null
 	_drop(_job)
@@ -138,6 +151,7 @@ func _place(baked: Node3D) -> Error:
 	_paint()
 	view.viewport.add_child(character)
 	head_axes = _head_axes()
+	reference = JointLimits.t_reference(skeleton)
 	_show_live(false)
 	WorldPose.apply(skeleton, WorldPose.from_data(pose["huesos"]))
 	apply_limits()
@@ -171,6 +185,102 @@ func reset_pose() -> void:
 		for bone in skeleton.get_bone_count():
 			skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
 		follow_head()
+
+
+## M11: la fila con la que se mueve el hueso (su rango con los límites encendidos; si no, ±180°).
+func bone_limit(bone: int) -> Dictionary:
+	return JointLimits.dial_limit(view.joint_limits, skeleton.get_bone_name(bone), view.limits_on)
+
+
+## M11: grados propios del hueso (ejes del personaje, respecto a su padre, desde la pose T).
+func own_degrees(bone: int) -> Vector3:
+	return JointLimits.own_degrees(skeleton, reference, bone, bone_limit(bone))
+
+
+## M11: gira el hueso a esos grados, recortados a su rango; los hijos le siguen. Devuelve los que quedan.
+func set_own_degrees(bone: int, angles: Vector3) -> Vector3:
+	var result := JointLimits.set_own_degrees(skeleton, reference, bone, angles, bone_limit(bone))
+	follow_head()
+	return result
+
+
+func reset_bone(bone: int) -> void:
+	skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+	follow_head()
+
+
+## M11: pone una pose guardada ({hueso: [x, y, z, w]}, la de PoseFile o la del .gmolde), con los límites.
+func load_pose(bones: Dictionary) -> void:
+	pose["huesos"] = bones.duplicate(true)
+	if skeleton != null:
+		WorldPose.apply(skeleton, WorldPose.from_data(bones))
+		apply_limits()
+		follow_head()
+
+
+## M11: hueso elegible → [cabeza, cola] en píxeles de la vista (lo que se ve, con el espejo). La cola es la cabeza de su
+## primer hijo; sin hijo, un punto. Las posiciones se encadenan desde la pose (no get_bone_global_pose: trampa de 10.3).
+func segments() -> Dictionary:
+	var heads := _posed_heads()
+	var result := {}
+	for name: String in BoneLabels.BONES:
+		var bone := skeleton.find_bone(name)
+		if bone < 0 or view.camera.is_position_behind(heads[bone]):
+			continue
+		var tail := heads[bone]
+		var children := skeleton.get_bone_children(bone)
+		if name == "Head" and skeleton.get_bone_parent(bone) >= 0:
+			tail = heads[bone] + (heads[bone] - heads[skeleton.get_bone_parent(bone)]) * HEAD_REACH
+		elif not children.is_empty():
+			tail = heads[children[0]]
+		result[bone] = PackedVector2Array([_on_screen(heads[bone]), _on_screen(tail)])
+	return result
+
+
+## M11: el hueso cuyo segmento queda más cerca del toque (a ≤ PICK_PX), o -1.
+func pick_bone(at: Vector2) -> int:
+	var best := -1
+	var best_distance := PICK_PX
+	var all := segments()
+	for bone: int in all:
+		var ends: PackedVector2Array = all[bone]
+		var distance := at.distance_to(Geometry2D.get_closest_point_to_segment(at, ends[0], ends[1]))
+		if distance <= best_distance:
+			best = bone
+			best_distance = distance
+	return best
+
+
+## M11: guarda lo que se ve en la vista como PNG con fondo transparente (transparent_bg de la vista; en el estudio no
+## hay sombra de suelo). Espera dos fotogramas dibujados. Sin ventana no hay imagen: ERR_UNAVAILABLE.
+func save_png(path: String) -> Error:
+	if DisplayServer.get_name() == "headless" or character == null:
+		return ERR_UNAVAILABLE
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var image: Image = view.viewport.get_texture().get_image()
+	if image == null or image.is_empty():
+		return ERR_UNAVAILABLE
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	return image.save_png(path)
+
+
+## Origen de cada hueso en el mundo, en la pose de ahora.
+func _posed_heads() -> PackedVector3Array:
+	var globals: Array[Transform3D] = []
+	var heads := PackedVector3Array()
+	for bone in skeleton.get_bone_count():  # el padre siempre va antes que el hijo
+		var parent := skeleton.get_bone_parent(bone)
+		globals.append(skeleton.get_bone_pose(bone) if parent < 0 else globals[parent] * skeleton.get_bone_pose(bone))
+		heads.append(skeleton.global_transform * globals[bone].origin)
+	return heads
+
+
+func _on_screen(point: Vector3) -> Vector2:
+	var at: Vector2 = view.camera.unproject_position(point)
+	if view.camera.mirrored:  # como BodyView.zone_at: lo que ve el usuario
+		at.x = view.size.x - at.x
+	return at
 
 
 ## La banda del pelo, a la cabeza del horneado (como hace la vista con la suya en cada fotograma). Tras girar huesos.

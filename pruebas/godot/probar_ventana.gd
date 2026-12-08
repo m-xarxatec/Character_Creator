@@ -8,7 +8,7 @@ extends SceneTree
 # SL.4: la pestaña Estilo tiene scroll (que detecta el fallo: en main.gd, poner finish_panel sin _scroll).
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_ventana.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 
-const EXPECTED := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Estilo"]  # IU.4: Exportar ya no es pestaña
+const EXPECTED := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Estilo", "Estudio"]  # IU.4: Exportar ya no es pestaña; M11: Estudio al final
 const SWORD_PARAMS := {"longitud_m": 1.0, "ancho_hoja_m": 0.09, "grosor_m": 0.018}
 const SWORD_COLORS := {"hoja": "#B9C0C8", "guarda": "#77747A", "mango": "#514336"}
 const SWORD_PARTS := ["hoja", "guarda", "mango", "pomo"]
@@ -55,7 +55,7 @@ func _check_tabs(tabs: TabContainer) -> void:
 		names.append(tabs.get_tab_title(i))
 		if not tabs.is_tab_disabled(i):
 			active.append(tabs.get_tab_title(i))
-	check("6 pestañas, con sus nombres y en orden", names == EXPECTED, str(names))
+	check("7 pestañas, con sus nombres y en orden", names == EXPECTED, str(names))
 	check("todas se pueden abrir (las que faltan enseñan «Pronto», paso IU.4)", active == EXPECTED, str(active))
 	check("se abre en Cuerpo", tabs.current_tab == 0, str(tabs.current_tab))
 
@@ -66,8 +66,8 @@ func _check_top_tabs(main: Control) -> void:
 	var soon := 0
 	for i in bar.get_tab_count():
 		soon += int(bar.get_tab_title(i).ends_with("Pronto") and not bar.is_tab_disabled(i))
-	check("siete accesos, ninguno dice «Pronto» (OV.2: Cara y ojos ya existe) y Taller al final",
-		bar.get_tab_count() == 7 and bar.get_tab_title(6) == "Taller de Assets" and soon == 0
+	check("ocho accesos, ninguno dice «Pronto» (OV.2: Cara y ojos ya existe), Taller y luego Estudio (M11)",
+		bar.get_tab_count() == 8 and bar.get_tab_title(6) == "Taller de Assets" and bar.get_tab_title(7) == "Estudio" and soon == 0
 		and not bar.get_tab_title(1).contains("Pronto"), str(soon))
 	check("la pestaña de la ventana no se ve: está arriba", not main.tabs.tabs_visible)
 	bar.current_tab = 2

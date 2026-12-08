@@ -1,0 +1,16 @@
+{
+	"formato": "gamemolde-estilo",
+	"version": 1,
+	"nombre": "Clásico",
+	"orden": 2,
+	"sombreado": "toon",
+	"material": {
+		"mid_shade": 0.9, "shadow_shade": 0.73, "mid_threshold": 0.45, "shadow_threshold": 0.0, "softness": 0.04,
+		"rim_color": [1.0, 0.95, 0.92], "rim_strength": 0.25, "rim_width": 0.3
+	},
+	"contorno": {"grosor_px": 2.5, "color": [0.07, 0.05, 0.06], "zonas": {
+		"cuerpo": {"grosor": 1.0, "max_mm": 0.0}, "cara": {"grosor": 0.5, "max_mm": 0.0},
+		"manos": {"grosor": 0.6, "max_mm": 1.0}, "pelo": {"grosor": 1.0, "max_mm": 0.0}, "piezas": {"grosor": 1.0, "max_mm": 0.0}
+	}},
+	"luz": {"sombra_proyectada": false}
+}

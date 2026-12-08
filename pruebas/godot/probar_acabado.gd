@@ -2,6 +2,7 @@ extends SceneTree
 # Paso 4.7b: panel Acabado (godot/app/finish_panel.gd) dentro de la ventana (main.gd). Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_acabado.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Paso P.5a: nombres sin «Rim» y ayuda en cada deslizador. Detecta el fallo: volver a «Rim (fuerza)».
+# M8: el interruptor es ahora la lista «Estilo» (_choose); se comprueba lo mismo.
 # SH.7a: el interruptor «Estilo anime (beta)» pasa cuerpo y piezas a toon_soft sin perder colores, la sección Piel solo
 # se ve en estilo anime, sus barras mueven el material (Pecas, de uno en uno) y el preset guardado lleva estilo y piel.
 # Detecta el fallo (en una copia): set_anime_style sin el bucle de las piezas; Pecas con step 0,1.
@@ -59,13 +60,13 @@ func _check_anime(panel, view) -> void:
 	var skin := Color(0.3, 0.19, 0.14)
 	BodyMaterial.set_color(mesh, "skin_color", skin)
 	panel.refresh()
-	check("SH.7: el personaje nuevo empieza en estilo anime, con la sección Piel", panel.anime_button.button_pressed
+	check("SH.7: el personaje nuevo empieza en estilo anime, con la sección Piel", _chosen(panel) == "anime"
 		and panel.skin_box.visible and BodyMaterial.is_soft(piece))
-	panel.anime_button.button_pressed = false
+	_choose(panel, "clasico")
 	check("apagado: el cuerpo y la pieza pasan al clásico, sin la sección Piel", not BodyMaterial.is_soft(mesh)
 		and not BodyMaterial.is_soft(piece) and not panel.skin_box.visible)
 	var before: Material = mesh.material_override
-	panel.anime_button.button_pressed = true
+	_choose(panel, "anime")
 	check("encendido: el mismo material, con otro shader (StyleView lo ve sin refrescar)", mesh.material_override == before
 		and view.style.material_override == mesh.material_override)
 	check("encendido: el cuerpo y la pieza pasan al estilo anime", BodyMaterial.is_soft(mesh) and piece != null and BodyMaterial.is_soft(piece))
@@ -89,17 +90,30 @@ func _check_anime(panel, view) -> void:
 	panel.reset()
 	check("Restablecer en estilo anime: la piel de partida, sin cambiar de estilo", BodyMaterial.is_soft(mesh)
 		and _skin_values(panel) == BodyMaterial.SKIN_START)
-	panel.anime_button.button_pressed = false
+	_choose(panel, "clasico")
 	check("apagado: el cuerpo y la pieza vuelven al clásico y se oculta Piel", not BodyMaterial.is_soft(mesh)
 		and not BodyMaterial.is_soft(piece) and not panel.skin_box.visible)
 	check("apagado: el acabado clásico", BodyMaterial.get_finish(mesh) == BodyMaterial.default_finish())
 	view.set_piece("makehuman", "short02", false)
 
 
+## M8: elige un estilo en la lista «Estilo» como el usuario (la opción con ese nombre).
+func _choose(panel, style_name: String) -> void:
+	for index: int in panel.style_button.item_count:
+		if panel.style_button.get_item_metadata(index) == style_name:
+			panel.style_button.select(index)
+			panel.style_button.item_selected.emit(index)
+
+
+## M8: el nombre del estilo elegido en la lista.
+func _chosen(panel) -> String:
+	return panel.style_button.get_item_metadata(panel.style_button.selected)
+
+
 ## AC.6c.4b: sección Cejas de Acabado.
 func _check_brows(panel, view) -> void:
 	var mesh: MeshInstance3D = view.species.mesh
-	panel.anime_button.button_pressed = true
+	_choose(panel, "anime")
 	var titles: Array = panel.skin_box.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	check("Cejas: la sección está en estilo anime, con Altura, Grosor, Tamaño y Color", panel.skin_box.visible
 		and "Cejas" in titles and BodyMaterial.BROW_SKIN.all(func(k: String) -> bool: return panel.skin_sliders.has(k))
