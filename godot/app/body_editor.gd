@@ -43,6 +43,11 @@ func begin_change() -> void:
 		_before = _snapshot()
 
 
+## M72: hay un cambio abierto (begin_change sin su end_change).
+func is_changing() -> bool:
+	return not _before.is_empty()
+
+
 func end_change() -> void:
 	if not _before.is_empty() and _before != _snapshot():
 		_push(_before)

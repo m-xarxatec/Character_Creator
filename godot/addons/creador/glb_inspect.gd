@@ -30,6 +30,7 @@ const COMPONENT_SIZE := {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
 const FLOAT := 5126
 const INDEX_TOP := {5121: 256, 5123: 65536}  # con menos vértices que esto hay que mirar cada índice
 const ATTRIBUTES := {"POSITION": "VEC3", "NORMAL": "VEC3", "TEXCOORD_0": "VEC2", "TEXCOORD_1": "VEC2"}
+const COLOR := "COLOR_0"  # M20a: solo con keep_colors (zonas de un objeto de pack); si no, se quita como antes
 const TRANSFORMS := {"matrix": 16, "translation": 3, "rotation": 4, "scale": 3}
 const SAMPLER := {"magFilter": [9728, 9729], "minFilter": [9728, 9729, 9984, 9985, 9986, 9987],
 	"wrapS": [33071, 33648, 10497], "wrapT": [33071, 33648, 10497]}
@@ -44,15 +45,16 @@ const NOTES := {
 }
 
 
-static func read(path: String) -> Dictionary:
+## keep_colors (M20a): valida y conserva COLOR_0 (VEC3 o VEC4; float, o byte/short normalizado).
+static func read(path: String, keep_colors := false) -> Dictionary:
 	var parsed := _parse(path)
 	if parsed["error"] != "":
 		return _result(parsed["error"])
 	var bin := embed(parsed["json"], parsed["bin"], path.get_base_dir())
-	var checked := check(parsed["json"], bin)
+	var checked := check(parsed["json"], bin, keep_colors)
 	if checked["error"] != "":
 		return _result(checked["error"])
-	var cleaned := clean(parsed["json"], checked["imagenes"])
+	var cleaned := clean(parsed["json"], checked["imagenes"], keep_colors)
 	var bytes := to_glb(cleaned["json"], bin)
 	if bytes.size() > MAX_FILE_BYTES:
 		return _result("con sus texturas pasa de 256 MB")
@@ -88,8 +90,8 @@ static func embed(json: Dictionary, bin: PackedByteArray, dir: String) -> Packed
 
 ## Comprueba la estructura sin tocar nada. {error, triangulos (los que se ven, por nodo), imagenes (tipo MIME de cada
 ## una; "" si no se puede leer)}
-static func check(json: Dictionary, bin: PackedByteArray) -> Dictionary:
-	var info := {"triangulos": 0, "imagenes": []}
+static func check(json: Dictionary, bin: PackedByteArray, keep_colors := false) -> Dictionary:
+	var info := {"triangulos": 0, "imagenes": [], "colores": keep_colors}
 	for step: Callable in [_check_header, _check_views, _check_accessors, _check_meshes, _check_nodes, _check_scenes,
 			_check_images]:
 		var error: String = step.call(json, bin, info)
@@ -99,8 +101,8 @@ static func check(json: Dictionary, bin: PackedByteArray) -> Dictionary:
 
 
 ## JSON nuevo con la lista blanca (pide un json que haya pasado check). {json, avisos}
-static func clean(json: Dictionary, image_types: Array) -> Dictionary:
-	var ctx := {"avisos": {}, "usadas": {}, "texturas": {}}
+static func clean(json: Dictionary, image_types: Array, keep_colors := false) -> Dictionary:
+	var ctx := {"avisos": {}, "usadas": {}, "texturas": {}, "colores": keep_colors}
 	var out := {"asset": {"version": "2.0"}, "images": _clean_images(json, image_types, ctx)}
 	out["textures"] = _clean_textures(json, ctx)
 	if json.has("scene"):
@@ -284,6 +286,14 @@ static func _check_primitive(primitive: Dictionary, bin: PackedByteArray, info: 
 			return "el atributo %s no es válido" % attribute
 		vertices = accessor["count"]
 		bytes += accessor["bytes"]
+	if info["colores"] and attributes.has(COLOR):  # M20a
+		var color := _used(attributes[COLOR], info, "VEC4")
+		if color.is_empty():
+			color = _used(attributes[COLOR], info, "VEC3")
+		if color.is_empty() or color["count"] != vertices or not (color["component"] == FLOAT
+				or color["component"] in [5121, 5123] and color["normalized"]):
+			return "el atributo %s no es válido" % COLOR
+		bytes += color["bytes"]
 	if not primitive.has("indices"):
 		return "faltan vértices para cerrar un triángulo" if vertices % 3 else [bytes, vertices / 3]
 	var index := _used(primitive["indices"], info, "SCALAR")
@@ -455,9 +465,10 @@ static func _clean_mesh(mesh: Dictionary, ctx: Dictionary) -> Dictionary:
 	var primitives: Array = []
 	for primitive: Dictionary in mesh["primitives"]:
 		var out := _pick_ints(primitive, ["indices", "material"])
-		out.merge({"attributes": _pick_ints(primitive["attributes"], ATTRIBUTES.keys()), "mode": 4})
+		var kept: Array = ATTRIBUTES.keys() + ([COLOR] if ctx["colores"] else [])  # M20a
+		out.merge({"attributes": _pick_ints(primitive["attributes"], kept), "mode": 4})
 		for attribute: String in primitive["attributes"]:
-			if not ATTRIBUTES.has(attribute) and _dropped_attribute(attribute) != "":
+			if not attribute in kept and _dropped_attribute(attribute) != "":
 				ctx["avisos"][_dropped_attribute(attribute)] = true
 		if primitive.has("targets") or mesh.has("weights"):
 			ctx["avisos"]["targets"] = true

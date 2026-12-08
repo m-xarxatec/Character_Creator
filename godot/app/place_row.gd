@@ -2,9 +2,9 @@ extends VBoxContainer
 ## Paso 13.1b: «Colocar» un accesorio puesto: elegir su hueso (los anclajes y, en la sección «Huesos», los huesos), el
 ## modo del gizmo (Mover, Girar, Escalar) y Restablecer (su anclaje de pack.json). Mientras está abierta hay un
 ## TransformGizmo en la vista y «Tocar zonas» apagado (un clic en el gizmo saltaría a la pestaña Cuerpo). La abre,
-## la cierra y la libera pieces_panel.gd. Sin Deshacer.
+## la cierra y la libera pieces_panel.gd. M72: con Deshacer (un arrastre del gizmo = un cambio).
 ## Uso:
-##   var row := PlaceRow.new(); list.add_child(row); row.setup(body_view, "base/halo")
+##   var row := PlaceRow.new(); list.add_child(row); row.setup(body_view, "base/halo", editor)  # editor: BodyEditor o null
 ##   row.close()   # quita el gizmo y repone «Tocar zonas» como diga el ajuste
 
 const BoneLabels := preload("bone_labels.gd")
@@ -21,10 +21,14 @@ var bones := OptionButton.new()
 var modes := {}  # texto de MODES → Button
 var reset := Button.new()
 var gizmo: TransformGizmo  # null si está cerrada
+var editor  # M72: BodyEditor o null
+var _dragging := false  # M72: un arrastre del gizmo en curso (cambio abierto)
+var _shown_bone := ""
 
 
-func setup(body_view: SubViewportContainer, piece_key: String) -> void:
+func setup(body_view: SubViewportContainer, piece_key: String, body_editor = null) -> void:
 	view = body_view
+	editor = body_editor
 	key = piece_key
 	_add_bones()
 	_add_buttons()
@@ -32,6 +36,7 @@ func setup(body_view: SubViewportContainer, piece_key: String) -> void:
 	gizmo.moved_by.connect(_on_moved)
 	gizmo.turned_by.connect(_on_turned)
 	gizmo.scaled_by.connect(_on_scaled)
+	gizmo.released.connect(_end_drag)
 	view.viewport.add_child(gizmo)  # después de la cámara: recibe la entrada antes
 	view.set_touch_zones(false)
 	_process(0.0)
@@ -40,6 +45,7 @@ func setup(body_view: SubViewportContainer, piece_key: String) -> void:
 func close() -> void:
 	if gizmo == null:
 		return
+	_end_drag()
 	gizmo.free()
 	gizmo = null
 	view.set_touch_zones(SettingsFile.get_touch_zones())
@@ -49,6 +55,8 @@ func _process(_delta: float) -> void:
 	var holder := _holder()
 	if gizmo != null and holder != null:
 		gizmo.target = holder.global_transform * RigidPiece.get_place(holder)
+	if holder != null and String(holder.bone_name) != _shown_bone:  # M72: Deshacer pudo cambiar el hueso
+		_show_bone()
 
 
 ## El accesorio puesto ahora, o null.
@@ -87,6 +95,7 @@ func _show_bone() -> void:
 		if not bones.is_item_separator(i) and bones.get_item_metadata(i) == _holder().bone_name:
 			chosen = i
 	bones.select(chosen)
+	_shown_bone = String(_holder().bone_name)
 
 
 func _add_buttons() -> void:
@@ -113,28 +122,36 @@ func _add_buttons() -> void:
 
 ## En el hueso nuevo, en su origen, sin giro y con la escala de serie (los desplazamientos de otro hueso la alejarían).
 func _on_bone_selected(index: int) -> void:
+	_recorded(func() -> void: _put_in_bone(index))
+
+
+func _put_in_bone(index: int) -> void:
 	var usual: Transform3D = RigidPiece.default_place(_card())["place"]
 	RigidPiece.set_place(_holder(), bones.get_item_metadata(index),
 		Transform3D(Basis.from_scale(usual.basis.get_scale()), Vector3.ZERO))
 
 
 func _on_reset() -> void:
-	var usual := RigidPiece.default_place(_card())
-	RigidPiece.set_place(_holder(), usual["hueso"], usual["place"])
-	_show_bone()
+	_recorded(func() -> void:
+		var usual := RigidPiece.default_place(_card())
+		RigidPiece.set_place(_holder(), usual["hueso"], usual["place"])
+		_show_bone())
 
 
 func _on_moved(axis: Vector3, meters: float) -> void:
+	_start_drag()
 	var holder := _holder()
 	_place(TransformGizmo.moved(holder.global_transform, RigidPiece.get_place(holder), axis, meters))
 
 
 func _on_turned(axis: Vector3, radians: float) -> void:
+	_start_drag()
 	var holder := _holder()
 	_place(TransformGizmo.turned(holder.global_transform, RigidPiece.get_place(holder), axis, radians))
 
 
 func _on_scaled(factor: float) -> void:
+	_start_drag()
 	_place(TransformGizmo.scaled(RigidPiece.get_place(_holder()), factor))
 
 
@@ -142,3 +159,25 @@ func _on_scaled(factor: float) -> void:
 func _place(place: Transform3D) -> void:
 	var holder := _holder()
 	RigidPiece.set_place(holder, holder.bone_name, place)
+
+
+## M72: el primer paso de un arrastre abre el cambio de Deshacer (antes de mover) y al soltar se cierra.
+func _start_drag() -> void:
+	if editor != null and not _dragging:
+		_dragging = true
+		editor.begin_change()
+
+
+func _end_drag() -> void:
+	if _dragging:
+		_dragging = false
+		editor.end_change()
+
+
+## Un cambio suelto (hueso nuevo, Restablecer) es un cambio de Deshacer.
+func _recorded(action: Callable) -> void:
+	if editor != null:
+		editor.begin_change()
+	action.call()
+	if editor != null:
+		editor.end_change()

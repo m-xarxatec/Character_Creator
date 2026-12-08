@@ -1,0 +1,10 @@
+{
+	"formato": "gamemolde-categorias",
+	"version": 1,
+	"nota": "M17: ajustes de cada categoria de pieza (clave «categoria» de pack.json) y sus limites [min, max]. tamano: veces el de serie; alto y adelante: metros. Limites aprobados por el usuario el 2026-12-08 (M17).",
+	"categorias": {
+		"alas": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]},
+		"cola": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]},
+		"tentaculos": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]}
+	}
+}

@@ -73,6 +73,7 @@ const CLAUDE_MAX_BYTES := {
 	"claude_mascaras": 4632956,
 	"claude_medias_danza": 3950308,
 	"claude_mono": 6985092,
+	"claude_objetos": 34176,
 	"claude_orejas": 1123984,
 	"claude_short_cuero": 2665128,
 	"claude_shorts": 1995473,

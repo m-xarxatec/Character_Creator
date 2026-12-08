@@ -16,6 +16,7 @@ extends RefCounted
 ## - Paso MP.1b: una pieza que sigue al cuerpo puede traer «mapa»: {"archivo", "sha256"} (opcional): BodyFit calcula con él
 ##   sus formas al ponerla (ruta/pasos/mp_mapa_cuerpo.md). No vale con «corte», «derivada» ni «generador»; lo da map_file.
 ## - M15: «largos» (opcional): ["manga", "pernera" o "falda"]: deslizadores de largo de la prenda (GarmentLength).
+## - M17: «categoria» (opcional, texto; "alas", "cola"…): sus ajustes de tamaño y posición, de categorias.json (PieceAdjust).
 ## Uso:
 ##   var library := PackLibrary.new()
 ##   var warnings := library.scan(PackedStringArray(["res://packs", "user://packs"]))
@@ -249,6 +250,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	if typeof(lengths) != TYPE_ARRAY or lengths.any(func(kind: Variant) -> bool: return typeof(kind) != TYPE_STRING) \
 			or (not lengths.is_empty() and not card["sigue_al_cuerpo"]):
 		return "pieza %s: «largos» no es una lista de textos, o la pieza no sigue al cuerpo" % id
+	if typeof(card.get("categoria", "")) != TYPE_STRING:  # M17
+		return "pieza %s: «categoria» no es un texto" % id
 	card["fisica"] = card.get("fisica", [])
 	card["colores"] = card.get("colores", [])
 	if not _is_numbers(card.get("color", [0.8, 0.8, 0.8]), 3):

@@ -440,3 +440,52 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas 
 - [ ] Mover un accesorio, quitarlo y Ctrl+Z: ¿vuelve justo a su sitio?
 - [ ] Lo mismo con un peinado: ¿se pone y se quita bien?
 - [ ] ¿Tarda demasiado al deshacer el quitado de una prenda grande (~1 s el vestido)?
+
+## M17 — Assets con deslizadores
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios; pon una pieza y pulsa «Ajustar ▸».
+
+- [ ] Alas demoníacas: con Tamaño al máximo y al mínimo, ¿siguen pegadas a la espalda?
+- [ ] Nueve colas y cola de tiburón: ¿Altura y Delante/detrás las dejan bien puestas en la cadera?
+- [ ] Tentáculos de la espalda: ¿se ven bien grandes y pequeños, y al animar?
+- [ ] ¿Los límites de cada deslizador son razonables (ni se quedan cortos ni sacan la pieza del cuerpo)?
+- [ ] Ctrl+Z deshace cada cambio; guardar y abrir el proyecto lo conserva; el `.glb` exportado sale igual.
+
+## M72 — Deshacer color y sitio de piezas
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas Ropa y Accesorios; Ctrl+Z deshace, Ctrl+Y rehace.
+
+- [ ] Cambiar el color de una prenda puesta (arrastrando por el selector) y Ctrl+Z: ¿vuelve al color anterior de una vez?
+- [ ] Cambiar el color o el material de una zona (Zonas ▸) y Ctrl+Z: ¿vuelve? ¿el selector enseña el color de antes?
+- [ ] Colocar un accesorio: arrastrar el gizmo (mover, girar, escalar) y Ctrl+Z: ¿vuelve justo a su sitio con un solo Ctrl+Z por arrastre?
+- [ ] Cambiar su hueso o pulsar «Restablecer» y Ctrl+Z: ¿vuelve? ¿el desplegable de hueso lo refleja?
+- [ ] «Ajustar ▸» (alas, colas): Ctrl+Z y Ctrl+Y siguen bien.
+
+## M73 — Botones de Deshacer y Rehacer (ya existían)
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, barra superior.
+
+- [ ] ¿Ves los botones de flecha (Deshacer y Rehacer) arriba? ¿Su sitio y tamaño te valen?
+- [ ] ¿Se ponen en gris cuando no hay nada que deshacer o rehacer?
+
+## M19 — Visor transparente
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios; pon el casco de astronauta con su visor (`claude_cascos`) o el casco felino.
+
+- [ ] ¿El visor se ve como cristal: se ve la cara detrás, tintado y con algo de brillo?
+- [ ] ¿Sin raya oscura de contorno en el cristal, y con contorno en el resto del casco?
+- [ ] En las zonas de la pieza, cambia el cristal a «Tela» y vuelve a «Cristal»: ¿se ve bien las dos veces?
+- [ ] En estilo anime y clásico, ¿se ve bien?
+- [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el visor sale transparente?
+- [ ] Con «Borrar la piel tapada» y el casco puesto: ¿la cara detrás del visor sigue entera?
+
+## M20a — Objetos de pack en los puntos de agarre (bastón de prueba)
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios, «Bastón» (pack Objetos (pruebas)); su botón de Colocar para cambiar el agarre.
+
+- [ ] ¿Sale en la mano derecha, con la empuñadura de cuero en la palma?
+- [ ] ¿Se ven las 3 zonas (madera, metal y cuero) y se puede cambiar el color y el material de cada una?
+- [ ] Con Colocar: mano izquierda, espalda y cadera, ¿queda en un sitio razonable (o se arregla con mover y girar)?
+- [ ] Con una animación, ¿sigue a la mano sin temblar?
+- [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el bastón sale en la mano con sus 3 colores?
+- [ ] ¿La forma (1,67 m, sencilla) sirve como base para los bastones de M20e?

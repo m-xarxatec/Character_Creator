@@ -14,6 +14,7 @@
    "sha256": "a98a9c91ae173445a645264eb16d0aa6fa946e050e233d8716d7dbaa11cfdf92",
    "tipo": "accesorio",
    "ranura": "accesorio",
+   "categoria": "tentaculos",
    "especies": [
     "humana"
    ],

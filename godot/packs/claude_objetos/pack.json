@@ -1,0 +1,90 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_objetos",
+ "nombre": "Objetos (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "baston",
+   "nombre": "Bastón",
+   "archivo": "baston.glb",
+   "sha256": "c59759d66c90e11a2771516174176e71ddb0991487433d6d6c4ad22893dfb4d7",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.45,
+    0.3,
+    0.17
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera",
+     "material": "satinado",
+     "color": [
+      0.45,
+      0.3,
+      0.17
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.75,
+      0.76,
+      0.78
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.25,
+      0.16,
+      0.11
+     ]
+    }
+   ]
+  }
+ ]
+}

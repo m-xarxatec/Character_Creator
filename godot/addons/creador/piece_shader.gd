@@ -232,7 +232,8 @@ static func fur_layers(material: ShaderMaterial) -> int:
 	return mini(count, CAPAS_MAX)
 
 
-## MZ.2: crea, actualiza o quita la pasada transparente según las zonas: material → glass → contorno.
+## MZ.2: crea, actualiza o quita la pasada transparente según las zonas: material → glass → contorno. M19: y la máscara
+## de zonas de cristal del contorno (glass_zones).
 static func sync_glass(mesh: MeshInstance3D) -> void:
 	var material := mesh.material_override as ShaderMaterial
 	if material == null or not is_piece_shader(material.shader):
@@ -240,6 +241,13 @@ static func sync_glass(mesh: MeshInstance3D) -> void:
 	var alphas := _floats(material, "zone_alpha")
 	var used := alphas if material.get_shader_parameter("has_zones") == true else PackedFloat32Array([alphas[0]])
 	var needed := Array(used).any(func(alpha: float) -> bool: return alpha > 0.0)
+	if material.has_meta("outline"):  # M19: el contorno no se dibuja en las zonas de cristal
+		var outline := material.get_meta("outline") as ShaderMaterial
+		var mask := 0
+		for zone in used.size():
+			mask |= int(used[zone] > 0.0) << zone
+		outline.set_shader_parameter("has_zones", material.get_shader_parameter("has_zones") == true)
+		outline.set_shader_parameter("glass_zones", mask)
 	if not needed:
 		if material.has_meta("glass"):
 			material.remove_meta("glass")
