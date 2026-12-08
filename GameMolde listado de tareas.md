@@ -80,6 +80,9 @@ Cada una cabe en un paso corto. Hay 48.
 | F66 | ERROR de `add_child` en la autoprueba (listo) | Visto en M9: la autoprueba muestra un ERROR de `add_child` en `export_scene.gd:48` aunque termina bien. Averiguar desde cuándo sale y quitarlo. |
 | F67 (listo) | Ojos y líneas en paralelo (entrar al estudio < 1 s) | Diagnóstico «Estudio lento» (`PLAN.md`), opción «c» aprobada: entrar tarda ~1300 ms (límite 1000) y casi todo es hornear las texturas de los ojos y líneas. Repartirlas mejor entre hilos y no hornear dos veces lo mismo, con el resultado idéntico byte a byte. Ficha `ruta/pasos/F67_ojos_en_paralelo.md`. |
 | F68 (listo) | Los generadores de packs no escriben `"largos"` | Visto en M15: los `"largos"` (manga, pernera, falda) se añadieron a mano en el `pack.json` de 26 prendas; si se regenera un pack, se pierden. Que los generadores los escriban. |
+| F69 | Deshacer el color de piezas sin color principal | Visto en M72: en una pieza con colores propios, Ctrl+Z devuelve zonas y sitio pero no el color. |
+| F70 | Prenda transparente que oculta la piel | Visto en M19: una prenda transparente con máscara `oculta` sigue ocultando la piel de debajo en el editor (12.1b). Hoy ningún casco la trae. |
+| F71 | Dos pruebas en rojo heredadas | `probar_textura_pieza`: 2 FALLOS, porque no conoce los parámetros nuevos del contorno (`face_scale`, `hand_scale`, `hand_max_mm`, `has_zones` y, desde M19, `glass_zones`). `probar_licencias`: `godot/CREDITOS.txt` no es copia exacta de `CREDITOS.md` (ya pasaba en HEAD). Visto en M20a. |
 
 ## Medias
 
@@ -104,12 +107,17 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M14 | Borrar la piel tapada al exportar (listo, falta revisión visual) | Un .glb más ligero y sin piel que asome bajo la ropa. |
 | M15 | Largo de manga, pernera y falda (listo, falta revisión visual) | Como deslizadores de cada prenda. |
 | M16 | Deshacer con piezas (listo, falta revisión visual) | Hoy no se puede deshacer poner o quitar una pieza. |
-| M17 | Assets con deslizadores | Tamaño y posición de alas, colas, tentáculos y cola de tiburón. Genérico: cualquier asset de su categoría o apartado que llegue después (alas de ángel, garras…) tiene sus deslizadores sin tocar código. |
+| M17 | Assets con deslizadores (listo, falta revisión visual) | Tamaño y posición de alas, colas, tentáculos y cola de tiburón. Genérico: cualquier asset de su categoría o apartado que llegue después (alas de ángel, garras…) tiene sus deslizadores sin tocar código. |
 | M18 | Arreglos de assets (pospuesto: cuando se arreglen y se den pesos a todos los assets seguidos) | Falda con pesos de piernas, kigurumi sin rasgarse y juntar piezas sueltas en una sola. |
-| M72 | Deshacer color y sitio de piezas | Que Ctrl+Z también deshaga cambiar el color (y las zonas) de una pieza puesta y mover un accesorio. Visto en M16. |
-| M73 | Botones de Deshacer y Rehacer | Dos botones pequeños de flecha arriba de la ventana de edición, además de Ctrl+Z y Ctrl+Y. |
-| M19 | Visor transparente | Cristal en el casco (piezas con transparencia). |
-| M20 | Taller: más objetos | Escudos, hachas, mazas, bastones y puntos de agarre (mano, espalda, cadera). |
+| M72 | Deshacer color y sitio de piezas (listo, falta revisión visual) | Que Ctrl+Z también deshaga cambiar el color (y las zonas) de una pieza puesta y mover un accesorio. Visto en M16. |
+| M73 | Botones de Deshacer y Rehacer (listo: ya existían desde IU.4/IU.6b, en la barra superior; `probar_barra_superior` TODO BIEN) | Dos botones pequeños de flecha arriba de la ventana de edición, además de Ctrl+Z y Ctrl+Y. |
+| M19 | Visor transparente (listo, falta revisión visual) | Cristal en el casco (piezas con transparencia). |
+| M20 | Taller: más objetos | Escudos, hachas, mazas, bastones y puntos de agarre (mano, espalda, cadera). Partida en M20a–M20e. |
+| M20a | Objetos de pack en los puntos de agarre (listo, falta revisión visual) | Los 4 anclajes y «Colocar» ya existen (13.1a–13.3e), pero un objeto rígido de un pack `claude_*` pierde sus zonas (`PieceImport` no lee `COLOR_0`) y `probar_zonas_packs` exige zonas. Que un objeto de pack se cuelgue de mano, espalda o cadera con sus zonas, en el editor y en el `.glb`. |
+| M20b | Escudos | Primera familia de objetos, con su generador y su pack `claude_escudos` (tras M20a). |
+| M20c | Hachas | Con su generador y su pack (tras M20a). |
+| M20d | Mazas | Con su generador y su pack (tras M20a). |
+| M20e | Bastones | Con su generador y su pack (tras M20a). |
 | M21 | Memoria | Investigar los 0,48 GB de RAM de más al arrancar. |
 | M22 | Pelo de varios colores | Mechas, puntas de otro color y degradado. Idea nueva. |
 | M23 | Cicatrices, lunares y marcas | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |

@@ -73,6 +73,7 @@ const PieceImport := preload("../addons/creador/piece_import.gd")  # paso 13.3d
 const MaterialLibrary := preload("../addons/creador/material_library.gd")  # MZ.2
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.2
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
+const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
 	"cabeza": 3, "accesorio": 4}
@@ -105,6 +106,7 @@ var accessories := {}  # paso AB.11: "pack/pieza" → BoneAttachment3D de un acc
 var materials  # MZ.2: MaterialLibrary (los de serie y los propios)
 var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–7: {"nombre", "material", "color"}}
 var piece_lengths := {}  # M15: "pack/pieza" → {"valores": {largo: 0–1}, "entera", "medidas", "cortes", "mascara"}
+var piece_adjusts := {}  # M17: "pack/pieza" → {"valores": {ajuste: valor}, "entera", "raiz"}
 var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
@@ -723,6 +725,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 			pieces.erase(key)
 			piece_zones.erase(key)  # MZ.2
 			piece_lengths.erase(key)  # M15
+			piece_adjusts.erase(key)  # M17
 			hair.erase(key)
 			_update_hide()
 			pieces_changed.emit()
@@ -841,6 +844,34 @@ func set_piece_length(key: String, kind: String, value: float) -> bool:
 	return true
 
 
+## M17: los ajustes que da la categoría de la pieza puesta, con su valor ({} si no tiene ninguno).
+func adjust_of(key: String) -> Dictionary:
+	var found := {}
+	if not pieces.has(key):
+		return found
+	var values: Dictionary = piece_adjusts.get(key, {}).get("valores", {})
+	for name: String in PieceAdjust.sliders_of(library.piece(key.get_base_dir(), key.get_file())):
+		found[name] = values.get(name, PieceAdjust.NEUTRAL[name])
+	return found
+
+
+## M17: cambia un ajuste de la pieza puesta (dentro de sus límites) y rehace su malla. false si no lo admite.
+func set_piece_adjust(key: String, name: String, value: float) -> bool:
+	if not adjust_of(key).has(name) or not is_finite(value):
+		return false
+	var mesh: MeshInstance3D = pieces[key]
+	var limits: Array = PieceAdjust.sliders_of(library.piece(key.get_base_dir(), key.get_file()))[name]
+	var entry: Dictionary = piece_adjusts.get_or_add(key, {"valores": {}, "entera": mesh.mesh})
+	if not entry.has("raiz"):
+		entry["raiz"] = PieceAdjust.root_of(entry["entera"], mesh.skin)
+	entry["valores"][name] = clampf(value, limits[0], limits[1])
+	var adjusted: ArrayMesh = PieceAdjust.apply(entry["entera"], entry["raiz"], entry["valores"])
+	if adjusted != mesh.mesh:
+		mesh.mesh = adjusted
+		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
+	return true
+
+
 ## Paso PE.4b: con el cuerpo nuevo, colisiones medidas otra vez y simulación reiniciada (al dejar los deslizadores).
 func _refit_hair() -> void:
 	for simulator: SpringBoneSimulator3D in hair_physics.values():
@@ -859,7 +890,7 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 		return true
 	if accessories.has(key):
 		return true
-	var parts := [] if card.get("generador") != null else _imported_parts(key)  # paso 13.3d
+	var parts := [] if card.get("generador") != null else _imported_parts(key, card.has("zonas"))  # 13.3d; M20a
 	var holder: BoneAttachment3D = RigidPiece.build(card, species.skeleton, parts)
 	if holder == null:
 		return false
@@ -880,9 +911,9 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 
 
 ## Paso 13.3d: las partes de una pieza importada, leídas y validadas otra vez; [] y un aviso si su archivo no vale.
-func _imported_parts(key: String) -> Array:
+func _imported_parts(key: String, keep_colors := false) -> Array:
 	var path: String = library.piece_file(key.get_base_dir(), key.get_file())
-	var read: Dictionary = PieceImport.read(path) if path != "" else {"error": "falta su archivo o ha cambiado", "partes": []}
+	var read: Dictionary = PieceImport.read(path, keep_colors) if path != "" else {"error": "falta su archivo o ha cambiado", "partes": []}
 	if read["error"] != "":
 		push_warning("pieza %s: %s" % [key, read["error"]])
 	return read["partes"]

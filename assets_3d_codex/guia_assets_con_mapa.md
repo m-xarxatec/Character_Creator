@@ -101,3 +101,10 @@ al pasar por `zonas_pack.ficha`; no hay que tocarlo. Sin esa línea, la prenda n
 `base` y `makehuman` no pasan por aquí: sus «largos» siguen a mano en su `pack.json`.
 
 Comprobarlo: `~/.venvs/gamemolde_assets/bin/python herramientas/probar_largos_packs.py`.
+
+## Tamaño y posición por categoría (M17)
+
+Si la pieza nueva es de una categoría con ajustes (`alas`, `cola`, `tentaculos`), añade **una línea** en
+`herramientas/categorias_piezas.py` (`"id_de_la_pieza": "alas"`): su generador la escribe en el `pack.json` al pasar
+por `zonas_pack.ficha`. Con eso tiene «Ajustar ▸» (tamaño, altura, delante/detrás) sin tocar código. Una categoría
+nueva (p. ej. `garras`) es una línea en `godot/addons/creador/categorias.json` con sus ajustes y límites.

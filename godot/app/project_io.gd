@@ -16,6 +16,7 @@ extends RefCounted
 # materiales propios que usan («materiales»): al abrirlo en otro ordenador, los que falten se añaden a su biblioteca.
 # M15: los largos de una prenda (manga, pernera, falda; 0–1) van en "parametros": {"largos": {…}}, solo los < 1
 # (sin ninguno, "parametros": {} como antes). Sin formato nuevo: "parametros" ya era un objeto libre.
+# M17: el tamaño y la posición de una pieza (PieceAdjust) van en "parametros": {"ajuste": {…}}, solo los no neutros.
 # M16: undo_state y wear_state son las piezas para Deshacer (BodyEditor.watch, en main.gd).
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
@@ -24,6 +25,7 @@ const PresetFile := preload("preset_file.gd")
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PackLibrary := preload("../addons/creador/pack_library.gd")
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")
+const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const EXTENSION := "gmolde"
 const THUMB := 256  # px de la miniatura: cuadrada, con fondo transparente (la vista lo tiene)
 const FOLDER := "user://proyectos"  # carpeta por defecto de Guardar y Abrir
@@ -115,7 +117,7 @@ static func worn_pieces(view: SubViewportContainer) -> Array:
 			"ranura": card.get("ranura", ""), "hueso": "Root" if holder == null else String(holder.bone_name),
 			"transform": ProjectFile.NO_TRANSFORM.duplicate() if holder == null
 				else RigidPiece.to_array(RigidPiece.get_place(holder)),
-			"colores": {} if own else {"principal": [color.r, color.g, color.b]}, "parametros": _worn_lengths(view, key)})
+			"colores": {} if own else {"principal": [color.r, color.g, color.b]}, "parametros": _worn_params(view, key)})
 		if card.has("zonas") and view.piece_zones.has(key):  # MZ.4
 			worn[-1]["zonas"] = worn_zones(view.zones_of(key))
 	return worn
@@ -129,6 +131,19 @@ static func _worn_lengths(view: SubViewportContainer, key: String) -> Dictionary
 		if lengths[kind] < 1.0:
 			short[kind] = lengths[kind]
 	return {} if short.is_empty() else {"largos": short}
+
+
+## M17: los parámetros de la pieza: sus largos (M15) y {"ajuste": {ajuste: valor}} con los que no son neutros.
+static func _worn_params(view: SubViewportContainer, key: String) -> Dictionary:
+	var params := _worn_lengths(view, key)
+	var moved := {}
+	var adjust: Dictionary = view.adjust_of(key)
+	for name: String in adjust:
+		if adjust[name] != PieceAdjust.NEUTRAL[name]:
+			moved[name] = adjust[name]
+	if not moved.is_empty():
+		params["ajuste"] = moved
+	return params
 
 
 ## MZ.4: las zonas de una pieza (código → {nombre, material, color}) como van en el proyecto, por código.
@@ -175,6 +190,7 @@ static func _dress(view: SubViewportContainer, piece: Dictionary) -> Array[Strin
 		view.set_piece_color(key, PackLibrary.to_color(color))
 	var warnings := _wear_zones(view, key, piece.get("zonas", []))
 	warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
+	warnings.append_array(_wear_adjust(view, key, piece["parametros"].get("ajuste", {})))  # M17
 	if not view.accessories.has(key) or piece["hueso"] == "Root":
 		return warnings
 	if not _is_place(piece["transform"]):
@@ -198,7 +214,7 @@ static func undo_state(view: SubViewportContainer) -> Array:
 
 
 ## M16: deja las piezas de un undo_state: quita las que sobran, pone las que faltan con todo lo suyo (_dress) y a las
-## que siguen les devuelve los largos (su color y su sitio no entran en Deshacer). Una que ya no se puede poner se salta.
+## que siguen les devuelve color, zonas (M72), largos, ajuste (M17) y sitio (M72). Una que ya no se puede poner se salta.
 static func wear_state(view: SubViewportContainer, state: Array) -> void:
 	var wanted := {}
 	for piece: Dictionary in state:
@@ -218,6 +234,26 @@ static func wear_state(view: SubViewportContainer, state: Array) -> void:
 		for kind: String in now:
 			if now[kind] != lengths.get(kind, 1.0):
 				view.set_piece_length(key, kind, lengths.get(kind, 1.0))
+		var adjust: Dictionary = wanted[key]["parametros"].get("ajuste", {})  # M17
+		var current: Dictionary = view.adjust_of(key)
+		for name: String in current:
+			if current[name] != adjust.get(name, PieceAdjust.NEUTRAL[name]):
+				view.set_piece_adjust(key, name, adjust.get(name, PieceAdjust.NEUTRAL[name]))
+		_restore_look(view, key, wanted[key])
+
+
+## M72: a una pieza que sigue puesta le devuelve su color, sus zonas y, si es accesorio, su hueso y su sitio exacto,
+## solo lo que cambió (un color de partes propias, sin «principal», no se toca).
+static func _restore_look(view: SubViewportContainer, key: String, piece: Dictionary) -> void:
+	var color: Variant = piece["colores"].get("principal")
+	if color is Array and color.size() == 3 and view.piece_color(key) != PackLibrary.to_color(color):
+		view.set_piece_color(key, PackLibrary.to_color(color))
+	if piece.has("zonas") and view.piece_zones.has(key) and worn_zones(view.zones_of(key)) != piece["zonas"]:
+		_wear_zones(view, key, piece["zonas"])
+	var holder: BoneAttachment3D = view.accessories.get(key)
+	if holder != null and piece.has("sitio") and piece["hueso"] != "Root" \
+			and (RigidPiece.get_place(holder) != piece["sitio"] or String(holder.bone_name) != piece["hueso"]):
+		RigidPiece.set_place(holder, piece["hueso"], piece["sitio"])
 
 
 ## MZ.4: pone a una pieza puesta las zonas del proyecto. Una zona que la pieza ya no tiene, o un material que no
@@ -241,6 +277,17 @@ static func _wear_lengths(view: SubViewportContainer, key: String, lengths: Vari
 	for kind: Variant in lengths:
 		if not (lengths[kind] is float or lengths[kind] is int) or not view.set_piece_length(key, str(kind), lengths[kind]):
 			warnings.append("la pieza %s no admite el largo «%s» (se ignora)" % [key.get_file(), kind])
+	return warnings
+
+
+## M17: pone el ajuste del proyecto a una pieza puesta. Uno que la pieza no admite o que no es un número, con aviso.
+static func _wear_adjust(view: SubViewportContainer, key: String, adjust: Variant) -> Array[String]:
+	var warnings: Array[String] = []
+	if typeof(adjust) != TYPE_DICTIONARY:
+		return ["la pieza %s: 'ajuste' no es válido (se ignora)" % key.get_file()]
+	for name: Variant in adjust:
+		if not (adjust[name] is float or adjust[name] is int) or not view.set_piece_adjust(key, str(name), adjust[name]):
+			warnings.append("la pieza %s no admite el ajuste «%s» (se ignora)" % [key.get_file(), name])
 	return warnings
 
 

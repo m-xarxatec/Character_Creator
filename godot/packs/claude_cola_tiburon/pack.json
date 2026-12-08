@@ -14,6 +14,7 @@
    "sha256": "036f5f51eaebaa87b4e9626e9b0c844299242164e219b29a9b6d9b5c6f7432f7",
    "tipo": "accesorio",
    "ranura": "accesorio",
+   "categoria": "cola",
    "especies": [
     "humana"
    ],

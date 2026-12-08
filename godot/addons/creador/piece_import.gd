@@ -6,6 +6,7 @@ extends RefCounted
 ## PackLibrary ya lee al escanear user://packs. Sin límites de partes, triángulos ni tamaño (D59 P3 y P5). Sin interfaz.
 ## Uso:
 ##   var r := PieceImport.read(path)   # {error, avisos, partes: [{mesh, color, textura}], caja, triangulos}
+##   var r := PieceImport.read(path, true)   # M20a: las mallas conservan COLOR_0 (zonas de un objeto de pack)
 ##   var parts := PieceImport.fit(r["partes"], PieceImport.scale_for(r["caja"], 0.9))   # [] si el factor no vale
 ##   var s := PieceImport.save(parts, {"nombre": "Espada", "autor": "", "origen": "", "especie": "humana",
 ##       "hueso": "socket_hand_r"}, "user://packs")   # {error, pack, pieza}
@@ -23,8 +24,8 @@ const FLAT := 1e-12  # con el determinante por debajo, la malla queda aplastada 
 const FLAT_NOTE := "se salta una malla aplastada (escala 0 en algún eje)"
 
 
-static func read(path: String) -> Dictionary:
-	var inspected := GlbInspect.read(path)
+static func read(path: String, keep_colors := false) -> Dictionary:
+	var inspected := GlbInspect.read(path, keep_colors)
 	if inspected["error"] != "":
 		return _failed(inspected["error"])
 	var document := GLTFDocument.new()
@@ -45,7 +46,7 @@ static func read(path: String) -> Dictionary:
 	var triangles := 0
 	for group: Dictionary in groups.values():
 		if not group["i"].is_empty():
-			parts.append({"mesh": _mesh(group["v"], group["n"], group["uv"], group["i"]), "color": group["color"],
+			parts.append({"mesh": _mesh(group["v"], group["n"], group["uv"], group["i"], group["c"]), "color": group["color"],
 				"textura": group["textura"]})
 			triangles += group["i"].size() / 3
 	if parts.is_empty():
@@ -139,7 +140,7 @@ static func _group(groups: Dictionary, material: BaseMaterial3D) -> Dictionary:
 	if not groups.has(key):
 		var image: Image = texture.get_image() if texture else null
 		groups[key] = {"color": color, "textura": image, "v": PackedVector3Array(), "n": PackedVector3Array(),
-			"uv": PackedVector2Array(), "i": PackedInt32Array()}
+			"uv": PackedVector2Array(), "i": PackedInt32Array(), "c": PackedColorArray(), "con_color": false}
 	return groups[key]
 
 
@@ -157,6 +158,13 @@ static func _append(group: Dictionary, arrays: Array, transform: Transform3D) ->
 	var start := out_indices.size()
 	var has_normals: bool = normals is PackedVector3Array and normals.size() == points.size()
 	var has_uv: bool = uv is PackedVector2Array and uv.size() == points.size()
+	var colors: Variant = arrays[Mesh.ARRAY_COLOR]  # M20a: solo llega con keep_colors (GlbInspect lo quita si no)
+	var has_colors: bool = colors is PackedColorArray and colors.size() == points.size()
+	var out_colors: PackedColorArray = group["c"]
+	if has_colors and not group["con_color"]:  # las superficies anteriores sin color: zona 0
+		out_colors.resize(base)
+		out_colors.fill(Color.BLACK)
+		group["con_color"] = true
 	var normal_basis := transform.basis.inverse().transposed()
 	for k: int in points.size():
 		var point := transform * points[k]
@@ -167,6 +175,8 @@ static func _append(group: Dictionary, arrays: Array, transform: Transform3D) ->
 			out_normals.append((normal_basis * normals[k]).normalized())
 		if group["textura"] != null:
 			out_uv.append(uv[k] if has_uv else Vector2.ZERO)
+		if group["con_color"]:
+			out_colors.append(colors[k] if has_colors else Color.BLACK)
 	var flip := transform.basis.determinant() < 0.0  # reflejada: los triángulos se invierten para seguir mirando fuera
 	var indexed := indices is PackedInt32Array
 	var count: int = indices.size() if indexed else points.size()
@@ -183,6 +193,7 @@ static func _append(group: Dictionary, arrays: Array, transform: Transform3D) ->
 	group["n"] = out_normals
 	group["uv"] = out_uv
 	group["i"] = out_indices
+	group["c"] = out_colors
 	return true
 
 
@@ -200,13 +211,16 @@ static func _area_normals(points: PackedVector3Array, indices: PackedInt32Array,
 	return sums
 
 
-static func _mesh(points: PackedVector3Array, normals: PackedVector3Array, uv: Variant, indices: PackedInt32Array) -> ArrayMesh:
+static func _mesh(points: PackedVector3Array, normals: PackedVector3Array, uv: Variant, indices: PackedInt32Array,
+		colors := PackedColorArray()) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	if uv is PackedVector2Array and not uv.is_empty():
 		arrays[Mesh.ARRAY_TEX_UV] = uv
+	if not colors.is_empty():  # M20a
+		arrays[Mesh.ARRAY_COLOR] = colors
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

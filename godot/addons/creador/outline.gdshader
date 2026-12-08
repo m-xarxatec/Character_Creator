@@ -9,6 +9,8 @@
 // M9 (ruta/pasos/M9_contorno_zona.md): grosor y color por zona, por vértice: cara (A de skin_zones = 0), manos con dedos
 // (región 8 de skin_regions) y base (el resto: cuerpo, pelo o pieza). Cada zona: × su factor y, con *_max_mm > 0, como
 // mucho esos mm del mundo (adelgaza al alejarse: dedos sin grumos). Por defecto, neutros: igual que antes.
+// M19 (ruta/pasos/M19_visor_transparente.md): en una pieza, sin contorno en sus zonas de cristal (bit z de glass_zones,
+// zona del color por vértice como PieceShader; lo pone PieceShader.sync_glass). El cuerpo deja 0: igual que antes.
 shader_type spatial;
 render_mode unshaded, cull_front;
 
@@ -31,6 +33,8 @@ uniform vec3 face_color : source_color = vec3(0.07, 0.05, 0.06);
 uniform float hand_scale : hint_range(0.0, 4.0) = 1.0;  // M9: en las manos y los dedos
 uniform float hand_max_mm : hint_range(0.0, 20.0) = 0.0;
 uniform vec3 hand_color : source_color = vec3(0.07, 0.05, 0.06);
+uniform bool has_zones = false;  // M19
+uniform int glass_zones = 0;  // M19: bit z = zona z transparente
 
 varying vec2 zone;  // M9: x = cara, y = manos (base = el resto)
 
@@ -83,6 +87,8 @@ void vertex() {
 
 void fragment() {
 	if (texture(hide_mask, UV).a > 0.5) { discard; }
+	int zone_id = has_zones ? int(round(COLOR.r)) + 2 * int(round(COLOR.g)) + 4 * int(round(COLOR.b)) : 0;  // M19
+	if (((glass_zones >> zone_id) & 1) != 0) { discard; }
 	float garment = show_garment ? min(COLOR.r, COLOR.a) : 0.0;
 	vec3 hsv = rgb_to_hsv(to_srgb(clamp(mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb, 0.0, 1.0)));
 	vec3 tinted = to_linear(hsv_to_rgb(vec3(hsv.x, min(hsv.y * LINE_SATURATION, 1.0), hsv.z * LINE_VALUE)));

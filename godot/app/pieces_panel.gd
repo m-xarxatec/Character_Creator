@@ -8,6 +8,8 @@ extends ScrollContainer
 # abre debajo una fila por zona con su color, su material (de serie o propio, «·») y «Editar» (edit_material).
 # M15 (ruta/pasos/M15_largo_prendas.md): las prendas con «largos» llevan «Largo ▸» (solo puestas): abre debajo un
 # deslizador por largo (manga, pernera o falda; 1 = el de la prenda). Se recorta al soltarlo (o con el teclado).
+# M17 (ruta/pasos/M17_assets_deslizadores.md): las piezas con «categoria» que da ajustes (categorias.json) llevan
+# «Ajustar ▸» (solo puestas): tamaño, altura y delante/detrás, como «Largo ▸». Cada cambio entra en Deshacer.
 # M16: con editor (BodyEditor), poner, quitar y cada largo son un cambio de Deshacer (las piezas las vigila main.gd).
 # Uso: panel.setup(body_view, "pelo", editor)
 
@@ -18,6 +20,8 @@ const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PlaceRow := preload("place_row.gd")
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const LENGTH_NAMES := {"manga": "Manga", "pernera": "Pernera", "falda": "Falda"}
+const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
+const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delante / detrás"}
 
 var view: SubViewportContainer  # BodyView
 var editor  # M16: BodyEditor, o null (sin Deshacer)
@@ -32,6 +36,8 @@ var zone_buttons := {}  # MZ.4: "pack/pieza" → Button «Zonas»
 var zone_boxes := {}  # MZ.4: "pack/pieza" → VBoxContainer con sus zonas (solo las abiertas)
 var length_buttons := {}  # M15: "pack/pieza" → Button «Largo»
 var length_boxes := {}  # M15: "pack/pieza" → VBoxContainer con sus deslizadores (solo las abiertas)
+var adjust_buttons := {}  # M17: "pack/pieza" → Button «Ajustar»
+var adjust_boxes := {}  # M17: "pack/pieza" → VBoxContainer con sus deslizadores (solo las abiertas)
 
 
 func _init() -> void:
@@ -78,9 +84,10 @@ func _add_row(card: Dictionary) -> void:
 	picker.custom_minimum_size = Vector2(36, 0)
 	picker.edit_alpha = false
 	picker.tooltip_text = "Color de la pieza"
+	_grab(picker)  # M72: arrastrar el color es un solo cambio de Deshacer
 	picker.color_changed.connect(func(_color: Color) -> void:
 		picker.set_meta("elegido", true)
-		_paint(key))
+		_recorded(func() -> void: _paint(key)))
 	row.add_child(picker)
 	if piece_type == "accesorio":
 		_add_place_button(row, key)
@@ -104,6 +111,16 @@ func _add_row(card: Dictionary) -> void:
 		length_button.toggled.connect(func(on: bool) -> void: show_lengths(key, on))
 		row.add_child(length_button)
 		length_buttons[key] = length_button
+	if not PieceAdjust.sliders_of(card).is_empty():  # M17
+		var adjust_button := Button.new()
+		adjust_button.toggle_mode = true
+		adjust_button.text = "Ajustar ▸"
+		adjust_button.theme_type_variation = "BotonFantasma"
+		adjust_button.tooltip_text = "Tamaño y posición"
+		adjust_button.disabled = not view.is_on(key)
+		adjust_button.toggled.connect(func(on: bool) -> void: show_adjust(key, on))
+		row.add_child(adjust_button)
+		adjust_buttons[key] = adjust_button
 	list.add_child(row)
 	buttons[key] = button
 	pickers[key] = picker
@@ -130,7 +147,7 @@ func _open_place(key: String) -> void:
 	place_row = PlaceRow.new()
 	list.add_child(place_row)
 	list.move_child(place_row, place_buttons[key].get_parent().get_index() + 1)
-	place_row.setup(view, key)
+	place_row.setup(view, key, editor)
 
 
 func _close_place() -> void:
@@ -222,6 +239,50 @@ func _length_row(key: String, kind: String, value: float) -> Control:
 	return row
 
 
+## M17: abre o cierra los deslizadores de tamaño y posición de una pieza puesta, debajo de su fila.
+func show_adjust(key: String, on: bool) -> void:
+	if adjust_boxes.has(key):
+		adjust_boxes[key].queue_free()
+		list.remove_child(adjust_boxes[key])
+		adjust_boxes.erase(key)
+	adjust_buttons[key].set_pressed_no_signal(on and view.is_on(key))
+	adjust_buttons[key].text = "Ajustar ▾" if adjust_buttons[key].button_pressed else "Ajustar ▸"
+	if not adjust_buttons[key].button_pressed:
+		return
+	var box := VBoxContainer.new()
+	var values: Dictionary = view.adjust_of(key)
+	var sliders: Dictionary = PieceAdjust.sliders_of(view.library.piece(key.get_base_dir(), key.get_file()))
+	for name: String in values:
+		box.add_child(_adjust_row(key, name, sliders[name], values[name]))
+	list.add_child(box)
+	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	adjust_boxes[key] = box
+
+
+## M17: «Tamaño» y su deslizador, con sus límites; cambia la pieza al soltarlo o con cada tecla (como _length_row).
+func _adjust_row(key: String, name: String, limits: Array, value: float) -> Control:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "    " + ADJUST_NAMES[name]
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = limits[0]
+	slider.max_value = limits[1]
+	slider.step = 0.005
+	slider.value = value
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.drag_started.connect(func() -> void: slider.set_meta("arrastrando", true))
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		slider.remove_meta("arrastrando")
+		_recorded(func() -> void: view.set_piece_adjust(key, name, slider.value)))
+	slider.value_changed.connect(func(new_value: float) -> void:
+		if not slider.has_meta("arrastrando"):
+			_recorded(func() -> void: view.set_piece_adjust(key, name, new_value)))
+	row.add_child(slider)
+	return row
+
+
 func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	var label := Label.new()
@@ -234,11 +295,13 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	picker.edit_alpha = false
 	picker.color = zone["color"]
 	picker.tooltip_text = "Color de esta zona"
+	_grab(picker)  # M72
 	picker.color_changed.connect(func(color: Color) -> void:
-		view.set_zone_color(key, code, color)
-		if code == 0:
-			pickers[key].set_meta("elegido", true)
-			pickers[key].color = color)
+		_recorded(func() -> void:
+			view.set_zone_color(key, code, color)
+			if code == 0:
+				pickers[key].set_meta("elegido", true)
+				pickers[key].color = color))
 	row.add_child(picker)
 	var option := OptionButton.new()
 	option.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -248,7 +311,8 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 		option.set_item_metadata(option.item_count - 1, id)
 		if id == zone["material"]:
 			option.select(option.item_count - 1)
-	option.item_selected.connect(func(index: int) -> void: view.set_zone_material(key, code, option.get_item_metadata(index)))
+	option.item_selected.connect(func(index: int) -> void:  # M72
+		_recorded(func() -> void: view.set_zone_material(key, code, option.get_item_metadata(index))))
 	row.add_child(option)
 	var edit := Button.new()
 	edit.text = "Editar"
@@ -258,8 +322,23 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	return row
 
 
-## M16: hace action como un solo cambio de Deshacer.
+## M72: mientras el selector está abierto, todos sus cambios son uno solo: empieza al pulsarlo y acaba al cerrarlo.
+func _grab(picker: ColorPickerButton) -> void:
+	picker.pressed.connect(func() -> void:
+		if editor != null and not picker.has_meta("agarrado"):
+			picker.set_meta("agarrado", true)
+			editor.begin_change())
+	picker.popup_closed.connect(func() -> void:
+		if picker.has_meta("agarrado"):
+			picker.remove_meta("agarrado")
+			editor.end_change())
+
+
+## M16: hace action como un solo cambio de Deshacer (dentro de uno ya abierto, solo la hace).
 func _recorded(action: Callable) -> void:
+	if editor != null and editor.is_changing():
+		action.call()
+		return
 	if editor != null:
 		editor.begin_change()
 	action.call()
@@ -281,6 +360,10 @@ func refresh() -> void:
 		length_buttons[key].disabled = not view.is_on(key)
 		if length_boxes.has(key) or length_buttons[key].button_pressed:
 			show_lengths(key, view.is_on(key))
+	for key: String in adjust_buttons:  # M17: como los largos
+		adjust_buttons[key].disabled = not view.is_on(key)
+		if adjust_boxes.has(key) or adjust_buttons[key].button_pressed:
+			show_adjust(key, view.is_on(key))
 	for key: String in place_buttons:  # paso 13.1b
 		place_buttons[key].disabled = not view.accessories.has(key)
 	if place_row != null and not view.accessories.has(placing):
