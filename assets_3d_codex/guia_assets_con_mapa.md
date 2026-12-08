@@ -92,3 +92,12 @@ de su `.glb`, material que existe, nombre y color) y `probar_packs`. «zonas» n
 - **Más de 8 partes:** junta las que van igual (un mismo material y color) o parte la pieza en dos.
 - **El usuario** cambia color y material de cada zona en «Zonas ▸» (pestaña de piezas); al exportar, cada zona sale
   como una superficie con su material glTF (`zone_export.gd`).
+
+## Largos de prenda (M15, F68)
+
+Si la prenda nueva tiene manga, pernera o falda, añade **una línea** en `herramientas/largos_prendas.py`
+(`"id_de_la_prenda": ["manga", "pernera"]`, solo los que admite). Su generador ya los escribe en el `pack.json`
+al pasar por `zonas_pack.ficha`; no hay que tocarlo. Sin esa línea, la prenda no tiene deslizadores de largo.
+`base` y `makehuman` no pasan por aquí: sus «largos» siguen a mano en su `pack.json`.
+
+Comprobarlo: `~/.venvs/gamemolde_assets/bin/python herramientas/probar_largos_packs.py`.

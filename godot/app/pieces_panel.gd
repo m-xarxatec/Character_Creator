@@ -1,15 +1,15 @@
 extends ScrollContainer
 # Paso AB.13: pestañas Pelo, Ropa y Accesorios (AB.11). Una fila por pieza de ese tipo (packs que siguen al cuerpo): un clic la pone o la
 # quita (body_view.set_piece: una por ranura, así que poner una puede quitar otra) y su color. Autor y licencia no se
-# enseñan aquí: van solo en el panel de Créditos (D45, paso AB.13b). Aún no entra en Deshacer ni en el proyecto .gmolde
-# (bloque «piezas»: siguiente paso).
+# enseñan aquí: van solo en el panel de Créditos (D45, paso AB.13b).
 # Paso 13.1b: las filas de accesorio llevan «Colocar» (solo con la pieza puesta): abre debajo una PlaceRow, una a la vez;
 # quitar la pieza o cambiar de pestaña la cierra. Con la fila abierta, el botón dice «Aplicar».
 # Paso MZ.4 (maqueta: diseno/maqueta_zonas.html, por revisar): las piezas con «zonas» llevan «Zonas ▸» (solo puestas):
 # abre debajo una fila por zona con su color, su material (de serie o propio, «·») y «Editar» (edit_material).
 # M15 (ruta/pasos/M15_largo_prendas.md): las prendas con «largos» llevan «Largo ▸» (solo puestas): abre debajo un
 # deslizador por largo (manga, pernera o falda; 1 = el de la prenda). Se recorta al soltarlo (o con el teclado).
-# Uso: panel.setup(body_view, "pelo")
+# M16: con editor (BodyEditor), poner, quitar y cada largo son un cambio de Deshacer (las piezas las vigila main.gd).
+# Uso: panel.setup(body_view, "pelo", editor)
 
 ## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
 signal edit_material(key: String, code: int)
@@ -20,6 +20,7 @@ const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const LENGTH_NAMES := {"manga": "Manga", "pernera": "Pernera", "falda": "Falda"}
 
 var view: SubViewportContainer  # BodyView
+var editor  # M16: BodyEditor, o null (sin Deshacer)
 var piece_type := ""
 var list := VBoxContainer.new()
 var buttons := {}  # "pack/pieza" → Button
@@ -42,8 +43,9 @@ func _init() -> void:
 			_close_place())
 
 
-func setup(body_view: SubViewportContainer, type: String) -> void:
+func setup(body_view: SubViewportContainer, type: String, body_editor = null) -> void:
 	view = body_view
+	editor = body_editor
 	piece_type = type
 	if view.library == null:
 		return
@@ -68,8 +70,9 @@ func _add_row(card: Dictionary) -> void:
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
 	button.tooltip_text = "Poner o quitar"
 	button.toggled.connect(func(on: bool) -> void:
-		view.set_piece(card["pack"], card["id"], on)
-		_paint(key))
+		_recorded(func() -> void:
+			view.set_piece(card["pack"], card["id"], on)
+			_paint(key)))
 	row.add_child(button)
 	var picker := ColorPickerButton.new()
 	picker.custom_minimum_size = Vector2(36, 0)
@@ -211,10 +214,10 @@ func _length_row(key: String, kind: String, value: float) -> Control:
 	slider.drag_started.connect(func() -> void: slider.set_meta("arrastrando", true))
 	slider.drag_ended.connect(func(_changed: bool) -> void:
 		slider.remove_meta("arrastrando")
-		view.set_piece_length(key, kind, slider.value))
+		_recorded(func() -> void: view.set_piece_length(key, kind, slider.value)))
 	slider.value_changed.connect(func(new_value: float) -> void:
 		if not slider.has_meta("arrastrando"):
-			view.set_piece_length(key, kind, new_value))
+			_recorded(func() -> void: view.set_piece_length(key, kind, new_value)))
 	row.add_child(slider)
 	return row
 
@@ -253,6 +256,15 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	edit.pressed.connect(func() -> void: edit_material.emit(key, code))
 	row.add_child(edit)
 	return row
+
+
+## M16: hace action como un solo cambio de Deshacer.
+func _recorded(action: Callable) -> void:
+	if editor != null:
+		editor.begin_change()
+	action.call()
+	if editor != null:
+		editor.end_change()
 
 
 ## Marca las piezas puestas (otra pestaña o la regla de una por ranura pueden haber cambiado alguna).

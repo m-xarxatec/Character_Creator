@@ -429,3 +429,14 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña R
 - [ ] Guardar el proyecto, abrirlo: ¿sale con el mismo largo? ¿Y el `.glb` exportado (con y sin «Borrar la piel tapada»)?
 - [ ] ¿Tarda demasiado al soltar el deslizador con el vestido (~0,9 s)?
 - [ ] ¿Falta el largo en alguna prenda que lo quieras (lista en la ficha §6)?
+
+## M16 — Deshacer con piezas
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas Ropa, Pelo y Accesorios; Ctrl+Z deshace, Ctrl+Y rehace.
+
+- [ ] Poner una prenda y Ctrl+Z: ¿se quita? Ctrl+Y: ¿vuelve?
+- [ ] Quitar una prenda con color propio y Ctrl+Z: ¿vuelve con su color y sus zonas?
+- [ ] Cambiar un largo (manga, pernera o falda) y Ctrl+Z: ¿vuelve al largo anterior?
+- [ ] Mover un accesorio, quitarlo y Ctrl+Z: ¿vuelve justo a su sitio?
+- [ ] Lo mismo con un peinado: ¿se pone y se quita bien?
+- [ ] ¿Tarda demasiado al deshacer el quitado de una prenda grande (~1 s el vestido)?
