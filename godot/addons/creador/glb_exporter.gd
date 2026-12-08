@@ -36,6 +36,7 @@ extends RefCounted
 ## la copia se hunde EYE_SINK detrás del ojo (sin depth_pull, dos superficies iguales parpadearían). El lazo no se mueve.
 ## Paso MZ.5: una pieza con zonas sale con una superficie y un material glTF por zona (zone_export.gd); sin zonas, igual
 ## que antes.
+## M22: un peinado con coordenadas (UV2) sale sin ellas y, con varios colores, con la zona 0 pintada en COLOR_0 (hair_colors.gd).
 ## Paso F41 (D64): for_blender = true (perfil Blender) saca los huesos sin los ejes del perfil (cada uno apunta a su hijo
 ## en Blender) y solo el .glb, sin .tres. Sin él, el archivo sale igual que antes.
 ## M14: cull = true borra del cuerpo la piel tapada por la ropa (SkinCull, con la máscara del editor). Sin máscara o
@@ -49,6 +50,7 @@ const SkinPaint := preload("skin_paint.gd")  # SH.8c
 const StyleNormals := preload("style_normals.gd")
 const EyeTexture := preload("eye_texture.gd")  # AC.6b
 const ZoneExport := preload("zone_export.gd")  # MZ.5
+const HairColors := preload("hair_colors.gd")  # M22
 const MeshBaker := preload("mesh_baker.gd")  # paso 9.7.3
 const SkinCull := preload("skin_cull.gd")  # M14
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
@@ -88,6 +90,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 	var colors := {}  # paso AB.7 y AB.11: color del editor de cada pieza y accesorio, por nombre
 	var textures := {}  # paso 13.3h-c: textura de las que la tienen, por nombre
 	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
+	var hair_colors := {}  # M22: ajustes del pelo de varios colores de los peinados con coordenadas, por nombre
 	var colored: Array = pieces.duplicate()
 	for holder: Node in rigid:
 		colored.append_array(holder.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D))
@@ -99,13 +102,15 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var read_zones := ZoneExport.read(piece.material_override)
 		if not read_zones.is_empty():
 			piece_zones[piece.name] = read_zones
+		if HairColors.has_coords(piece):  # M22
+			hair_colors[piece.name] = HairColors.read(piece.material_override)
 	var eye_values := []  # AC.6b
 	for eye: MeshInstance3D in eyes:
 		var is_eye := String(eye.name).begins_with("ojo_")
 		eye_values.append({"name": eye.name, "is_eye": is_eye,
 			"values": EyeTexture.eye_values(eye) if is_eye else EyeTexture.line_values(eye)})
 	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose and not for_blender, pieces + eyes, rigid,
-		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "eye_values": eye_values, "eye_data": eye_data,
+		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
 		"garment_visible": BodyMaterial.is_garment_visible(mesh)}
@@ -161,6 +166,10 @@ static func after_bake(job: Dictionary) -> void:
 		var piece := character.find_child(String(name), true, false) as MeshInstance3D
 		if piece != null:
 			ZoneExport.split(piece, job["zones"][name], job["textures"].get(name))
+	for name: StringName in job["hair_colors"]:  # M22: tras partir en zonas, la zona 0 pintada y sin UV2
+		var piece := character.find_child(String(name), true, false) as MeshInstance3D
+		if piece != null:
+			HairColors.paint(piece, job["hair_colors"][name])
 	var exported := character.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	job["arrays"] = exported.mesh.surface_get_arrays(0)
 	job["morphs"] = body_morphs  # paso 9.7.3: las expresiones (desplazamientos)

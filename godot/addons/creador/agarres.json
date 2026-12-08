@@ -1,0 +1,8 @@
+{
+	"formato": "gamemolde-agarres",
+	"version": 1,
+	"nota": "F72: sitio de partida de una pieza al llevarla a cada punto de agarre con «Colocar» (RigidPiece.grip_place). giro: cuaternion [x, y, z, w]; posicion: metros. Sin entrada = sin giro ni desplazamiento. Las manos y la cadera salen alineadas con el cuerpo (mirando a +Z); la espalda, no: la cara de la pieza (+Z) tiene que mirar hacia atras.",
+	"agarres": {
+		"socket_back": {"giro": [0, 1, 0, 0], "posicion": [0, 0, -0.05]}
+	}
+}

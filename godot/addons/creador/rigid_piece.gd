@@ -16,6 +16,7 @@ extends RefCounted
 const HornGenerator := preload("horn_generator.gd")
 const RingGenerator := preload("ring_generator.gd")
 const GENERATORS := {"cuernos": HornGenerator, "aro": RingGenerator}
+const GRIPS := preload("agarres.json")  # F72: giro y posición de partida por punto de agarre
 
 
 ## Paso 13.3d: ¿es un accesorio rígido? Con generador, o accesorio con archivo que no sigue al cuerpo (pieza importada).
@@ -79,9 +80,25 @@ static func to_array(place: Transform3D) -> Array:
 	return numbers.map(func(n: float) -> float: return snappedf(n, 1e-6))
 
 
-## El anclaje de serie de la ficha (card["anclaje"]).
+## El anclaje de serie de la ficha (card["anclaje"]). F72: si la ficha no trae sitio (sin giro ni desplazamiento), el
+## del punto de agarre (grip_place) con la escala de la ficha.
 static func default_place(card: Dictionary) -> Dictionary:
-	return {"hueso": card["anclaje"]["hueso"], "place": to_place(card["anclaje"]["transform"])}
+	var bone: String = card["anclaje"]["hueso"]
+	var place := to_place(card["anclaje"]["transform"])
+	if place.origin == Vector3.ZERO and place.basis.orthonormalized().is_equal_approx(Basis.IDENTITY):
+		place = grip_place(bone, place.basis.get_scale().x)
+	return {"hueso": bone, "place": place}
+
+
+## F72: el sitio de partida en un punto de agarre (agarres.json), con esa escala uniforme; solo giro y escala si no hay entrada.
+static func grip_place(bone: String, scale := 1.0) -> Transform3D:
+	var data: Variant = (GRIPS as JSON).data
+	var grips: Variant = data.get("agarres", {}) if data is Dictionary and data.get("formato") == "gamemolde-agarres" else {}
+	var entry: Variant = grips.get(bone, {})
+	var q: Array = entry.get("giro", [0, 0, 0, 1])
+	var p: Array = entry.get("posicion", [0, 0, 0])
+	return Transform3D(Basis(Quaternion(q[0], q[1], q[2], q[3]).normalized()).scaled(Vector3.ONE * scale),
+		Vector3(p[0], p[1], p[2]))
 
 
 ## Cuelga el accesorio de bone (si existe) y coloca sus mallas: «_d» = place; «_i» = mirror·place·mirror (la malla

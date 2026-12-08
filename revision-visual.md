@@ -502,3 +502,24 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña A
 - [ ] ¿Los tamaños (redondo 62 cm, cometa 98 cm, rectangular 82 cm) parecen razonables para un adulto y para un niño?
 - [ ] ¿Las caras planas (low poly) encajan con el estilo, o hace falta más suavizado?
 - [ ] Exporta el `.glb` y ábrelo en otro visor: ¿el escudo sale en su sitio con sus 3 colores?
+- [ ] F72: con Colocar > Anclaje: espalda, ¿el escudo sale ya girado (cara hacia atrás) y apoyado en la espalda, sin tocarlo? ¿Y al volver a la mano?
+- [ ] F73: ¿salen el bastón, el hacha, la maza y los escudos en Accesorios, y se ponen y quitan con su Colocar y sus zonas?
+
+## M20c — Hacha y maza
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios: Hacha y Maza (de serie, en la mano derecha).
+
+- [ ] ¿El agarre de cuero queda en la mano y la hoja del hacha mira hacia delante (o se arregla con mover y girar)? ¿Se ven las 3 zonas?
+- [ ] ¿La maza (cabeza facetada) y el hacha parecen del tamaño de una mano adulta (64 y 66 cm)? ¿Salen bien en el `.glb`?
+
+## M22 — Pelo de varios colores
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Pelo; pon un peinado y pulsa «Colores ▸».
+
+- [ ] Puntas: ¿la raíz conserva el color del pelo y las puntas llevan el segundo? ¿«Dónde» mueve el cambio de la raíz a la punta?
+- [ ] Degradado: ¿se ve un paso suave de un color a otro a lo largo del pelo? ¿«Suavidad» lo alarga?
+- [ ] Mechas: ¿se ven mechas de otro color alrededor de la cabeza? ¿Queda bien la coronilla, donde se juntan?
+- [ ] Con la trenza (zonas Pelo y Anillas): ¿solo cambia el pelo y las anillas siguen de metal?
+- [ ] En un peinado corto, uno largo y uno de Quaternius: ¿la raíz y la punta caen donde se espera?
+- [ ] Ctrl+Z deshace cada cambio (un arrastre, un paso); guardar y abrir lo conserva.
+- [ ] El `.glb` exportado, abierto en otro programa: ¿se ve igual (el borde, algo más suave según la malla)?

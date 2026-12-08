@@ -38,7 +38,19 @@ uniform float zone_fur[8];  // MZ.7: metros de pelo (0: sin pelaje)
 uniform float zone_fur_density[8];  // MZ.7: pelos por metro
 uniform float zone_fur_layers[8];  // MZ.7: capas (las lee sync_fur, no el shader)
 uniform float shell_t = 0.0;  // MZ.7: capa de pelaje (0: la superficie; solo en las pasadas «fur»)
+uniform vec3 hair2_color : source_color = vec3(0.98, 0.85, 0.55);  // M22: segundo color del pelo (zona 0)
+uniform int hair2_mode = 0;  // M22: 0 liso, 1 puntas, 2 degradado, 3 mechas (HairColors.MODES)
+uniform float hair2_at = 0.6;  // M22: dónde empieza el cambio (0 raíz, 1 punta); en mechas, cuánto pelo
+uniform float hair2_soft = 0.3;  // M22: suavidad del borde
 varying vec3 fur_pos;
+
+// M22: cuánto segundo color (UV2: x raíz → punta, y franja de las mechas). La misma cuenta que HairColors.amount().
+float hair2_amount(vec2 c) {
+	if (hair2_mode == 1) { float w = 0.005 + 0.25 * hair2_soft; return smoothstep(hair2_at - w, hair2_at + w, c.x); }
+	if (hair2_mode == 2) { float w = 0.1 + 0.9 * hair2_soft; return smoothstep(hair2_at - w, hair2_at + w, c.x); }
+	if (hair2_mode == 3) { float w = 0.005 + 0.2 * hair2_soft; return 1.0 - smoothstep(hair2_at - w, hair2_at + w, c.y); }
+	return 0.0;
+}
 varying float z_gloss;
 varying float z_gloss_size;
 varying float z_metal;
@@ -65,6 +77,7 @@ void vertex() {
 const PICK := """int zone_id = zone_of(COLOR);
 	float garment = 1.0;  // MZ.1: la pieza no es piel
 	vec3 color = zone_color[zone_id] * texture(base_tex, UV).rgb;
+	if (zone_id == 0 && hair2_mode > 0) { color = mix(color, hair2_color * texture(base_tex, UV).rgb, hair2_amount(UV2)); }  // M22
 	z_gloss = zone_gloss[zone_id];
 	z_gloss_size = zone_gloss_size[zone_id];
 	z_metal = zone_metal[zone_id];

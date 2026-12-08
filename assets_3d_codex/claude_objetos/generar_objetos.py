@@ -1,7 +1,7 @@
 """M20a: objeto de prueba para los puntos de agarre (sin plano: forma sencilla y genérica).
 
 Uso:  python generar_objetos.py
-Escribe godot/packs/claude_objetos/: baston, un accesorio RÍGIDO (sigue_al_cuerpo: false) colgado de socket_hand_r;
+Escribe godot/packs/claude_objetos/: baston, hacha y maza (M20c, ficha ruta/pasos/M20c_hacha_maza.md), accesorios RÍGIDO (sigue_al_cuerpo: false) colgado de socket_hand_r;
 «Colocar» lo lleva a la otra mano, a la espalda o a la cadera.
 - Sin piel ni pesos: un .glb con una malla, en metros, con el agarre en el origen y el largo a lo largo de +Y (como
   app/test_sword.gd). Lo lee PieceImport (con «zonas», conserva COLOR_0).
@@ -61,13 +61,50 @@ def lathe(profile, code):
     return np.array(pos), np.array(nrm), np.array(col), np.array(tris)
 
 
-def build():
+def prism(outline, half, code):
+    """M20c: polígono convexo (z, y) extruido ±half en X; caras planas y cerradas (hoja del hacha)."""
+    pts = [np.array([x, y, z]) for x in (-half, half) for z, y in outline]
+    n = len(outline)
+    quads = [list(range(n)), list(range(2 * n - 1, n - 1, -1))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)]
+    centre = sum(pts) / len(pts)
+    pos, nrm, tris = [], [], []
+    for q in quads:
+        p = [pts[i] for i in q]
+        nv = np.cross(p[1] - p[0], p[2] - p[0]); nv = nv / np.linalg.norm(nv)
+        if np.dot(nv, p[0] - centre) < 0:
+            q = q[::-1]; p = p[::-1]; nv = -nv
+        base = len(pos)
+        pos += p; nrm += [nv] * len(p)
+        tris += [(base, base + k, base + k + 1) for k in range(1, len(p) - 1)]
+    return np.array(pos), np.array(nrm), np.array([list(code) + [1]] * len(pos)), np.array(tris)
+
+
+def build(parts=None, prisms=()):
     pos, nrm, col, tris = [], [], [], []
-    for zone, profile in PARTS:
-        p, n, c, t = lathe(profile, ZONES[zone])
+    shapes = [lathe(profile, ZONES[zone]) for zone, profile in (parts or PARTS)]
+    shapes += [prism(outline, half, ZONES[zone]) for zone, outline, half in prisms]
+    for p, n, c, t in shapes:
         tris.append(t + sum(len(x) for x in pos))
         pos.append(p); nrm.append(n); col.append(c)
     return [np.concatenate(x) for x in (pos, nrm, col, tris)]
+
+
+# M20c: hacha de una mano (65 cm, de y = -0,25 a 0,40) y maza (61 cm, de y = -0,18 a 0,43); agarre en el origen
+AXE_PARTS = [
+    ("madera", [(0, -0.25), (0.018, -0.25), (0.018, 0.40), (0, 0.40)]),
+    ("cuero", [(0, -0.11), (0.0195, -0.11), (0.0195, 0.11), (0, 0.11)]),
+    ("metal", [(0, -0.26), (0.022, -0.26), (0.022, -0.23), (0, -0.23)]),                           # contera
+    ("metal", [(0, 0.20), (0.024, 0.20), (0.024, 0.34), (0, 0.34)]),                               # collar de la hoja
+]
+AXE_PRISMS = [("metal", [(0.02, 0.19), (0.13, 0.12), (0.15, 0.27), (0.12, 0.39), (0.02, 0.34)], 0.007)]
+MACE_PARTS = [
+    ("madera", [(0, -0.18), (0.017, -0.18), (0.017, 0.30), (0, 0.30)]),
+    ("cuero", [(0, -0.11), (0.0185, -0.11), (0.0185, 0.11), (0, 0.11)]),
+    ("metal", knob(-0.215, 0.035)),                                                                # pomo
+    ("metal", [(0, 0.26), (0.026, 0.26), (0.026, 0.30), (0, 0.30)]),                               # collar
+    ("metal", [(0, 0.30), (0.03, 0.30), (0.05, 0.34), (0.05, 0.38), (0.03, 0.42), (0, 0.43)]),      # cabeza facetada
+]
+OBJECTS = [("baston", "Bastón", None, ()), ("hacha", "Hacha", AXE_PARTS, AXE_PRISMS), ("maza", "Maza", MACE_PARTS, ())]
 
 
 def write_glb(path, pos, nrm, col, tris, name, color):
@@ -116,13 +153,15 @@ def card(pid, nombre, sha, color, hueso):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    pos, nrm, col, tris = build()
-    sha = write_glb(OUT / "baston.glb", pos, nrm, col, tris, "baston", COLOR)
-    print("MEDIDA baston: %d vértices, %d triángulos, de y=%.2f a %.2f, %.3f MB" % (
-        len(pos), len(tris), pos[:, 1].min(), pos[:, 1].max(), (OUT / "baston.glb").stat().st_size / 1e6))
+    cards = []
+    for pid, name, parts, prisms in OBJECTS:
+        pos, nrm, col, tris = build(parts, prisms)
+        sha = write_glb(OUT / (pid + ".glb"), pos, nrm, col, tris, pid, COLOR)
+        print("MEDIDA %s: %d vértices, %d triángulos, de y=%.2f a %.2f, %.3f MB" % (
+            pid, len(pos), len(tris), pos[:, 1].min(), pos[:, 1].max(), (OUT / (pid + ".glb")).stat().st_size / 1e6))
+        cards.append(card(pid, name, sha, COLOR, "socket_hand_r"))
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_objetos", "nombre": "Objetos (pruebas)",
-            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
-            "piezas": [card("baston", "Bastón", sha, COLOR, "socket_hand_r")]}
+            "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(HERE.parent / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de la pieza
     zonas_pack.poner(pack, OUT, {k: v for k, v in ZONES.items()}, MATERIALS)

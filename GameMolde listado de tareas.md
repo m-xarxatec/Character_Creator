@@ -83,7 +83,8 @@ Cada una cabe en un paso corto. Hay 48.
 | F69 | Deshacer el color de piezas sin color principal (listo, falta revisión visual) | Visto en M72: en una pieza con colores propios, Ctrl+Z devuelve zonas y sitio pero no el color. |
 | F70 | Prenda transparente que oculta la piel (listo, falta revisión visual) | Visto en M19: una prenda transparente con máscara `oculta` sigue ocultando la piel de debajo en el editor (12.1b). Hoy ningún casco la trae. |
 | F71 (listo) | Dos pruebas en rojo heredadas | `probar_textura_pieza`: 2 FALLOS, porque no conoce los parámetros nuevos del contorno (`face_scale`, `hand_scale`, `hand_max_mm`, `has_zones` y, desde M19, `glass_zones`). `probar_licencias`: `godot/CREDITOS.txt` no es copia exacta de `CREDITOS.md` (ya pasaba en HEAD). Visto en M20a. |
-| F72 | Objetos en la espalda, ya girados | Visto en M20b: al llevar un escudo a `socket_back` con «Colocar», la cara mira hacia delante y se mete en el cuerpo; hay que girarlo 180° a mano. Que cada punto de agarre traiga su giro de partida. |
+| F72 | Objetos en la espalda, ya girados (listo, falta revisión visual) | Visto en M20b: al llevar un escudo a `socket_back` con «Colocar», la cara mira hacia delante y se mete en el cuerpo; hay que girarlo 180° a mano. Que cada punto de agarre traiga su giro de partida. |
+| F73 | Objetos de pack en la pestaña Accesorios (listo, falta revisión visual) | Visto en F72: la pestaña Accesorios no lista las piezas rígidas de pack con archivo (bastón, hacha, maza, escudos), así que no se pueden poner desde el editor. |
 
 ## Medias
 
@@ -116,9 +117,9 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M20 | Taller: más objetos | Escudos, hachas, mazas, bastones y puntos de agarre (mano, espalda, cadera). Partida en M20a–M20e. |
 | M20a | Objetos de pack en los puntos de agarre (listo, falta revisión visual) | Los 4 anclajes y «Colocar» ya existen (13.1a–13.3e), pero un objeto rígido de un pack `claude_*` pierde sus zonas (`PieceImport` no lee `COLOR_0`) y `probar_zonas_packs` exige zonas. Que un objeto de pack se cuelgue de mano, espalda o cadera con sus zonas, en el editor y en el `.glb`. |
 | M20b | Escudos (listo, falta revisión visual) | Primera familia de objetos, con su generador y su pack `claude_escudos` (tras M20a). |
-| M20c | Hacha y maza de muestra | Solo una de cada, en `claude_objetos`, para probar el agarre (con el bastón y los escudos). El resto de armas lo hace el usuario con sus assets. |
-| M21 | Memoria | Investigar los 0,48 GB de RAM de más al arrancar. |
-| M22 | Pelo de varios colores | Mechas, puntas de otro color y degradado. Idea nueva. |
+| M20c | Hacha y maza de muestra (listo, falta revisión visual) | Solo una de cada, en `claude_objetos`, para probar el agarre (con el bastón y los escudos). El resto de armas lo hace el usuario con sus assets. |
+| M21 | Memoria (investigada: ver ficha) | Investigar los 0,48 GB de RAM de más al arrancar. |
+| M22 | Pelo de varios colores (listo, falta revisión visual) | Mechas, puntas de otro color y degradado. Idea nueva. |
 | M23 | Cicatrices, lunares y marcas | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
 | M24 | Maquillaje completo | Maquillaje de toda la cara y pintura facial. |
 | M25 | Piel con sudor o mojada | Más brillo por zonas. |

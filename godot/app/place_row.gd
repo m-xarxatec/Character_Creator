@@ -120,15 +120,16 @@ func _add_buttons() -> void:
 	add_child(line)
 
 
-## En el hueso nuevo, en su origen, sin giro y con la escala de serie (los desplazamientos de otro hueso la alejarían).
+## En el hueso nuevo, con el giro y la posición de partida de su punto de agarre (F72, agarres.json) y la escala de serie
+## (los desplazamientos de otro hueso la alejarían).
 func _on_bone_selected(index: int) -> void:
 	_recorded(func() -> void: _put_in_bone(index))
 
 
 func _put_in_bone(index: int) -> void:
 	var usual: Transform3D = RigidPiece.default_place(_card())["place"]
-	RigidPiece.set_place(_holder(), bones.get_item_metadata(index),
-		Transform3D(Basis.from_scale(usual.basis.get_scale()), Vector3.ZERO))
+	var bone: String = bones.get_item_metadata(index)
+	RigidPiece.set_place(_holder(), bone, RigidPiece.grip_place(bone, usual.basis.get_scale().x))
 
 
 func _on_reset() -> void:
