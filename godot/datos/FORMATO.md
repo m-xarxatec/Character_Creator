@@ -47,7 +47,8 @@ Al cargar, el núcleo comprueba `version` y el `sha256` de cada archivo; si no c
   Un deslizador Forma sin `decr` (**de un lado**) tiene una sola forma, que se llama como su `<id>`.
   Los deslizadores Proporción y Por crear no tienen formas (desde la versión 3 no queda ninguno Por crear).
 - **Formas de cara** (paso 3.14): `cuenca_plana`, `boca_anime`, `mandibula_anime`, `menton_anime` y `nariz_anime`, de un lado
-  (ver más abajo).
+  (ver más abajo). F62: **correcciones** `cuenca_plana*<forma>` (de las formas de MPFB que mueven la bolsa del ojo
+  distinto que su borde: hoy 9): con la cuenca anime, la bolsa y la piel del ojo siguen al borde. Peso: el producto.
 - **Rasgos de cara** (paso 9.2): 20 deslizadores de las zonas Ojos, Nariz, Boca, Mandíbula y Orejas, con targets de MakeHuman. Izquierda y derecha van unidas en una forma (`l-x+r-x`, `lados` = 1).
 - **Ojos** (M7): `eye_size_*`, `eye_tall_*` y `eye_corner_*` son propias (`cara_anime.OWN_EYE`): tamaño ×1,35,
   alto ×0,50 (con los párpados tapando el ojo, `_lid_cover`) e inclinación ±22°; `eye_spacing_incr`, el target entero.
@@ -182,6 +183,8 @@ Lo escribe `blender/cara_anime.py` (`eye_data`) tras exportar `cuerpo.glb`. Si e
 ## `presets/`
 
 Presets **completos** (todas las claves de `valores` escritas), que no se aplican encima de otro.
+Los de serie siguen en la versión 3 del preset (sin `ojos`): se leen con los ojos de serie. El editor guarda la 4 (F63,
+D70: añade `"ojos": {"l": {…}, "r": {…}}`, el estilo de cada ojo; claves y rangos en `eye_style.gd`). Cabecera de `preset.gd`.
 `anime.json`: cuerpo neutro, las 4 formas de cara a 1, `nariz_anime` a 0, `alisado` a 1, colores por defecto de `BodyMaterial`
 (piel gris) y prenda visible. **El editor lo carga al crear un personaje nuevo** (`SpeciesData.preset_text()`).
 Es la base de los futuros botones de estilo (`realista.json`, `chibi.json`…). Añadir uno es un archivo más en `files`.

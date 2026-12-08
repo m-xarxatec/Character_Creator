@@ -5,38 +5,42 @@ class_name Preset
 ##
 ## Uso:
 ##   var data := Preset.to_dict("Mi preset", "humana", values, colors, true, BodyMaterial.get_finish(species.mesh),
-##       "anime", BodyMaterial.get_skin(species.mesh))
+##       "anime", BodyMaterial.get_skin(species.mesh), EyeStyle.style(eyes))
 ##   # values: Forma y Proporción juntos; sin acabado, el del estilo; sin estilo, "clasico"; sin piel, SKIN_START
 ##   var text := Preset.to_text(data)                                           # claves ordenadas: mismo valor, mismo texto
 ##   var loaded := Preset.from_text(text, "humana", species.sliders)
 ##   if loaded["error"]: push_error(loaded["error"])
 ##   else: Preset.apply_look(species.mesh, loaded)
 ## Cargado: {error, nombre, valores, colores: {skin_color: Color, …}, prenda_visible, acabado: {softness: 0.04, …},
-## estilo, piel: {edge_strength: 0.6, …}, desconocidas}.
+## estilo, piel: {edge_strength: 0.6, …}, ojos: {l: {iris_color: Color, …}, r: {…}}, desconocidas}.
 ##
-## Formato (version 3: la del formato del preset, no la del manifiesto de datos/):
-##   {"version": 3, "especie": "humana", "nombre": "…", "prenda_visible": true,
+## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
+##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
 ##    "valores": {"gender": 0.5, "hand_size_l": 0.5, "hand_size_r": 0.5, …},
 ##    "colores": {"skin_color": [r, g, b], "garment_color": [r, g, b], "brow_color": [r, g, b]},  (brow_color: AC.6c.4a, opcional)
 ##    "acabado": {"softness": 0.04, "rim_strength": 0.25, "rim_width": 0.3, "width_px": 2.5},
-##    "estilo": "clasico", "piel": {"edge_strength": 0.6, "gloss_strength": 0.35, …}}
-## Carga estricta: los nueve campos son obligatorios y no hay otros; los deslizadores de dos lados llevan _l y _r.
+##    "estilo": "clasico", "piel": {"edge_strength": 0.6, "gloss_strength": 0.35, …},
+##    "ojos": {"l": {"iris_color": [r, g, b], "pupil_shape": 0, "tear": 0.0, …}, "r": {…}}}
+## Carga estricta: los diez campos son obligatorios y no hay otros; los deslizadores de dos lados llevan _l y _r.
 ## "acabado" (paso 4.7; claves y rangos en BodyMaterial.FINISH): el que falta toma su valor por defecto (el del
 ## estilo), el de fuera de rango se recorta y el desconocido es un error.
 ## "estilo" (SH.7a): "clasico" o "anime". "piel" (SH.7a; claves y rangos en BodyMaterial.SKIN): como "acabado"; el que
 ## falta toma BodyMaterial.SKIN_START. Solo se usa con estilo "anime".
-## Se siguen leyendo la versión 1 (sin "acabado": el acabado por defecto) y la 2 (sin "estilo" ni "piel": estilo
-## clásico). Siempre se guarda la 3.
+## "ojos" (F63; claves, rangos y de serie en EyeStyle): se escriben los dos ojos completos; al leer, el lado o la clave
+## que falta toma el de serie, el de fuera de rango se recorta y el lado o la clave desconocidos son un error.
+## Se siguen leyendo la versión 1 (sin "acabado": el acabado por defecto), la 2 (sin "estilo" ni "piel": estilo
+## clásico) y la 3 (sin "ojos": los de serie). Siempre se guarda la 4.
 ## Números a 4 decimales. De "valores": el que falta toma su valor neutro, el desconocido se ignora y se lista en
 ## "desconocidas" (así un preset viejo sigue cargando cuando se añaden formas) y el de fuera de [0, 1] se recorta.
 ## Si algo más falla, error y nada más.
 
 const BodyMaterial := preload("body_material.gd")
+const EyeStyle := preload("eye_style.gd")
 const Proportions := preload("proportions.gd")
 const ShapeWeights := preload("shape_weights.gd")
 
-const VERSION := 3
-const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel"]
+const VERSION := 4  # F63: 4 añade "ojos"
+const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
 const STYLES := ["clasico", "anime"]
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
@@ -50,7 +54,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -69,7 +73,24 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 	for key: String in rounded_skin:
 		rounded_skin[key] = snappedf(skin.get(key, rounded_skin[key]), DECIMALS)
 	return {"version": VERSION, "especie": species_id, "nombre": preset_name, "valores": rounded, "colores": rgb,
-		"prenda_visible": garment_visible, "acabado": rounded_finish, "estilo": style, "piel": rounded_skin}
+		"prenda_visible": garment_visible, "acabado": rounded_finish, "estilo": style, "piel": rounded_skin,
+		"ojos": _eyes_dict(eyes)}
+
+
+## F63: los dos ojos completos (lo que falta, el de serie), con colores [r, g, b] y números a 4 decimales.
+static func _eyes_dict(eyes: Dictionary) -> Dictionary:
+	var out := {}
+	for side: String in EyeStyle.SIDES:
+		var source: Dictionary = eyes.get(side, {})
+		var one := {}
+		for key: String in EyeStyle.DEFAULTS:
+			var value: Variant = EyeStyle.clean(key, source.get(key, EyeStyle.DEFAULTS[key]))
+			if value is Color:
+				one[key] = [snappedf(value.r, DECIMALS), snappedf(value.g, DECIMALS), snappedf(value.b, DECIMALS)]
+			else:
+				one[key] = value if value is int else snappedf(value, DECIMALS)
+		out[side] = one
+	return out
 
 
 static func to_text(data: Dictionary) -> String:
@@ -99,7 +120,8 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		return _fail("especie %s; se esperaba '%s'" % [data["especie"], species_id])
 	if typeof(data["nombre"]) != TYPE_STRING or typeof(data["prenda_visible"]) != TYPE_BOOL \
 			or typeof(data["valores"]) != TYPE_DICTIONARY or typeof(data["colores"]) != TYPE_DICTIONARY \
-			or typeof(data["acabado"]) != TYPE_DICTIONARY or typeof(data["piel"]) != TYPE_DICTIONARY:
+			or typeof(data["acabado"]) != TYPE_DICTIONARY or typeof(data["piel"]) != TYPE_DICTIONARY \
+			or typeof(data["ojos"]) != TYPE_DICTIONARY:
 		return _fail("tipo de campo no válido")
 	if typeof(data["estilo"]) != TYPE_STRING or not data["estilo"] in STYLES:
 		return _fail("estilo '%s' desconocido" % data["estilo"])
@@ -115,9 +137,12 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 	var skin := _load_skin(data["piel"])
 	if skin.has("error"):
 		return skin
+	var eyes := _load_eyes(data["ojos"])
+	if eyes.has("error"):
+		return eyes
 	return {"error": "", "nombre": data["nombre"], "valores": values["valores"], "desconocidas": values["desconocidas"],
 		"colores": colors["colores"], "prenda_visible": data["prenda_visible"], "acabado": finish["acabado"],
-		"estilo": data["estilo"], "piel": skin["piel"]}
+		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"]}
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
@@ -137,21 +162,62 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 			BodyMaterial.set_skin(mesh, key, skin[key])
 
 
-## Un preset viejo pasa a la versión 3: la 1 recibe "acabado" vacío (valores por defecto) y la 1 y la 2, estilo
-## "clasico" y "piel" vacía. El original no cambia.
+## Un preset viejo pasa a la versión 4: la 1 recibe "acabado" vacío (valores por defecto); la 1 y la 2, estilo
+## "clasico" y "piel" vacía; la 1, la 2 y la 3, "ojos" vacío (los de serie, F63). El original no cambia.
 static func _migrate(data: Dictionary) -> Dictionary:
 	var version: Variant = data.get("version")
-	var newer := data.has("estilo") or data.has("piel")
-	if not _is_number(version) or newer or not ((version == 1 and not data.has("acabado"))
-			or (version == 2 and data.has("acabado"))):
+	if not _is_number(version):
 		return data
+	var newer := data.has("estilo") or data.has("piel")
 	var migrated := data.duplicate()
-	if version == 1:
-		migrated["acabado"] = {}
-	migrated["estilo"] = "clasico"
-	migrated["piel"] = {}
+	if (version == 1 and not data.has("acabado") and not newer) or (version == 2 and data.has("acabado") and not newer):
+		if version == 1:
+			migrated["acabado"] = {}
+		migrated["estilo"] = "clasico"
+		migrated["piel"] = {}
+	elif version != 3 or data.has("ojos"):
+		return data
+	if not migrated.has("ojos"):
+		migrated["ojos"] = {}
 	migrated["version"] = VERSION
 	return migrated
+
+
+## F63: {"ojos": {"l": {…}, "r": {…}}} completo, con Color en los colores.
+static func _load_eyes(source: Dictionary) -> Dictionary:
+	var eyes := {}
+	for side: Variant in source:
+		if not side in EyeStyle.SIDES:
+			return _fail("ojo desconocido '%s'" % side)
+		if typeof(source[side]) != TYPE_DICTIONARY:
+			return _fail("el ojo '%s' no es un objeto" % side)
+	for side: String in EyeStyle.SIDES:
+		var one: Dictionary = source.get(side, {})
+		var out := {}
+		for key: Variant in one:
+			if not EyeStyle.DEFAULTS.has(key):
+				return _fail("ojo desconocido '%s' en '%s'" % [key, side])
+		for key: String in EyeStyle.DEFAULTS:
+			if not one.has(key):
+				out[key] = EyeStyle.DEFAULTS[key]
+				continue
+			var value: Variant = one[key]
+			if key in EyeStyle.COLORS:
+				if typeof(value) != TYPE_ARRAY or value.size() != 3 or not _is_numbers01(value):
+					return _fail("ojo no válido en '%s' ('%s')" % [key, side])
+				value = Color(value[0], value[1], value[2])
+			elif not _is_number(value) or not is_finite(value):
+				return _fail("ojo no válido en '%s' ('%s')" % [key, side])
+			out[key] = EyeStyle.clean(key, value)
+		eyes[side] = out
+	return {"ojos": eyes}
+
+
+static func _is_numbers01(values: Array) -> bool:
+	for channel: Variant in values:
+		if not _is_number(channel) or not is_finite(channel) or channel < 0.0 or channel > 1.0:
+			return false
+	return true
 
 
 static func _load_skin(source: Dictionary) -> Dictionary:

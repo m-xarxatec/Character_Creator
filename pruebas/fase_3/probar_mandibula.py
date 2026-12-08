@@ -6,10 +6,16 @@ recortados a 4: MEDIDA); en el borde de los labios (linea media), Jaw ~0 arriba 
 lineal en numpy, eje +X: la barbilla baja) con la cara anime (hasta JAW_MAX), cada forma de cara (hasta SHAPES_MAX)
 y otros cuerpos (mayor de 60 anos, fuerte, baja, alto, delgada; hasta JAW_MAX): 0 cruces nuevos en la cabeza (los que
 ya cruzaban en reposo no cuentan), labio superior quieto, craneo quieto y el labio inferior sigue a la mandibula.
-Esos cuerpos con la cara anime: cruces solo como MEDIDA (su bolsa ya cruza el labio en reposo; ver main). Ademas, godot/datos/humana: cuerpo.glb lleva los pesos de Jaw y articulaciones.json lo pone en joint-mouth.
+Esos cuerpos con la cara anime: giros solo como MEDIDA (ver main). Ademas, godot/datos/humana: cuerpo.glb lleva los pesos de Jaw y articulaciones.json lo pone en joint-mouth.
+F61 (ruta/pasos/F61_bolsa_boca_labio.md): en reposo, 0 triangulos cruzados en la boca (algun vertice en la zona mouth)
+con la cara anime en el neutro (sola y con cada forma de cara) y en los 5 cuerpos.
+F62 (ruta/pasos/F62_piel_ojo_cuerpos.md): esos cuerpos llevan la correccion de la cuenca (EyeFit.socket_fixes, como en el
+programa) y en reposo, con la cara anime, la cabeza cruza como mucho EYE_REST_MAX triangulos (sin ella: baja 38, alto 24).
 Uso: (ulimit -v 4000000; timeout 900 blender -b -P pruebas/fase_3/probar_mandibula.py 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO')
 Rotura: en poner_rig.add_jaw_weights, sin restar de head -> falla «Head de antes = Head + Jaw»; con FACE_JOINTS["Jaw"]
 en joint-jaw (la barbilla) -> falla «los labios se separan»; con JAW_SMOOTH_STEPS = 0 -> falla «0 cruces nuevos» (papada).
+F61: en cara_anime.mouth_bag, _harmonic(bag, adj) sin points -> falla «baja anime: boca: 0 cruces en reposo».
+F62 (comprobada): socket_fixes que devuelve {} -> falla «ojo: cruces en reposo» en baja (38) y alto (24).
 """
 import json
 import math
@@ -41,6 +47,8 @@ FOLLOW = 0.8  # PROVISIONAL (M6), medido x0,85: el labio de abajo se mueve al me
 OPEN_MIN_MM = 30.0  # PROVISIONAL (M6): lo que se separan los labios a JAW_MAX; medido 33,8 (baja) a 52,4 mm (alto)
 MIDLINE = 0.003  # metros: «linea media» de los labios
 CROWN = 0.02  # metros: el «craneo» empieza 2 cm por encima del centro de los ojos (las cejas)
+EYE_REST_MAX = 6  # PROVISIONAL (F62): medido 0 en mayor, fuerte, alto y delgada; 6 en baja (4 pares en la esquina de dentro;
+# la Altura de MakeHuman, que el editor no usa: alli la altura es la escala de Root). Sin la correccion: baja 38, alto 24
 OTHERS = {"mayor": {"macros": {"age": 0.77}},  # 60 anos (D42)
           "fuerte": {"macros": {"weight": 1.0, "muscle": 1.0}}, "baja": {"macros": {"height": 0.0}},
           "alto": {"macros": {"height": 1.0, "gender": 1.0}}, "delgada": {"macros": {"weight": 0.0, "gender": 0.0}}}
@@ -61,6 +69,24 @@ def crossed(points, tris):
         if i < j and not set(tris[i].tolist()) & set(tris[j].tolist()):
             found.update((i, j))
     return found
+
+
+def check_mouth(label, state, tris, in_mouth):
+    """F61: en reposo, 0 triangulos cruzados en la boca."""
+    count = sum(1 for t in crossed(state, tris) if in_mouth[t])
+    check("%s: boca: 0 cruces en reposo" % label, count == 0, str(count))
+
+
+def check_eye_rest(label, state, tris):
+    """F62: en reposo, como mucho EYE_REST_MAX triangulos cruzados en la cabeza (la boca ya es 0, F61)."""
+    count = len(crossed(state, tris))
+    print("MEDIDA %s: %d triangulos cruzados en reposo" % (label, count))
+    check("%s: ojo: cruces en reposo (%d o menos)" % (label, EYE_REST_MAX), count <= EYE_REST_MAX, str(count))
+
+
+def with_socket_fix(fit, points):
+    """F62: el cuerpo con la correccion de la cuenca, como en el programa (socket_fixes es lineal: vale el cuerpo entero)."""
+    return points + sum((d for d, _ in fit.socket_fixes({"cuerpo": (points - fit.points, {})}).values()), np.zeros_like(points))
 
 
 def normals(points, tris):
@@ -192,10 +218,13 @@ def main():
     crown = np.where(fit.points[:, 2] > eye_z + CROWN)[0]
     print("MEDIDA lo mas alto con Jaw: %.1f mm sobre los ojos" % ((fit.points[jaw > 0, 2].max() - eye_z) * 1000))
     tris = fit.head
+    in_mouth = np.isin(tris, fit.zones["mouth"]).any(1)
+    check_mouth("anime", fit.anime, tris, in_mouth)
     check_turns("anime", fit.anime, tris, jaw, center, upper, lower, crown, crossed(fit.anime, tris), JAW_MAX)
     for name, delta in fit.shapes.items():
         if name not in ca.PRESET_FACE:
             state = fit.anime + delta
+            check_mouth("anime + " + name, state, tris, in_mouth)
             check_turns("anime + " + name, state, tris, jaw, center, upper, lower, crown, crossed(state, tris), SHAPES_MAX)
     anime = fit.anime - fit.points  # como en Godot: la cara anime del neutro sumada a cada cuerpo
     for label, spec in OTHERS.items():
@@ -203,9 +232,11 @@ def main():
         points = fp.mesh_arrays(body)[0]
         top = np.where(points[:, 2] > np.array(body.parent.matrix_world @ body.parent.data.bones["LeftEye"].head_local)[2] + CROWN)[0]
         check_turns(label, points, tris, jaw, pivot(body), upper, lower, top, crossed(points, tris), JAW_MAX)
-        # Con la cara anime del neutro, la bolsa ya cruza el labio de abajo en reposo (cara_anime solo la ajusta al
-        # neutro; no es de M6): cualquier giro lo agranda. Solo MEDIDA; los labios y el craneo, si se comprueban.
-        state = points + anime
+        # Con la cara anime, los giros solo son MEDIDA; la boca (F61) y el ojo (F62) en reposo, los labios y el craneo,
+        # si se comprueban. F62: el cuerpo, con la correccion de la cuenca (como en el programa).
+        state = with_socket_fix(fit, points) + anime
+        check_mouth(label + " anime", state, tris, in_mouth)
+        check_eye_rest(label + " anime", state, tris)
         check_turns(label + " anime", state, tris, jaw, pivot(body), upper, lower, top, crossed(state, tris), 0)
     head = check_data(int((jaw > 0).sum()))
     wanted = ca.to_godot(center)

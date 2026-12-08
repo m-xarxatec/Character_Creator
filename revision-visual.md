@@ -329,3 +329,20 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje 
 - [ ] Con Ojos en sus extremos (Tamaño, Alto al mínimo, Inclinación, Separación): el parpadeo sigue cerrando y las expresiones no rompen el ojo.
 - [ ] Pelo, cejas y pestañas se mueven con la cara (con un peinado puesto, Sorpresa al 100 %). Fallo: la ceja o el flequillo se quedan atrás o atraviesan.
 - [ ] Exporto el `.glb` y lo abro en Godot o Blender: lleva las 11 formas (happy, angry, sad, surprised, blinkLeft, blinkRight, aa, ih, ou, ee, oh) a 0, y a 1 se ven como en el editor (la boca se abre sin girar el hueso).
+
+## F61 — Bolsa de la boca que no cruza el labio
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). Solo cambia el interior de la boca (la piel que se ve, igual).
+
+- [ ] Cuerpo bajo (Altura al mínimo), «Rango de movimiento» › «Mandíbula: abrir»: el interior se ve oscuro y liso. Fallo: piel clara o picos que asoman detrás de los labios.
+- [ ] Lo mismo con 60 años, fuerte, alto y delgada, y con la Nariz anime puesta.
+- [ ] Vocales A y O (lista «Expresión»): el interior de la boca, oscuro y sin manchas. Fallo: trozos de piel atravesando.
+
+## F62 — Piel del ojo que no se cruza en otros cuerpos
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). Cambia la bolsa del ojo y la piel de alrededor (hasta 0,7 mm) solo con Complexión, Músculo+Grasa bajos y Cabeza › Ancho / Alto.
+
+- [ ] Complexión al máximo: el ojo limpio, sin pliegues ni piel que asome dentro del ojo. Fallo: picos o manchas oscuras en el blanco del ojo.
+- [ ] Cabeza › Ancho al mínimo y al máximo, y Cabeza › Alto al mínimo: lo mismo. (Ancho al mínimo aún deja algún cruce pequeño medido: mirar la esquina de dentro.)
+- [ ] Con Complexión al máximo, parpadeo y expresiones (lista «Expresión»): los párpados cierran como en el cuerpo neutro.
+- [ ] Comparado con antes, la zona del ojo de un cuerpo masculino no ha perdido forma (cambio de hasta 0,7 mm).

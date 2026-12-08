@@ -150,11 +150,13 @@ expected = [name for name, *_ in ed.shape_specs(rows)]
 mesh, rig, base, shapes = read_glb(os.path.join(folder, "cuerpo.glb"))
 expressions = [n for n in shapes if n.startswith("expr_")]  # pasos 9.7 y 9.8: van aparte (las comprueba abajo)
 smoothing = [n for n in shapes if n.startswith("alisado*")]
-fixes = [n for n in shapes if "*" in n and n not in smoothing and n not in expressions]
+sockets = [n for n in shapes if n.startswith("cuenca_plana*")]  # F62: correcciones de la cuenca anime
+fixes = [n for n in shapes if "*" in n and n not in smoothing and n not in expressions and n not in sockets]
 face = [r["id"] for r in ed.face_rows(rows)]
 own = [f"{r['id']}_{d}" if r["decr"] else r["id"] for r in ed.own_rows(rows) for d in ("decr", "incr") if r[d]]
 check("glb: las 118 formas de la tabla",
-      len(expected) == 118 and sorted(set(shapes) - set(fixes) - set(smoothing) - set(face) - set(own) - set(expressions))
+      len(expected) == 118 and sorted(set(shapes) - set(fixes) - set(smoothing) - set(sockets) - set(face) - set(own)
+                                      - set(expressions))
       == sorted(expected))
 check("glb: las 5 formas de cara (paso 3.14)", len(face) == 5 and set(face) <= set(shapes), face)
 check("glb: las 7 formas propias (paso 6.2)", len(own) == 7 and set(own) <= set(shapes), own)
@@ -165,8 +167,11 @@ check("glb: correcciones hechas de formas de macro", fixes and all(
 check("glb: correcciones de alisado sobre las macros de SMOOTHING_SLIDERS", smoothing and all(
     p in expected and p.startswith(ed.SMOOTHING_SLIDERS) for n in smoothing for p in n.split("*")[1:]),
     f"{len(smoothing)} correcciones")
+check("glb: correcciones de la cuenca (F62) sobre formas de MPFB o sus correcciones", sockets and all(
+    n.split("*", 1)[1] in set(expected) | set(fixes) for n in sockets), f"{len(sockets)} correcciones")
 check("glb: nombres _decr / _incr (y _l / _r)", all(p.rsplit("_", 2)[-1] in ("decr", "incr", "l", "r")
-      for n in set(shapes) - set(face) - set(expressions) - {"alisado"} for p in n.split("*") if p != "alisado"))
+      for n in set(shapes) - set(face) - set(expressions) - {"alisado"} for p in n.split("*")
+      if p not in ("alisado", "cuenca_plana")))
 check("glb: las %d formas de expresión de expresiones.json, las últimas y en su orden" % len(EXPRESSION_SHAPES),
       list(shapes)[len(shapes) - len(EXPRESSION_SHAPES):] == EXPRESSION_SHAPES and expressions == EXPRESSION_SHAPES,
       expressions)

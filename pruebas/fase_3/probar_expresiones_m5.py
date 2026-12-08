@@ -11,7 +11,7 @@ sobre la cara anime y las formas de ojo de cuerpo.glb:
   pocos triangulos de esquina invertidos (BLINK_INVERTED, MEDIDA): lo combinado no puede sumar mas;
 - en los 10 extremos de Ojos de M7, con sus correcciones: las emociones y visemas, como mucho EXTREME_DEFECTS; el
   parpadeo cierra (hueco <= MAX_GAP_MM) y deja como mucho BLINK_EXTREME_DEFECTS;
-- 5 cuerpos del editor + cara anime: MEDIDA.
+- 5 cuerpos del editor + cara anime (F62: con la correccion de la cuenca, EyeFit.socket_fixes, como en el programa): MEDIDA.
 Uso: (ulimit -v 4000000; timeout 900 blender -b -P pruebas/fase_3/probar_expresiones_m5.py 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO')
 Rotura (comprobada): en expresiones.py, sin «raw[loops] = 0.0» (falla parpadeo + angry: 290 cruces); en cara_anime,
 LID_BETA = 0 y LID_WIDTH = 0.004 (los parpados se juntan abajo: 38 cruces y 18 invertidos); correcciones a 0 (hueco de
@@ -221,7 +221,9 @@ def main():
 
     face = anime - fit.points
     for label, macros in BODIES.items():
-        rest = fp.mesh_arrays(build({"macros": macros}))[0] + face
+        body = fp.mesh_arrays(build({"macros": macros}))[0]
+        body = body + sum((d for d, _ in fit.socket_fixes({label: (body - fit.points, {})}).values()), np.zeros_like(body))  # F62
+        rest = body + face
         c = Counter(rest, head, slit)
         found = {n: c.new(rest + d)[:2] for n, d in faces.items()}
         print("MEDIDA cuerpo %s + anime: %s" % (label, {n: r for n, r in found.items() if r != (0, 0)} or "ninguno"))

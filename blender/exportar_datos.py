@@ -417,8 +417,10 @@ def export_species(folder):
     import cara_anime  # aqui y no arriba: cara_anime importa este archivo
     fit = cara_anime.EyeFit(basemesh)
     fit.fix_eye_shapes(shapes)
+    socket_fixes = fit.socket_fixes(shapes)  # F62: solo de las formas de MPFB (aun no hay de cara ni propias)
     shapes.update(face_shapes(basemesh, rows, fit))
     shapes.update(own_shapes(basemesh, rows, bodies))
+    shapes.update(socket_fixes)  # F62: tras las propias (las expr_* siguen al final)
     import expresiones  # paso 9.7.1: expr_*, al final (no cambian el orden de las formas de antes)
     shapes.update(expresiones.expression_shapes(basemesh, fit, shapes))
     add_shape_keys(basemesh, shapes)
