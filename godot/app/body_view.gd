@@ -25,6 +25,7 @@ extends SubViewportContainer
 # Paso 13.3g: remove_piece() borra una pieza propia u oculta cualquier otra (SettingsFile); restore_pieces() las devuelve.
 # Paso PE.4b: un peinado que cuelga lleva cadenas de huesos (HairChains) y su simulador (HairPhysics); al quitarlo se
 #   quitan. Las colisiones se miden otra vez al dejar quietos los deslizadores (frame_timer).
+# M22: un peinado puesto lleva coordenadas raíz → punta (HairColors, UV2); hair_colors_of y set_hair_colors.
 
 ## Paso IU.7a: clic sin arrastrar en el cuerpo, con touch_zones encendido.
 signal zone_touched(zone: String)
@@ -75,6 +76,7 @@ const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.2
 const SkinCull := preload("../addons/creador/skin_cull.gd")  # F70
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
+const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
 	"cabeza": 3, "accesorio": 4}
@@ -775,6 +777,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	pieces[key] = mesh
 	_set_zones(key, card, [mesh], color)  # MZ.2
 	if card["ranura"] == HAIR_SLOT:
+		HairColors.add_coords(mesh, species.skeleton)  # M22: antes de las cadenas, que rehacen la malla con ella
 		hair[key] = mesh
 		_copy_band(mesh)
 	updater.pieces.append(mesh)
@@ -871,6 +874,23 @@ func set_piece_adjust(key: String, name: String, value: float) -> bool:
 	if adjusted != mesh.mesh:
 		mesh.mesh = adjusted
 		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
+	return true
+
+
+## M22: los colores del pelo de un peinado puesto ({"modo", "color", "donde", "suavidad"}); {} si no los admite.
+func hair_colors_of(key: String) -> Dictionary:
+	if not hair.has(key) or not HairColors.has_coords(hair[key]):
+		return {}
+	var settings := HairColors.get_settings(hair[key])
+	settings.erase("base")
+	return settings
+
+
+## M22: cambia los colores del pelo de un peinado puesto (lo que falte, de partida). false si no los admite.
+func set_hair_colors(key: String, settings: Dictionary) -> bool:
+	if hair_colors_of(key).is_empty():
+		return false
+	HairColors.set_settings(hair[key], settings)
 	return true
 
 

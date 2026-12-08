@@ -10,6 +10,8 @@ extends ScrollContainer
 # deslizador por largo (manga, pernera o falda; 1 = el de la prenda). Se recorta al soltarlo (o con el teclado).
 # M17 (ruta/pasos/M17_assets_deslizadores.md): las piezas con «categoria» que da ajustes (categorias.json) llevan
 # «Ajustar ▸» (solo puestas): tamaño, altura y delante/detrás, como «Largo ▸». Cada cambio entra en Deshacer.
+# M22 (ruta/pasos/M22_pelo_colores.md): los peinados llevan «Colores ▸» (solo puestos): segundo color, modo (un color,
+# puntas, degradado, mechas), Dónde y Suavidad, en vivo. Un selector abierto o un arrastre es un cambio de Deshacer.
 # M16: con editor (BodyEditor), poner, quitar y cada largo son un cambio de Deshacer (las piezas las vigila main.gd).
 # Uso: panel.setup(body_view, "pelo", editor)
 
@@ -21,7 +23,10 @@ const PlaceRow := preload("place_row.gd")
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const LENGTH_NAMES := {"manga": "Manga", "pernera": "Pernera", "falda": "Falda"}
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
+const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # F73
 const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delante / detrás"}
+const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
+const HAIR_MODE_NAMES := ["Un color", "Puntas", "Degradado", "Mechas"]  # en el orden de HairColors.MODES
 
 var view: SubViewportContainer  # BodyView
 var editor  # M16: BodyEditor, o null (sin Deshacer)
@@ -38,6 +43,8 @@ var length_buttons := {}  # M15: "pack/pieza" → Button «Largo»
 var length_boxes := {}  # M15: "pack/pieza" → VBoxContainer con sus deslizadores (solo las abiertas)
 var adjust_buttons := {}  # M17: "pack/pieza" → Button «Ajustar»
 var adjust_boxes := {}  # M17: "pack/pieza" → VBoxContainer con sus deslizadores (solo las abiertas)
+var color_buttons := {}  # M22: "pack/pieza" → Button «Colores» (peinados)
+var color_boxes := {}  # M22: "pack/pieza" → VBoxContainer con sus controles (solo los abiertos)
 
 
 func _init() -> void:
@@ -56,7 +63,7 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 	if view.library == null:
 		return
 	for card: Dictionary in view.library.pieces(type, view.SPECIES):
-		if card["sigue_al_cuerpo"] or card.has("generador"):  # paso AB.11: también los accesorios rígidos
+		if card["sigue_al_cuerpo"] or RigidPiece.is_rigid(card):  # pasos AB.11 y F73: también los accesorios rígidos con archivo
 			_add_row(card)
 	if buttons.is_empty():
 		var none := Label.new()
@@ -121,6 +128,16 @@ func _add_row(card: Dictionary) -> void:
 		adjust_button.toggled.connect(func(on: bool) -> void: show_adjust(key, on))
 		row.add_child(adjust_button)
 		adjust_buttons[key] = adjust_button
+	if card["ranura"] == "pelo":  # M22
+		var colors_button := Button.new()
+		colors_button.toggle_mode = true
+		colors_button.text = "Colores ▸"
+		colors_button.theme_type_variation = "BotonFantasma"
+		colors_button.tooltip_text = "Puntas, degradado o mechas de otro color"
+		colors_button.disabled = view.hair_colors_of(key).is_empty()
+		colors_button.toggled.connect(func(on: bool) -> void: show_hair_colors(key, on))
+		row.add_child(colors_button)
+		color_buttons[key] = colors_button
 	list.add_child(row)
 	buttons[key] = button
 	pickers[key] = picker
@@ -283,6 +300,84 @@ func _adjust_row(key: String, name: String, limits: Array, value: float) -> Cont
 	return row
 
 
+## M22: abre (o vuelve a hacer) o cierra los colores de un peinado puesto, debajo de su fila.
+func show_hair_colors(key: String, on: bool) -> void:
+	if color_boxes.has(key):
+		color_boxes[key].queue_free()
+		list.remove_child(color_boxes[key])
+		color_boxes.erase(key)
+	var settings: Dictionary = view.hair_colors_of(key)
+	color_buttons[key].set_pressed_no_signal(on and not settings.is_empty())
+	color_buttons[key].text = "Colores ▾" if color_buttons[key].button_pressed else "Colores ▸"
+	if not color_buttons[key].button_pressed:
+		return
+	var box := VBoxContainer.new()
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "    Segundo color"
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(label)
+	var picker := ColorPickerButton.new()
+	picker.custom_minimum_size = Vector2(36, 0)
+	picker.edit_alpha = false
+	picker.color = settings["color"]
+	picker.tooltip_text = "El otro color del pelo"
+	_grab(picker)  # M72: arrastrar el color es un solo cambio
+	picker.color_changed.connect(func(color: Color) -> void: _recorded(func() -> void: _set_hair(key, "color", color)))
+	row.add_child(picker)
+	var option := OptionButton.new()
+	option.tooltip_text = "Dónde va el segundo color"
+	for mode_name: String in HAIR_MODE_NAMES:
+		option.add_item(mode_name)
+	option.select(HairColors.MODES.find(settings["modo"]))
+	option.item_selected.connect(func(index: int) -> void:
+		_recorded(func() -> void: _set_hair(key, "modo", HairColors.MODES[index])))
+	row.add_child(option)
+	box.add_child(row)
+	box.add_child(_hair_slider(key, "donde", "Dónde", "Puntas y degradado: dónde empieza (izquierda, raíz). Mechas: cuánto pelo", settings["donde"]))
+	box.add_child(_hair_slider(key, "suavidad", "Suavidad", "Borde más nítido a la izquierda, más suave a la derecha", settings["suavidad"]))
+	list.add_child(box)
+	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	color_boxes[key] = box
+
+
+## M22: un deslizador de los colores del pelo; cambia en vivo y un arrastre entero es un solo cambio de Deshacer.
+func _hair_slider(key: String, name: String, text: String, tip: String, value: float) -> Control:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "    " + text
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.value = value
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.tooltip_text = tip
+	slider.drag_started.connect(func() -> void:
+		if editor != null and not editor.is_changing():
+			slider.set_meta("abierto", true)
+			editor.begin_change())
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		if slider.has_meta("abierto"):
+			slider.remove_meta("abierto")
+			editor.end_change())
+	slider.value_changed.connect(func(new_value: float) -> void:
+		_recorded(func() -> void: _set_hair(key, name, new_value)))
+	row.add_child(slider)
+	return row
+
+
+## M22: cambia un valor de los colores del pelo (los demás, como están).
+func _set_hair(key: String, name: String, value: Variant) -> void:
+	var settings: Dictionary = view.hair_colors_of(key)
+	if settings.is_empty():
+		return
+	settings[name] = value
+	view.set_hair_colors(key, settings)
+
+
 func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	var row := HBoxContainer.new()
 	var label := Label.new()
@@ -364,6 +459,10 @@ func refresh() -> void:
 		adjust_buttons[key].disabled = not view.is_on(key)
 		if adjust_boxes.has(key) or adjust_buttons[key].button_pressed:
 			show_adjust(key, view.is_on(key))
+	for key: String in color_buttons:  # M22: como los largos
+		color_buttons[key].disabled = view.hair_colors_of(key).is_empty()
+		if color_boxes.has(key) or color_buttons[key].button_pressed:
+			show_hair_colors(key, view.is_on(key))
 	for key: String in place_buttons:  # paso 13.1b
 		place_buttons[key].disabled = not view.accessories.has(key)
 	if place_row != null and not view.accessories.has(placing):

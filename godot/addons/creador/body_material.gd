@@ -133,7 +133,8 @@ const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la 
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
 const EXPORT_LINE_SIZE := 128  # M9: los mapas que solo lee el contorno (cara en LA8, manos en R8), aún más pequeños
 const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "has_zones", "zone_color", "zone_gloss",
-	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex"]
+	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex",
+	"hair2_color", "hair2_mode", "hair2_at", "hair2_soft"]  # M22: el pelo de varios colores
 
 
 static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) -> ShaderMaterial:

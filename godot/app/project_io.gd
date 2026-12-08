@@ -17,6 +17,8 @@ extends RefCounted
 # M15: los largos de una prenda (manga, pernera, falda; 0–1) van en "parametros": {"largos": {…}}, solo los < 1
 # (sin ninguno, "parametros": {} como antes). Sin formato nuevo: "parametros" ya era un objeto libre.
 # M17: el tamaño y la posición de una pieza (PieceAdjust) van en "parametros": {"ajuste": {…}}, solo los no neutros.
+# M22: los colores de un peinado (HairColors) van en "parametros": {"pelo_colores": {modo, color, donde, suavidad}},
+# solo si no son los de partida.
 # M16: undo_state y wear_state son las piezas para Deshacer (BodyEditor.watch, en main.gd).
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
@@ -26,6 +28,7 @@ const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PackLibrary := preload("../addons/creador/pack_library.gd")
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
+const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 const EXTENSION := "gmolde"
 const THUMB := 256  # px de la miniatura: cuadrada, con fondo transparente (la vista lo tiene)
 const FOLDER := "user://proyectos"  # carpeta por defecto de Guardar y Abrir
@@ -143,7 +146,36 @@ static func _worn_params(view: SubViewportContainer, key: String) -> Dictionary:
 			moved[name] = adjust[name]
 	if not moved.is_empty():
 		params["ajuste"] = moved
+	var colors: Dictionary = view.hair_colors_of(key)  # M22
+	if not colors.is_empty() and colors != HairColors.DEFAULTS:
+		var color: Color = colors["color"]
+		params["pelo_colores"] = {"modo": colors["modo"], "color": [color.r, color.g, color.b], "donde": colors["donde"],
+			"suavidad": colors["suavidad"]}
 	return params
+
+
+## M22: pone los colores del pelo guardados (sin ellos, los de partida). Un valor no válido: aviso y los de partida.
+static func _wear_hair_colors(view: SubViewportContainer, key: String, saved: Dictionary) -> Array[String]:
+	var warnings: Array[String] = []
+	if view.hair_colors_of(key).is_empty():
+		return warnings
+	var settings := HairColors.DEFAULTS.duplicate()
+	if not saved.is_empty():
+		var color: Variant = saved.get("color")
+		var valid: bool = saved.get("modo") in HairColors.MODES and color is Array and color.size() == 3 \
+			and Array(color).all(func(v: Variant) -> bool: return v is float or v is int) \
+			and _is_unit(saved.get("donde")) and _is_unit(saved.get("suavidad"))
+		if valid:
+			settings = {"modo": saved["modo"], "color": PackLibrary.to_color(color), "donde": float(saved["donde"]),
+				"suavidad": float(saved["suavidad"])}
+		else:
+			warnings.append("la pieza %s tiene colores de pelo no válidos: va de un color" % key.get_file())
+	view.set_hair_colors(key, settings)
+	return warnings
+
+
+static func _is_unit(value: Variant) -> bool:
+	return (value is float or value is int) and value >= 0.0 and value <= 1.0
 
 
 ## MZ.4: las zonas de una pieza (código → {nombre, material, color}) como van en el proyecto, por código.
@@ -191,6 +223,7 @@ static func _dress(view: SubViewportContainer, piece: Dictionary) -> Array[Strin
 	var warnings := _wear_zones(view, key, piece.get("zonas", []))
 	warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
 	warnings.append_array(_wear_adjust(view, key, piece["parametros"].get("ajuste", {})))  # M17
+	warnings.append_array(_wear_hair_colors(view, key, piece["parametros"].get("pelo_colores", {})))  # M22
 	if not view.accessories.has(key) or piece["hueso"] == "Root":
 		return warnings
 	if not _is_place(piece["transform"]):
@@ -239,6 +272,9 @@ static func wear_state(view: SubViewportContainer, state: Array) -> void:
 		for name: String in current:
 			if current[name] != adjust.get(name, PieceAdjust.NEUTRAL[name]):
 				view.set_piece_adjust(key, name, adjust.get(name, PieceAdjust.NEUTRAL[name]))
+		var hair_colors: Dictionary = wanted[key]["parametros"].get("pelo_colores", {})  # M22
+		if _worn_params(view, key).get("pelo_colores", {}) != hair_colors:
+			_wear_hair_colors(view, key, hair_colors)
 		_restore_look(view, key, wanted[key])
 
 

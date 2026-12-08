@@ -11,6 +11,11 @@ extends SceneTree
 # Que detecta el fallo: en PieceImport._mesh, sin ARRAY_COLOR -> «editor: zonas del objeto» y «.glb: una superficie
 # por zona»; en GlbInspect._clean_mesh, sin COLOR_0 en kept -> lo mismo. M20b: un escudo sin cuero (zona g) en
 # generar_escudos.py -> «escudo: zonas» y «.glb: el escudo, una superficie por zona».
+# F72 (ruta/pasos/F72_giro_agarre.md): el escudo pasado a socket_back con «Colocar» sale girado (cara hacia atrás, fuera
+# del cuerpo), volver a la mano lo deja como estaba y cada cambio de punto de agarre es UN paso de Deshacer.
+# Sin la entrada socket_back de godot/addons/creador/agarres.json -> «espalda: cara hacia atrás» y «espalda: fuera del cuerpo».
+# M20c (ruta/pasos/M20c_hacha_maza.md): hacha y maza de claude_objetos en socket_hand_r con sus 3 zonas y en el .glb;
+# sin el cuero (CUERO quitado de AXE_PARTS) -> «hacha: zonas» y «.glb: hacha y maza, una superficie por zona».
 
 const PieceImport := preload("res://../../godot/addons/creador/piece_import.gd")
 const RigidPiece := preload("res://../../godot/addons/creador/rigid_piece.gd")
@@ -18,6 +23,11 @@ const ZoneExport := preload("res://../../godot/addons/creador/zone_export.gd")
 const STAFF := "claude_objetos/baston"
 const HALO := "base/halo"
 const SHIELD := "claude_escudos/escudo_redondo"
+const AXE := "claude_objetos/hacha"
+const MACE := "claude_objetos/maza"
+const PlaceRow := preload("res://../../godot/app/place_row.gd")
+const ProjectIO := preload("res://../../godot/app/project_io.gd")
+const BACK_GAP_MM := 0.0  # PROVISIONAL (F72): el escudo en la espalda no entra en el cuerpo (medida real en la ficha F72)
 const SOCKETS := ["socket_hand_l", "socket_back", "socket_hip", "socket_hand_r"]
 const OUT := "user://prueba_objetos_agarre.glb"
 const FOLLOW_MM := 0.1  # aprobado 2026-12-08 (medida real 0,000 mm; como probar_espada)
@@ -38,6 +48,8 @@ func _initialize() -> void:
 	_check_zones(view, holder)
 	await _check_sockets(view, holder)
 	await _check_shield(view)
+	await _check_grip(main, view)
+	_check_tools(view)
 	_check_glb(view)
 	_check_as_before(view)
 	_end(main)
@@ -118,6 +130,88 @@ func _check_shield(view) -> void:
 	check("escudo: Colocar en socket_back", ok and holder.bone_name == "socket_back" and gap < FOLLOW_MM, "%.3f mm" % gap)
 
 
+## F72: el escudo, desde «Colocar» (el desplegable de hueso), a la espalda ya girado y de vuelta a la mano; con Deshacer.
+func _check_grip(main: Control, view) -> void:
+	var row := PlaceRow.new()  # el «Colocar» de la interfaz, con el Deshacer del editor
+	main.add_child(row)
+	row.setup(view, SHIELD, main.editor)
+	var holder: BoneAttachment3D = view.accessories[SHIELD]
+	var skeleton: Skeleton3D = view.species.skeleton
+	var editor = main.editor
+	var usual := RigidPiece.default_place(view.library.piece(SHIELD.get_base_dir(), SHIELD.get_file()))
+	RigidPiece.set_place(holder, usual["hueso"], usual["place"])  # _check_shield la dejó en la espalda
+	var hand_place := RigidPiece.get_place(holder)
+	var before: Array = ProjectIO.undo_state(view)
+	_pick_bone(row, "socket_back")
+	await process_frame
+	var facing := (holder.global_transform.basis * RigidPiece.get_place(holder).basis * Vector3.BACK).normalized()
+	check("F72: espalda: cara hacia atrás", holder.bone_name == "socket_back" and facing.z < -0.99, str(facing))
+	var gap := _body_gap_mm(holder, skeleton)
+	check("F72: espalda: fuera del cuerpo", gap >= BACK_GAP_MM, "%.1f mm" % gap)
+	var after: Array = ProjectIO.undo_state(view)
+	editor.undo()
+	holder = view.accessories[SHIELD]  # Deshacer puede volver a crear la pieza
+	check("F72: Deshacer vuelve a la mano (un paso)", ProjectIO.undo_state(view) == before and holder.bone_name == "socket_hand_l")
+	editor.redo()
+	holder = view.accessories[SHIELD]
+	check("F72: Rehacer lo lleva a la espalda", ProjectIO.undo_state(view) == after and holder.bone_name == "socket_back")
+	_pick_bone(row, "socket_hand_l")
+	check("F72: de vuelta a la mano, como estaba", holder.bone_name == "socket_hand_l"
+		and RigidPiece.get_place(holder).is_equal_approx(hand_place))
+	row.close()
+	row.free()
+
+
+func _pick_bone(row, bone: String) -> void:
+	for i in row.bones.item_count:
+		if not row.bones.is_item_separator(i) and row.bones.get_item_metadata(i) == bone:
+			row.bones.item_selected.emit(i)
+			return
+	check("F72: el desplegable tiene " + bone, false)
+
+
+## Holgura en mm entre la espalda del cuerpo (su z mínima bajo la pieza) y el punto de la pieza más adelantado;
+## negativa si la pieza entra en el cuerpo.
+func _body_gap_mm(holder: BoneAttachment3D, skeleton: Skeleton3D) -> float:
+	var body: MeshInstance3D = null
+	var most := 0
+	for child in skeleton.get_children():
+		if child is MeshInstance3D and child.mesh.surface_get_array_len(0) > most:
+			most = child.mesh.surface_get_array_len(0)
+			body = child
+	var piece: MeshInstance3D = RigidPiece.meshes(holder)[0]
+	var points: Array[Vector3] = []
+	for v: Vector3 in piece.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		points.append(piece.global_transform * v)
+	var back_z := 1e9
+	var lo := Vector3(1e9, 1e9, 1e9)
+	var hi := -lo
+	for p in points:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	for v: Vector3 in body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var w := body.global_transform * v
+		if w.x >= lo.x and w.x <= hi.x and w.y >= lo.y and w.y <= hi.y:
+			back_z = minf(back_z, w.z)
+	return (back_z - hi.z) * 1000.0 if back_z < 1e8 else 0.0
+
+
+## M20c: hacha y maza, en la mano derecha, con sus 3 zonas.
+func _check_tools(view) -> void:
+	for id: String in [AXE, MACE]:
+		var name := id.get_file()
+		check("%s: se pone" % name, view.set_piece(id.get_base_dir(), name, true))
+		var holder: BoneAttachment3D = view.accessories.get(id)
+		check("%s: colgada de socket_hand_r" % name, holder != null and holder.bone_name == "socket_hand_r")
+		if holder == null:
+			continue
+		var meshes := RigidPiece.meshes(holder)
+		var codes := _codes(meshes[0].mesh) if meshes.size() == 1 else []
+		var zones: Array = view.piece_zones.get(id, {}).keys()
+		zones.sort()
+		check("%s: zonas (COLOR_0 y pack.json: 0, 1 y 2)" % name, codes == [0, 1, 2] and zones == [0, 1, 2], "%s %s" % [codes, zones])
+
+
 ## El .glb: una superficie por zona, la del metal metálica; se relee.
 func _check_glb(view) -> void:
 	check("se exporta", view.export_glb(OUT) == OK)
@@ -136,6 +230,11 @@ func _check_glb(view) -> void:
 	check(".glb: se relee con las 3 zonas", reread and found == 3, str(found))
 	var shield := ["escudo_redondo_m0_zona0", "escudo_redondo_m0_zona1", "escudo_redondo_m0_zona2"]
 	check(".glb: el escudo, una superficie por zona", shield.all(func(n: String) -> bool: return names.has(n)))
+	var tools := []
+	for tool: String in ["hacha", "maza"]:
+		for zone in 3:
+			tools.append("%s_m0_zona%d" % [tool, zone])
+	check(".glb: hacha y maza, una superficie por zona", tools.all(func(n: String) -> bool: return names.has(n)), str(names.keys()))
 
 
 ## Lo de antes: sin keep_colors no llega COLOR_0 (piezas del usuario); el halo, de generador, sin zonas.
