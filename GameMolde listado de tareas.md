@@ -79,7 +79,7 @@ Cada una cabe en un paso corto. Hay 48.
 | F65 | Nariz anime que cruza en reposo (listo, con F61) | Visto en F61: en el neutro, cara anime + `nariz_anime` cruzaba 6 triángulos en reposo (MEDIDA de `probar_mandibula.py`). Eran de la bolsa de la boca (el paso «nose+mouth» la mueve): con el arreglo de F61, 0 (lo comprueba `probar_mandibula.py`). |
 | F66 | ERROR de `add_child` en la autoprueba (listo) | Visto en M9: la autoprueba muestra un ERROR de `add_child` en `export_scene.gd:48` aunque termina bien. Averiguar desde cuándo sale y quitarlo. |
 | F67 (listo) | Ojos y líneas en paralelo (entrar al estudio < 1 s) | Diagnóstico «Estudio lento» (`PLAN.md`), opción «c» aprobada: entrar tarda ~1300 ms (límite 1000) y casi todo es hornear las texturas de los ojos y líneas. Repartirlas mejor entre hilos y no hornear dos veces lo mismo, con el resultado idéntico byte a byte. Ficha `ruta/pasos/F67_ojos_en_paralelo.md`. |
-| F68 | Los generadores de packs no escriben `"largos"` | Visto en M15: los `"largos"` (manga, pernera, falda) se añadieron a mano en el `pack.json` de 26 prendas; si se regenera un pack, se pierden. Que los generadores los escriban. |
+| F68 (listo) | Los generadores de packs no escriben `"largos"` | Visto en M15: los `"largos"` (manga, pernera, falda) se añadieron a mano en el `pack.json` de 26 prendas; si se regenera un pack, se pierden. Que los generadores los escriban. |
 
 ## Medias
 
@@ -103,9 +103,11 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M13 | Foto del estudio (listo, falta revisión visual) | Lente, vista ortográfica, alta resolución, hoja de giro y modos de dibujo (silueta, contorno, color plano, facetado, maniquí de cajas, normales y profundidad). |
 | M14 | Borrar la piel tapada al exportar (listo, falta revisión visual) | Un .glb más ligero y sin piel que asome bajo la ropa. |
 | M15 | Largo de manga, pernera y falda (listo, falta revisión visual) | Como deslizadores de cada prenda. |
-| M16 | Deshacer con piezas | Hoy no se puede deshacer poner o quitar una pieza. |
-| M17 | Assets con deslizadores | Tamaño y posición de alas, colas, tentáculos y cola de tiburón. |
-| M18 | Arreglos de assets | Falda con pesos de piernas, kigurumi sin rasgarse y juntar piezas sueltas en una sola. |
+| M16 | Deshacer con piezas (listo, falta revisión visual) | Hoy no se puede deshacer poner o quitar una pieza. |
+| M17 | Assets con deslizadores | Tamaño y posición de alas, colas, tentáculos y cola de tiburón. Genérico: cualquier asset de su categoría o apartado que llegue después (alas de ángel, garras…) tiene sus deslizadores sin tocar código. |
+| M18 | Arreglos de assets (pospuesto: cuando se arreglen y se den pesos a todos los assets seguidos) | Falda con pesos de piernas, kigurumi sin rasgarse y juntar piezas sueltas en una sola. |
+| M72 | Deshacer color y sitio de piezas | Que Ctrl+Z también deshaga cambiar el color (y las zonas) de una pieza puesta y mover un accesorio. Visto en M16. |
+| M73 | Botones de Deshacer y Rehacer | Dos botones pequeños de flecha arriba de la ventana de edición, además de Ctrl+Z y Ctrl+Y. |
 | M19 | Visor transparente | Cristal en el casco (piezas con transparencia). |
 | M20 | Taller: más objetos | Escudos, hachas, mazas, bastones y puntos de agarre (mano, espalda, cadera). |
 | M21 | Memoria | Investigar los 0,48 GB de RAM de más al arrancar. |

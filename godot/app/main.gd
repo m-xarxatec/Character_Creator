@@ -56,6 +56,7 @@ const Tokens := preload("tema/tokens.gd")
 const ZonePicker := preload("zone_picker.gd")
 const Motion := preload("motion.gd")
 const PiecesPanel := preload("pieces_panel.gd")  # paso AB.13
+const ProjectIO := preload("project_io.gd")  # M16: las piezas en Deshacer
 const StudioPanel := preload("studio_panel.gd")  # M11
 const Platform := preload("platform.gd")  # M11: el estudio, solo donde la plataforma lo tiene
 const STUDIO := "Estudio"  # M11: la última pestaña de arriba
@@ -169,8 +170,13 @@ func _ready() -> void:
 		eyes_panel.setup(body_view, editor)  # OV.2; F63b: con Deshacer
 		if studio_panel != null:  # M11
 			studio_panel.setup(body_view)
-		for tab_name: String in piece_panels:  # paso AB.13
-			piece_panels[tab_name].setup(body_view, PIECE_TABS[tab_name])
+		for tab_name: String in piece_panels:  # paso AB.13; M16: con Deshacer
+			piece_panels[tab_name].setup(body_view, PIECE_TABS[tab_name], editor)
+		editor.watch("piezas", func() -> Variant: return ProjectIO.undo_state(body_view), func(state: Variant) -> void:  # M16
+			ProjectIO.wear_state(body_view, state)
+			for panel: Node in piece_panels.values():
+				panel.refresh()
+			refresh_top_bar())
 		body_actions.test_changed.connect(update_report)
 		body_actions.look_changed.connect(finish_panel.refresh)
 		body_actions.look_changed.connect(eyes_panel.reload)  # F63

@@ -15,6 +15,7 @@ Solo cambia pack.json: el .glb no se toca.
 """
 import json, struct
 from pathlib import Path
+import largos_prendas                                      # F68: «largos» de las fichas
 
 GODOT = Path(__file__).resolve().parents[2] / "godot"
 MATERIAL = [  # en orden: gana la primera palabra que aparece en el nombre
@@ -99,7 +100,8 @@ def glb_codes(path):
 
 
 def ficha(card, out, zones=None, materiales=None):
-    """Pone card["zonas"] (de 1 a 8 zonas, la 0 primero) y devuelve la ficha."""
+    """Pone card["zonas"] (de 1 a 8 zonas, la 0 primero) y card["largos"] (F68) y devuelve la ficha."""
+    largos_prendas.poner(card)
     if zones and card["id"] in zones and isinstance(zones[card["id"]], dict):
         zones = zones[card["id"]]
     names = {tuple(int(x) for x in code[:3]): name for name, code in (zones or {}).items()}

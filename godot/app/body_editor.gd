@@ -12,6 +12,8 @@ extends RefCounted
 # F63b: `extra` es más estado que entra en Deshacer sin ser un deslizador (el estilo de los ojos, eyes_panel.gd):
 #   editor.set_extra(estado)   # quien lo cambia ya lo ha puesto; suelto = un cambio; entre begin/end_change, uno solo
 #   editor.extra_changed.connect(…)   # deshacer o rehacer lo cambió: quien lo usa lo vuelve a poner
+# M16: `watch` añade estado «vivo» (las piezas): cada foto lo lee al momento y deshacer lo vuelve a poner con `put`.
+#   editor.watch("piezas", func() -> Variant: return estado, func(estado: Variant) -> void: …)
 
 signal changed  ## los valores han cambiado: deslizador, deshacer, rehacer, igualar o restablecer
 signal extra_changed  ## F63b: deshacer o rehacer cambiaron `extra`
@@ -25,6 +27,7 @@ var symmetry := true
 var relative := false  ## F10: con simetría, el otro lado conserva su diferencia en vez de copiar
 var rows: Array  ## filas de deslizadores.csv
 var extra := {}  ## F63b: estado que no es de deslizadores y entra en Deshacer ({} si nadie lo usa)
+var live := {}  ## M16: parte → [read: Callable, put: Callable]
 var _undo: Array[Dictionary] = []
 var _redo: Array[Dictionary] = []
 var _before := {}  ## estado (_snapshot) al empezar el cambio en curso ({} si no hay ninguno)
@@ -55,6 +58,11 @@ func set_extra(new_extra: Dictionary) -> void:
 	extra = new_extra.duplicate(true)
 	if alone:
 		end_change()
+
+
+## M16: estado que entra en Deshacer leído al momento (read) y devuelto al deshacer o rehacer (put, solo si cambió).
+func watch(part: String, read: Callable, put: Callable) -> void:
+	live[part] = [read, put]
 
 
 ## Recorta a [0, 1]. false (y nada cambia) si la clave no existe o el valor no es un número válido.
@@ -149,7 +157,10 @@ func _replace(edited: Dictionary) -> void:
 
 
 func _snapshot() -> Dictionary:
-	return {"valores": values.duplicate(), "extra": extra.duplicate(true)}
+	var now := {}
+	for part: String in live:
+		now[part] = live[part][0].call()
+	return {"valores": values.duplicate(), "extra": extra.duplicate(true), "vivo": now}
 
 
 func _restore(snapshot: Dictionary) -> void:
@@ -161,6 +172,9 @@ func _restore(snapshot: Dictionary) -> void:
 		changed.emit()
 	if extra != old_extra:
 		extra_changed.emit()
+	for part: String in snapshot["vivo"]:
+		if live.has(part) and snapshot["vivo"][part] != live[part][0].call():
+			live[part][1].call(snapshot["vivo"][part])
 
 
 func _push(snapshot: Dictionary) -> void:

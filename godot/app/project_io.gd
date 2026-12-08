@@ -16,6 +16,7 @@ extends RefCounted
 # materiales propios que usan («materiales»): al abrirlo en otro ordenador, los que falten se añaden a su biblioteca.
 # M15: los largos de una prenda (manga, pernera, falda; 0–1) van en "parametros": {"largos": {…}}, solo los < 1
 # (sin ninguno, "parametros": {} como antes). Sin formato nuevo: "parametros" ya era un objeto libre.
+# M16: undo_state y wear_state son las piezas para Deshacer (BodyEditor.watch, en main.gd).
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -162,19 +163,61 @@ static func wear_pieces(view: SubViewportContainer, pieces: Array, project_mater
 				text = "la pieza %s del pack %s está oculta: se recupera con «Restaurar» (se conserva en el archivo)"
 			warnings.append(text % [piece["pieza"], piece["pack"]])
 			continue
-		var key := String(piece["pack"]).path_join(piece["pieza"])
-		var color: Variant = piece["colores"].get("principal")
-		if color is Array and color.size() == 3:
-			view.set_piece_color(key, PackLibrary.to_color(color))
-		warnings.append_array(_wear_zones(view, key, piece.get("zonas", [])))
-		warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
-		if not view.accessories.has(key) or piece["hueso"] == "Root":
-			continue
-		if not _is_place(piece["transform"]):
-			warnings.append("la pieza %s tiene una colocación no válida: vuelve a su sitio" % piece["pieza"])
-		elif not RigidPiece.set_place(view.accessories[key], piece["hueso"], RigidPiece.to_place(piece["transform"])):
-			warnings.append("la pieza %s iba en el hueso %s, que no existe: vuelve a su sitio" % [piece["pieza"], piece["hueso"]])
+		warnings.append_array(_dress(view, piece))
 	return warnings
+
+
+## A una pieza recién puesta: su color, sus zonas, sus largos y, en un accesorio, su hueso y colocación. Avisos.
+static func _dress(view: SubViewportContainer, piece: Dictionary) -> Array[String]:
+	var key := String(piece["pack"]).path_join(piece["pieza"])
+	var color: Variant = piece["colores"].get("principal")
+	if color is Array and color.size() == 3:
+		view.set_piece_color(key, PackLibrary.to_color(color))
+	var warnings := _wear_zones(view, key, piece.get("zonas", []))
+	warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
+	if not view.accessories.has(key) or piece["hueso"] == "Root":
+		return warnings
+	if not _is_place(piece["transform"]):
+		warnings.append("la pieza %s tiene una colocación no válida: vuelve a su sitio" % piece["pieza"])
+	elif not RigidPiece.set_place(view.accessories[key], piece["hueso"], RigidPiece.to_place(piece["transform"])):
+		warnings.append("la pieza %s iba en el hueso %s, que no existe: vuelve a su sitio" % [piece["pieza"], piece["hueso"]])
+	return warnings
+
+
+## M16: las piezas puestas para Deshacer: worn_pieces ordenadas por clave (el mismo estado da siempre lo mismo); los
+## accesorios llevan además su colocación exacta ("sitio", Transform3D: los 8 números redondean el giro).
+static func undo_state(view: SubViewportContainer) -> Array:
+	var worn := worn_pieces(view)
+	for piece: Dictionary in worn:
+		var holder: BoneAttachment3D = view.accessories.get(String(piece["pack"]).path_join(piece["pieza"]))
+		if holder != null:
+			piece["sitio"] = RigidPiece.get_place(holder)
+	worn.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return String(a["pack"]).path_join(a["pieza"]) < String(b["pack"]).path_join(b["pieza"]))
+	return worn
+
+
+## M16: deja las piezas de un undo_state: quita las que sobran, pone las que faltan con todo lo suyo (_dress) y a las
+## que siguen les devuelve los largos (su color y su sitio no entran en Deshacer). Una que ya no se puede poner se salta.
+static func wear_state(view: SubViewportContainer, state: Array) -> void:
+	var wanted := {}
+	for piece: Dictionary in state:
+		wanted[String(piece["pack"]).path_join(piece["pieza"])] = piece
+	for key: String in view.pieces.keys() + view.accessories.keys():
+		if not wanted.has(key):
+			view.set_piece(key.get_base_dir(), key.get_file(), false)
+	for key: String in wanted:
+		if not view.is_on(key):
+			if view.set_piece(key.get_base_dir(), key.get_file(), true):
+				_dress(view, wanted[key])
+				if wanted[key].has("sitio"):
+					RigidPiece.set_place(view.accessories[key], wanted[key]["hueso"], wanted[key]["sitio"])
+			continue
+		var lengths: Dictionary = wanted[key]["parametros"].get("largos", {})
+		var now: Dictionary = view.lengths_of(key)
+		for kind: String in now:
+			if now[kind] != lengths.get(kind, 1.0):
+				view.set_piece_length(key, kind, lengths.get(kind, 1.0))
 
 
 ## MZ.4: pone a una pieza puesta las zonas del proyecto. Una zona que la pieza ya no tiene, o un material que no
