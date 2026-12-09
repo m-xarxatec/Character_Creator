@@ -621,3 +621,55 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] Piedra: ¿se lee mate y áspera, distinta de «Piel normal»? (es un brillo muy suave y un borde claro; si no se nota, se sube)
 - [ ] Como material de una pieza (Accesorios o prenda): ¿se ven bien los dos?
 - [ ] Ctrl+Z tras elegir uno de los dos: ¿vuelve al anterior?
+
+## M27 — Texturas en la ropa
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, botón **Materiales**, elegir un material y abrir «Más ▸» (al final: Textura, Fuerza y Tamaño de la textura).
+
+- [ ] Trama de tela, metal rayado y escamas en la esfera y en el casco felino de la vista previa: ¿se reconoce cada una?
+- [ ] Fuerza y tamaño de 0 a 1: ¿el tamaño de serie (0,2) y el rango te parecen bien en una prenda?
+- [ ] Guardar el material (crea «(mío)»), ponerlo en una zona de una prenda o accesorio: ¿se ve igual en el personaje, de frente y de lado, en anime y en clásico?
+- [ ] Rayado sobre Metal y escamas sobre Cuero: ¿siguen leyéndose como metal y cuero?
+- [ ] En el estudio de poses, al animar: ¿se nota que el dibujo resbala por la pieza? (se calcula desde la malla, como el pelaje)
+- [ ] Desde M27b el dibujo sale en el `.glb` de las piezas con UV (sección M27b).
+
+## M30 — Pulgar y dedos de los pies
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo: zona **Dedos** (barra «Pulgar») y zona **Pies** (barra «Dedos»).
+
+- [ ] Pulgar al mínimo y al máximo, mano abierta y en el estudio de poses: ¿se ve natural la base del pulgar (la palma)?
+- [ ] Dedos de los pies al mínimo y al máximo, descalzo y con zapatos: ¿se ven bien? (al máximo bajan 1,5 mm del suelo; Tamaño del pie ya baja 13,8 mm)
+- [ ] Sin Simetría, un lado distinto del otro: ¿se nota bien la diferencia?
+- [ ] Ctrl+Z tras mover cada una: ¿vuelve al valor anterior?
+
+## M31 — Más clips y cargar los tuyos
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio: botón **Más clips…** junto a la lista Animación.
+
+- [ ] Elegir `godot/datos/animaciones/UAL1_Extra.glb`: ¿salen 12 clips nuevos en la lista y se mueven bien el personaje (baile, sprint, golpes)?
+- [ ] ¿Los pies y la cadera se ven bien en agachado y salto (sin hundirse ni flotar demasiado)?
+- [ ] Cargar un `.glb` humanoide tuyo en pose T: ¿entran sus clips y se ven bien?
+- [ ] Cargar un `.glb` que no sea humanoide o esté en pose A: ¿el aviso se entiende?
+- [ ] Tras cargar, ¿siguen funcionando las poses fijas y «Rango de movimiento» de la lista?
+
+## M30b — Orejas de elfo y forma del pie
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo: zonas **Orejas** y **Pies**.
+
+- [ ] Oreja de elfo larga y caída: Elfo a la derecha, con Forma puntiaguda, Tamaño y Despegadas: ¿parece de elfo de anime?
+- [ ] Elfo a la izquierda (punta alzada): ¿se ve bien? ¿Se estira demasiado la piel de la punta?
+- [ ] Orejas › Altura e Inclinación al mínimo y al máximo: ¿bien, y sin tapar el pelo raro?
+- [ ] Pies › Ancho y Largo (sin Simetría, un lado distinto) y Tobillo, descalzo y con zapatos: ¿se ven naturales?
+- [ ] Al azar y exportar a `.glb`: ¿las orejas y los pies salen como en el editor?
+
+## M27b — La textura de la ropa en el `.glb`
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner una prenda (p. ej. el body con arnés o la
+falda plisada), darle a una zona un material propio con Textura (Materiales › «Más ▸») y exportar (Ctrl + E). Abrir el
+`.glb` en Blender o en otro visor glTF.
+
+- [ ] ¿Se ve la trama, el rayado o las escamas en el `.glb` como en el editor (tamaño y fuerza)?
+- [ ] Con el color de la zona cambiado: ¿el dibujo sigue igual y solo cambia el color?
+- [ ] Casco felino o botas: ¿molestan las partes donde las UV se pisan (dibujo de otra fase o de otra zona)? (idea M27c)
+- [ ] La costura de detrás (donde se cierra el cilindro): ¿se nota una franja?
+- [ ] Sabido: escudos y objetos no tienen UV y salen sin dibujo.

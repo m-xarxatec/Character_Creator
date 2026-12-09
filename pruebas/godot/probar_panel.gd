@@ -7,7 +7,7 @@ extends SceneTree
 
 const ZONES := ["Global", "Cabeza", "Cuello", "Hombros", "Torso", "Pecho", "Cintura", "Caderas", "Glúteos", "Brazos",
 		"Manos", "Dedos", "Piernas", "Pies", "Cara", "Ojos", "Nariz", "Boca", "Mandíbula", "Orejas"]  # las de deslizadores.csv, en su orden (Cara desde el paso 9.1; rasgos, 9.2)
-const ROWS := 73  # 65 deslizadores (5 de Cara y 20 de rasgos), 8 de ellos con dos lados
+const ROWS := 85  # 73 deslizadores (5 de Cara y 23 de rasgos), 12 de ellos con dos lados (M30: pulgar y dedos de los pies; M30b: ancho y largo del pie)  # aprobado por el usuario 2026-12-09 (M30b, medida real 85)
 const TO_CREATE := []  # desde el 6.2 no queda ningún Por crear
 const TYPES := {"height": "Proporción", "gender": "Forma", "shoulder_height": "Forma", "hand_size_l": "Proporción",
 		"finger_spread_r": "Forma"}
@@ -82,8 +82,8 @@ func _check_search(panel) -> void:
 	var zones := {}
 	for key: String in found:
 		zones[panel.rows[key].row["zona"]] = true
-	check("buscar «ancho» encuentra 9 ajustes de 8 zonas (Torso tiene Ancho y Espalda ancha)", found.size() == 9 and zones.size() == 8
-		and panel.count_label.text == "9 ajustes", "%s %s" % [found, panel.count_label.text])
+	check("buscar «ancho» encuentra 10 ajustes de 9 zonas (Torso tiene Ancho y Espalda ancha; M30b: Pies › Ancho)", found.size() == 10
+		and zones.size() == 9 and panel.count_label.text == "10 ajustes", "%s %s" % [found, panel.count_label.text])  # aprobado por el usuario 2026-12-09 (M30b, medida real 10 de 9 zonas)
 	panel.filter("MUSCULO")
 	check("sin mayúsculas ni tildes: «MUSCULO» encuentra Músculo", "muscle" in panel.visible_keys())
 	panel.filter("")

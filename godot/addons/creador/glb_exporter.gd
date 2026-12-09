@@ -41,6 +41,8 @@ extends RefCounted
 ## en Blender) y solo el .glb, sin .tres. Sin él, el archivo sale igual que antes.
 ## M14: cull = true borra del cuerpo la piel tapada por la ropa (SkinCull, con la máscara del editor). Sin máscara o
 ## con cull = false, el archivo sale igual que antes.
+## M27b: una pieza con UV y textura de material (trama, rayado, escamas) lleva el dibujo horneado en su textura de color
+## (pattern_bake.gd), en todas sus superficies. Sin UV o sin textura, el archivo sale igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -53,6 +55,7 @@ const ZoneExport := preload("zone_export.gd")  # MZ.5
 const HairColors := preload("hair_colors.gd")  # M22
 const MeshBaker := preload("mesh_baker.gd")  # paso 9.7.3
 const SkinCull := preload("skin_cull.gd")  # M14
+const PatternBake := preload("pattern_bake.gd")  # M27b
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -91,6 +94,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 	var textures := {}  # paso 13.3h-c: textura de las que la tienen, por nombre
 	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
 	var hair_colors := {}  # M22: ajustes del pelo de varios colores de los peinados con coordenadas, por nombre
+	var patterns := {}  # M27b: textura de material de las que la tienen, por nombre
 	var colored: Array = pieces.duplicate()
 	for holder: Node in rigid:
 		colored.append_array(holder.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D))
@@ -104,13 +108,18 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 			piece_zones[piece.name] = read_zones
 		if HairColors.has_coords(piece):  # M22
 			hair_colors[piece.name] = HairColors.read(piece.material_override)
+		var pattern := PatternBake.read(piece.material_override)
+		if not pattern.is_empty():  # M27b: el rígido, con su malla de siempre (la que ve el shader del editor)
+			var local: Array = piece.mesh.surface_get_arrays(0) if not pieces.has(piece) else []
+			patterns[piece.name] = {"pattern": pattern, "base": texture.get_image() if texture != null else null,
+				"local": [local[Mesh.ARRAY_VERTEX], local[Mesh.ARRAY_NORMAL]] if not local.is_empty() else []}
 	var eye_values := []  # AC.6b
 	for eye: MeshInstance3D in eyes:
 		var is_eye := String(eye.name).begins_with("ojo_")
 		eye_values.append({"name": eye.name, "is_eye": is_eye,
 			"values": EyeTexture.eye_values(eye) if is_eye else EyeTexture.line_values(eye)})
 	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose and not for_blender, pieces + eyes, rigid,
-		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "eye_values": eye_values, "eye_data": eye_data,
+		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "patterns": patterns, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
 		"garment_visible": BodyMaterial.is_garment_visible(mesh)}
@@ -169,6 +178,13 @@ static func after_bake(job: Dictionary) -> void:
 		return
 	_color_pieces(character, job["colors"], job["eye_values"].map(func(e: Dictionary) -> StringName: return e["name"]),
 		job["textures"])
+	for name: StringName in job["patterns"]:  # M27b: antes de partir en zonas (lee el código de zona del color por vértice)
+		var piece := character.find_child(String(name), true, false) as MeshInstance3D
+		var arrays: Array = piece.mesh.surface_get_arrays(0) if piece != null else []
+		if not arrays.is_empty() and not job["patterns"][name]["local"].is_empty():
+			arrays[Mesh.ARRAY_VERTEX] = job["patterns"][name]["local"][0]
+			arrays[Mesh.ARRAY_NORMAL] = job["patterns"][name]["local"][1]
+		job["patterns"][name]["arrays"] = arrays
 	for name: StringName in job["zones"]:  # MZ.5
 		var piece := character.find_child(String(name), true, false) as MeshInstance3D
 		if piece != null:
@@ -219,6 +235,9 @@ static func compute(job: Dictionary) -> void:
 	var eyes: Array = job["eyes"]  # AC.6b: sus texturas, en paralelo con la del cuerpo (no dependen de ella)
 	var tasks := _eye_tasks(eyes)  # F67: ojos enteros y líneas en trozos; las repetidas no se hornean
 	var eye_task := WorkerThreadPool.add_group_task(_bake_eye.bind(tasks), tasks.size(), EYE_THREADS) if not tasks.is_empty() else -1
+	for entry: Dictionary in job["patterns"].values():  # M27b
+		entry["image"] = PatternBake.bake(entry["arrays"], entry["pattern"], entry["base"]) if not entry["arrays"].is_empty() else null
+		entry.erase("arrays")
 	var arrays: Array = job["arrays"]
 	arrays[Mesh.ARRAY_NORMAL] = StyleNormals.apply(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL],
 		arrays[Mesh.ARRAY_INDEX], job["head"])
@@ -353,6 +372,12 @@ static func finish(job: Dictionary) -> Node3D:
 			var eye_mesh := MeshBaker.with_morphs(entry["arrays"], entry["morphs"])
 			eye_mesh.surface_set_material(0, _eye_material(entry))
 			eye.mesh = eye_mesh
+		for name: StringName in job["patterns"]:  # M27b: la misma imagen en todas sus superficies (zonas)
+			var piece := character.find_child(String(name), true, false) as MeshInstance3D
+			if piece != null and job["patterns"][name]["image"] != null:
+				var texture := ImageTexture.create_from_image(job["patterns"][name]["image"])
+				for surface in piece.mesh.get_surface_count():
+					(piece.mesh.surface_get_material(surface) as BaseMaterial3D).albedo_texture = texture
 	return character
 
 

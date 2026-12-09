@@ -10,10 +10,14 @@ extends RefCounted
 ##   animations.play("caminar")               # id del clip; siempre en bucle (son animaciones de prueba)
 ##   animations.seek(0.5)                     # o animations.advance(delta) en cada fotograma
 ##   animations.pose_turns("sentadilla")      # giros de una pose fija, para StaticPose ({} si no existe)
+##   animations.add_clips("mis_clips.glb")    # M31: añade los clips de un .glb/.gltf humanoide; devuelve "" o el error
 ## La fuente no se muestra (se le quita la malla). Para pasar su pose a un personaje: PoseRetarget.
 ## Abre el .glb con GLTFDocument (en tiempo de ejecución): vale en el editor y dentro de un juego.
 
 const VERSION := 1
+const CORE_BONES := ["Hips", "Spine", "Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm",
+	"RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"]  # M31
+const REST_DEG := 25.0  # M31, PROVISIONAL: lo que puede apartarse un hueso principal del reposo de la fuente
 
 var error := ""
 var scene: Node3D
@@ -72,6 +76,114 @@ func seek(seconds: float) -> void:
 
 func advance(delta: float) -> void:
 	player.advance(delta)
+
+
+## M31: añade a la lista los clips de otro .glb/.gltf (solo glTF: sin dependencias nuevas). Sus huesos deben llamarse
+## como los del personaje (Hips, LeftUpperArm…) o como los de la fuente, y su reposo ser una pose T parecida. Los
+## clips se copian aquí con los huesos renombrados y las posiciones a escala; no cambia nada si hay error.
+## Devuelve "" o el error; los clips añadidos se cuentan en added.
+func add_clips(path: String) -> String:
+	added = 0
+	if player == null:
+		return "No hay animaciones cargadas"
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	if not FileAccess.file_exists(path) or document.append_from_file(path, state) != OK:
+		return "No se puede abrir %s (solo se admiten .glb y .gltf)" % path
+	var other := document.generate_scene(state)
+	if other == null:
+		return "No se puede leer " + path
+	var error := _import_clips(other)
+	other.free()
+	return error
+
+
+var added := 0  ## clips que añadió el último add_clips
+
+
+func _import_clips(other: Node) -> String:
+	var skeletons := other.find_children("*", "Skeleton3D", true, false)
+	var players := other.find_children("*", "AnimationPlayer", true, false)
+	if skeletons.size() != 1:
+		return "No es un personaje humanoide: se esperaba un esqueleto y hay %d" % skeletons.size()
+	if players.is_empty():
+		return "El archivo no trae animaciones"
+	var source: Skeleton3D = skeletons[0]
+	var names := {}  # hueso del archivo → hueso de la fuente
+	for bone in source.get_bone_count():
+		var name := source.get_bone_name(bone)
+		if skeleton.find_bone(name) >= 0:
+			names[name] = name
+		elif bones.has(name):
+			names[name] = bones[name]
+	var missing := []
+	for bone: String in CORE_BONES:
+		if not bones.has(bone) or not names.values().has(bones[bone]):
+			missing.append(bone)
+	if not missing.is_empty():
+		return "No es un esqueleto humanoide: faltan huesos como %s (se esperan nombres como Hips, LeftUpperArm…)" % ", ".join(missing.slice(0, 4))
+	var bad := _rest_mismatch(source, names)
+	if bad != "":
+		return "El reposo no es una pose T (el hueso %s está girado): los clips saldrían torcidos" % bad
+	var base := player.get_node(player.root_node)
+	var prefix := String(base.get_path_to(skeleton))
+	var ratio := 1.0
+	var hips_name: String = bones[hips]
+	if source.find_bone(hips_name) >= 0 and source.get_bone_rest(source.find_bone(hips_name)).origin.y > 0.0:
+		ratio = skeleton.get_bone_rest(skeleton.find_bone(hips_name)).origin.y / source.get_bone_rest(source.find_bone(hips_name)).origin.y
+	var library := player.get_animation_library("")
+	var found := []
+	for other_player: AnimationPlayer in players:
+		for animation_name in other_player.get_animation_list():
+			if animation_name == "RESET":
+				continue
+			var animation := _convert(other_player.get_animation(animation_name), names, prefix, ratio)
+			if animation != null:
+				found.append([String(animation_name), animation])
+	if found.is_empty():
+		return "El archivo no trae animaciones de esqueleto que se puedan usar"
+	for item: Array in found:
+		var key := "usuario_" + String(item[0])
+		while library.has_animation(key):
+			key += "_2"
+		library.add_animation(key, item[1])
+		clips.append({"id": key, "nombre": String(item[0]).replace("_", " "), "animation": key})
+		added += 1
+	return ""
+
+
+## Nombre del primer hueso principal cuyo giro global de reposo se aparta más de REST_DEG del de la fuente, o "".
+func _rest_mismatch(other: Skeleton3D, names: Dictionary) -> String:
+	for bone: String in CORE_BONES:
+		var mine := skeleton.find_bone(bones[bone])
+		var theirs := -1
+		for name: String in names:
+			if names[name] == bones[bone]:
+				theirs = other.find_bone(name)
+		var a := other.get_bone_global_rest(theirs).basis.get_rotation_quaternion()
+		var b := skeleton.get_bone_global_rest(mine).basis.get_rotation_quaternion()
+		if rad_to_deg(a.angle_to(b)) > REST_DEG:
+			return bone
+	return ""
+
+
+func _convert(from: Animation, names: Dictionary, prefix: String, ratio: float) -> Animation:
+	var out: Animation = from.duplicate()
+	for track in range(out.get_track_count() - 1, -1, -1):
+		var type := out.track_get_type(track)
+		var path := out.track_get_path(track)
+		var bone := String(path.get_concatenated_subnames())
+		if not [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D].has(type) or not names.has(bone):
+			out.remove_track(track)
+			continue
+		out.track_set_path(track, NodePath(prefix + ":" + String(names[bone])))
+		if type == Animation.TYPE_POSITION_3D:
+			for key in out.track_get_key_count(track):
+				out.track_set_key_value(track, key, out.track_get_key_value(track, key) * ratio)
+	if out.get_track_count() == 0 or out.length <= 0.0:
+		return null
+	out.loop_mode = Animation.LOOP_LINEAR
+	return out
 
 
 func _load(path: String) -> String:

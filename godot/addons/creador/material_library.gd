@@ -22,6 +22,8 @@ const DEFAULT := "tela"
 const FUR_LENGTH := 0.02  # PROVISIONAL (MZ.7): metros de pelo con «Largo del pelo» = 1
 const FUR_DENSITY_MIN := 150.0  # PROVISIONAL (MZ.7): pelos por metro con «Densidad» = 0
 const FUR_DENSITY_MAX := 1000.0  # PROVISIONAL (MZ.7): y con «Densidad» = 1
+const TEX_CELL_MIN := 0.003  # PROVISIONAL (M27): metros por celda de la textura con «Tamaño» = 0
+const TEX_CELL_MAX := 0.04  # PROVISIONAL (M27): y con «Tamaño» = 1
 
 var parameters := {}  # nombre → {"min", "max", "defecto"} (color: solo "defecto")
 var materials := {}  # id → {"id", "nombre", "valores": {…completos}, "de": id de serie o "", "propio": bool}
@@ -172,7 +174,11 @@ static func to_shader(material_values: Dictionary) -> Dictionary:
 		# MZ.7: pelaje; sin capas, sin pelo (zone_fur = 0)
 		"zone_fur": FUR_LENGTH * float(material_values.get("pelo_largo", 0.0)) if roundi(material_values.get("capas", 0.0)) > 0 else 0.0,
 		"zone_fur_density": FUR_DENSITY_MIN + (FUR_DENSITY_MAX - FUR_DENSITY_MIN) * float(material_values.get("pelo_densidad", 0.0)),
-		"zone_fur_layers": float(roundi(material_values.get("capas", 0.0)))}
+		"zone_fur_layers": float(roundi(material_values.get("capas", 0.0))),
+		# M27: textura (MaterialPattern.KINDS); sin textura, fuerza 0
+		"zone_tex": float(roundi(material_values.get("textura", 0.0))),
+		"zone_tex_strength": float(material_values.get("textura_fuerza", 0.0)) if roundi(material_values.get("textura", 0.0)) > 0 else 0.0,
+		"zone_tex_cell": TEX_CELL_MIN + (TEX_CELL_MAX - TEX_CELL_MIN) * float(material_values.get("textura_tamano", 0.0))}
 
 
 ## ¿Necesita la superficie transparente (MZ.2)?

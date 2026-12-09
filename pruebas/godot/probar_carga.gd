@@ -37,10 +37,10 @@ func _check_species(species) -> void:
 	check("60 huesos (56 + 4 anclajes; paso 9.3)", skeleton.get_bone_count() == 60, str(skeleton.get_bone_count()))
 	var repo := ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
 	var expressions: int = preload("recetas_expresiones.gd").shape_names(repo).size()  # las de expresiones.json
-	check("%d formas (199 + 5 de cara + 7 propias + 115 correcciones de alisado + 9 de cuenca plana (F62) + %d de expresión)" % [335 + expressions, expressions],
-		mesh.get_blend_shape_count() == 335 + expressions, str(mesh.get_blend_shape_count()))  # aprobado por el usuario 2026-12-09 (medida real 396)
+	check("%d formas (213 + 5 de cara + 9 propias + 115 correcciones de alisado + 9 de cuenca plana (F62) + %d de expresión)" % [351 + expressions, expressions],
+		mesh.get_blend_shape_count() == 351 + expressions, str(mesh.get_blend_shape_count()))  # aprobado por el usuario 2026-12-09 (M30b, medida real 412)
 	check("articulaciones.json: 60 huesos (56 + 4 anclajes; paso 9.3)", species.joints.size() == 60, str(species.joints.size()))
-	check("deslizadores.csv: 66 filas", species.sliders.size() == 66, str(species.sliders.size()))
+	check("deslizadores.csv: 74 filas (M30: +thumb_size, +toe_size; M30b: +3 de pies, +3 de orejas)", species.sliders.size() == 74, str(species.sliders.size()))  # aprobado por el usuario 2026-12-09 (M30b, medida real 74)
 	var arrays := mesh.surface_get_arrays(0)
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] else PackedColorArray()
 	var reds := Array(colors).map(func(c: Color) -> float: return c.r)

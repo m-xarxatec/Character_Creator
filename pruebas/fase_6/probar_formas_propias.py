@@ -74,7 +74,8 @@ def check_shapes(basemesh, shapes):
     buttocks = fp.zone_mask(zones, ["buttocks"], count)
     allowed = {"shoulder_height": fp.arm_weight(basemesh, arm) > 0,
                "buttocks_height": fp.grow(buttocks, edges, fp.FALLOFF_STEPS), "buttocks_roundness": buttocks,
-               "alisado": fp.grow(fp.zone_mask(zones, ["chest", "crotch"], count), edges, 1)}
+               "alisado": fp.grow(fp.zone_mask(zones, ["chest", "crotch"], count), edges, 1),
+               "ear_elf": fp.zone_mask(zones, ["ears"], count)}  # M30b
     for name, (delta, _) in shapes.items():
         size = 1000 * np.linalg.norm(delta, axis=1)
         print("  MEDIDA %s: %d vertices movidos, max. %.1f mm" % (name, (size > MOVED_MM).sum(), size.max()))

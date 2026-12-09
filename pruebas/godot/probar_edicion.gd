@@ -23,6 +23,7 @@ func _initialize() -> void:
 		_check_drag()
 		_check_reset()
 		_check_history()
+		_check_new_sliders()
 		species.scene.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -114,6 +115,25 @@ func _check_history() -> void:
 		undone += 1
 	check("el historial guarda %d cambios" % editor.MAX_HISTORY, undone == editor.MAX_HISTORY, str(undone))
 	check("deshacer con el historial vacío no hace nada", not editor.undo())
+
+
+## M30: pulgar y dedos de los pies entran en el historial como los demás.
+func _check_new_sliders() -> void:
+	var before: Dictionary = editor.values.duplicate()
+	editor.set_value("thumb_size_l", 0.9)
+	editor.set_value("toe_size_r", 0.1)
+	check("pulgar y dedos de los pies cambian (con simetría, los dos lados)", editor.values["thumb_size_r"] == 0.9
+		and editor.values["toe_size_l"] == 0.1)
+	editor.undo()
+	editor.undo()
+	check("deshacer los devuelve (M30)", editor.values == before)
+	editor.set_value("foot_width_l", 0.8)
+	editor.set_value("ear_elf", 1.0)
+	check("ancho del pie (con simetría, los dos lados) y oreja de elfo cambian (M30b)", editor.values["foot_width_r"] == 0.8
+		and editor.values["ear_elf"] == 1.0)
+	editor.undo()
+	editor.undo()
+	check("deshacer los devuelve (M30b)", editor.values == before)
 
 
 func _steps() -> int:

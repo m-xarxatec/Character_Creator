@@ -129,7 +129,7 @@ func _check_untouched(soft: bool, label: String) -> void:
 	expected["has_zones"] = false
 	expected["zone_color"] = zone_colors
 	for name: String in ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft",
-			"zone_fur", "zone_fur_density", "zone_fur_layers"]:  # MZ.7: pelaje, sin pelo (todo a 0)
+			"zone_fur", "zone_fur_density", "zone_fur_layers", "zone_tex", "zone_tex_strength", "zone_tex_cell"]:  # MZ.7: pelaje, sin pelo; M27: sin textura (todo a 0)
 		var zeros := PackedFloat32Array()
 		zeros.resize(8)
 		expected[name] = zeros

@@ -11,17 +11,19 @@ extends RefCounted
 ##   material y la transparente): cada una empuja la malla por la normal (shell_t de 1/N a 1 × zone_fur metros) y recorta
 ##   el pelo con un ruido en 3D de la posición de la malla (más hueco hacia fuera). Cadena: material → capas → glass →
 ##   contorno (link). Coste: cada capa es otra pasada de la malla entera (las otras zonas se descartan).
+## - M27: textura de la zona (trama, rayado, escamas): el código es de material_pattern.gd; oscurece el color en el surco.
 ## Uso:
 ##   material.shader = PieceShader.get_shader(soft, transparent)
 ##   PieceShader.set_zone(material, 0, Color.RED, MaterialLibrary.to_shader(values))
 
 const ZONES := 8
 const ZONE_KEYS := ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft",
-	"zone_fur", "zone_fur_density", "zone_fur_layers"]  # MZ.7: las tres últimas, el pelaje
+	"zone_fur", "zone_fur_density", "zone_fur_layers", "zone_tex", "zone_tex_strength", "zone_tex_cell"]  # MZ.7: pelaje; M27: textura
 const CAPAS_MAX := 12  # PROVISIONAL (MZ.7): capas de pelaje como mucho, por pieza
 const MOBILE_LAYERS := 0.5  # PROVISIONAL (MZ.7): con el renderizador Mobile, esta parte de las capas
 const SOFT_SHADER := preload("toon_soft.gdshader")
 const CLASSIC_SHADER := preload("toon.gdshader")
+const MaterialPattern := preload("material_pattern.gd")  # M27: trama, rayado y escamas
 
 const UNIFORMS := """// ---- MZ.1: zonas de la pieza (PieceShader) ----
 uniform float depth_pull = 0.0;
@@ -37,12 +39,16 @@ uniform float zone_soft[8];
 uniform float zone_fur[8];  // MZ.7: metros de pelo (0: sin pelaje)
 uniform float zone_fur_density[8];  // MZ.7: pelos por metro
 uniform float zone_fur_layers[8];  // MZ.7: capas (las lee sync_fur, no el shader)
+uniform float zone_tex[8];  // M27: textura (0 ninguna; MaterialPattern.KINDS)
+uniform float zone_tex_strength[8];  // M27: fuerza de la textura
+uniform float zone_tex_cell[8];  // M27: metros por celda de la textura
 uniform float shell_t = 0.0;  // MZ.7: capa de pelaje (0: la superficie; solo en las pasadas «fur»)
 uniform vec3 hair2_color : source_color = vec3(0.98, 0.85, 0.55);  // M22: segundo color del pelo (zona 0)
 uniform int hair2_mode = 0;  // M22: 0 liso, 1 puntas, 2 degradado, 3 mechas (HairColors.MODES)
 uniform float hair2_at = 0.6;  // M22: dónde empieza el cambio (0 raíz, 1 punta); en mechas, cuánto pelo
 uniform float hair2_soft = 0.3;  // M22: suavidad del borde
 varying vec3 fur_pos;
+varying vec3 mt_normal;  // M27: la normal de la malla, para proyectar la textura
 
 // M22: cuánto segundo color (UV2: x raíz → punta, y franja de las mechas). La misma cuenta que HairColors.amount().
 float hair2_amount(vec2 c) {
@@ -67,6 +73,7 @@ float fur_hash(vec3 p) {
 
 void vertex() {
 	fur_pos = VERTEX;
+	mt_normal = NORMAL;
 	VERTEX += NORMAL * zone_fur[zone_of(COLOR)] * shell_t;
 	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	view.xyz -= normalize(view.xyz) * depth_pull;
@@ -78,6 +85,7 @@ const PICK := """int zone_id = zone_of(COLOR);
 	float garment = 1.0;  // MZ.1: la pieza no es piel
 	vec3 color = zone_color[zone_id] * texture(base_tex, UV).rgb;
 	if (zone_id == 0 && hair2_mode > 0) { color = mix(color, hair2_color * texture(base_tex, UV).rgb, hair2_amount(UV2)); }  // M22
+	color *= mt_tone(int(round(zone_tex[zone_id])), fur_pos, mt_normal, zone_tex_cell[zone_id], zone_tex_strength[zone_id]);  // M27
 	z_gloss = zone_gloss[zone_id];
 	z_gloss_size = zone_gloss_size[zone_id];
 	z_metal = zone_metal[zone_id];
@@ -120,7 +128,7 @@ static func is_piece_shader(shader: Shader) -> bool:
 ## fur (MZ.7): la pasada de una capa de pelaje (solo las zonas con pelo; opaca, recortada por el ruido).
 static func compose(soft: bool, transparent := false, fur := false) -> String:
 	var code: String = (SOFT_SHADER if soft else CLASSIC_SHADER).code
-	code = _replace(code, "uniform vec3 skin_color :", UNIFORMS + "uniform vec3 skin_color :")
+	code = _replace(code, "uniform vec3 skin_color :", UNIFORMS + MaterialPattern.CODE + "uniform vec3 skin_color :")
 	var keep := "\n\tif (zone_alpha[zone_id] <= 0.0) { discard; }" if transparent else "\n\tif (zone_alpha[zone_id] > 0.0) { discard; }"
 	if fur:
 		keep = FUR_PICK

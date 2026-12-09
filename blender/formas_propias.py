@@ -11,6 +11,9 @@ Formas (cada deslizador da _decr e _incr; alisado, solo una):
   correcciones «alisado*<esquina de las macros>» que calcula exportar_datos.py (smoothing_corrections):
   el alisado del neutro, fijo, hundia el pezon de los cuerpos que ya lo traen mas plano. Donde un triangulo se da
   la vuelta, el alisado se reduce a la mitad hasta que no quede ninguno (unflip, paso PL.0c).
+- ear_elf (M30b): punta de oreja de elfo de ELF_LENGTH; _incr larga y caida hacia fuera y atras, _decr larga y alzada.
+  Peso por posicion (no por anillos, para que las dos caras de la oreja se muevan igual): sube con la altura en
+  ELF_AXIS y con la distancia a la cabeza en X, desde 0 en el borde de la zona. Con unflip.
 Todo en ejes de Blender (Z arriba) y simetrico (cada forma se promedia con su reflejo en X).
 Salida determinista y CC0 (como la cara, ver README.md).
 
@@ -34,10 +37,11 @@ import exportar_datos as ed  # noqa: E402
 from cara_anime import falloff, relax  # noqa: E402
 
 ZONES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "formas_propias_zonas.json")
-ZONE_TARGETS = {"buttocks": "buttocks-volume-incr", "chest": "breast-point-incr", "crotch": "bulge-incr"}
+ZONE_TARGETS = {"buttocks": "buttocks-volume-incr", "chest": "breast-point-incr", "crotch": "bulge-incr",
+                "ears": "l-ear-wing-incr"}
 # Parte del maximo del target a partir de la que un vertice entra en la zona. Pecho, solo la punta: con 0,15 la
 # membrana aplana todo el pecho (14 mm frente a 9; el volumen del pecho es cosa de la macro cupsize).
-ZONE_SHARE = {"buttocks": 0.15, "chest": 0.5, "crotch": 0.15}
+ZONE_SHARE = {"buttocks": 0.15, "chest": 0.5, "crotch": 0.15, "ears": 0.02}  # orejas: la concha entera (M30b)
 ARM_PARTS = ("Shoulder", "UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little")
 SHOULDER_RISE = 0.03  # metros
 BUTTOCKS_RISE = 0.025  # metros
@@ -49,8 +53,13 @@ FALLOFF_STEPS = 8
 FULL = 3000  # pasadas para llegar a la membrana
 UNFLIP_PASSES = 30  # alisado: veces, como mucho, que se reduce a la mitad donde hay triangulos invertidos
 SMOOTHING = "alisado"
+ELF_LENGTH = 0.04  # metros que se mueve la punta de la oreja de elfo (M30b)
+ELF_AXIS = (0.0, 0.6, 1.0)  # hacia la punta: arriba y atras (atras = +Y)
+ELF_DIRECTIONS = {"_decr": (0.6, 0.6, 1.0), "_incr": (1.0, 0.8, -0.35)}  # alzada; caida (X hacia fuera)
+ELF_BORDER = 0.0005  # metros: el peso empieza tan dentro del borde de la zona
 SHAPES = ("shoulder_height_decr", "shoulder_height_incr", "buttocks_height_decr", "buttocks_height_incr",
-          "buttocks_roundness_incr", "buttocks_roundness_decr", SMOOTHING)  # las que da world_shapes, en su orden
+          "buttocks_roundness_incr", "buttocks_roundness_decr", SMOOTHING,
+          "ear_elf_decr", "ear_elf_incr")  # las que da world_shapes, en su orden
 
 
 def mesh_arrays(basemesh):
@@ -169,7 +178,28 @@ def world_shapes(basemesh):
     shapes["buttocks_roundness_decr"] = (symmetric(relax(points, edges, buttocks, FULL, ROUND_KEEP) - points, mirror), still)
 
     shapes[SMOOTHING] = (smoothing(points, edges, triangles, zones, mirror), still)
+    for end, direction in ELF_DIRECTIONS.items():
+        shapes["ear_elf" + end] = (elf_ear(points, edges, triangles, zones, mirror, direction), still)
     return shapes
+
+
+def ease(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def elf_ear(points, edges, triangles, zones, mirror, direction):
+    """Desplazamiento de la punta de elfo hacia direction (oreja izquierda, X > 0; la derecha, su reflejo)."""
+    zone = zone_mask(zones, ["ears"], len(points))
+    left, border = zone & (points[:, 0] > 0), zone & grow(~zone, edges, 1)
+    axis = np.array(ELF_AXIS) / np.linalg.norm(ELF_AXIS)
+    height = (points[left] - points[left].mean(0)) @ axis
+    x0 = np.abs(points[border, 0]).max() + ELF_BORDER
+    weight = ease(height / height.max()) * ease((points[left, 0] - x0) / (points[left, 0].max() - x0))
+    delta = np.zeros_like(points)
+    delta[left] = ELF_LENGTH * (weight / weight.max())[:, None] * (np.array(direction) / np.linalg.norm(direction))
+    delta[mirror[left]] = delta[left] * [-1.0, 1.0, 1.0]
+    return unflip(points, symmetric(delta, mirror), triangles, mirror)
 
 
 def smoothing(points, edges, triangles, zones, mirror):
