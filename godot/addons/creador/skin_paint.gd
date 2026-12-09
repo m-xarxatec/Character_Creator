@@ -12,9 +12,14 @@ extends RefCounted
 ##   SkinPaint.skin_image(2048, skin_color, zones_image, params, regions_image, makeup_image)
 ## Los brillos y la translucidez son luz, no color: no se pintan (viajan en el .tres).
 ## M24a: y la pintura facial (FacePaint.paint; claves paint_*, paint_color y paint_frame), después de la sombra de ojos.
+## M24b: base, contorno e iluminador (antes del rubor) y las formas de rubor y labios (FaceMakeup), en _paint_blush.
 ## PO.3a: y los tatuajes (params["tattoo_layer"]: la capa de TattooPaint), al final, como toon_soft.
 
 const FacePaint := preload("face_paint.gd")  # M24a
+const FaceMakeup := preload("face_makeup.gd")  # M24b
+const CONTOUR := [0.05, 10.0, 1.15, 0.78]  # M24b: tint_of del contorno, = toon_soft
+const GLOW := [0.11, 8.0, 0.6, 1.0]  # M24b: el del iluminador, antes de ir 0,45 hacia el blanco
+const GLOW_COLOR := Color(1.0, 0.88, 0.74)  # M24b: = BodyMaterial.EXTRA_COLORS["glow_color"] (sRGB)
 const TattooPaint := preload("tattoo_paint.gd")  # PO.3a
 const FRECKLE_CELLS := 240.0  # = toon_soft
 const FRECKLE_FIRST := 0.035
@@ -23,7 +28,7 @@ const BLUSH := [0.97, 12.0, 1.45, 0.96]  # tint_of(color, hue, turn_degrees, sat
 const LIPS := [0.98, 14.0, 1.6, 0.85]
 const FRECKLE := [0.07, 10.0, 1.35, 0.72]
 const PICKED := {"blush_color": Color(0.95, 0.45, 0.50), "lips_color": Color(0.80, 0.30, 0.35),
-	"freckle_color": Color(0.45, 0.28, 0.18)}  # PO.1: = BodyMaterial.EXTRA_COLORS (sRGB)
+	"freckle_color": Color(0.45, 0.28, 0.18), "glow_color": GLOW_COLOR}  # PO.1; M24b: = BodyMaterial.EXTRA_COLORS (sRGB)
 const MIN_AMOUNT := 0.002  # por debajo, el píxel se deja como está
 const REGIONS := ["freckle_face", "freckle_cheeks", "freckle_neck", "freckle_shoulders", "freckle_chest", "freckle_back",
 	"freckle_arms", "freckle_hands", "freckle_legs"]  # M4: = BodyMaterial.FRECKLE_REGIONS (ids 1 a 9 de regiones.png)
@@ -44,7 +49,7 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 	var lips: float = params.get("lips_amount", 0.0)
 	var freckles: float = params.get("freckles", 0.0)
 	var linear := skin.srgb_to_linear()
-	if blush > 0.0 or lips > 0.0:
+	if blush > 0.0 or lips > 0.0 or FaceMakeup.active(params):  # M24b: también solo con maquillaje de cara
 		_paint_blush(data, size, linear, source, blush, lips, params)
 	var amounts := _region_amounts(params) if regions != null else []  # M4
 	if freckles >= 0.5 or amounts.any(func(a: float) -> bool: return a > 1.0):
@@ -60,22 +65,37 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 
 
 ## Rubor y labios: cada píxel de piel.png cubre (size / su ancho)² píxeles de la imagen.
+## M24b: en la cara (A < 0,7), con maquillaje de cara, el color de partida lleva base, contorno e iluminador, y el rubor
+## y los labios usan su forma, como toon_soft.
 static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones: Image, blush: float, lips: float,
 		params: Dictionary) -> void:
 	var width := zones.get_width()
 	var bytes := zones.get_data()
 	var step := float(size) / width
-	var blush_color := tint_of(linear, BLUSH).lerp(_picked(params, "blush_color"), params.get("blush_pick", 0.0))  # PO.1
+	var blush_pick: float = params.get("blush_pick", 0.0)
+	var blush_picked := _picked(params, "blush_color")
+	var blush_color := tint_of(linear, BLUSH).lerp(blush_picked, blush_pick)  # PO.1
 	var lips_pick: float = params.get("lips_pick", 0.0)
 	var lips_picked := _picked(params, "lips_color")
+	var face := FaceMakeup.setup(params)  # M24b: {} sin maquillaje de cara
 	for zy in zones.get_height():
 		for zx in width:
 			var k := 4 * (zy * width + zx)
-			var r := bytes[k] / 255.0 * blush
-			var b := bytes[k + 2] / 255.0 * lips
-			if r < MIN_AMOUNT and b < MIN_AMOUNT:
+			var r := bytes[k] / 255.0
+			var b := bytes[k + 2] / 255.0
+			var start := linear
+			if not face.is_empty() and bytes[k + 3] < 0.7 * 255.0:  # M24b
+				var p := FaceMakeup.point(face, Vector2(zx + 0.5, zy + 0.5) / width)
+				var on_face := 1.0 - smoothstep(0.3, 0.7, bytes[k + 3] / 255.0)
+				var layers := FaceMakeup.layers(face, p)
+				start = _made_up(linear, on_face, b, layers, params)
+				r = lerpf(r, layers.x, on_face) if params.get("blush_shape", 0.0) >= 0.5 else r
+				b = FaceMakeup.lips_mask(b, p, FaceMakeup.whole(params.get("lips_shape", 0.0)))
+			r *= blush
+			b *= lips
+			if r < MIN_AMOUNT and b < MIN_AMOUNT and start == linear:
 				continue
-			var color := linear.lerp(blush_color, r)
+			var color := start.lerp(blush_color if start == linear else tint_of(start, BLUSH).lerp(blush_picked, blush_pick), r)
 			color = color.lerp(tint_of(color, LIPS).lerp(lips_picked, lips_pick), b) if b >= MIN_AMOUNT else color
 			var out := color.linear_to_srgb()
 			for y in range(int(zy * step), int((zy + 1) * step)):
@@ -84,6 +104,18 @@ static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones:
 					data[i] = out.r8
 					data[i + 1] = out.g8
 					data[i + 2] = out.b8
+
+
+## M24b: base, contorno e iluminador sobre el color lineal, como toon_soft (on_face: 1 en la cara; b: labios).
+static func _made_up(linear: Color, on_face: float, b: float, layers: Vector3, params: Dictionary) -> Color:
+	var tone: float = params.get("base_tone", 0.0)
+	var even := tint_of(linear, [0.07, 5.0, 1.0 - 0.25 * tone, 1.0])
+	var base := even.lerp(Color.WHITE, 0.2 * tone) if tone >= 0.0 else Color(even.r, even.g, even.b) * (1.0 + 0.4 * tone)
+	var color := linear.lerp(base, params.get("base_amount", 0.0) * on_face)
+	var off_lips := 1.0 - smoothstep(0.15, 0.5, b)
+	color = color.lerp(tint_of(color, CONTOUR), layers.y * params.get("contour_amount", 0.0) * off_lips * on_face)
+	var glow := tint_of(color, GLOW).lerp(Color.WHITE, 0.45).lerp(_picked(params, "glow_color"), params.get("glow_pick", 0.0))
+	return color.lerp(glow, layers.z * params.get("glow_amount", 0.0) * off_lips * on_face)
 
 
 ## Copia en RGBA8 sin mipmaps (null si no hay imagen).

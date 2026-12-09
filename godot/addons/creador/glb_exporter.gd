@@ -119,7 +119,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var image: Image = zones.get_image() if zones != null else null
 		if image != null:
 			var params := BodyMaterial.get_skin(mesh)
-			for name: String in ["blush_color", "lips_color", "freckle_color", "shadow_color", "paint_color"]:  # PO.1, M4 y M24a
+			for name: String in ["blush_color", "lips_color", "freckle_color", "shadow_color", "paint_color", "glow_color"]:  # PO.1, M4, M24a y M24b
 				params[name] = BodyMaterial.get_color(mesh, name)
 			params["paint_frame"] = (mesh.material_override as ShaderMaterial).get_shader_parameter("paint_frame")  # M24a
 			params["tattoo_layer"] = BodyMaterial.tattoo_image(mesh)  # PO.3a: null si no hay tatuajes

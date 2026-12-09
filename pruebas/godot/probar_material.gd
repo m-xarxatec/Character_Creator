@@ -72,6 +72,9 @@ func _check_defaults_match_shaders() -> void:
 	_compare_uniforms("outline.gdshader", material.OUTLINE_DEFAULTS)
 
 
+const PIECE_ONLY := ["has_zones", "glass_zones"]
+
+
 func _compare_uniforms(file: String, defaults: Dictionary) -> void:
 	var text := FileAccess.get_file_as_string(root_dir.path_join("godot/addons/creador").path_join(file))
 	var regex := RegEx.create_from_string("uniform\\s+(\\w+)\\s+(\\w+)\\s*(?::[^=;]*)?=\\s*([^;]+);")
@@ -83,7 +86,7 @@ func _compare_uniforms(file: String, defaults: Dictionary) -> void:
 		if not found.has(name) or not _equal(found[name], defaults[name]):
 			wrong.append(name)
 	for name: String in found:
-		if not defaults.has(name):
+		if not defaults.has(name) and not (file == "outline.gdshader" and name in PIECE_ONLY):  # has_zones y glass_zones los pone piece_shader (M19), no el cuerpo
 			wrong.append(name)
 	check("%s: sus %d uniform coinciden con los valores por defecto del código" % [file, found.size()], wrong.is_empty(), str(wrong))
 
@@ -257,7 +260,7 @@ func _check_standalone_anime() -> void:
 func _check_standalone_skin() -> void:
 	var expected := {}
 	for key: String in material.SKIN:
-		if material.BROW_SKIN.has(key) or material.LINER_SKIN.has(key) or material.OUTLINE_SKIN.has(key) or key == "hair_band":
+		if material.BROW_SKIN.has(key) or material.LINER_SKIN.has(key) or material.OUTLINE_SKIN.has(key) or key == "hair_band" or key == "skin_material":
 			continue  # van a las cejas, al delineado (PO.2), al contorno o al pelo, no al cuerpo
 		var limits: Array = material.SKIN[key]
 		expected[key] = lerpf(limits[0], limits[1], 0.37) if key != "freckles" else 4.0  # las pecas, de uno en uno

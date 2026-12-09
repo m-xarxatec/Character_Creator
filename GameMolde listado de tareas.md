@@ -85,8 +85,9 @@ Cada una cabe en un paso corto. Hay 48.
 | F71 (listo) | Dos pruebas en rojo heredadas | `probar_textura_pieza`: 2 FALLOS, porque no conoce los parámetros nuevos del contorno (`face_scale`, `hand_scale`, `hand_max_mm`, `has_zones` y, desde M19, `glass_zones`). `probar_licencias`: `godot/CREDITOS.txt` no es copia exacta de `CREDITOS.md` (ya pasaba en HEAD). Visto en M20a. |
 | F72 | Objetos en la espalda, ya girados (listo, falta revisión visual) | Visto en M20b: al llevar un escudo a `socket_back` con «Colocar», la cara mira hacia delante y se mete en el cuerpo; hay que girarlo 180° a mano. Que cada punto de agarre traiga su giro de partida. |
 | F73 | Objetos de pack en la pestaña Accesorios (listo, falta revisión visual) | Visto en F72: la pestaña Accesorios no lista las piezas rígidas de pack con archivo (bastón, hacha, maza, escudos), así que no se pueden poner desde el editor. |
-| F74 | Otras dos pruebas en rojo heredadas | Visto en M24a: `probar_material` (no conoce `contorno/has_zones` ni `glass_zones`, como F71) y `probar_brillo_translucidez` (falta `grosor.png` en el manifiesto). |
-| F75 | Deshacer en Acabado | Visto en M24a: Ctrl+Z no deshace los cambios del panel Acabado (maquillaje, pintura facial, estilo). |
+| F74 (listo) | Otras dos pruebas en rojo heredadas | Visto en M24a: `probar_material` (no conoce `contorno/has_zones` ni `glass_zones`, como F71) y `probar_brillo_translucidez` (falta `grosor.png` en el manifiesto). |
+| F75 | Deshacer en Acabado (listo, falta revisión visual) | Visto en M24a: Ctrl+Z no deshace los cambios del panel Acabado (maquillaje, pintura facial, estilo). |
+| F76 | `probar_carga` en rojo (listo) | Visto en F74: espera 387 formas y hay 396. Cambiar el número esperado es un límite de prueba: lo decide el usuario. |
 
 ## Medias
 
@@ -125,10 +126,11 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M23 | Cicatrices, lunares y marcas (listo, falta revisión visual; después de D1 · PO.3, aprobado: 16 diseños procedurales con color desde el tono de piel) | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
 | M24 | Maquillaje completo (partida en M24a y M24b; investigación: `ruta/investigacion_maquillaje.md`) | Maquillaje de toda la cara y pintura facial. |
 | M24a | Pintura facial (listo, falta revisión visual) | 12 diseños por código (ficha `ruta/pasos/M24a_pintura_facial.md`) con color, intensidad, grosor, difuminado, variante y lado. |
-| M24b | Resto del maquillaje de cara | Base, contorno e iluminador; formas de labios y de rubor. Sobre el mismo sistema (SkinPaint y toon_soft). |
+| M24b | Resto del maquillaje de cara (listo, falta revisión visual; ficha `ruta/pasos/M24b_maquillaje_cara.md`) | Base, contorno e iluminador; formas de labios y de rubor. Sobre el mismo sistema (SkinPaint y toon_soft). |
 | M25 | Piel con sudor o mojada (listo, falta revisión visual) | Más brillo por zonas (ficha `ruta/pasos/M25_piel_mojada.md`): Mojado y Tipo (sudor o mojada) en Acabado. |
 | M26 | Materiales para la piel (listo, falta revisión visual) | Ficha `ruta/pasos/M26_materiales_piel.md`: «Material» en Acabado, con Piel normal y los 10 de serie de `materiales.json` (brillo, metal, borde y emisión). |
-| M74 | Más materiales para piel y piezas | Visto en M26: añadir «Porcelana» y «Piedra» a `materiales.json`, y poder usar en la piel los materiales propios del usuario (hoy solo los de serie). |
+| M74 | Más materiales para piel y piezas (listo, falta revisión visual) | «Porcelana» y «Piedra» añadidos a `materiales.json` (ficha `ruta/pasos/M74_mas_materiales.md`). **Pendiente, decisión del usuario:** usar en la piel los materiales propios (hoy solo los de serie); hace falta guardar su id en el proyecto, no un número. |
+| M75 | Materiales propios en la piel | Visto en M74: guardar en el proyecto el id del material (no su posición) y, en el `.gmolde`, el material entero. Cambia el formato del proyecto. Para más adelante: la piel tendrá materiales propios como escamas y colores. |
 | M27 | Texturas en la ropa | Trama de tela, metal rayado y escamas, como opción de cada material. |
 | M29 | Ojos de serie | Estilos completos de ojo (anime brillante, mate, chibi) con un clic. |
 | M30 | Más deslizadores de cuerpo | Pies, dedos y orejas. |

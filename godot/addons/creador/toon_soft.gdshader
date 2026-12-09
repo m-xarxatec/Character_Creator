@@ -87,6 +87,20 @@ uniform float paint_side : hint_range(0.0, 2.0, 1.0) = 0.0;
 uniform vec3 paint_color : source_color = vec3(0.72, 0.10, 0.14);
 uniform vec4 paint_frame = vec4(0.0);
 uniform vec4 paint_strokes[32];
+// M24b: maquillaje de cara (face_makeup.gd), en el marco de paint_frame. Base en toda la cara; rubor con forma,
+// contorno e iluminador en trazos con espejo: [a, b] y [r0, r1, difuminado, capa (0 rubor, 1 contorno, 2 iluminador)].
+// Las formas de contorno e iluminador ya van en makeup_strokes (set_skin); 0 en todo: como antes.
+uniform float base_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float base_tone : hint_range(-1.0, 1.0) = 0.0;  // -1 más tostada, 1 más clara
+uniform float contour_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float contour_shape : hint_range(0.0, 3.0, 1.0) = 0.0;
+uniform float glow_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float glow_shape : hint_range(0.0, 3.0, 1.0) = 0.0;
+uniform float glow_pick : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 glow_color : source_color = vec3(1.0, 0.88, 0.74);
+uniform float blush_shape : hint_range(0.0, 5.0, 1.0) = 0.0;  // 0: el rubor natural (R de skin_zones)
+uniform float lips_shape : hint_range(0.0, 3.0, 1.0) = 0.0;  // 0: los labios naturales (B de skin_zones)
+uniform vec4 makeup_strokes[32];
 // M25: piel con sudor o mojada: brillos (y, mojada, un poco más oscura); solo aquí y en el .tres, no en el .glb (D66).
 uniform float wet_amount : hint_range(0.0, 1.0) = 0.0;  // 0: seca, como antes
 uniform float wet_mode : hint_range(0.0, 1.0, 1.0) = 0.0;  // 0: sudor (por regiones); 1: mojada (toda la piel)
@@ -282,6 +296,52 @@ float paint_cover(vec2 uv, float face, float lips) {
 	return cover * paint_amount;
 }
 
+// M24b: cobertura de cada capa (x rubor, y contorno, z iluminador) en el punto p de la cara, como FaceMakeup.layers.
+float makeup_distance(vec2 p, vec4 ends, vec4 radii) {
+	vec2 pa = p - ends.xy;
+	vec2 ba = ends.zw - ends.xy;
+	float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+	return length(pa - ba * h) - mix(radii.x, radii.y, h);
+}
+
+vec3 makeup_cover(vec2 p) {
+	vec3 cover = vec3(0.0);
+	for (int i = 0; i < 16; i++) {
+		vec4 radii = makeup_strokes[2 * i + 1];
+		if (radii.x + radii.y <= 0.0) {
+			break;
+		}
+		float d = min(makeup_distance(p, makeup_strokes[2 * i], radii), makeup_distance(vec2(-p.x, p.y), makeup_strokes[2 * i], radii));
+		float layer = floor(radii.w + 0.5);
+		cover = max(cover, (1.0 - smoothstep(-radii.z, radii.z, d)) * vec3(float(layer < 0.5), float(layer > 0.5 && layer < 1.5), float(layer > 1.5)));
+	}
+	return cover * smoothstep(1.0, 1.2, length(vec2(abs(p.x) - 1.0, p.y) / vec2(0.55, 0.25)));  // la abertura del ojo, limpia
+}
+
+// M24b: la máscara de labios con su forma, como FaceMakeup.lips_mask (LIPS_MID y LIPS_HALF).
+float lips_shaped(float b, vec2 p) {
+	float shape = floor(lips_shape + 0.5);
+	vec2 q = (p - vec2(0.0, 2.13)) / vec2(0.4, 0.35);
+	if (shape > 2.5) {
+		return smoothstep(0.08, 0.35, b);
+	} else if (shape > 1.5) {
+		return b * (1.0 - smoothstep(0.38, 0.6, abs(q.x)));
+	} else if (shape > 0.5) {
+		return b * (1.0 - smoothstep(0.2, 1.0, length(q)));
+	}
+	return b;
+}
+
+// M24b: los colores del maquillaje de cara, sacados del color (lineal), como SkinPaint.
+vec3 base_of(vec3 color) {
+	vec3 even = tint_of(color, 0.07, 5.0, 1.0 - 0.25 * base_tone, 1.0);
+	return base_tone >= 0.0 ? mix(even, vec3(1.0), 0.2 * base_tone) : even * (1.0 + 0.4 * base_tone);
+}
+
+vec3 glow_of(vec3 color) {
+	return mix(mix(tint_of(color, 0.11, 8.0, 0.6, 1.0), vec3(1.0), 0.45), glow_color, glow_pick);
+}
+
 // Cuánto tapa una peca este punto (0–1). near: canal G de skin_zones. El nivel N llega hasta la distancia
 // FRECKLE_FIRST · (1 / FRECKLE_FIRST)^((N - 1) / 9): 1 = nariz y mejillas, 3 = la cara, 5 = cuello y pecho, 10 = todo.
 // Más lejos del centro, menos pecas, y el nivel 1 lleva la mitad que el 10. Cuando una peca ocupa menos de un píxel, se apaga en vez de parpadear.
@@ -361,8 +421,23 @@ void fragment() {
 			hair_band_width + hair_band_softness, off)) * smoothstep(0.0, 0.35, dot(NORMAL, VIEW));
 	}
 	float skin = 1.0 - garment;
-	color = mix(color, mix(tint_of(color, 0.97, 12.0, 1.45, 0.96), blush_color, blush_pick), zones.r * blush_amount * skin);  // hacia el rosa
-	color = mix(color, mix(tint_of(color, 0.98, 14.0, 1.6, 0.85), lips_color, lips_pick), zones.b * lips_amount * skin);
+	float blush_mask = zones.r;
+	float lips_mask = zones.b;
+	float face_k = dot(paint_frame.zw, paint_frame.zw);
+	if (face_k > 0.0 && all_zones.a < 0.7 && (base_amount + contour_amount + glow_amount > 0.0 || blush_shape >= 0.5 || lips_shape >= 0.5)) {
+		vec2 rel = UV - paint_frame.xy;  // M24b: maquillaje de cara, antes del rubor
+		vec2 p = vec2(dot(rel, vec2(paint_frame.w, -paint_frame.z)), dot(rel, paint_frame.zw)) / face_k;
+		float on_face = (1.0 - smoothstep(0.3, 0.7, all_zones.a)) * skin;
+		float off_lips = 1.0 - smoothstep(0.15, 0.5, zones.b);
+		vec3 layers = makeup_cover(p);
+		color = mix(color, base_of(color), base_amount * on_face);
+		color = mix(color, tint_of(color, 0.05, 10.0, 1.15, 0.78), layers.y * contour_amount * off_lips * on_face);
+		color = mix(color, glow_of(color), layers.z * glow_amount * off_lips * on_face);
+		blush_mask = blush_shape >= 0.5 ? mix(zones.r, layers.x, on_face) : zones.r;
+		lips_mask = lips_shaped(zones.b, p);
+	}
+	color = mix(color, mix(tint_of(color, 0.97, 12.0, 1.45, 0.96), blush_color, blush_pick), blush_mask * blush_amount * skin);  // hacia el rosa
+	color = mix(color, mix(tint_of(color, 0.98, 14.0, 1.6, 0.85), lips_color, lips_pick), lips_mask * lips_amount * skin);
 	color = mix(color, mix(tint_of(color, 0.07, 10.0, 1.35, 0.72), freckle_color, freckle_pick), freckle_cover(UV, zones.g) * skin);  // hacia el marrón
 	if (shadow_amount + shadow_under + shadow_wing > 0.0) {  // PO.2: sombra de ojos
 		vec3 mask = texture(skin_makeup, UV).rgb;
