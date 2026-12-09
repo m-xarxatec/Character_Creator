@@ -76,6 +76,7 @@ const CLAUDE_MAX_BYTES := {
 	"claude_mono": 6985092,
 	"claude_objetos": 90980,  # M20c: medida real 2026-12-08 (bastón, hacha y maza)
 	"claude_orejas": 1123984,
+	"claude_piezas_crecen": 400160,  # M33: medida real 2026-12-09 (cuernos, púas, placas y cristales de muestra)
 	"claude_short_cuero": 2665128,
 	"claude_shorts": 1995473,
 	"claude_sombreros": 9517164,

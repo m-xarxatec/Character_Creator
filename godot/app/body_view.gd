@@ -66,6 +66,7 @@ const HairPhysics := preload("../addons/creador/hair_physics.gd")  # paso PE.4b
 const BodyDerived := preload("../addons/creador/body_derived.gd")  # paso AB.9a
 const EyeMesh := preload("../addons/creador/eye_mesh.gd")  # paso AC.3c
 const EyeGaze := preload("../addons/creador/eye_gaze.gd")  # OV.1
+const EyeLife := preload("../addons/creador/eye_life.gd")  # M34
 const GAZE_MODES := ["camara", "raton", "frente"]  # OV.1: a la cámara, al ratón o al frente
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # paso AB.11
 const GarmentCut := preload("../addons/creador/garment_cut.gd")  # paso AB.5
@@ -114,6 +115,8 @@ var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
+var life_on := true  # M34: parpadeo y micro-movimientos de ojos solos (preferencia del editor)
+var life := EyeLife.new()
 var gaze_mode := "camara"  # OV.1: uno de GAZE_MODES (preferencia del editor: settings_file.gd)
 var updater  # CharacterUpdater
 var values: Dictionary
@@ -292,7 +295,28 @@ func _process(delta: float) -> void:
 	elif clip != "" and pose_turns.is_empty():
 		animations.advance(delta)
 		retarget.apply(delta)  # F49: con delta avanza la mezcla entre clips
+	life_step(delta)
 	_update_gaze()
+
+
+## M34: avanza el parpadeo. Se respeta lo del usuario: con una expresión puesta a mano no se toca nada.
+func life_step(delta: float) -> void:
+	if species == null:
+		return
+	var active := life_on and expression == ""
+	var was := life.blink
+	if active:
+		life.step(delta)
+	else:
+		life.reset()
+	if life.blink > 0.0 or was > 0.0:  # al volver a 0 se escribe una vez más
+		for mesh: MeshInstance3D in [species.mesh] + updater.pieces:
+			EyeLife.apply_blink(mesh, life.blink)
+
+
+## M34: los ojos no se mueven solos con una animación o una pose que ya llevan los huesos de los ojos.
+func _life_moves_eyes() -> bool:
+	return life_on and expression == "" and clip == "" and not pose_turns.has("LeftEye") and not pose_turns.has("RightEye")
 
 
 ## Paso OV.1: los ojos miran según gaze_mode (como mucho EyeGaze.MIRADA_MAX), el iris sigue a sus huesos y el reflejo,
@@ -308,6 +332,8 @@ func _update_gaze() -> void:
 			EyeGaze.aim(skeleton, species.eyes, _mouse_target())
 		_:
 			EyeGaze.rest(skeleton)
+	if _life_moves_eyes():
+		EyeLife.nudge(skeleton, life.eye)  # M34
 	EyeGaze.apply(skeleton, species.eyes, eyes)
 	var toward := light.global_transform.basis.z
 	for mesh: MeshInstance3D in eyes:
@@ -1178,6 +1204,9 @@ func _load_animations(path: String) -> void:
 	if animation_error:
 		push_warning(animation_error)
 		return
+	var extra_error := loaded.add_clips(path.get_base_dir().path_join("UAL1_Extra.glb"))  # M31b: de serie
+	if extra_error:
+		push_warning(extra_error)
 	animations = loaded
 	viewport.add_child(animations.scene)
 	retarget = PoseRetarget.new(animations.skeleton, species.skeleton, animations.bones, animations.hips)

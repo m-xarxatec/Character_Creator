@@ -1,0 +1,219 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_piezas_crecen",
+ "nombre": "Piezas que crecen (pruebas)",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "cuernos_muestra",
+   "nombre": "Cuernos de muestra",
+   "archivo": "cuernos_muestra.glb",
+   "sha256": "3fa166ecbdc009d558b5623fc91322d1f583278c8e132072d7b29160eed5b77d",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "cuernos",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.85,
+    0.82,
+    0.72
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Principal",
+     "material": "piedra",
+     "color": [
+      0.85,
+      0.82,
+      0.72
+     ]
+    }
+   ]
+  },
+  {
+   "id": "puas_muestra",
+   "nombre": "Púas de muestra",
+   "archivo": "puas_muestra.glb",
+   "sha256": "1c7a62c8302723b1329c3cefec2501d911830a0727eab400f64c466a2eb4dacd",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "puas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.3,
+    0.28,
+    0.27
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Principal",
+     "material": "piedra",
+     "color": [
+      0.3,
+      0.28,
+      0.27
+     ]
+    }
+   ]
+  },
+  {
+   "id": "placas_muestra",
+   "nombre": "Placas de muestra",
+   "archivo": "placas_muestra.glb",
+   "sha256": "a4ea43eec67cb3b16e68187d13a819b3c90212d4df640cb713368d1da283b6f7",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "placas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.55,
+    0.57,
+    0.62
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Principal",
+     "material": "piedra",
+     "color": [
+      0.55,
+      0.57,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cristales_muestra",
+   "nombre": "Cristales de muestra",
+   "archivo": "cristales_muestra.glb",
+   "sha256": "009b0a318d6827b9aabaa49378e0dcd5edf498c5573eaae61189211bbc9b0860",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "cristales",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.45,
+    0.75,
+    0.85
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Principal",
+     "material": "piedra",
+     "color": [
+      0.45,
+      0.75,
+      0.85
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -79,11 +79,12 @@ func advance(delta: float) -> void:
 
 
 ## M31: añade a la lista los clips de otro .glb/.gltf (solo glTF: sin dependencias nuevas). Sus huesos deben llamarse
-## como los del personaje (Hips, LeftUpperArm…) o como los de la fuente, y su reposo ser una pose T parecida. Los
+## como los del personaje (Hips, LeftUpperArm…) o como los de la fuente, y su reposo ser una pose T parecida (si no, los carga con un aviso en warning). Los
 ## clips se copian aquí con los huesos renombrados y las posiciones a escala; no cambia nada si hay error.
 ## Devuelve "" o el error; los clips añadidos se cuentan en added.
 func add_clips(path: String) -> String:
 	added = 0
+	warning = ""
 	if player == null:
 		return "No hay animaciones cargadas"
 	var document := GLTFDocument.new()
@@ -99,6 +100,7 @@ func add_clips(path: String) -> String:
 
 
 var added := 0  ## clips que añadió el último add_clips
+var warning := ""  ## M31b: aviso del último add_clips que cargó bien ("" si no hay)
 
 
 func _import_clips(other: Node) -> String:
@@ -123,8 +125,8 @@ func _import_clips(other: Node) -> String:
 	if not missing.is_empty():
 		return "No es un esqueleto humanoide: faltan huesos como %s (se esperan nombres como Hips, LeftUpperArm…)" % ", ".join(missing.slice(0, 4))
 	var bad := _rest_mismatch(source, names)
-	if bad != "":
-		return "El reposo no es una pose T (el hueso %s está girado): los clips saldrían torcidos" % bad
+	if bad != "":  # M31b: avisa, no rechaza
+		warning = "El reposo no es una pose T (el hueso %s está girado): puede verse torcido" % bad
 	var base := player.get_node(player.root_node)
 	var prefix := String(base.get_path_to(skeleton))
 	var ratio := 1.0

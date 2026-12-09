@@ -99,6 +99,15 @@ static func set_gaze(mode: String) -> void:
 	_write("vista", "mirada", mode)
 
 
+## M34: parpadeo y micro-movimientos de ojos en la vista (encendido por defecto).
+static func get_life() -> bool:
+	return _read("vista", "ojos_con_vida", true) != false
+
+
+static func set_life(on: bool) -> void:
+	_write("vista", "ojos_con_vida", on)
+
+
 ## Paso SL.6: la iluminación de vista previa (PreviewLight.clean): sin guardar, «estudio» con el resplandor de get_glow.
 static func get_preview_light() -> Dictionary:
 	return PreviewLight.clean(_read("vista", "luz", null), get_glow())

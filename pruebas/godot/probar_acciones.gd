@@ -89,8 +89,8 @@ func _check_animation(bar, view) -> void:
 	var skeleton: Skeleton3D = view.species.skeleton
 	var before := _poses(skeleton)
 	check("las animaciones cargan", view.animation_error == "", view.animation_error)
-	check("la lista tiene «Sin animación», los 5 clips, las 3 poses y el rango de movimiento", bar.animation_list.item_count == 10
-		and bar.animation_list.get_item_text(9) == "Rango de movimiento" and not bar.animation_list.disabled)
+	check("la lista tiene «Sin animación», los 5 clips y 12 de Extra, las 3 poses y el rango de movimiento", bar.animation_list.item_count == 22
+		and bar.animation_list.get_item_text(21) == "Rango de movimiento" and not bar.animation_list.disabled)  # aprobado por el usuario 2026-12-09 (M31b, medida real 22)
 	bar.animation_list.select(2)
 	bar.animation_list.emit_signal("item_selected", 2)
 	var start := _poses(skeleton)
@@ -109,7 +109,7 @@ func _check_animation(bar, view) -> void:
 	check("con una animación en marcha sale el mismo archivo", same)
 	var hips := skeleton.find_bone("Hips")
 	var standing := skeleton.get_bone_global_pose(hips).origin.y
-	bar.set_animation(7)
+	bar.set_animation(19)
 	view._process(0.0)  # F48: la mirada mueve los ojos en el primer fotograma; la pose se mide ya con ellos asentados
 	var squat := _poses(skeleton)
 	check("elegir Sentadilla baja la cadera", view.clip == "sentadilla" and skeleton.get_bone_global_pose(hips).origin.y < standing - 0.2)

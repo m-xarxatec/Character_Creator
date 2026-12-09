@@ -33,7 +33,8 @@ func check(label: String, ok: bool, detail := "") -> void:
 
 ## Los de serie: los dos, en orden, completos y con los valores de antes (los de los shaders y del acabado).
 func _check_builtin() -> void:
-	check("la lista: anime y clásico, en ese orden", StyleLibrary.names() == ["anime", "clasico"], str(StyleLibrary.names()))
+	check("la lista: anime, clásico y semirrealista (M32), en ese orden",
+		StyleLibrary.names() == ["anime", "clasico", "semirrealista"], str(StyleLibrary.names()))
 	for soft: bool in [true, false]:
 		var id := "anime" if soft else "clasico"
 		var style: Dictionary = StyleLibrary.read(id)

@@ -89,7 +89,7 @@ static func read(style_name: String) -> Dictionary:
 		return _fail(style_name, zones["error"])
 	if data["luz"].keys() != ["sombra_proyectada"] or typeof(data["luz"]["sombra_proyectada"]) != TYPE_BOOL:
 		return _fail(style_name, "'luz' debe ser {\"sombra_proyectada\": true o false}")
-	var values: Dictionary = (BodyMaterial.SOFT_DEFAULTS if soft else BodyMaterial.DEFAULTS).merged(material)
+	var values: Dictionary = (BodyMaterial.SOFT_DEFAULTS if soft else BodyMaterial.DEFAULTS).merged(material, true)  # M32: manda el archivo
 	var finish := {}
 	for key: String in BodyMaterial.FINISH:
 		finish[key] = outline["grosor_px"] if key == "width_px" else values[key]

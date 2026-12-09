@@ -89,7 +89,9 @@ Cada una cabe en un paso corto. Hay 48.
 | F75 | Deshacer en Acabado (listo, falta revisión visual) | Visto en M24a: Ctrl+Z no deshace los cambios del panel Acabado (maquillaje, pintura facial, estilo). |
 | F76 | `probar_carga` en rojo (listo) | Visto en F74: espera 387 formas y hay 396. Cambiar el número esperado es un límite de prueba: lo decide el usuario. |
 | F77 | `probar_materiales` con ventana espera 10 materiales (listo) | Visto en M27: con M74 hay 12 de serie. Cambiar el número esperado lo decide el usuario. |
-| F78 | `exportar_datos.py` borra entradas del manifiesto | Visto en M30b: al regenerar `datos/humana/` quita los sha256 de `grosor.png`, `maquillaje.png` y `regiones.png` (añadidos en F74). Se repusieron a mano; el script debe conservarlos o generarlos. |
+| F78 | `exportar_datos.py` borra entradas del manifiesto (listo) | Visto en M30b: al regenerar `datos/humana/` quita los sha256 de `grosor.png`, `maquillaje.png` y `regiones.png` (añadidos en F74). Se repusieron a mano; el script debe conservarlos o generarlos. |
+| F79 | Traza en `rescan_packs` durante la autoprueba | Visto en M31b: la autoprueba da TODO BIEN pero imprime una traza (error) en `rescan_packs`. Investigar la causa. |
+| F80 (listo) | `probar_presets.gd` en rojo (6 FALLOS) | Los presets no tienen las 12 claves de los deslizadores nuevos de M27/M30 (dedos, pies, orejas). Ficha `ruta/pasos/F80_presets_en_rojo.md`; espera aprobación para tocar presets. |
 
 ## Medias
 
@@ -139,9 +141,10 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M30 | Más deslizadores de cuerpo (listo, falta revisión visual; ficha `ruta/pasos/M30_deslizadores_pies_dedos_orejas.md`) | Pies, dedos y orejas. Hecho sin Blender: «Pulgar» (Dedos) y «Dedos» (Pies), de Proporción. Orejas y forma del pie: M30b. |
 | M30b | Más formas de orejas y de pie (listo, falta revisión visual; ficha `ruta/pasos/M30b_orejas_elfo_pie.md`) | **Orejas de elfo (pedido por el usuario el 2026-12-09):** además de la punta que ya hay, poder bajarlas, girarlas y echarlas hacia delante, como los elfos del anime (orejas largas que salen hacia los lados y caen un poco). Si MakeHuman no basta (giro y bajada: `ear-rot`, `ear-trans`), hacer formas propias. Formas de MakeHuman sin usar: ancho y largo del pie, tobillo, lóbulo, giro y borde de la oreja. ~16 formas (396 → 412), `cuerpo.glb` ~+1,2 MB, ~+21 MB de memoria; regenerar `datos/` y cambiar `probar_carga`. Ver §6 de la ficha M30. Hecho: Orejas › Altura, Inclinación y Elfo (forma propia); Pies › Ancho, Largo y Tobillo. Fuera (idea): lóbulo, borde y posición de la oreja. |
 | M31 | Más animaciones | Más clips en la lista y poder cargar las tuyas. (listo, falta revisión visual) Botón «Más clips…» (.glb/.gltf humanoide; los 12 clips de `UAL1_Extra.glb` se cargan con él, no de serie: las pruebas cuentan 5 clips). Ideas: de serie si se actualizan esas cuentas; guardar los clips en el proyecto; mapa de nombres (Mixamo). |
-| M32 | Estilos semirrealista y pixel art | Dos estilos nuevos. El pixel art es para imágenes del estudio, no para el .glb. |
-| M33 | Piezas que crecen | Cuernos, púas, placas y cristales con un deslizador de largo. |
-| M34 | Vida en la vista | Parpadeo automático y pequeños movimientos de ojos. |
+| M31b | Clips de Extra de serie y reposo como aviso | (listo, falta revisión visual) Los 12 clips de `UAL1_Extra.glb` salen de serie en la lista «Animación» (se añaden al cargar el editor, en `body_view.gd`; la lista tiene 22 filas). `REST_DEG` (25°, PROVISIONAL) ya no rechaza: un reposo que no es pose T carga con aviso «puede verse torcido»; archivo ilegible, sin animaciones o no humanoide se siguen rechazando. |
+| M32 | Estilos semirrealista y pixel art (listo, falta revisión visual; ficha `ruta/pasos/M32_estilos_semirrealista_pixel.md`) | Dos estilos nuevos. El pixel art es para imágenes del estudio, no para el .glb. Hecho: «Semirrealista» en Acabado (archivo `estilos/semirrealista.json`) y «Pixel art» en la lista «Dibujo» del estudio (vista, PNG y hoja de giro). |
+| M33 | Piezas que crecen (listo, falta revisión visual) | Cuernos, púas, placas y cristales con un deslizador de largo. |
+| M34 | Vida en la vista (listo, falta revisión visual) | Parpadeo automático y pequeños movimientos de ojos. |
 | M36 | Zonas de daño | Exportar una forma de choque por hueso, para el daño por zonas en el juego. |
 | M38 | La mano agarra sola | La mano se cierra según el tipo de arma. |
 | M39 | Luces como pieza | Antorcha, linterna y orbe que dan luz. |

@@ -6,6 +6,9 @@ extends RefCounted
 #   var size := StudioPhoto.photo_size(Vector2i(800, 600), 4)    # × escala, con tope (MAX_SIDE, MAX_PIXELS)
 #   var image: Image = await StudioPhoto.render(camera, size, source_viewport)   # null sin ventana
 #   var sheet := StudioPhoto.sheet([frente, tres_cuartos, lado, espalda])          # recorta igual y pone en fila
+# M32 (ficha ruta/pasos/M32_estilos_semirrealista_pixel.md): pixel art, solo para las imágenes del estudio.
+#   var pixel_image := StudioPhoto.pixelate(image, StudioPhoto.PIXEL_BLOCK, StudioPhoto.PIXEL_LEVELS)
+#   capa.material = StudioPhoto.pixel_material()   # canvas_item: la misma cuenta sobre la textura de la vista
 
 const SENSOR_HALF := 12.0  # mm: medio alto del negativo de 35 mm (24 mm)
 const MAX_SIDE := 4096  # px por lado como mucho (tope común de texturas en móviles)
@@ -13,6 +16,20 @@ const MAX_PIXELS := 4096 * 2048  # px en total como mucho: ~370 MB de vídeo con
 const SHEET_GAP := 16  # px transparentes entre vistas de la hoja
 const SHEET_PAD := 8  # px de aire alrededor de lo opaco
 const SHEET_YAWS := [0.0, 45.0, 90.0, 180.0]  # frente, ¾, lado y espalda (como las vistas rápidas)
+const PIXEL_BLOCK := 4  # M32: px de la vista por píxel del pixel art (× escala en la foto)
+const PIXEL_LEVELS := 6  # M32: niveles por canal (6³ = 216 colores)
+## M32: cada bloque, el color de su píxel central, con PIXEL_LEVELS niveles por canal y alfa 0 o 1 (como pixelate).
+const PIXEL_SHADER := """shader_type canvas_item;
+uniform float block = 4.0;
+uniform float levels = 6.0;
+void fragment() {
+	vec2 pixels = 1.0 / TEXTURE_PIXEL_SIZE;
+	vec4 c = texture(TEXTURE, (floor(UV * pixels / block) * block + floor(block / 2.0) + 0.5) / pixels);
+	c.a = step(0.5, c.a);
+	COLOR = vec4(round(c.rgb * (levels - 1.0)) / (levels - 1.0) * c.a, c.a);
+}
+"""
+static var _pixel_shader: Shader
 
 
 ## Campo de visión vertical (grados) de una lente de mm milímetros.
@@ -82,3 +99,38 @@ static func sheet(views: Array[Image]) -> Image:
 ## Lado en px de cada vista de la hoja: el alto de la vista por la escala, sin que la hoja pase de MAX_PIXELS.
 static func sheet_side(height: int, scale: float, views: int) -> int:
 	return maxi(mini(roundi(height * scale), floori(sqrt(float(MAX_PIXELS) / views))), 1)
+
+
+## M32: la imagen en pixel art: bloques de block px con el color de su píxel central, levels niveles por canal y alfa
+## 0 o 1. Mismo tamaño que la de entrada.
+static func pixelate(image: Image, block: int, levels: int) -> Image:
+	var source: Image = image.duplicate()
+	source.convert(Image.FORMAT_RGBA8)
+	var size := source.get_size()
+	block = maxi(block, 1)
+	var cells := Vector2i(ceili(float(size.x) / block), ceili(float(size.y) / block))
+	var small := Image.create_empty(cells.x, cells.y, false, Image.FORMAT_RGBA8)
+	var steps := float(maxi(levels, 2) - 1)
+	for y in cells.y:
+		for x in cells.x:
+			var c := source.get_pixel(mini(x * block + block / 2, size.x - 1), mini(y * block + block / 2, size.y - 1))
+			if c.a < 0.5:
+				small.set_pixel(x, y, Color(0, 0, 0, 0))
+			else:
+				small.set_pixel(x, y, Color(roundf(c.r * steps) / steps, roundf(c.g * steps) / steps,
+					roundf(c.b * steps) / steps, 1.0))
+	small.resize(cells.x * block, cells.y * block, Image.INTERPOLATE_NEAREST)
+	small.crop(size.x, size.y)
+	return small
+
+
+## M32: material para dibujar la textura de la vista en pixel art (block px de pantalla por píxel).
+static func pixel_material(block := PIXEL_BLOCK) -> ShaderMaterial:
+	if _pixel_shader == null:
+		_pixel_shader = Shader.new()
+		_pixel_shader.code = PIXEL_SHADER
+	var material := ShaderMaterial.new()
+	material.shader = _pixel_shader
+	material.set_shader_parameter("block", float(block))
+	material.set_shader_parameter("levels", float(PIXEL_LEVELS))
+	return material

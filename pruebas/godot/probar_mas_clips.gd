@@ -140,9 +140,13 @@ func _check_invalid(animations) -> void:
 	error = animations.add_clips(ProjectSettings.globalize_path(OUT.path_join("no_humanoide.gltf")))
 	check("un esqueleto no humanoide: mensaje claro", error.begins_with("No es un esqueleto humanoide"), error)
 	_write_humanoid(animations, OUT.path_join("pose_a.gltf"), 90.0)
-	error = animations.add_clips(ProjectSettings.globalize_path(OUT.path_join("pose_a.gltf")))
-	check("un reposo que no es pose T se rechaza", error.begins_with("El reposo no es una pose T"), error)
 	check("los errores no cambian la lista", animations.clips.size() == count and animations.clip_ids() == before)
+	error = animations.add_clips(ProjectSettings.globalize_path(OUT.path_join("pose_a.gltf")))
+	# M31b: un reposo que no es pose T ya no se rechaza: carga y avisa
+	check("un reposo que no es pose T carga con aviso", error == "" and animations.added == 1
+		and animations.warning.begins_with("El reposo no es una pose T") and animations.clips.size() == count + 1, error + " / " + animations.warning)
+	error = animations.add_clips(ProjectSettings.globalize_path(OUT.path_join("humanoide.gltf")))
+	check("un reposo correcto no deja aviso", error == "" and animations.warning == "", animations.warning)
 
 
 func _check_button(set_path: String) -> void:
@@ -152,9 +156,16 @@ func _check_button(set_path: String) -> void:
 	var bar = main.body_actions
 	check("el botón «Más clips…» existe y está activo", bar.clips_button != null and not bar.clips_button.disabled)
 	var rows: int = bar.animation_list.item_count
-	var error: String = bar.load_clips(root_dir.path_join("godot/datos/animaciones/UAL1_Extra.glb"))
-	check("el botón añade los clips a la lista", error == "" and bar.animation_list.item_count == rows + EXTRA_CLIPS,
+	check("los %d clips de Extra salen de serie (Sin animación + 5 + %d + 3 poses + rango)" % [EXTRA_CLIPS, EXTRA_CLIPS],
+		rows == 1 + 5 + EXTRA_CLIPS + 3 + 1, "filas %d" % rows)  # aprobado por el usuario 2026-12-09 (M31b, medida real 22)
+	_write_humanoid(main.body_view.animations, OUT.path_join("boton.gltf"))
+	var error: String = bar.load_clips(ProjectSettings.globalize_path(OUT.path_join("boton.gltf")))
+	check("el botón añade el clip propio a la lista", error == "" and bar.animation_list.item_count == rows + 1,
 		"%d → %d" % [rows, bar.animation_list.item_count])
+	_write_humanoid(main.body_view.animations, OUT.path_join("boton_a.gltf"), 90.0)
+	error = bar.load_clips(ProjectSettings.globalize_path(OUT.path_join("boton_a.gltf")))
+	check("un reposo torcido por el botón carga y avisa", error == "" and bar.message.dialog_text.contains("puede verse torcido"),
+		error + " " + bar.message.dialog_text)
 	check("el rango de movimiento sigue al final", bar.animation_list.get_item_text(bar.animation_list.item_count - 1) == "Rango de movimiento")
 	bar.set_animation(7)
 	check("un clip nuevo de la lista se reproduce", main.body_view.clip == main.body_view.animations.clips[6]["id"] and main.body_view.clip != "")
