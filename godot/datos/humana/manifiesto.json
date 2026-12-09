@@ -67,13 +67,13 @@
  },
  "files": {
   "articulaciones.json": {
-   "sha256": "c073cd92f7d52d474751cac0f6a3510bbaf3f722ccf967149dc7e34ab2fd41b1"
+   "sha256": "57f2a669483bb945a1d1638f63c3942f1c06cac9fd9d4401806bb0f6ae1c3810"
   },
   "cuerpo.glb": {
-   "sha256": "205fcb50c31110782ce2af88d82fe5c4787b66d3cac3ec790a324008ba37ebcc"
+   "sha256": "990e5e7234ef0965fcf15a7dddeac6e1c2e3f0794f0dd76208aea82669e654c8"
   },
   "deslizadores.csv": {
-   "sha256": "74b1b041f673192a370e89e6cd49e5d22ef0079024f8d7df7e5c6a5725ab796c"
+   "sha256": "1a97dec6e81dfb7414a162c1f1f5484e177c6916a626a6196b59c32deb83e82c"
   },
   "grosor.png": {
    "sha256": "dd217c2c148ffe67ec43ed59aae86c978a9dec46218ef0e13bbb6f82052246fb"

@@ -42,6 +42,7 @@ const ThemeBuilder := preload("tema/theme_builder.gd")  # paso IU.2: iconos
 var view: SubViewportContainer  # BodyView
 var bones_button: Button
 var animation_list: OptionButton
+var clips_button: Button  # M31
 var limits_check: CheckBox  # paso F22: límites al posar
 var expression_list: OptionButton  # paso 9.7.4
 var expression_weight: HSlider  # M5: intensidad de la expresión (0–100 %)
@@ -310,6 +311,43 @@ func _preset_dialog(mode: FileDialog.FileMode, action: Callable) -> FileDialog:
 	return dialog
 
 
+func _fill_animation_list() -> void:
+	animation_list.clear()
+	animation_list.add_item("Sin animación")
+	if view.animations != null:
+		for entry: Dictionary in view.animations.entries():
+			animation_list.add_item(entry["nombre"])
+		if view.rom != null:
+			animation_list.add_item("Rango de movimiento")
+
+
+## M31: añade a la lista los clips de un .glb/.gltf humanoide. Un archivo malo no cambia nada y avisa con el motivo.
+func load_clips(path: String) -> String:
+	var error: String = view.animations.add_clips(path) if view.animations != null else "No hay animaciones cargadas"
+	if error != "":
+		_tell("No se pudieron cargar los clips", error)
+		return error
+	var selected := animation_list.selected
+	var old_size := animation_list.item_count
+	_fill_animation_list()
+	# las poses y el rango se desplazan: se vuelve a elegir lo mismo, sin repetir la señal
+	var shift := animation_list.item_count - old_size
+	animation_list.select(selected if selected < view.animations.clips.size() - view.animations.added + 1 else selected + shift)
+	_tell("Clips cargados", "Se añadieron %d clips a la lista." % view.animations.added)
+	return ""
+
+
+func _clips_dialog() -> FileDialog:
+	var dialog := FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.filters = PackedStringArray(["*.glb, *.gltf ; Animaciones glTF"])
+	dialog.file_selected.connect(load_clips)
+	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
+	add_child(dialog)
+	return dialog
+
+
 func set_pose_t(on: bool) -> void:
 	bones_button.set_pressed_no_signal(on)
 	view.set_pose_t(on)
@@ -368,16 +406,14 @@ func _add_expression_list() -> void:
 
 func _add_animation_list() -> void:
 	animation_list = OptionButton.new()
-	animation_list.add_item("Sin animación")
-	if view.animations != null:
-		for entry: Dictionary in view.animations.entries():
-			animation_list.add_item(entry["nombre"])
-		if view.rom != null:
-			animation_list.add_item("Rango de movimiento")
+	_fill_animation_list()
 	animation_list.disabled = view.animations == null
 	animation_list.tooltip_text = view.animation_error
 	animation_list.item_selected.connect(set_animation)
 	add_child(animation_list)
+	clips_button = _button("Más clips…", func() -> void: popup_file_dialog(_clips_dialog()))  # M31
+	clips_button.tooltip_text = "Añade a la lista los clips de un .glb o .gltf con un esqueleto humanoide (en pose T). Hay más clips de serie en datos/animaciones/UAL1_Extra.glb"
+	clips_button.disabled = view.animations == null
 	limits_check = CheckBox.new()  # F22
 	limits_check.text = "Límites"
 	limits_check.tooltip_text = "Que ninguna articulación se doble más de lo que puede (animaciones, poses y estudio)"

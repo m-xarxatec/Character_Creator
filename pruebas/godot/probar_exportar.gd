@@ -16,7 +16,8 @@ const SAME_MM := 0.1
 const SOCKET_DEG := 1.0
 const SCALES := {
 	"neutro": {},
-	"al_azar": {"height": 0.3, "head_size": 0.8, "hand_size_l": 1.0, "hand_size_r": 0.0, "foot_size_l": 0.2, "foot_size_r": 0.9},
+	"al_azar": {"height": 0.3, "head_size": 0.8, "hand_size_l": 1.0, "hand_size_r": 0.0, "foot_size_l": 0.2, "foot_size_r": 0.9,
+		"toe_size_l": 1.0, "thumb_size_r": 0.0},  # M30
 }
 
 var failures := 0

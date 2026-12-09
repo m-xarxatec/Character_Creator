@@ -35,10 +35,15 @@ hand_position,Manos más hacia dentro o hacia fuera,Dentro,Fuera
 finger_length,Largo de los dedos,,
 finger_thickness,Grosor de los dedos,,
 finger_spread,Separación entre los dedos,,
+thumb_size,Tamaño del pulgar,Pequeño,Grande
 leg_length,Largo de las piernas,,
 thigh,Grosor del muslo,,
 calf,Grosor de la pantorrilla,,
 foot_size,Tamaño de los pies,,
+toe_size,Tamaño de los dedos de los pies,Pequeños,Grandes
+foot_width,Ancho de los pies,Estrechos,Anchos
+foot_length,Largo de los pies,Cortos,Largos
+ankle,Grosor de los tobillos,Finos,Gruesos
 eye_size,Tamaño de los ojos,Pequeños,Grandes
 eye_spacing,Distancia entre los dos ojos,Juntos,Separados
 eye_position,Altura de los ojos en la cara,Abajo,Arriba
@@ -59,3 +64,6 @@ chin_forward,Cuánto sale el mentón hacia delante,Menos,Más
 ear_size,Tamaño de las orejas,Pequeñas,Grandes
 ear_shape,Forma de la punta de las orejas,Puntiaguda,Triangular
 ear_wing,Cuánto se separan las orejas de la cabeza,Pegadas,Despegadas
+ear_height,Orejas más abajo o más arriba en la cabeza,Más abajo,Más arriba
+ear_tilt,Orejas giradas hacia atrás o hacia delante,Atrás,Delante
+ear_elf,Punta larga de elfo: alzada o caída hacia los lados,Alzada,Caída

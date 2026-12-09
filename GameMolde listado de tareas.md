@@ -88,6 +88,8 @@ Cada una cabe en un paso corto. Hay 48.
 | F74 (listo) | Otras dos pruebas en rojo heredadas | Visto en M24a: `probar_material` (no conoce `contorno/has_zones` ni `glass_zones`, como F71) y `probar_brillo_translucidez` (falta `grosor.png` en el manifiesto). |
 | F75 | Deshacer en Acabado (listo, falta revisión visual) | Visto en M24a: Ctrl+Z no deshace los cambios del panel Acabado (maquillaje, pintura facial, estilo). |
 | F76 | `probar_carga` en rojo (listo) | Visto en F74: espera 387 formas y hay 396. Cambiar el número esperado es un límite de prueba: lo decide el usuario. |
+| F77 | `probar_materiales` con ventana espera 10 materiales (listo) | Visto en M27: con M74 hay 12 de serie. Cambiar el número esperado lo decide el usuario. |
+| F78 | `exportar_datos.py` borra entradas del manifiesto | Visto en M30b: al regenerar `datos/humana/` quita los sha256 de `grosor.png`, `maquillaje.png` y `regiones.png` (añadidos en F74). Se repusieron a mano; el script debe conservarlos o generarlos. |
 
 ## Medias
 
@@ -131,10 +133,12 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M26 | Materiales para la piel (listo, falta revisión visual) | Ficha `ruta/pasos/M26_materiales_piel.md`: «Material» en Acabado, con Piel normal y los 10 de serie de `materiales.json` (brillo, metal, borde y emisión). |
 | M74 | Más materiales para piel y piezas (listo, falta revisión visual) | «Porcelana» y «Piedra» añadidos a `materiales.json` (ficha `ruta/pasos/M74_mas_materiales.md`). **Pendiente, decisión del usuario:** usar en la piel los materiales propios (hoy solo los de serie); hace falta guardar su id en el proyecto, no un número. |
 | M75 | Materiales propios en la piel | Visto en M74: guardar en el proyecto el id del material (no su posición) y, en el `.gmolde`, el material entero. Cambia el formato del proyecto. Para más adelante: la piel tendrá materiales propios como escamas y colores. |
-| M27 | Texturas en la ropa | Trama de tela, metal rayado y escamas, como opción de cada material. |
-| M29 | Ojos de serie | Estilos completos de ojo (anime brillante, mate, chibi) con un clic. |
-| M30 | Más deslizadores de cuerpo | Pies, dedos y orejas. |
-| M31 | Más animaciones | Más clips en la lista y poder cargar las tuyas. |
+| M27 | Texturas en la ropa (listo, falta revisión visual; ficha `ruta/pasos/M27_texturas_ropa.md`) | Trama de tela, metal rayado y escamas, como opción de cada material («Más» del editor de materiales). Solo en el editor: no viaja al `.glb`. El código (`material_pattern.gd`) sirve luego para la piel (M75). |
+| M27b | La textura de la ropa en el `.glb` (listo, falta revisión visual; ficha `ruta/pasos/M27b_textura_ropa_glb.md`) | Hornearla en una imagen para las piezas que tienen UV. Medido: casi todas las prendas las tienen (proyección de cilindro, del código de esos 9 generadores); escudos y objetos, no. |
+| M27c | UV sin solapes en los generadores | Visto en M27b: las UV de cilindro se pisan (forro y cara de fuera, los dos zapatos, mangas) y cruzan una costura; ahí el dibujo horneado sale del otro lado (casco felino: 71 % de vértices bien; botas: 59 %). Con UV propias saldría todo igual que en el editor. |
+| M30 | Más deslizadores de cuerpo (listo, falta revisión visual; ficha `ruta/pasos/M30_deslizadores_pies_dedos_orejas.md`) | Pies, dedos y orejas. Hecho sin Blender: «Pulgar» (Dedos) y «Dedos» (Pies), de Proporción. Orejas y forma del pie: M30b. |
+| M30b | Más formas de orejas y de pie (listo, falta revisión visual; ficha `ruta/pasos/M30b_orejas_elfo_pie.md`) | **Orejas de elfo (pedido por el usuario el 2026-12-09):** además de la punta que ya hay, poder bajarlas, girarlas y echarlas hacia delante, como los elfos del anime (orejas largas que salen hacia los lados y caen un poco). Si MakeHuman no basta (giro y bajada: `ear-rot`, `ear-trans`), hacer formas propias. Formas de MakeHuman sin usar: ancho y largo del pie, tobillo, lóbulo, giro y borde de la oreja. ~16 formas (396 → 412), `cuerpo.glb` ~+1,2 MB, ~+21 MB de memoria; regenerar `datos/` y cambiar `probar_carga`. Ver §6 de la ficha M30. Hecho: Orejas › Altura, Inclinación y Elfo (forma propia); Pies › Ancho, Largo y Tobillo. Fuera (idea): lóbulo, borde y posición de la oreja. |
+| M31 | Más animaciones | Más clips en la lista y poder cargar las tuyas. (listo, falta revisión visual) Botón «Más clips…» (.glb/.gltf humanoide; los 12 clips de `UAL1_Extra.glb` se cargan con él, no de serie: las pruebas cuentan 5 clips). Ideas: de serie si se actualizan esas cuentas; guardar los clips en el proyecto; mapa de nombres (Mixamo). |
 | M32 | Estilos semirrealista y pixel art | Dos estilos nuevos. El pixel art es para imágenes del estudio, no para el .glb. |
 | M33 | Piezas que crecen | Cuernos, púas, placas y cristales con un deslizador de largo. |
 | M34 | Vida en la vista | Parpadeo automático y pequeños movimientos de ojos. |

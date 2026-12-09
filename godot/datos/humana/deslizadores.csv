@@ -35,10 +35,15 @@ hand_position,Manos,Posición,Forma,hand-trans-in,hand-trans-out,2,0.5
 finger_length,Dedos,Largo,Forma,hand-fingers-length-decr,hand-fingers-length-incr,2,0.5
 finger_thickness,Dedos,Grosor,Forma,hand-fingers-diameter-decr,hand-fingers-diameter-incr,2,0.5
 finger_spread,Dedos,Separación,Forma,hand-fingers-distance-decr,hand-fingers-distance-incr,2,0.5
+thumb_size,Dedos,Pulgar,Proporción,escala:ThumbMetacarpal=0.8,escala:ThumbMetacarpal=1.2,2,0.5
 leg_length,Piernas,Largo,Forma,measure-upperleg-height-decr+measure-lowerleg-height-decr,measure-upperleg-height-incr+measure-lowerleg-height-incr,1,0.5
 thigh,Piernas,Muslo,Forma,measure-thigh-circ-decr,measure-thigh-circ-incr,1,0.5
 calf,Piernas,Pantorrilla,Forma,measure-calf-circ-decr,measure-calf-circ-incr,1,0.5
 foot_size,Pies,Tamaño,Proporción,escala:Foot=0.8,escala:Foot=1.2,2,0.5
+toe_size,Pies,Dedos,Proporción,escala:Toes=0.8,escala:Toes=1.2,2,0.5
+foot_width,Pies,Ancho,Forma,foot-scale-horiz-decr,foot-scale-horiz-incr,2,0.5
+foot_length,Pies,Largo,Forma,foot-scale-depth-decr,foot-scale-depth-incr,2,0.5
+ankle,Pies,Tobillo,Forma,measure-ankle-circ-decr,measure-ankle-circ-incr,1,0.5
 cuenca_plana,Cara,Cuenca plana,Forma,,cara:cuenca_plana,1,0
 boca_anime,Cara,Boca anime,Forma,,cara:boca_anime,1,0
 mandibula_anime,Cara,Mandíbula anime,Forma,,cara:mandibula_anime,1,0
@@ -65,3 +70,6 @@ chin_forward,Mandíbula,Mentón saliente,Forma,chin-prominent-decr,chin-prominen
 ear_size,Orejas,Tamaño,Forma,l-ear-scale-decr+r-ear-scale-decr@1.3,l-ear-scale-incr+r-ear-scale-incr@1.3,1,0.5
 ear_shape,Orejas,Forma,Forma,l-ear-shape-pointed+r-ear-shape-pointed,l-ear-shape-triangle+r-ear-shape-triangle@1.2,1,0.5
 ear_wing,Orejas,Despegadas,Forma,l-ear-wing-decr+r-ear-wing-decr,l-ear-wing-incr+r-ear-wing-incr,1,0.5
+ear_height,Orejas,Altura,Forma,l-ear-trans-down+r-ear-trans-down,l-ear-trans-up+r-ear-trans-up,1,0.5
+ear_tilt,Orejas,Inclinación,Forma,l-ear-rot-backward+r-ear-rot-backward,l-ear-rot-forward+r-ear-rot-forward,1,0.5
+ear_elf,Orejas,Elfo,Forma,propia:ear_elf_decr,propia:ear_elf_incr,1,0.5

@@ -51,9 +51,10 @@ func _scales(changes: Dictionary) -> Dictionary:
 
 func _check_formula() -> void:
 	var values: Dictionary = proportions.neutral_values(species.sliders)
-	check("6 valores de Proporción", values.size() == 6, str(values.keys()))
+	check("10 valores de Proporción (M30: pulgar y dedos de los pies)", values.size() == 10, str(values.keys()))
 	var expected := {"Root": [0.65, 1.15], "Head": [0.8, 2.5], "LeftHand": [0.8, 1.2], "RightHand": [0.8, 1.2],
-		"LeftFoot": [0.8, 1.2], "RightFoot": [0.8, 1.2]}
+		"LeftFoot": [0.8, 1.2], "RightFoot": [0.8, 1.2], "LeftToes": [0.8, 1.2], "RightToes": [0.8, 1.2],
+		"LeftThumbMetacarpal": [0.8, 1.2], "RightThumbMetacarpal": [0.8, 1.2]}
 	var ok := true
 	for v: float in [0.0, 0.25, 0.5, 0.75, 1.0]:
 		var all := {}
@@ -64,8 +65,8 @@ func _check_formula() -> void:
 			var low: float = expected[bone][0]
 			var high: float = expected[bone][1]
 			var want := lerpf(low, 1.0, 2.0 * v) if v < 0.5 else lerpf(1.0, high, 2.0 * v - 1.0)
-			ok = ok and result.size() == 6 and is_equal_approx(result[bone], want)
-	check("fórmula en 0, 0,25, 0,5, 0,75 y 1 (6 huesos)", ok)
+			ok = ok and result.size() == 10 and is_equal_approx(result[bone], want)
+	check("fórmula en 0, 0,25, 0,5, 0,75 y 1 (10 huesos)", ok)
 	check("height 0,25 → Root × 0,825", is_equal_approx(_scales({"height": 0.25})["Root"], 0.825))
 
 
@@ -109,6 +110,14 @@ func _check_skeleton() -> void:
 	r = _ratios({"foot_size_r": 0.0}, [["RightFoot", "RightToes"], ["LeftFoot", "LeftToes"],
 		["RightUpperLeg", "RightFoot"]])
 	check("foot_size_r 0: pie dcho. × 0,8; pie izq. y pierna igual", _near(r, [0.8, 1.0, 1.0]), str(r))
+	proportions.apply(species.skeleton, _scales({"toe_size_l": 0.0}))  # M30
+	var toes := [_pose("LeftToes").basis.get_scale(), _pose("LeftFoot").basis.get_scale(), _pose("RightToes").basis.get_scale()]
+	proportions.apply(species.skeleton, _scales({}))
+	check("toe_size_l 0: dedos del pie izq. × 0,8; pie izq. y dedos dchos. igual", toes[0].is_equal_approx(Vector3.ONE * 0.8)
+		and toes[1].is_equal_approx(Vector3.ONE) and toes[2].is_equal_approx(Vector3.ONE), str(toes))
+	r = _ratios({"thumb_size_r": 1.0}, [["RightThumbMetacarpal", "RightThumbDistal"], ["RightHand", "RightIndexDistal"],
+		["LeftThumbMetacarpal", "LeftThumbDistal"]])
+	check("thumb_size_r 1: pulgar dcho. × 1,2; índice y pulgar izq. igual (M30)", _near(r, [1.2, 1.0, 1.0]), str(r))
 	proportions.apply(species.skeleton, _scales({"head_size": 1.0}))
 	var head_scale := _pose("Head").basis.get_scale()
 	var neck_scale := _pose("Neck").basis.get_scale()

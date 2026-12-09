@@ -14,16 +14,20 @@ signal deleted(id: String, replacement: String)
 
 const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")
+const MaterialPattern := preload("../addons/creador/material_pattern.gd")  # M27
 const MAIN := ["color", "brillo_tamano", "brillo_fuerza", "transparencia"]
-const MORE := ["metal", "borde", "emision", "suavidad", "capas", "pelo_largo", "pelo_densidad"]  # MZ.7: pelaje
+const MORE := ["metal", "borde", "emision", "suavidad", "capas", "pelo_largo", "pelo_densidad",  # MZ.7: pelaje
+	"textura", "textura_fuerza", "textura_tamano"]  # M27
 const NAMES := {"color": "Color", "brillo_tamano": "Tamaño del brillo", "brillo_fuerza": "Fuerza del brillo",
 	"transparencia": "Transparencia", "metal": "Metal", "borde": "Borde de luz", "emision": "Emisión", "suavidad": "Suavidad",
-	"capas": "Capas de pelo", "pelo_largo": "Largo del pelo", "pelo_densidad": "Densidad del pelo"}
+	"capas": "Capas de pelo", "pelo_largo": "Largo del pelo", "pelo_densidad": "Densidad del pelo",
+	"textura": "Textura", "textura_fuerza": "Fuerza de la textura", "textura_tamano": "Tamaño de la textura"}
 const HELP := {"brillo_tamano": "Lo grande que es el reflejo de la luz", "brillo_fuerza": "Lo fuerte que es ese reflejo",
 	"transparencia": "Cuánto se ve a través (gasa, cristal)", "metal": "Reflejo en franjas que se mueve al girar",
 	"borde": "Luz en el contorno", "emision": "Brilla sin luz (neón)", "suavidad": "Paso suave de la luz a la sombra",
 	"capas": "Pelo con volumen: cuántas capas (0, sin volumen; cada capa cuesta)", "pelo_largo": "Lo largo que es el pelo",
-	"pelo_densidad": "Pelos más finos y juntos"}
+	"pelo_densidad": "Pelos más finos y juntos", "textura": "Dibujo en el material: trama de tela, metal rayado o escamas",
+	"textura_fuerza": "Lo marcado que se ve el dibujo", "textura_tamano": "Lo grande que es cada hilo, raya o escama"}
 const PREVIEW := Vector2i(300, 300)
 const HELMET := ["claude_cascos_felinos_v2", "casco_felino_v2"]
 const TURN_SPEED := 0.4  # radianes por segundo
@@ -201,7 +205,11 @@ func _build_preview() -> void:
 			_apply_preview()
 			return
 	var sphere := MeshInstance3D.new()
-	sphere.mesh = SphereMesh.new()
+	var ball := SphereMesh.new()  # M27: de 30 cm, como una pieza (la textura se mide en metros de la malla)
+	ball.radius = 0.15
+	ball.height = 0.3
+	sphere.mesh = ball
+	sphere.scale = Vector3.ONE / 0.3
 	sphere.material_override = preview_material
 	preview_root.add_child(sphere)
 	_apply_preview()
@@ -252,7 +260,14 @@ func _add_control(name: String, parent: Container) -> void:
 	label.custom_minimum_size.x = 130
 	line.add_child(label)
 	var control: Control
-	if name == "color":
+	if name == "textura":  # M27: una lista con los nombres de MaterialPattern.KINDS
+		var option := OptionButton.new()
+		for kind: String in MaterialPattern.KINDS:
+			option.add_item(kind)
+		option.tooltip_text = HELP[name]
+		option.item_selected.connect(func(index: int) -> void: set_value(name, float(index)))
+		control = option
+	elif name == "color":
 		var button := ColorPickerButton.new()
 		button.edit_alpha = false
 		button.color_changed.connect(func(color: Color) -> void: set_value(name, color))
@@ -279,6 +294,8 @@ func _show_values() -> void:
 			continue
 		if controls[name] is ColorPickerButton:
 			controls[name].color = working[name]
+		elif controls[name] is OptionButton:  # M27
+			controls[name].select(roundi(working[name]))
 		else:
 			controls[name].set_value_no_signal(working[name])
 	_apply_preview()

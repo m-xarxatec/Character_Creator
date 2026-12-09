@@ -12,7 +12,10 @@
 		"suavidad": {"min": 0.0, "max": 1.0, "defecto": 0.0},
 		"pelo_largo": {"min": 0.0, "max": 1.0, "defecto": 0.0},
 		"pelo_densidad": {"min": 0.0, "max": 1.0, "defecto": 0.0},
-		"capas": {"min": 0.0, "max": 12.0, "defecto": 0.0}
+		"capas": {"min": 0.0, "max": 12.0, "defecto": 0.0},
+		"textura": {"min": 0.0, "max": 3.0, "defecto": 0.0},
+		"textura_fuerza": {"min": 0.0, "max": 1.0, "defecto": 0.5},
+		"textura_tamano": {"min": 0.0, "max": 1.0, "defecto": 0.2}
 	},
 	"materiales": [
 		{"id": "tela", "nombre": "Tela", "valores": {}},
