@@ -129,7 +129,7 @@ func _on_bone_selected(index: int) -> void:
 func _put_in_bone(index: int) -> void:
 	var usual: Transform3D = RigidPiece.default_place(_card())["place"]
 	var bone: String = bones.get_item_metadata(index)
-	RigidPiece.set_place(_holder(), bone, RigidPiece.grip_place(bone, usual.basis.get_scale().x))
+	RigidPiece.set_place(_holder(), bone, RigidPiece.grip_place(bone, usual.basis.get_scale().x, _card()))  # M38b
 
 
 func _on_reset() -> void:

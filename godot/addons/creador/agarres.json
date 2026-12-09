@@ -5,14 +5,20 @@
 	"agarres": {
 		"socket_back": {"giro": [0, 1, 0, 0], "posicion": [0, 0, -0.05]}
 	},
-	"nota_manos": "M38: postura de los dedos de una mano con una pieza en socket_hand_r o socket_hand_l (HandGrip). categorias: «categoria» de pack.json -> postura; defecto: la de una pieza sin categoria en la tabla. posturas: grados hacia la palma de cada falange (dedos: proximal, intermedia, distal; pulgar: metacarpo, proximal, distal). Valores PROVISIONALES, pendientes de la revision visual.",
+	"nota_manos": "M38: postura de los dedos de una mano con una pieza en socket_hand_r o socket_hand_l (HandGrip). categorias: «categoria» de pack.json -> postura; defecto: la de una pieza sin categoria en la tabla. posturas: grados hacia la palma de cada falange (dedos: proximal, intermedia, distal; pulgar: metacarpo, proximal, distal). M38b: giros: postura -> mano -> giro y posicion de la pieza en esa mano (RigidPiece.grip_place, como «agarres»): con «puno», el mango (+Y de la pieza, el agarre en su origen) pasa por dentro del puno y la cara +Z mira hacia los nudillos; la izquierda es la derecha en espejo. Valores PROVISIONALES, pendientes de la revision visual.",
 	"manos": {
 		"defecto": "puno",
 		"categorias": {"espada": "puno", "hacha": "puno", "maza": "puno", "baston": "puno", "escudo": "asa", "antorcha": "puno", "linterna": "puno", "orbe": "esfera"},
 		"posturas": {
-			"puno": {"dedos": [75, 85, 55], "pulgar": [15, 35, 35]},
+			"puno": {"dedos": [40, 80, 60], "pulgar": [15, 35, 35]},
 			"asa": {"dedos": [60, 70, 45], "pulgar": [10, 25, 25]},
 			"esfera": {"dedos": [35, 45, 30], "pulgar": [10, 20, 20]}
+		},
+		"giros": {
+			"puno": {
+				"socket_hand_r": {"giro": [0.4872, -0.177, -0.3071, 0.7981], "posicion": [0.012, -0.0032, 0.0082]},
+				"socket_hand_l": {"giro": [0.4872, 0.177, 0.3071, 0.7981], "posicion": [-0.012, -0.0032, 0.0082]}
+			}
 		}
 	},
 	"nota_luces": "M39: piezas que dan luz (PieceLight). categorias: «categoria» de pack.json -> luz. tipo: omni o spot; color [r, g, b]; energia; alcance (m); punto [x, y, z] (m, sitio de la pieza: el origen es su agarre); spot: angulo (grados) y direccion; parpadeo: fraccion de energia que oscila (0 = fija). Valores PROVISIONALES, pendientes de la revision visual.",

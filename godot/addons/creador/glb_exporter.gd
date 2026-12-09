@@ -44,6 +44,8 @@ extends RefCounted
 ## M27b: una pieza con UV y textura de material (trama, rayado, escamas) lleva el dibujo horneado en su textura de color
 ## (pattern_bake.gd), en todas sus superficies. Sin UV o sin textura, el archivo sale igual que antes.
 ## M36: damage = true añade una forma de choque por zona (damage_zones.gd), hija de su hueso. Con false, igual que antes.
+## M40: job["game"] = true (lo pone quien llama tras start) junta todo en una malla, un material y un atlas (game_merge.gd)
+## al final de finish. Sin él, igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -58,6 +60,7 @@ const MeshBaker := preload("mesh_baker.gd")  # paso 9.7.3
 const SkinCull := preload("skin_cull.gd")  # M14
 const PatternBake := preload("pattern_bake.gd")  # M27b
 const DamageZones := preload("damage_zones.gd")  # M36
+const GameMerge := preload("game_merge.gd")  # M40
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -383,6 +386,8 @@ static func finish(job: Dictionary) -> Node3D:
 					(piece.mesh.surface_get_material(surface) as BaseMaterial3D).albedo_texture = texture
 		if job.get("damage", false):  # M36
 			DamageZones.add(character, job["arrays"])
+		if job.get("game", false):  # M40: al final, sobre el personaje ya hecho
+			GameMerge.apply(character)
 	return character
 
 
@@ -447,13 +452,41 @@ static func _color_pieces(character: Node3D, colors: Dictionary, skip: Array = [
 static func write(character: Node3D, toon: ShaderMaterial, path: String) -> Error:
 	if character == null:
 		return ERR_INVALID_DATA
+	var prepared := write_prepare(character)
+	write_part(prepared, path)
+	return write_end(character, toon, path, prepared["error"])
+
+
+## M43: el archivo temporal de un .glb (acaba en .glb: GLTFDocument elige el formato por la extensión).
+static func partial_path(path: String) -> String:
+	return path.get_basename() + ".parcial.glb"
+
+
+## M43: monta el documento glTF desde el personaje. Hilo principal (en un hilo se cuelga o bloquea el principal).
+## Devuelve lo que necesita write_part: {"document", "state", "error"}.
+static func write_prepare(character: Node3D) -> Dictionary:
 	_add_armature_node(character)
 	_set_owner(character, character)
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
-	var error := document.append_from_scene(character, state)
+	return {"document": document, "state": state, "error": document.append_from_scene(character, state)}
+
+
+## M43: la parte lenta de write (serializa y escribe el .glb), apta para un hilo mientras el principal sigue dibujando
+## fotogramas (con el principal bloqueado en wait_to_finish no vale). Escribe a un temporal: si se corta no queda un
+## .glb a medias. Deja el error en prepared["error"].
+static func write_part(prepared: Dictionary, path: String) -> void:
+	if prepared["error"] == OK:
+		prepared["error"] = prepared["document"].write_to_filesystem(prepared["state"], partial_path(path))
+
+
+## M43: lo corto de write, en el principal: pone el .glb en su sitio, guarda el .tres y libera el personaje.
+static func write_end(character: Node3D, toon: ShaderMaterial, path: String, error: Error) -> Error:
+	var temp := partial_path(path)
 	if error == OK:
-		error = document.write_to_filesystem(state, path)
+		error = DirAccess.rename_absolute(temp, path)
+	if FileAccess.file_exists(temp):
+		DirAccess.remove_absolute(temp)
 	if error == OK and toon != null:
 		error = ResourceSaver.save(toon, path.get_basename() + ".tres")
 	character.free()

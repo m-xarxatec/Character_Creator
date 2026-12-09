@@ -46,6 +46,7 @@ const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const StartScreen := preload("start_screen.gd")
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
 const WorkshopAutosave := preload("../addons/creador/taller_assets/workshop_autosave.gd")  # F47
+const Exaggerate := preload("../addons/creador/exaggerate.gd")  # M41
 const RandomRoll := preload("../addons/creador/random_roll.gd")
 const TextToCharacter := preload("../addons/creador/text_to_character.gd")  # paso F24
 const BodyMaterial := preload("../addons/creador/body_material.gd")  # paso F24: color de piel
@@ -97,6 +98,7 @@ var settings: AcceptDialog  # paso IU.9
 var recover_dialog: ConfirmationDialog  # paso F7
 var start_screen: AcceptDialog  # paso PL.4: «Nuevo personaje»
 var new_button: Button
+var _exaggerate_base := {}  # M41: valores al empezar a arrastrar «Exageración»
 var roll := RandomRoll.new()  # paso F6: la última tirada (semilla, candados, atrevimiento)
 var ui_scale := 1.0  # paso IU.9
 var reduce_motion := false  # paso IU.9
@@ -161,6 +163,9 @@ func _ready() -> void:
 		zone_picker.gallery.random_requested.connect(randomize_body)  # paso PL.5
 		zone_picker.repeat_requested.connect(repeat_roll)  # paso F6
 		zone_picker.describe_requested.connect(apply_description)  # paso F24
+		zone_picker.exaggerate_started.connect(_exaggerate_start)  # M41
+		zone_picker.exaggerate_changed.connect(exaggerate_body)
+		zone_picker.exaggerate_ended.connect(editor.end_change)
 		start_screen.random_requested.connect(randomize_body)
 		start_screen.open_requested.connect(func() -> void: body_actions.popup_file_dialog(body_actions.open_dialog))
 		zone_picker.zone_chosen.connect(func(_zone: String) -> void: top_bar.tab_bar.current_tab = ACTIVE_TAB)
@@ -307,6 +312,19 @@ func _paint_description(target: String, color: Color) -> void:
 		return
 	for key: String in body_view.hair:
 		body_view.set_piece_color(key, color)
+
+
+## M41: «Exageración». Empieza el arrastre (un solo cambio de Deshacer, hasta end_change) y guarda los valores de partida.
+func _exaggerate_start() -> void:
+	editor.begin_change()
+	_exaggerate_base = editor.values.duplicate()
+
+
+## M41: todos los deslizadores a `factor` veces su distancia al neutro, desde los valores de partida del arrastre.
+func exaggerate_body(factor: float) -> void:
+	if not editor.is_changing():
+		_exaggerate_start()
+	editor.load_values(Exaggerate.values(_exaggerate_base, editor.rows, factor, zone_picker.locked_zones()))
 
 
 ## Paso F6: la última tirada otra vez, desde los valores de antes de ella.

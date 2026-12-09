@@ -117,6 +117,7 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"freckle_legs": [0.0, 2.0],
 	"shadow_amount": [0.0, 1.0], "shadow_under": [0.0, 1.0], "shadow_wing": [0.0, 1.0], "shadow_soft": [0.0, 1.0],  # PO.2
 	"liner_thickness": [0.5, 6.5],
+	"liner_lower": [0.5, 5.5], "liner_wing": [0.0, 0.005], "liner_wing_lift": [-0.4, 0.8],  # M42: los de eye_line.gdshader
 	"base_amount": [0.0, 1.0], "base_tone": [-1.0, 1.0], "contour_amount": [0.0, 1.0], "contour_shape": [0.0, 3.0],  # M24b
 	"glow_amount": [0.0, 1.0], "glow_shape": [0.0, 3.0], "glow_pick": [0.0, 1.0], "blush_shape": [0.0, 5.0], "lips_shape": [0.0, 3.0],
 	"paint_design": [0.0, 12.0], "paint_variant": [0.0, 9.0], "paint_amount": [0.0, 1.0], "paint_width": [0.5, 2.5],  # M24a
@@ -142,6 +143,7 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"freckle_face": 1.0, "freckle_cheeks": 1.0, "freckle_neck": 1.0, "freckle_shoulders": 1.0, "freckle_chest": 1.0,  # PO.2
 	"freckle_back": 1.0, "freckle_arms": 1.0, "freckle_hands": 1.0, "freckle_legs": 1.0,
 	"shadow_amount": 0.0, "shadow_under": 0.0, "shadow_wing": 0.0, "shadow_soft": 0.5, "liner_thickness": 1.0,  # PO.2: por revisar
+	"liner_lower": 1.0, "liner_wing": 0.0, "liner_wing_lift": 0.0,  # M42: como antes (sin rabillo)
 	"base_amount": 0.0, "base_tone": 0.0, "contour_amount": 0.0, "contour_shape": 0.0, "glow_amount": 0.0, "glow_shape": 0.0,  # M24b
 	"glow_pick": 0.0, "blush_shape": 0.0, "lips_shape": 0.0,
 	"paint_design": 0.0, "paint_variant": 0.0, "paint_amount": 0.85, "paint_width": 1.0, "paint_soft": 0.15, "paint_side": 0.0,  # M24a
@@ -154,7 +156,7 @@ const MAKEUP_STROKE_KEYS := ["blush_shape", "contour_shape", "glow_shape", "cont
 ## En el orden de las regiones de regiones.png (1 a 9).
 const FRECKLE_REGIONS := ["freckle_face", "freckle_cheeks", "freckle_neck", "freckle_shoulders", "freckle_chest",
 	"freckle_back", "freckle_arms", "freckle_hands", "freckle_legs"]
-const LINER_SKIN := ["liner_thickness"]  # PO.2: la vista lo copia a las líneas de arriba (linea_*), con liner_color
+const LINER_SKIN := ["liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift"]  # PO.2: la vista los copia a las líneas (linea_*), con liner_color; M42: también a la de abajo
 ## AC.6c.4a: colores que no son uniform del cuerpo pero viven en su material (get_color y set_color), con su valor de
 ## serie. brow_color: el de la ceja (D-a), que la vista copia a ceja_l y ceja_r; vale en los dos estilos.
 const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Color(0.95, 0.45, 0.50),

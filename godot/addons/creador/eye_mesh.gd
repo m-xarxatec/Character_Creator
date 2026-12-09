@@ -20,7 +20,8 @@ const MeshBaker := preload("mesh_baker.gd")
 const BodyPiece := preload("body_piece.gd")
 const SHADER := preload("eye_layers.gdshader")
 const LINE_SHADER := preload("eye_line.gdshader")
-const LINER_ROWS := [0.0016, 0.0020, 0.0025, 0.0030]  # PO.2: m sobre el lazo; filas de más de la línea de arriba (delineado grueso, hasta 3 mm), cada una apoyada en la piel
+const LINER_ROWS := [0.0016, 0.0020, 0.0025, 0.0030, 0.0036, 0.0043, 0.0050, 0.0057]  # PO.2: m sobre el lazo; filas de más de la línea de arriba (delineado grueso, hasta 3 mm; M42: rabillo, hasta 5 mm), cada una apoyada en la piel
+const LOWER_ROWS := [0.0011, 0.0015, 0.0020, 0.0025, 0.0030]  # M42: las de la línea de abajo (delineado de abajo, hasta 2,75 mm)
 const LINER_SKIN_RADIUS := 0.025  # PO.2: como en cara_anime.py: SKIN_RADIUS, RAY_FROM, MAX_SNAP y STRIP_LIFT
 const LINER_RAY_FROM := 0.005
 const LINER_SNAP := 0.0045
@@ -69,8 +70,10 @@ static func build(body: MeshInstance3D, skeleton: Skeleton3D, eyes: Dictionary) 
 				var strip := MeshInstance3D.new()
 				strip.name = "%s_%s" % [STRIPS[key][0], side]
 				var data: Dictionary = eyes[side][key]
-				if key == "tira_superior":  # PO.2: sitio para el delineado grueso
-					data = _with_liner_rows(data, arrays, eyes[side])
+				if key == "tira_superior":  # PO.2: sitio para el delineado grueso; M42: y para el rabillo
+					data = _with_liner_rows(data, arrays, eyes[side], LINER_ROWS)
+				elif key == "tira_inferior":  # M42: sitio para el delineado de abajo
+					data = _with_liner_rows(data, arrays, eyes[side], LOWER_ROWS)
 				strip.mesh = _strip_mesh(body, arrays, shapes, eyes[side], data)
 				strip.skin = body.skin.duplicate()
 				strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -221,12 +224,13 @@ static func _flat(body: MeshInstance3D, arrays: Array, shapes: Array, order: Pac
 ## PO.2: la línea de arriba con LINER_ROWS filas de más por columna, más allá de la última en la dirección del lazo a
 ## ella, apoyadas en la piel como las de serie (cara_anime.py: rayo por la normal del ojo, STRIP_LIFT por encima;
 ## sin piel a menos de LINER_SNAP, en el triángulo de la última fila). Transparentes salvo con el delineado grueso.
-static func _with_liner_rows(strip: Dictionary, arrays: Array, eye: Dictionary) -> Dictionary:
+## M42: también la línea de abajo, con LOWER_ROWS (heights: las alturas de las filas nuevas).
+static func _with_liner_rows(strip: Dictionary, arrays: Array, eye: Dictionary, heights: Array) -> Dictionary:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normal := Vector3(eye["normal"][0], eye["normal"][1], eye["normal"][2]).normalized()
 	var skin := _skin_near(arrays, Vector3(eye["centro"][0], eye["centro"][1], eye["centro"][2]))
 	var rows := int(strip["filas"])
-	var out := {"ids": [], "bary": [], "offset": [], "uv": [], "filas": rows + LINER_ROWS.size(), "largo": strip["largo"]}
+	var out := {"ids": [], "bary": [], "offset": [], "uv": [], "filas": rows + heights.size(), "largo": strip["largo"]}
 	for column: int in strip["ids"].size() / rows:
 		for row in rows:
 			for key: String in ["ids", "bary", "offset", "uv"]:
@@ -235,7 +239,7 @@ static func _with_liner_rows(strip: Dictionary, arrays: Array, eye: Dictionary) 
 		var zero: int = column * rows + _zero_row(strip, rows)
 		var start := _point(strip, last, vertices)
 		var along := (start - _point(strip, zero, vertices)).normalized()
-		for height: float in LINER_ROWS:
+		for height: float in heights:
 			var target := start + along * (height - float(strip["uv"][last][1]))
 			var hit := _support(target, normal, skin, vertices)
 			if hit.is_empty():

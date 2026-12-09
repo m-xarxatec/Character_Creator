@@ -175,6 +175,7 @@ func _check_glb(view) -> void:
 
 
 func _check_studio(view) -> void:
+	check("se pone el hacha (sin luz) antes que la antorcha: el estudio no debe fallar con ella", await _put(view, AXE))
 	check("se pone la antorcha para el estudio", await _put(view, TORCH))
 	var studio = load(_app("studio_view.gd")).new()
 	check("entra en el estudio", studio.enter(view) == OK)
@@ -195,6 +196,7 @@ func _check_studio(view) -> void:
 	check("estudio: al salir, la luz horneada se va y vuelve la del vivo", _lights(view).size() == 1
 		and _lights(view)[0].is_visible_in_tree())
 	await _drop(view, TORCH)
+	await _drop(view, AXE)
 
 
 ## El punto de la tabla en el personaje horneado, desde el nodo de su anclaje y el sitio de la pieza.

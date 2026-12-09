@@ -389,25 +389,49 @@ func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
 ## OPT.3a: con las formas de la caché de la vista; use_cache = false las pide a la malla (para comparar en las pruebas).
 ## F41: for_blender = perfil Blender (GlbExporter, D64): huesos sin los ejes del perfil y solo el .glb.
 ## M14: cull = borrar la piel tapada por la ropa (GlbExporter, SkinCull). M36: damage = zonas de daño (DamageZones).
-func start_export(use_cache := true, for_blender := false, cull := false, damage := false) -> Dictionary:
+## M40: game = optimizado para juego (una malla, un material y un atlas: GameMerge); solo el .glb.
+func start_export(use_cache := true, for_blender := false, cull := false, damage := false, game := false) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true, pieces.values(),
 		accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
+	if game:  # M40
+		job["game"] = true
 	return job
 
 
 ## Paso F40: también <archivo>.tscn, lista para «play» (ExportScene): el .tres al cuerpo, el primer clip en autoplay y,
 ## con un peinado con cadenas, la física del pelo (HairScene, PE.5).
 func finish_export(job: Dictionary, path: String) -> Error:
-	if job["for_blender"]:  # F41 (D64): solo el .glb, sin .tres ni .tscn
-		return GlbExporter.write(GlbExporter.finish(job), null, path)
+	var ctx := finish_export_begin(job)
+	var prepared := {"error": ERR_INVALID_DATA}
+	if ctx["character"] != null:
+		prepared = GlbExporter.write_prepare(ctx["character"])
+		GlbExporter.write_part(prepared, path)
+	return finish_export_end(ctx, job, path, prepared["error"])
+
+
+## M43: finish_export partido para hacer lo lento en un hilo (body_actions.gd): begin (principal) crea el personaje;
+## GlbExporter.write_prepare (principal) monta el documento, write_part (hilo) escribe a un temporal; end (principal) lo pone en su sitio y guarda lo demás.
+func finish_export_begin(job: Dictionary) -> Dictionary:
 	var character := GlbExporter.finish(job)
-	var hair: SpringBoneSimulator3D = HairScene.measure(job["hair"], character) if character and job["hair"] else null
-	var scene := ExportScene.read(character, animations, retarget.limits if retarget else {}) if character else {}
-	var error := GlbExporter.write(character, job["toon"], path)
-	if error == OK:
-		error = ExportScene.save(path, scene, HairScene.prepare(hair) if hair else null)
+	var ctx := {"character": character, "hair": null, "scene": {}}
+	if job["for_blender"] or job.get("game", false) or character == null:  # F41 (D64) y M40: solo el .glb
+		return ctx
+	ctx["hair"] = HairScene.measure(job["hair"], character) if job["hair"] else null
+	ctx["scene"] = ExportScene.read(character, animations, retarget.limits if retarget else {})
+	return ctx
+
+
+func finish_export_end(ctx: Dictionary, job: Dictionary, path: String, write_error: Error) -> Error:
+	var character: Node3D = ctx["character"]
+	if character == null:
+		return ERR_INVALID_DATA
+	var only_glb: bool = job["for_blender"] or job.get("game", false)
+	var error := GlbExporter.write_end(character, null if only_glb else job["toon"], path, write_error)
+	var hair: SpringBoneSimulator3D = ctx["hair"]
+	if error == OK and not only_glb:
+		error = ExportScene.save(path, ctx["scene"], HairScene.prepare(hair) if hair else null)
 	if hair:
 		hair.free()
 	return error
@@ -1034,8 +1058,8 @@ func sync_lines() -> void:
 	for mesh: MeshInstance3D in eyes:  # AC.6c.4a: las cejas
 		if String(mesh.name).begins_with("ceja_"):
 			_copy_brow(mesh)
-		elif String(mesh.name).begins_with("linea_") and not String(mesh.name).begins_with("linea_inferior_"):
-			_copy_liner(mesh)  # PO.2
+		elif String(mesh.name).begins_with("linea_"):
+			_copy_liner(mesh)  # PO.2; M42: también la de abajo (linea_inferior_*), por su grosor
 
 
 func _copy_band(mesh: MeshInstance3D) -> void:

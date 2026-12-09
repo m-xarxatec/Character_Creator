@@ -730,6 +730,12 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Acceso
 - [ ] Sabido: el mango del hacha, maza y bastón va recto hacia arriba y cruza el puño (la prueba mide los dedos a 8,9 mm del eje). ¿Giramos los objetos en la mano (ficha M38 §5)?
 - [ ] Sabido: el `.glb` sale con la mano abierta (pose T); exportar la postura sería otra tarea.
 
+## M38b — El mango dentro del puño
+
+- [ ] Con el hacha, la maza y el bastón en la mano derecha (y en la izquierda con «Colocar»): ¿el mango pasa por dentro del puño, la hoja del hacha mira hacia los nudillos y los dedos lo rodean sin meterse?
+- [ ] Antorcha y linterna en la mano: ¿la llama y el haz salen hacia donde tienen que salir?
+- [ ] Con un clip (Atacar, Caminar) y en el estudio, ¿el objeto sigue bien agarrado?
+
 ## M39 — Luces como pieza
 
 Abrir el editor, pestaña Accesorios, pack «Luces (muestra)». Valores PROVISIONALES en `godot/addons/creador/agarres.json` → `luces`.
@@ -740,3 +746,56 @@ Abrir el editor, pestaña Accesorios, pack «Luces (muestra)». Valores PROVISIO
 - [ ] Al quitar la pieza, ¿se apaga la luz? Con «Colocar» (otra mano, espalda, cadera), ¿la luz va con ella?
 - [ ] En el estudio de poses, ¿la luz sigue a la mano al mover el brazo?
 - [ ] ¿Las formas (antorcha, linterna, orbe) valen como muestra? Las luces no salen en el `.glb` todavía (tarea aparte).
+
+## M40 — Exportar optimizado para juego
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle pelo, ropa con zonas y un arma; «Exportar .glb» con la casilla «Optimizado para juego» encendida (y otra vez apagada, a otro nombre). Abrir los dos `.glb` en Godot o Blender.
+
+- [ ] ¿El optimizado se ve igual que el normal (colores de piel, ropa, pelo, ojos, cejas y pestañas, arma)?
+- [ ] ¿Las cejas, pestañas y líneas del ojo se ven bien con recorte (sin borde suave) y desde los dos lados?
+- [ ] ¿Las expresiones (happy, aa, blinkLeft…) mueven la cara, las cejas y los ojos a la vez?
+- [ ] Con un clip, ¿el arma y los cuernos siguen a su hueso?
+- [ ] ¿La piel se ve con bastante detalle con el cuerpo a 0,78 de su textura (atlas de 2048)?
+- [ ] Sabido: el optimizado es mate (sin metal ni brillo ni emisión por zona) y sale sin `.tres` ni `.tscn` (idea M40b).
+
+## M41 — Exageración
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo, panel de zonas (junto a «Atrevimiento»): barra «Exageración». Cargar una plantilla con carácter y arrastrarla.
+
+- [ ] ¿Al arrastrar a ×2 el cuerpo y la cara se exageran a la vez, y a ×0 queda el cuerpo neutro (con la misma altura)?
+- [ ] ¿Al soltar, la barra vuelve a ×1 y el personaje se queda como estaba al soltar? ¿Ctrl+Z lo devuelve de una vez?
+- [ ] ¿Está bien que no mueva Altura ni Complexión, ni «Alisado»? ¿Y que respete las zonas con candado?
+- [ ] ¿La barra está bien colocada (debajo de Atrevimiento) y se entiende sin leer?
+
+## M42 — Delineado de abajo y rabillo
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado › Maquillaje de ojos: barras «Delineado de abajo», «Rabillo del delineado» y «Subida del rabillo».
+
+- [ ] Sin tocarlas, ¿los ojos se ven igual que antes?
+- [ ] ¿«Delineado de abajo» engorda la línea de abajo sin cortes ni escalones, también al máximo?
+- [ ] ¿El rabillo sale de la esquina de fuera hacia la sien, con forma de punta anime, y se alarga con su barra?
+- [ ] ¿«Subida del rabillo» lo sube y lo baja bien? ¿Con 0 queda bien el ángulo de serie?
+- [ ] ¿Los dos ojos iguales, y sigue bien al parpadear y con expresiones?
+- [ ] ¿En el `.glb` exportado se ven igual el delineado de abajo y el rabillo?
+
+## Límites provisionales que aprobó el coordinador hasta tu revisión
+
+Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
+
+- [ ] M22 — Pelo de varios colores: `COLOR_TOL` 0,02 y `PIXEL_TOL` 0,05.
+- [ ] F72 — Giro de agarre: `BACK_GAP_MM` (separación del objeto en la espalda).
+- [ ] PO.3 — Tatuajes: máximo 12 por personaje.
+- [ ] M23 — Cicatrices, lunares y marcas: límites nuevos de su prueba.
+- [ ] M74 — Porcelana: brillo mínimo `GLOSS_PORCELAIN_MIN` 0,7.
+- [ ] M27 — Texturas en la ropa: 3 límites de su prueba (fuerza y variación del dibujo).
+- [ ] M27b — Textura en el `.glb`: imagen de 1024 px (`SIZE`, `MARGIN`, `STRETCH`) y 4 límites de su prueba.
+- [ ] M31b — Pose de reposo de clips propios: aviso a partir de 25° (`REST_DEG`).
+- [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
+- [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
+- [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).
+- [ ] M38 / M38b — Mano que agarra: dedos cerrados 85°, puño [40, 80, 60], dedos a 3,5 mm del asa del escudo, `GRIP_RADIUS` 19,5 mm.
+- [ ] M39 — Luces: color, fuerza y alcance de antorcha, linterna y orbe; postura «esfera»; 0,1 mm y 0,1° en su prueba.
+- [ ] M40 — Exportar optimizado: atlas de 2048 px y límites de su prueba (colores del atlas).
+- [ ] M41 — Exageración: el `.glb` a ×2 debe cambiar al menos 1 mm de ancho (`GROW_MM`; medido: 197 mm).
+- [ ] M42 — Delineado de abajo y rabillo: simetría de las tiras ≤ 0,05 mm (`SYMMETRY_MM`; medido: 0,0006 mm).
+- [ ] M43 — Guardar el .glb en un hilo: `MAX_GAP_MS` 120 ms (segundo peor fotograma al escribir; medido: 58-59 ms con ventana).

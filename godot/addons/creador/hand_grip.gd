@@ -5,6 +5,7 @@ extends RefCounted
 ##   var sides := HandGrip.hands([[holder.bone_name, card], …])   # {"Right": "puno", "Left": "asa"}; mano vacía = sin clave
 ##   HandGrip.apply(skeleton, sides)    # cada frame, tras la animación o la pose: los dedos de esas manos, cerrados
 ##   HandGrip.open(skeleton, "Right")   # al soltar: los dedos de esa mano, a su reposo (abierta)
+##   HandGrip.posture_of(card)          # M38b: su postura ("" = ninguna); RigidPiece.grip_place la usa para su giro en la mano
 ## Los dedos de una mano que agarra los pone la postura (no se suman a la animación): giro de reposo × curva. La curva
 ## gira cada falange hacia la palma, sobre un eje sacado del reposo (dedo × normal de la palma): vale con cualquier
 ## pose del brazo y con el reposo A de la vista o el T del horneado. No toca reposo, malla ni .glb.
@@ -18,14 +19,25 @@ const THUMB := ["ThumbMetacarpal", "ThumbProximal", "ThumbDistal"]
 
 ## Lado → postura de lo que llevan las manos (la primera pieza con postura manda). held: [[hueso, ficha], …].
 static func hands(held: Array) -> Dictionary:
-	var table := _table()
 	var sides := {}
 	for pair: Array in held:
 		var side: String = SOCKETS.get(pair[0], "")
-		var posture: String = table.get("categorias", {}).get(pair[1].get("categoria", ""), table.get("defecto", ""))
-		if side != "" and not sides.has(side) and table.get("posturas", {}).has(posture):
+		var posture := posture_of(pair[1])
+		if side != "" and not sides.has(side) and posture != "":
 			sides[side] = posture
 	return sides
+
+
+## La postura de una ficha por su «categoria» (o la de defecto); "" si no hay ninguna en la tabla.
+static func posture_of(card: Dictionary) -> String:
+	var table := _table()
+	var posture: String = table.get("categorias", {}).get(card.get("categoria", ""), table.get("defecto", ""))
+	return posture if table.get("posturas", {}).has(posture) else ""
+
+
+## M38b: el sitio de la pieza en esa mano según su postura ({giro, posicion} de agarres.json «giros»), o {}.
+static func hand_place(card: Dictionary, bone: String) -> Dictionary:
+	return _table().get("giros", {}).get(posture_of(card), {}).get(bone, {})
 
 
 ## Cierra los dedos de cada mano de sides con su postura (giros en grados de agarres.json).
