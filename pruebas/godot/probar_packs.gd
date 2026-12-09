@@ -71,6 +71,7 @@ const CLAUDE_MAX_BYTES := {
 	"claude_kigurumis": 2323992,
 	"claude_leotardo_mangas": 3452360,
 	"claude_leotardos": 1525276,
+	"claude_luces": 64496,  # M39: medida real 2026-12-09 (antorcha, linterna y orbe)
 	"claude_mascaras": 4632956,
 	"claude_medias_danza": 3950308,
 	"claude_mono": 6985092,

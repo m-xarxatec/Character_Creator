@@ -710,3 +710,33 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Con el pe
 - [ ] Con estilo anime y con semirrealista: ¿el párpado cerrado se ve bien (pestañas y cejas siguen)?
 - [ ] Exportar (Ctrl + E) en pleno parpadeo: ¿el `.glb` sale con los ojos abiertos?
 - [ ] Sabido: no se exporta; F64 (Cabeza › Alto) sigue pendiente aparte.
+
+## M36 — Zonas de daño
+
+- [ ] En el diálogo de exportar (Ctrl + E) aparece la casilla «Zonas de daño», apagada. ¿Se lee bien y cabe?
+- [ ] Exporto con la casilla encendida y abro el `.glb` en un proyecto de Godot (Depurar › Formas de colisión visibles): ¿cada zona tapa bien su parte del cuerpo (cabeza, cuello, torso, cadera, brazos, antebrazos, manos, muslos, piernas y pies)?
+- [ ] Con un clip puesto, ¿las formas siguen a los huesos?
+- [ ] Sabido: las formas son del cuerpo (no de la ropa ni el pelo) y no se deforman; en hombros y codos son aproximadas.
+
+## M38 — La mano agarra sola
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Accesorios, poner el hacha (mano derecha) y un escudo (mano izquierda).
+
+- [ ] Con el hacha, ¿la mano derecha se cierra en puño y la izquierda sigue abierta?
+- [ ] Con el escudo, ¿la izquierda agarra el asa sin que los dedos se metan en ella?
+- [ ] Al quitar el hacha, ¿la derecha se abre y la izquierda sigue cerrada?
+- [ ] Con un clip (Caminar, Atacar…) y en el estudio de poses, ¿la mano que agarra sigue cerrada y lo demás se mueve?
+- [ ] ¿El puño y el asa están bien de cierre (pulgar incluido)? Los grados están en `godot/addons/creador/agarres.json` → `manos`.
+- [ ] Sabido: el mango del hacha, maza y bastón va recto hacia arriba y cruza el puño (la prueba mide los dedos a 8,9 mm del eje). ¿Giramos los objetos en la mano (ficha M38 §5)?
+- [ ] Sabido: el `.glb` sale con la mano abierta (pose T); exportar la postura sería otra tarea.
+
+## M39 — Luces como pieza
+
+Abrir el editor, pestaña Accesorios, pack «Luces (muestra)». Valores PROVISIONALES en `godot/addons/creador/agarres.json` → `luces`.
+
+- [ ] Antorcha en la mano: ¿la luz naranja sale de la llama y parpadea suave (sin saltos)? ¿Ilumina el cuerpo y el suelo?
+- [ ] Linterna: ¿el foco sale de la cabeza y apunta hacia arriba del objeto (+Y)? ¿Es el ángulo y la fuerza que quieres?
+- [ ] Orbe: ¿la luz azul fija sale del centro de la esfera? ¿La mano se ve bien con la postura «esfera»?
+- [ ] Al quitar la pieza, ¿se apaga la luz? Con «Colocar» (otra mano, espalda, cadera), ¿la luz va con ella?
+- [ ] En el estudio de poses, ¿la luz sigue a la mano al mover el brazo?
+- [ ] ¿Las formas (antorcha, linterna, orbe) valen como muestra? Las luces no salen en el `.glb` todavía (tarea aparte).
