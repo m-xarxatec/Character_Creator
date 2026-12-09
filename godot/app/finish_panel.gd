@@ -16,6 +16,7 @@ extends VBoxContainer
 # F26: al final de Piel, «Avanzado ▸» (plegado): «Sombra elegida» y su color (D48: de serie, la calculada).
 # M24a: sección «Pintura facial» (diseño, variante, intensidad, grosor, difuminado, lado y color); diseño y lado
 # llevan su nombre al lado de la barra (NAMED).
+# M24b: sección «Maquillaje de cara» (base y su tono, contorno, iluminador y formas de rubor y labios), tras la de ojos.
 # M25: sección «Piel mojada» (Mojado y Tipo: sudor o mojada, con su nombre al lado).
 # M26: sección «Material de piel» (Material: «Piel normal» o uno de serie de materiales.json, con su nombre al lado).
 # PO.3b: tras «Pintura facial», la sección «Tatuajes» (tattoo_panel.gd), con Deshacer si se le da el editor.
@@ -24,6 +25,7 @@ extends VBoxContainer
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const FacePaint := preload("../addons/creador/face_paint.gd")  # M24a
+const FaceMakeup := preload("../addons/creador/face_makeup.gd")  # M24b
 const TattooPanel := preload("tattoo_panel.gd")  # PO.3b
 const SKIN := "skin_color"
 const NAMES := {"softness": "Suavidad de la sombra", "rim_strength": "Brillo de borde", "rim_width": "Ancho del brillo",
@@ -69,6 +71,14 @@ const SECTIONS := [
 		"shadow_soft": ["Difuminado", "0: borde marcado; 1: muy difuminado"],
 		"liner_thickness": ["Delineado", "Grosor de la línea de arriba del ojo"]},
 		{"shadow_color": ["Color de sombra", "El color de la sombra de ojos"], "liner_color": ["Color del delineado", "El color de la línea de arriba del ojo"]}],
+	["Maquillaje de cara", {"base_amount": ["Base", "Unifica el tono de la cara (con el de abajo)"],  # M24b
+		"base_tone": ["Tono de base", "-1: más tostada; 0: el de la piel; 1: más clara"],
+		"contour_amount": ["Contorno", "Sombra suave que marca la forma de la cara"], "contour_shape": ["Forma", "Dónde va el contorno"],
+		"glow_amount": ["Iluminador", "Toque de luz en lo alto de la cara"], "glow_shape": ["Forma", "Dónde va el iluminador"],
+		"glow_pick": ["Iluminador elegido", "0: claro, sacado de la piel; 1: el color elegido abajo"],
+		"blush_shape": ["Forma del rubor", "Natural: el de siempre; las demás cambian el de la cara (cantidad: «Rubor»)"],
+		"lips_shape": ["Forma de labios", "Cómo se reparte el color de labios (cantidad: «Color de labios»)"]},
+		{"glow_color": ["Color iluminador", "El color elegido del iluminador"]}],
 	["Pintura facial", {"paint_design": ["Diseño", "Dibujo pintado en la cara (0: ninguno)"],  # M24a
 		"paint_variant": ["Variante", "0: el diseño tal cual; 1 a 9: el mismo, un poco movido y girado"],
 		"paint_amount": ["Intensidad", "Lo que tapa la piel: menos de 1 deja ver un poco su tono"],
@@ -80,6 +90,8 @@ const SECTIONS := [
 	["Material de piel", {"skin_material": ["Material", "Piel normal o uno de los materiales de las piezas: brillo, metal, borde y luz propia"]}, {}]]  # M26
 ## M24a: barras de uno en uno que muestran un nombre a su lado.
 const NAMED := {"paint_design": FacePaint.NAMES, "paint_side": FacePaint.SIDES, "wet_mode": ["Sudor", "Mojada"],  # M25
+	"contour_shape": FaceMakeup.CONTOUR_NAMES, "glow_shape": FaceMakeup.GLOW_NAMES, "blush_shape": FaceMakeup.BLUSH_NAMES,  # M24b
+	"lips_shape": FaceMakeup.LIPS_NAMES,
 	"skin_material": []}  # M26: los nombres salen de materiales.json (_named)
 ## F26: el apartado Avanzado (plegado): la sombra de la piel a mano, como los colores elegidos de PO.1.
 const ADVANCED := {"shade_pick": ["Sombra elegida", "0: sombra calculada desde el color de piel; 1: el color elegido abajo"]}
@@ -105,10 +117,12 @@ var advanced_button: Button  # F26: abre o pliega advanced_box
 var advanced_box: VBoxContainer
 var named_labels := {}  # M24a: clave de NAMED → Label con el nombre de su valor
 var tattoos: VBoxContainer  # PO.3b
+var editor  # F75: BodyEditor (o null): cada gesto del panel es un paso de Deshacer
 
 
-func setup(body_view: SubViewportContainer, editor = null) -> void:
+func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 	view = body_view
+	editor = editor_in
 	mesh = body_view.species.mesh
 	var title := Label.new()
 	title.text = "Acabado"
@@ -124,7 +138,8 @@ func setup(body_view: SubViewportContainer, editor = null) -> void:
 	skin_button = ColorPickerButton.new()
 	skin_button.edit_alpha = false
 	skin_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	skin_button.color_changed.connect(func(color: Color) -> void: BodyMaterial.set_color(mesh, SKIN, color))
+	skin_button.color_changed.connect(func(color: Color) -> void: _edit(func() -> void: BodyMaterial.set_color(mesh, SKIN, color)))
+	_watch_picker(skin_button)
 	_add_row("Color de piel", skin_button)
 	for key: String in NAMES:
 		_add_slider(key)
@@ -147,8 +162,10 @@ func setup(body_view: SubViewportContainer, editor = null) -> void:
 	brow_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brow_button.tooltip_text = "Color de las cejas"
 	brow_button.color_changed.connect(func(color: Color) -> void:
-		BodyMaterial.set_color(mesh, BROW, color)
-		view.sync_lines())
+		_edit(func() -> void:
+			BodyMaterial.set_color(mesh, BROW, color)
+			view.sync_lines()))
+	_watch_picker(brow_button)
 	_add_row("Color", brow_button, skin_box)
 	for section: Array in SECTIONS:  # PO.2
 		var label := Label.new()
@@ -163,6 +180,8 @@ func setup(body_view: SubViewportContainer, editor = null) -> void:
 			skin_box.add_child(tattoos)
 			tattoos.setup(view, editor)
 	_add_advanced()
+	if editor != null:
+		editor.watch("acabado", _finish_state, _put_finish)
 	reset_button = Button.new()
 	reset_button.text = "Restablecer acabado"
 	reset_button.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -212,12 +231,17 @@ func set_anime(on: bool) -> void:
 
 ## M8: cuerpo y piezas al estilo de ese nombre; el acabado vuelve al del estilo.
 func set_style(style_name: String) -> void:
-	view.set_style_name(style_name)
+	_edit(func() -> void: view.set_style_name(style_name))
 	refresh()
 
 
 ## Vuelve a la piel y al acabado por defecto del estilo (sin cambiar de estilo).
 func reset() -> void:
+	_edit(_reset_values)
+	refresh()
+
+
+func _reset_values() -> void:
 	BodyMaterial.set_color(mesh, SKIN, BodyMaterial.DEFAULTS[SKIN])
 	BodyMaterial.set_color(mesh, BROW, BodyMaterial.EXTRA_COLORS[BROW])  # AC.6c.4b
 	for name: String in pick_buttons:  # PO.1
@@ -230,7 +254,6 @@ func reset() -> void:
 		for key: String in BodyMaterial.SKIN_START:
 			BodyMaterial.set_skin(mesh, key, BodyMaterial.SKIN_START[key])
 	view.sync_lines()  # AC.6c.4b: también en clásico, por el color de la ceja
-	refresh()
 
 
 func _add_slider(key: String) -> void:
@@ -242,7 +265,8 @@ func _add_slider(key: String) -> void:
 	slider.scrollable = false  # la rueda no cambia valores sin querer (como en slider_panel.gd)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.value_changed.connect(func(value: float) -> void: BodyMaterial.set_finish(mesh, key, value))
+	slider.value_changed.connect(func(value: float) -> void: _edit(func() -> void: BodyMaterial.set_finish(mesh, key, value)))
+	_watch_slider(slider)
 	slider.tooltip_text = HELP[key]
 	sliders[key] = slider
 	_add_row(NAMES[key], slider)
@@ -280,11 +304,13 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(value: float) -> void:
-		BodyMaterial.set_skin(mesh, key, value)
-		if key in SYNC_KEYS or brow:  # PO.2: también el delineado (antes no llegaba a la línea del ojo)
-			view.sync_lines()
+		_edit(func() -> void:
+			BodyMaterial.set_skin(mesh, key, value)
+			if key in SYNC_KEYS or brow:  # PO.2: también el delineado (antes no llegaba a la línea del ojo)
+				view.sync_lines())
 		if key in NAMED:
 			_show_names())
+	_watch_slider(slider)
 	slider.tooltip_text = help if help != "" else BROW_HELP[key] if brow else SKIN_HELP[key]
 	skin_sliders[key] = slider
 	_add_row(title if title != "" else BROW_NAMES[key] if brow else SKIN_NAMES[key], slider, parent if parent else skin_box)
@@ -303,9 +329,11 @@ func _add_pick_color(name: String, title := "Color", help := "El color elegido; 
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.tooltip_text = help
 	button.color_changed.connect(func(color: Color) -> void:
-		BodyMaterial.set_color(mesh, name, color)
-		if name in SYNC_KEYS:
-			view.sync_lines())
+		_edit(func() -> void:
+			BodyMaterial.set_color(mesh, name, color)
+			if name in SYNC_KEYS:
+				view.sync_lines()))
+	_watch_picker(button)
 	pick_buttons[name] = button
 	_add_row(title, button, parent if parent else skin_box)
 
@@ -318,3 +346,53 @@ func _add_row(text: String, control: Control, parent: Container = self) -> void:
 	line.add_child(label)
 	line.add_child(control)
 	parent.add_child(line)
+
+
+## F75: `change` como un paso de Deshacer (dentro de un gesto ya abierto, solo se aplica).
+func _edit(change: Callable) -> void:
+	var alone: bool = editor != null and not editor.is_changing()
+	if alone:
+		editor.begin_change()
+	change.call()
+	if alone:
+		editor.end_change()
+
+
+## F75: arrastrar una barra entera (de pulsar a soltar) es un solo paso.
+func _watch_slider(slider: HSlider) -> void:
+	if editor == null:
+		return
+	slider.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			editor.begin_change())
+	slider.drag_ended.connect(func(_changed: bool) -> void: editor.end_change())
+
+
+## F75: un selector de color abierto (de abrir a cerrar) es un solo paso.
+func _watch_picker(button: ColorPickerButton) -> void:
+	if editor == null:
+		return
+	button.pressed.connect(func() -> void: editor.begin_change())
+	button.popup_closed.connect(func() -> void: editor.end_change())
+
+
+## F75: lo que Deshacer guarda del acabado: estilo, colores, acabado y piel.
+func _finish_state() -> Dictionary:
+	var colors := {}
+	for name: String in [SKIN, BROW] + pick_buttons.keys():
+		colors[name] = BodyMaterial.get_color(mesh, name)
+	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors,
+		"acabado": BodyMaterial.get_finish(mesh), "piel": BodyMaterial.get_skin(mesh)}
+
+
+func _put_finish(state: Variant) -> void:
+	if state["estilo"] != BodyMaterial.style_id(mesh):
+		view.set_style_name(state["estilo"])
+	for name: String in state["colores"]:
+		BodyMaterial.set_color(mesh, name, state["colores"][name])
+	for key: String in state["acabado"]:
+		BodyMaterial.set_finish(mesh, key, state["acabado"][key])
+	for key: String in state["piel"]:
+		BodyMaterial.set_skin(mesh, key, state["piel"][key])
+	view.sync_lines()
+	refresh()

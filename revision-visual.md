@@ -550,6 +550,17 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado co
 - [ ] Guardar y abrir el proyecto: ¿vuelve igual? Restablecer acabado: ¿lo quita?
 - [ ] El `.glb` exportado: ¿sale sin mojado (D66: solo va en el `.tres`)?
 
+## M24b — Maquillaje de cara
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado → «Maquillaje de cara».
+
+- [ ] Base con tono −1, 0 y 1, en piel clara y oscura: ¿unifica sin parecer máscara?, ¿sin corte en el cuello ni en la frente?
+- [ ] Contorno, sus 4 formas: ¿marca la cara con suavidad, sin manchas sucias?
+- [ ] Iluminador, sus 4 formas y con color elegido: ¿armonioso?, ¿limpio junto al ojo y al labio?
+- [ ] Formas de rubor (Redondo, Hacia la sien, Bajo los ojos, Nariz y mejillas, Rayitas): ¿variedad?, ¿estilo anime?
+- [ ] Formas de labios (Degradado, Centro, Marcados): ¿se distinguen y quedan bien?
+- [ ] Exportar el `.glb` y abrirlo en otro visor: ¿igual que en el editor?
+
 ## M26 — Materiales para la piel
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado → «Material de piel».
@@ -591,3 +602,22 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] «Espejo» en ojeras, arrugas y marca tribal: ¿sale igual al otro lado?
 - [ ] Exportar el `.glb` y abrirlo en otro visor: ¿las marcas salen con el mismo color que en el editor?
 - [ ] Los controles Color y «A color» no hacen nada en estas marcas (a propósito): ¿te confunde? Si sí, se apunta ocultarlos para ellas.
+
+## F75 — Deshacer en Acabado
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime.
+
+- [ ] Mover una barra de Acabado o de Piel (arrastrando) y pulsar Ctrl+Z: ¿vuelve de una vez a donde estaba? ¿Ctrl+Y la repone?
+- [ ] Elegir un color de piel, ceja, rubor o maquillaje en el selector y cerrarlo: ¿un solo Ctrl+Z lo deshace?
+- [ ] Cambiar de estilo (anime/clásico) y deshacer: ¿vuelve el estilo y su aspecto?
+- [ ] «Restablecer acabado» y Ctrl+Z: ¿vuelve todo lo de antes?
+- [ ] Piel mojada y material de piel: ¿se deshacen igual?
+
+## M74 — Porcelana y Piedra
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime, sección «Material de piel» (barras 11 y 12).
+
+- [ ] Porcelana en piel clara y oscura, de frente y de lado: ¿se lee liso y brillante, y sigue siendo anime?
+- [ ] Piedra: ¿se lee mate y áspera, distinta de «Piel normal»? (es un brillo muy suave y un borde claro; si no se nota, se sube)
+- [ ] Como material de una pieza (Accesorios o prenda): ¿se ven bien los dos?
+- [ ] Ctrl+Z tras elegir uno de los dos: ¿vuelve al anterior?

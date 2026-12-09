@@ -1,6 +1,6 @@
 extends SceneTree
 # Paso MZ.1: biblioteca de materiales (MaterialLibrary) y shader de pieza con zonas (PieceShader).
-# - Biblioteca: los 10 de serie; parámetros que faltan, por defecto; fuera de rango, recortados; desconocidos, con aviso;
+# - Biblioteca: los 12 de serie; parámetros que faltan, por defecto; fuera de rango, recortados; desconocidos, con aviso;
 #   duplicar, cambiar (uno de serie se copia), renombrar y borrar los propios (en una carpeta de prueba de user://).
 # - Shader: todos los reemplazos entran en los dos estilos (anime y clásico), opaco y transparente.
 # - Con ventana (--ventana): la zona sale del color por vértice (r + 2g + 4b) y, con has_zones = false, todo es la 0.
@@ -14,7 +14,7 @@ extends SceneTree
 # ventana, «zona 1: su color».
 
 const TEST_DIR := "user://prueba_materiales"
-const NAMES := ["tela", "satinado", "cuero", "metal", "plastico", "latex", "gasa", "cristal", "neon", "peluche"]
+const NAMES := ["tela", "satinado", "cuero", "metal", "plastico", "latex", "gasa", "cristal", "neon", "peluche", "porcelana", "piedra"]
 
 var repo: String
 var failures := 0
