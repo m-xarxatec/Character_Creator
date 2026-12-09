@@ -5,6 +5,9 @@ extends TabContainer
 
 signal zone_chosen(zone: String)
 signal repeat_requested  # paso F6: «Repetir tirada»
+signal exaggerate_started  # M41: empieza a arrastrar «Exageración»
+signal exaggerate_changed(factor: float)
+signal exaggerate_ended
 signal describe_requested(text: String)  # paso F24: «Aplicar» el texto
 
 const ZoneSilhouette := preload("zone_silhouette.gd")
@@ -17,6 +20,7 @@ var gallery: ScrollContainer  # TemplateGallery (paso PL.3)
 var buttons := {}  # zona → Button de la lista
 var group := ButtonGroup.new()
 var locks := {}  # paso F6: zona → CheckBox «bloquear» (solo las zonas que el azar toca)
+var exaggerate_slider: HSlider  # M41: factor ×0 … ×2 (vuelve a ×1 al soltar)
 var boldness_slider: HSlider  # paso F6: atrevimiento del azar
 var repeat_button: Button  # paso F6: repetir la última tirada
 var describe_edit: LineEdit  # paso F24: texto a personaje
@@ -112,7 +116,33 @@ func _add_random_controls(page: VBoxContainer) -> void:
 	repeat_button.disabled = true
 	repeat_button.pressed.connect(repeat_requested.emit)
 	page.add_child(repeat_button)
+	_add_exaggerate_control(page)
 	_add_describe_controls(page)
+
+
+## M41: «Exageración»: aleja (hasta ×2) o acerca (×0) del neutro todos los deslizadores; al soltar vuelve a ×1.
+func _add_exaggerate_control(page: VBoxContainer) -> void:
+	var box := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "Exageración"
+	label.tooltip_text = "Arrastra: ×2 lleva todos los valores el doble de lejos del neutro, ×0 los deja en el neutro (no mueve Altura ni Complexión; Ctrl+Z lo deshace)"
+	box.add_child(label)
+	exaggerate_slider = HSlider.new()
+	exaggerate_slider.min_value = 0.0
+	exaggerate_slider.max_value = 2.0
+	exaggerate_slider.step = 0.05
+	exaggerate_slider.value = 1.0
+	exaggerate_slider.scrollable = false
+	exaggerate_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	exaggerate_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	exaggerate_slider.focus_mode = Control.FOCUS_NONE  # solo con el ratón: así todo el arrastre es un cambio
+	exaggerate_slider.drag_started.connect(exaggerate_started.emit)
+	exaggerate_slider.value_changed.connect(exaggerate_changed.emit)
+	exaggerate_slider.drag_ended.connect(func(_changed: bool) -> void:
+		exaggerate_ended.emit()
+		exaggerate_slider.set_value_no_signal(1.0))
+	box.add_child(exaggerate_slider)
+	page.add_child(box)
 
 
 ## Paso F24: «Describir»: un texto como «mujer alta con cuernos» (palabras de palabras.json).

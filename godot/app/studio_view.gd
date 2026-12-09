@@ -179,7 +179,7 @@ func _place(baked: Node3D) -> Error:
 	skeleton = character.find_children("*", "Skeleton3D", true, false)[0]
 	_paint()
 	for holder: BoneAttachment3D in view.accessories.values():  # M39: las piezas que dan luz, también aquí
-		PieceLight.copy_to_socket(skeleton, holder.bone_name, RigidPiece.get_place(holder), holder.get_meta("light", null))
+		PieceLight.copy_to_socket(skeleton, holder.bone_name, RigidPiece.get_place(holder), holder.get_meta("light") if holder.has_meta("light") else null)
 	view.viewport.add_child(character)
 	head_axes = _head_axes()
 	reference = JointLimits.t_reference(skeleton)

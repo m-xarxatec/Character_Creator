@@ -44,9 +44,15 @@ izquierda abierta (`OPEN_DEG` 0,1 PROVISIONAL, medido 0,04°); escudo → izquie
 byte a byte; estudio cerrado y pose sin esos dedos. Controles negativos: sin `_curl` de dedos, 7 fallos; sin
 `HandGrip.open`, 1 fallo.
 
-## 5. Pendiente de decidir (no se hizo)
+## 5. M38b — El mango dentro del puño (elegido por el usuario)
 
-El mango del hacha (y de bastón, maza y espada: todos en +Y) cruza el puño a 66° de su eje: los dedos llegan a 8,9 mm
-del eje de un puño de cuero de 19,5 mm de radio (la prueba solo lo imprime). Arreglarlo es girar el objeto en la mano
-(un giro para `socket_hand_r`/`socket_hand_l` en `agarres.json`, de F72) y ajustar luego la postura «puno»: cambia cómo
-se ve todo objeto en la mano, así que lo decide el usuario.
+En M38 el mango (+Y, como todas las muestras) cruzaba el puño a 66° de su eje: los dedos llegaban a 8,9 mm del eje
+de un puño de cuero de 19,5 mm de radio. Ahora:
+1. **Datos:** `agarres.json` → `manos` → `giros` → postura → `socket_hand_r`/`socket_hand_l` → `{giro, posicion}`; con
+   «puno», el mango va a lo largo del puño (eje medio de flexión de los dedos, inclinado 10° en la palma), 22 mm hacia la
+   palma y 34 mm hacia la muñeca desde los nudillos; la cara +Z mira hacia los nudillos; la izquierda, en espejo.
+2. **Código:** `HandGrip.hand_place(card, hueso)`; `RigidPiece.grip_place(hueso, escala, card)` lo usa al poner la pieza
+   (`default_place`) y al «Colocar» en una mano (`place_row.gd`). Un sitio guardado en el proyecto se respeta.
+3. **Puño:** de [75, 85, 55] a [40, 80, 60] para que quepa el mango; buscado midiendo (posturas y sitios en rejilla).
+4. **Prueba:** nudillos y puntas a 24,4 mm del eje (límite `GRIP_RADIUS` 19,5 mm, PROVISIONAL). Control: sin el giro de
+   `socket_hand_r`, 4,4 mm y falla. Antorcha y linterna (puño) giran igual; orbe y escudo, no.

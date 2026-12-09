@@ -32,6 +32,7 @@ var values: Dictionary
 var pieces: Array[MeshInstance3D] = []
 var checked_winding := false
 var liner_extra: int  # PO.2: filas de más de la línea de arriba (EyeMesh.LINER_ROWS)
+var lower_extra: int  # M42: y de la de abajo (EyeMesh.LOWER_ROWS)
 var head_turn := Basis.IDENTITY
 var view: Dictionary  # la vista de la línea de abajo (se crea una vez: mover mallas con esqueleto de viewport las deja sin dibujar)  # giro de la cabeza respecto al reposo (solo al doblarla)
 var failures := 0
@@ -52,6 +53,7 @@ func _initialize() -> void:
 	load(repo.path_join("godot/addons/creador/body_material.gd")).apply(species.mesh)
 	var eye_mesh = load(repo.path_join("godot/addons/creador/eye_mesh.gd"))
 	liner_extra = eye_mesh.LINER_ROWS.size()
+	lower_extra = eye_mesh.LOWER_ROWS.size()
 	pieces = eye_mesh.build(species.mesh, species.skeleton, species.eyes)
 	pieces.assign(pieces.filter(func(n: Node) -> bool: return not String(n.name).begins_with("ceja_")))  # AC.6c: las cejas, en probar_cejas.gd
 	for piece in pieces:
@@ -148,7 +150,7 @@ func _follow(baked: Dictionary) -> float:
 		for key: String in ["tira_superior", "tira_inferior"]:
 			var strip: Dictionary = eye[key]
 			var arc: Array = eye["arco_superior" if key == "tira_superior" else "arco_inferior"]
-			var rows := int(strip["filas"]) + (liner_extra if key == "tira_superior" else 0)  # PO.2: filas de más
+			var rows := int(strip["filas"]) + (liner_extra if key == "tira_superior" else lower_extra)  # PO.2 y M42: filas de más
 			var zero := _row_index(strip, 0.0)
 			var line: PackedVector3Array = baked["%s_%s" % [STRIPS[key], side]]["vertices"]
 			for k in arc.size():
@@ -243,14 +245,14 @@ func _first_hit(from: Vector3, direction: Vector3, grid: Dictionary) -> float:
 func _widths(baked: Dictionary) -> Array:
 	var eye: Dictionary = species.eyes["l"]
 	var strip: Dictionary = eye["tira_inferior"]
-	var rows := int(strip["filas"])
+	var rows := int(strip["filas"]) + lower_extra  # M42
 	var normal := Vector3(eye["normal"][0], eye["normal"][1], eye["normal"][2])
 	var line: PackedVector3Array = baked["linea_inferior_l"]["vertices"]
 	var out := []
 	for u: float in WIDTH_U:
 		var column := _column(strip, u)
 		var inner := line[column * rows]
-		var outer := line[column * rows + rows - 1]
+		var outer := line[column * rows + int(strip["filas"]) - 1]  # M42: la última fila de ojos.json, no las de más
 		var middle := line[column * rows + _row_index(strip, 0.0)]
 		view["camera"].look_at_from_position(middle + normal * 0.05, middle, Vector3.UP)
 		var image: Image = await _shot(view["viewport"])

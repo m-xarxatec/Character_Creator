@@ -9,16 +9,22 @@ extends SceneTree
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_mano_agarra.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA')
 # Que detecta el fallo: en HandGrip.apply, sin la llamada a _curl de los dedos -> «hacha: dedos cerrados» y «estudio:
 # dedos cerrados»; en BodyView.grip_hands, sin HandGrip.open -> «quitar el hacha abre la derecha».
+# M38b: el hacha se cuelga girada (agarres.json «manos» → «giros» → «puno»): el mango pasa por dentro del puño y ningún
+# nudillo ni punta entra en él. Sin el giro de socket_hand_r -> «hacha: los dedos no se meten en el mango».
 
 const HandGrip := preload("res://../../godot/addons/creador/hand_grip.gd")
+const RigidPiece := preload("res://../../godot/addons/creador/rigid_piece.gd")
 const AXE := "claude_objetos/hacha"
 const SHIELD := "claude_escudos/escudo_redondo"
-const CLOSED_DEG := 30.0  # PROVISIONAL (M38): giro mínimo de la falange intermedia de una mano que agarra (medido: 70–85°)
+const CLOSED_DEG := 30.0  # PROVISIONAL (M38): giro mínimo de la falange intermedia de una mano que agarra (medido: 70–80°)
 const OPEN_DEG := 0.1  # PROVISIONAL (M38): una mano vacía está en su reposo (medido: 0,04°, lo que ya separa el giro
 # de pose inicial de la vista de su reposo)
-const SHIELD_GAP_MM := 0.0  # PROVISIONAL (M38): holgura de nudillos y puntas a la barra del asa (medido: 3,5 mm)
+const SHIELD_GAP_MM := 0.0  # PROVISIONAL (M38): holgura de nudillos y puntas a la barra del asa (medido: 6,5 mm;
+# 3,5 en M38, con la punta estimada más larga)
 const BAR := Vector3(0.065, 0.014, 0.010)  # semiejes de la barra del asa (assets_3d_codex/claude_escudos/generar_escudos.py)
 const GRIP_HALF := 0.11  # medio largo del puño de cuero del hacha (assets_3d_codex/claude_objetos/generar_objetos.py)
+const GRIP_RADIUS := 0.0195  # PROVISIONAL (M38b): radio del puño de cuero del hacha; los nudillos (centros de hueso) y las
+# puntas quedan fuera (medido: 24,4 mm del eje)
 const OUT_A := "user://prueba_mano_agarra_a.glb"
 const OUT_B := "user://prueba_mano_agarra_b.glb"
 
@@ -83,14 +89,30 @@ static func _posed_palm(skeleton: Skeleton3D) -> Vector3:
 	return -(at[1] - at[0]).cross(at[2] - at[3]).normalized()
 
 
-## Nudillos y punta (estimada: la distal alargada) de cada dedo, en el espacio del esqueleto.
+## M38b: lo más cerca que llegan nudillos (también los de la palma) y puntas al eje del mango (+Y de la pieza colgada,
+## con su sitio), a lo largo del puño de cuero.
+static func _handle_gap(skeleton: Skeleton3D, holder: BoneAttachment3D) -> float:
+	var socket := skeleton.get_bone_global_pose(skeleton.find_bone(holder.bone_name))
+	var handle := socket * RigidPiece.get_place(holder).orthonormalized()
+	var points := _joints(skeleton, "Right")
+	for finger: String in HandGrip.FINGERS:
+		points.append(skeleton.get_bone_global_pose(skeleton.find_bone("Right" + finger + "Proximal")).origin)
+	var near := INF
+	for point: Vector3 in points:
+		var at: Vector3 = handle.affine_inverse() * point
+		if absf(at.y) < GRIP_HALF:
+			near = minf(near, Vector2(at.x, at.z).length())
+	return near
+
+
+## Nudillos y punta (estimada: la distal alargada un 70 %) de cada dedo, en el espacio del esqueleto.
 static func _joints(skeleton: Skeleton3D, side: String) -> Array[Vector3]:
 	var points: Array[Vector3] = []
 	for finger: String in HandGrip.FINGERS + ["Thumb"]:
 		var distal := skeleton.find_bone(side + finger + "Distal")
 		var middle := skeleton.get_bone_global_pose(skeleton.get_bone_parent(distal)).origin
 		var tip := skeleton.get_bone_global_pose(distal).origin
-		points.append_array([middle, tip, tip + (tip - middle)])
+		points.append_array([middle, tip, tip + (tip - middle) * 0.7])
 	return points
 
 
@@ -109,14 +131,10 @@ func _check_view(view) -> void:
 	var tips_after := _joints(skeleton, "Right")
 	var moves := range(4).map(func(f: int) -> float: return snappedf((tips_after[f * 3] - tips_before[f * 3]).dot(palm) * 1000.0, 0.1))
 	check("hacha: los nudillos medios van hacia la palma", moves.all(func(mm: float) -> bool: return mm > 0.0), "mm: %s" % str(moves))
-	var axe := skeleton.get_bone_global_pose(skeleton.find_bone("socket_hand_r")).affine_inverse()
-	var near := INF
-	for point: Vector3 in tips_after:
-		var at: Vector3 = axe * point
-		if absf(at.y) < GRIP_HALF:
-			near = minf(near, Vector2(at.x, at.z).length())
-	print(("  MEDIDA M38: hacha, dedos al eje del mango: %.1f mm (radio del puño de cuero: 19,5 mm). Sin límite: el mango"
-		+ " va en +Y y el puño cierra a 66° de él; pendiente de decidir el giro del objeto en la mano") % (near * 1000.0))
+	var near := _handle_gap(skeleton, view.accessories[AXE])
+	print("  MEDIDA M38b: hacha, nudillos y puntas al eje del mango: %.1f mm (radio del puño de cuero: %.1f mm)"
+		% [near * 1000.0, GRIP_RADIUS * 1000.0])
+	check("hacha: los dedos no se meten en el mango (≥ %.1f mm)" % (GRIP_RADIUS * 1000.0), near >= GRIP_RADIUS)
 	check("hacha: la izquierda sigue abierta", _most_turn(skeleton, "Left") < OPEN_DEG)
 	check("se pone el escudo", view.set_piece(SHIELD.get_base_dir(), SHIELD.get_file(), true))
 	await process_frame

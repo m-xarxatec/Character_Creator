@@ -29,7 +29,9 @@ const EYE_DEFAULTS := {"white_color": Color(0.92, 0.91, 0.94), "white_shadow": C
 	# (dependen de la vista o de la luz): los brillos salen fijos, como con shine_follow = 0.
 	"iris_color2": Color(0.95, 0.75, 0.25), "iris_mix": 0.0, "iris_mode": 0, "iris_lines": 0.0, "pupil_size": 1.0,
 	"pupil_shape": 0, "shine_style": 0, "shine_count": 2.0, "shine_size": 1.0, "tear": 0.0, "lid_shade": 0.0}
+const WING_HALF := 0.03  # M42: la de eye_line.gdshader
 const LINE_DEFAULTS := {"mode": 0, "arc_length": 0.0374, "line_color": Color(0.18, 0.07, 0.08), "liner_thickness": 1.0,  # M4
+	"liner_lower": 1.0, "liner_wing": 0.0, "liner_wing_lift": 0.0,  # M42
 	"w_inner": 0.00015,
 	"w_peak": 0.0030, "u_peak": 0.80, "inward": 0.85, "fade_u": 0.22, "tail_end": 1.05, "corner": 0.30,
 	"lash_u": Vector3(0.94, 0.99, 1.035), "lash_length": Vector3(0.0008, 0.0011, 0.0008), "lash_width": 0.0005,
@@ -383,6 +385,8 @@ static func _line_column(u: float, step: Vector2, v: Dictionary) -> PackedFloat3
 			out.append_array(PackedFloat32Array([(1.0 - v["inward"]) * _line_width(at, v) * 0.5, v["lash_length"][i],
 				(u - at) * v["arc_length"], v["lash_width"] * 0.5, aa]))
 		out.append(v["lash_tilt"])
+		if v["liner_wing"] > 0.0:  # M42: wing() de eye_line.gdshader (depende de la fila: se acaba en _line_alpha)
+			out.append_array(_wing_column(u, step, v))
 		return out
 	if v["mode"] == 3:  # AC.6c: brow_t, brow_center y brow_w; los extremos, suavizados en u
 		var half_len: float = 0.5 * (v["brow_end"] - v["brow_start"]) * v["brow_size"]
@@ -394,7 +398,7 @@ static func _line_column(u: float, step: Vector2, v: Dictionary) -> PackedFloat3
 		return PackedFloat32Array([center - half_w, center + half_w, _band(t, 0.0, 1.0, step.x / (2.0 * half_len))])
 	if v["mode"] == 2:
 		var w := _lower_width(u, v)
-		return PackedFloat32Array([-0.5 * w, 0.5 * w, Iris.smooth(v["lower_start"], v["lower_start"] + 0.08, u)])
+		return PackedFloat32Array([-0.5 * w, 0.5 * w * v["liner_lower"], Iris.smooth(v["lower_start"], v["lower_start"] + 0.08, u)])  # M42
 	var half_c: float = v["crease_width"] * 0.5
 	var span: Vector2 = v["crease_span"]
 	return PackedFloat32Array([v["crease_offset"] - half_c, v["crease_offset"] + half_c,
@@ -414,7 +418,18 @@ static func _line_alpha(d: float, fw: float, column: PackedFloat32Array) -> floa
 			var along := column[at + 2] - tilt * (d - column[at])
 			var half_w := column[at + 3] * (1.0 - h)
 			alpha = maxf(alpha, 1.0 - Iris.smooth(half_w - column[at + 4], half_w + column[at + 4], absf(along)))
+	if column.size() > 19:  # M42: rabillo, wing() de eye_line.gdshader: [u, largo, centro en la base, corrimiento, aa en u]
+		var t := clampf(d / column[20], 0.0, 1.0)
+		var center := column[21] - column[22] * t
+		var half_w := WING_HALF * (1.0 - t)
+		alpha = maxf(alpha, _band(column[19], center - half_w, center + half_w, column[23]) * _band(d, 0.0, column[20], fw))
 	return alpha
+
+
+## M42: lo del rabillo que no depende de la fila (ver _line_alpha).
+static func _wing_column(u: float, step: Vector2, v: Dictionary) -> PackedFloat32Array:
+	return PackedFloat32Array([u, v["liner_wing"], 1.0 - WING_HALF, v["liner_wing_lift"] * v["liner_wing"] / v["arc_length"],
+		maxf(step.x, 0.0000001)])
 
 
 static func _line_width(u: float, v: Dictionary) -> float:

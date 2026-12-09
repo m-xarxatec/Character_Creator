@@ -36,6 +36,9 @@ uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la l
 uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
 uniform vec3 line_color : source_color = vec3(0.18, 0.07, 0.08);  // burdeos muy oscuro
 uniform float liner_thickness : hint_range(0.5, 6.5) = 1.0;  // PO.2: delineado; × la parte que sale sobre el párpado (0,45 mm de serie; a 6,5, 2,9 mm: cabe en EyeMesh.LINER_ROWS, hasta 3 mm)
+uniform float liner_lower : hint_range(0.5, 5.5) = 1.0;  // M42: × la mitad de fuera de la línea de abajo (cabe en EyeMesh.LOWER_ROWS)
+uniform float liner_wing = 0.0;  // M42: largo del rabillo en filas (m sobre el lazo; 0: sin rabillo; cabe en EyeMesh.LINER_ROWS)
+uniform float liner_wing_lift = 0.0;  // M42: lo que la punta se va hacia el centro del párpado (sube; con menos de 0, baja) por cada metro de largo
 uniform float arc_length = 0.0374;  // m: para que las pestañas tengan forma en metros (EyeMesh lo pone por tira)
 uniform float w_inner = 0.00015;  // grosor de la línea de arriba en la esquina interior (m)
 uniform float w_peak = 0.0030;  // y en su pico
@@ -224,6 +227,19 @@ float lash(float u, float d, float at, float len) {
 	return step(0.0, h) * step(h, 1.0) * (1.0 - smoothstep(half_w - aa, half_w + aa, abs(along)));
 }
 
+// M42: rabillo: triángulo con la base en la esquina exterior (u de 1 - 2·WING_HALF a 1, sobre la línea) y la punta
+// liner_wing más allá del lazo (filas: ahí, hacia fuera de la cara); la punta se corre hacia u menor (sube) con liner_wing_lift.
+const float WING_HALF = 0.03;
+float wing(float u, float d) {
+	if (liner_wing <= 0.0) {
+		return 0.0;
+	}
+	float t = clamp(d / liner_wing, 0.0, 1.0);
+	float center = 1.0 - WING_HALF - liner_wing_lift * liner_wing / arc_length * t;
+	float half_w = WING_HALF * (1.0 - t);
+	return band(u, center - half_w, center + half_w) * band(d, 0.0, liner_wing);
+}
+
 void fragment() {
 	float u = UV.x;
 	float d = UV.y;
@@ -235,9 +251,10 @@ void fragment() {
 		for (int i = 0; i < 3; i++) {
 			alpha = max(alpha, lash(u, d, lash_u[i], lash_length[i]));
 		}
+		alpha = max(alpha, wing(u, d));
 	} else if (mode == 2) {
 		float w = lower_width(u);
-		alpha = band(d, -0.5 * w, 0.5 * w) * smoothstep(lower_start, lower_start + 0.08, u);
+		alpha = band(d, -0.5 * w, 0.5 * w * liner_lower) * smoothstep(lower_start, lower_start + 0.08, u);  // M42
 		color = lower_color;
 	} else if (mode == 3) {
 		float t = brow_t(u);

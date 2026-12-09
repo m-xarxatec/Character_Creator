@@ -69,7 +69,10 @@ const SECTIONS := [
 	["Maquillaje de ojos", {"shadow_amount": ["Sombra de ojos", "Color en el párpado móvil"],
 		"shadow_under": ["Bajo el ojo", "La misma sombra bajo el ojo"], "shadow_wing": ["Rabillo", "La sombra se alarga hacia fuera"],
 		"shadow_soft": ["Difuminado", "0: borde marcado; 1: muy difuminado"],
-		"liner_thickness": ["Delineado", "Grosor de la línea de arriba del ojo"]},
+		"liner_thickness": ["Delineado", "Grosor de la línea de arriba del ojo"],
+		"liner_lower": ["Delineado de abajo", "Grosor de la línea de abajo del ojo"],  # M42
+		"liner_wing": ["Rabillo del delineado", "Punta que sale de la esquina de fuera hacia la sien (0: ninguna; hasta 5 mm)"],
+		"liner_wing_lift": ["Subida del rabillo", "Menos: más plano; más: la punta sube"]},
 		{"shadow_color": ["Color de sombra", "El color de la sombra de ojos"], "liner_color": ["Color del delineado", "El color de la línea de arriba del ojo"]}],
 	["Maquillaje de cara", {"base_amount": ["Base", "Unifica el tono de la cara (con el de abajo)"],  # M24b
 		"base_tone": ["Tono de base", "-1: más tostada; 0: el de la piel; 1: más clara"],
@@ -97,7 +100,7 @@ const NAMED := {"paint_design": FacePaint.NAMES, "paint_side": FacePaint.SIDES, 
 const ADVANCED := {"shade_pick": ["Sombra elegida", "0: sombra calculada desde el color de piel; 1: el color elegido abajo"]}
 const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la piel en sombra, si la barra de arriba está en 1"]}
 const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
-const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_color"]  # la vista los copia a otras mallas
+const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0
@@ -299,7 +302,7 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 	slider.min_value = limits[0]
 	slider.max_value = limits[1]
 	var brow := key in BROW_NAMES  # AC.6c.4b
-	slider.step = 1.0 if key in BodyMaterial.WHOLE_SKIN else 0.0 if brow or key == "liner_thickness" else (limits[1] - limits[0]) / STEPS  # PO.2: sin paso, el 1 de serie exacto
+	slider.step = 1.0 if key in BodyMaterial.WHOLE_SKIN else 0.0 if brow or key in BodyMaterial.LINER_SKIN else (limits[1] - limits[0]) / STEPS  # PO.2: sin paso, el 1 de serie exacto
 	slider.scrollable = false
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER

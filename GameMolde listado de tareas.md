@@ -92,6 +92,9 @@ Cada una cabe en un paso corto. Hay 48.
 | F78 | `exportar_datos.py` borra entradas del manifiesto (listo) | Visto en M30b: al regenerar `datos/humana/` quita los sha256 de `grosor.png`, `maquillaje.png` y `regiones.png` (añadidos en F74). Se repusieron a mano; el script debe conservarlos o generarlos. |
 | F79 | Traza en `rescan_packs` durante la autoprueba (listo) | Visto en M31b: la autoprueba da TODO BIEN pero imprime una traza (error) en `rescan_packs`. Investigar la causa. |
 | F80 (listo) | `probar_presets.gd` en rojo (6 FALLOS) | Los presets no tienen las 12 claves de los deslizadores nuevos de M27/M30 (dedos, pies, orejas). Ficha `ruta/pasos/F80_presets_en_rojo.md`; espera aprobación para tocar presets. |
+| F81 | `probar_expresiones` en rojo | Visto en M42: 2 fallos del cuerpo (triángulos invertidos y el parpadeo no cierra el ojo). Averiguar qué paso lo provocó (¿M30b regeneró `cuerpo.glb`?). |
+| F82 | Pruebas con capturas inestables por el parpadeo | Visto en M42: `probar_pecas_maquillaje` falla a veces porque el parpadeo automático de M34 cambia la cara entre dos capturas (455 píxeles). Las pruebas con capturas deben apagar «ojos con vida». |
+| F83 | `probar_zonas_dano` en rojo («apagada, igual byte a byte») | Visto en M43: ya fallaba antes de M43. Seguramente compara con un `.glb` de referencia anterior a M38b–M42 (p. ej. M42 añadió filas a la tira del ojo). Comprobar y, si es eso, regenerar la referencia con el OK del usuario. |
 
 ## Medias
 
@@ -146,13 +149,15 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M33 | Piezas que crecen (listo, falta revisión visual) | Cuernos, púas, placas y cristales con un deslizador de largo. |
 | M34 | Vida en la vista (listo, falta revisión visual) | Parpadeo automático y pequeños movimientos de ojos. |
 | M36 | Zonas de daño (listo, falta revisión visual) | Exportar una forma de choque por hueso, para el daño por zonas en el juego. |
-| M38 | La mano agarra sola (listo, falta revisión visual; ficha `ruta/pasos/M38_mano_agarra_sola.md`) | La mano se cierra según el tipo de arma. Pendiente de decidir: girar los objetos en la mano para que el mango vaya por dentro del puño (ficha §5). |
+| M38 | La mano agarra sola (listo, falta revisión visual; ficha `ruta/pasos/M38_mano_agarra_sola.md`) | La mano se cierra según el tipo de arma. El giro de los objetos en la mano, en M38b. |
+| M38b | El mango dentro del puño (listo, falta revisión visual; ficha `ruta/pasos/M38_mano_agarra_sola.md` §5) | Elegido por el usuario: las piezas de postura «puno» (espada, hacha, maza, bastón, antorcha, linterna y las que no tienen categoría) se cuelgan de la mano giradas para que el mango pase por dentro del puño; el puño se abre un poco para que quepa. |
 | M39 | Luces como pieza (listo, falta revisión visual; ficha `ruta/pasos/M39_luces_como_pieza.md`) | Antorcha, linterna y orbe que dan luz. Exportar la luz al `.glb` (Godot sí escribe `KHR_lights_punctual`) queda como tarea aparte. |
 | M39b | Idea: las luces de las piezas en el `.glb` | Visto en M39: Godot 4.7.2 escribe `KHR_lights_punctual`, pero hay que pasar los datos de la luz por el horneado (`glb_exporter.gd`, `character_baker.gd`) y colgarla del anclaje. Hoy el `.glb` sale sin luces. |
-| M40 | Exportar optimizado para juego | Todo en una sola malla y una sola textura. |
-| M41 | Deslizador «Exageración» | Lleva todos los valores más lejos de golpe. |
-| M42 | Delineado abajo y rabillo | Engordar también la línea de abajo del ojo y añadir una punta de rabillo anime, con filas en la tira como la de arriba. Pintarlo en la piel se probó y se descartó: se notaba el corte. |
-| M43 | Guardar el .glb en un hilo | Quita unos 180 ms al final de exportar. Antes hay que resolver qué pasa si se cierra la ventana a mitad (OPT.3c). |
+| M40 | Exportar optimizado para juego (listo, falta revisión visual; ficha `ruta/pasos/M40_exportar_optimizado.md`) | Todo en una sola malla y una sola textura. Casilla «Optimizado para juego» al exportar: una malla, un material y un atlas de 2048; solo el `.glb`. |
+| M40b | Idea: lo que pierde el optimizado | Visto en M40: la malla junta es mate (sin metal, rugosidad ni emisión por zona), las líneas del ojo van con recorte (sin borde suave) y no lleva `.tres` toon. Un segundo atlas de metal/rugosidad/emisión y un toon para la malla junta. |
+| M41 | Deslizador «Exageración» (listo, falta revisión visual; ficha `ruta/pasos/M41_exageracion.md`) | Lleva todos los valores más lejos de golpe. |
+| M42 | Delineado abajo y rabillo (listo, falta revisión visual; ficha `ruta/pasos/M42_delineado_abajo_rabillo.md`) | Engordar también la línea de abajo del ojo y añadir una punta de rabillo anime, con filas en la tira como la de arriba. Pintarlo en la piel se probó y se descartó: se notaba el corte. |
+| M43 (listo) | Guardar el .glb en un hilo | Quita unos 180 ms al final de exportar. Antes hay que resolver qué pasa si se cierra la ventana a mitad (OPT.3c). |
 | M44 | Pelo con la cabeza muy grande | Con Cabeza › Tamaño ×2,5 la nuca del pelo se hunde en cuello y hombros en el .glb. En el editor no pasa. |
 | M45 | Hombros de la mujer musculada | `shoulder_height_decr` invierte 4 triángulos con mujer, músculo y grasa al máximo. |
 | M46 | Varios personajes a la vez | Compartir la caché del mapa del cuerpo por especie, para no rehacerla al pasar de uno a otro. |

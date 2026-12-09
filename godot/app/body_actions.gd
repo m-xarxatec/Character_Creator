@@ -34,6 +34,7 @@ const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const BLENDER_OPTION := "Para Blender"  # F41: casilla del diálogo de exportar
 const CULL_OPTION := "Borrar la piel tapada"  # M14: casilla del diálogo de exportar (apagada por defecto: ropa que no se quita)
 const DAMAGE_OPTION := "Zonas de daño"  # M36: casilla del diálogo de exportar (apagada: una forma de choque por zona)
+const GAME_OPTION := "Optimizado para juego"  # M40: casilla del diálogo de exportar (apagada: una malla, un material y un atlas)
 const SettingsFile := preload("settings_file.gd")
 const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
@@ -54,6 +55,7 @@ var save_dialog: FileDialog
 var open_dialog: FileDialog
 var message: AcceptDialog
 var editor  # BodyEditor
+var quit_after_export := false  # M43: se pidió cerrar con una exportación en marcha
 var export_thread: Thread  # paso P.1: el hilo de exportar mientras trabaja
 var save_button: Button
 var open_button: Button
@@ -133,6 +135,9 @@ func autosave() -> bool:
 
 ## Paso F7: cierre normal: la copia ya no hace falta.
 func quit() -> void:
+	if export_running():  # M43: el hilo del .glb necesita el principal libre: se espera con fotogramas y se sale al acabar
+		quit_after_export = true
+		return
 	discard_autosave()
 	get_tree().quit()
 
@@ -445,13 +450,14 @@ func _on_file_selected(path: String) -> void:
 	var for_blender: bool = file_dialog.get_selected_options().get(BLENDER_OPTION, false)
 	var cull: bool = file_dialog.get_selected_options().get(CULL_OPTION, false)
 	var damage: bool = file_dialog.get_selected_options().get(DAMAGE_OPTION, false)
-	var job: Dictionary = view.start_export(true, for_blender, cull, damage)
+	var game: bool = file_dialog.get_selected_options().get(GAME_OPTION, false)
+	var job: Dictionary = view.start_export(true, for_blender, cull, damage, game)
 	if not await _in_thread(GlbExporter.compute_bake.bind(job)):  # OPT.3b: formas y huesos
 		return
 	GlbExporter.after_bake(job)
 	if not await _in_thread(GlbExporter.compute.bind(job)):
 		return
-	_export_done(path, view.finish_export(job, path), for_blender)
+	_export_done(path, await _finish_in_thread(job, path), for_blender, game)
 
 
 ## Paso F11: lo mismo que _on_file_selected, sin botón ni aviso (el lote exporta muchos). Devuelve el error; si se
@@ -463,7 +469,22 @@ func export_in_thread(path: String) -> Error:
 	GlbExporter.after_bake(job)
 	if not await _in_thread(GlbExporter.compute.bind(job)):
 		return ERR_UNAVAILABLE
-	return view.finish_export(job, path)
+	return await _finish_in_thread(job, path)
+
+
+## M43: finish en el principal, la escritura del .glb en un hilo (a un temporal que se renombra al final) y el resto
+## en el principal. Si se cerró la ventana a mitad, ERR_UNAVAILABLE (quit() espera a que acabe, así que no pasa).
+func _finish_in_thread(job: Dictionary, path: String) -> Error:
+	var ctx: Dictionary = view.finish_export_begin(job)
+	var prepared := {"error": ERR_INVALID_DATA}
+	if ctx["character"] != null:
+		prepared = GlbExporter.write_prepare(ctx["character"])
+		if not await _in_thread(GlbExporter.write_part.bind(prepared, path)):
+			return ERR_UNAVAILABLE
+	var error: Error = view.finish_export_end(ctx, job, path, prepared["error"])
+	if quit_after_export:  # M43: ya está guardado: ahora sí se cierra
+		quit()
+	return error
 
 
 ## Paso OPT.3b: una parte de la exportación en el hilo, dibujando mientras tanto. false si se cerró la ventana a mitad
@@ -491,10 +512,12 @@ func _exit_tree() -> void:
 		export_thread = null
 
 
-func _export_done(path: String, error: Error, for_blender := false) -> void:
+func _export_done(path: String, error: Error, for_blender := false, game := false) -> void:
 	export_button.text = "Exportar .glb"
 	export_button.disabled = false
-	if error == OK and for_blender:
+	if error == OK and game:  # M40
+		_tell("Exportar .glb", "Guardado optimizado para juego (una malla, un material y una textura):\n%s" % path)
+	elif error == OK and for_blender:
 		_tell("Exportar .glb", "Guardado para Blender:\n%s" % path)
 	elif error == OK:
 		_tell("Exportar .glb", "Guardado:\n%s\n%s\n%s" % [path, path.get_basename() + ".tres",  # F40: siempre la escena
@@ -520,6 +543,7 @@ func _add_dialogs() -> void:
 	file_dialog.add_option(BLENDER_OPTION, PackedStringArray(), 0)  # F41: apagada; huesos para Blender, solo el .glb
 	file_dialog.add_option(CULL_OPTION, PackedStringArray(), 0)  # M14: apagada; se enciende con ropa fija y opaca
 	file_dialog.add_option(DAMAGE_OPTION, PackedStringArray(), 0)  # M36: apagada; formas de choque para el juego
+	file_dialog.add_option(GAME_OPTION, PackedStringArray(), 0)  # M40: apagada; una malla, un material y un atlas
 	file_dialog.file_selected.connect(_remember_folder)
 	file_dialog.file_selected.connect(_on_file_selected)
 	add_child(file_dialog)
