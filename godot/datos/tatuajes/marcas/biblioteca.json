@@ -1,0 +1,276 @@
+{
+	"disenos": [
+		{
+			"id": "corte_recto",
+			"nombre": "Corte recto",
+			"archivo": "corte_recto.png",
+			"tono": 0.28,
+			"rojo": 0.35,
+			"inicial": {
+				"zona": "mejilla_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 60,
+				"tamano": 0.05,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "corte_cruz",
+			"nombre": "Corte en cruz",
+			"archivo": "corte_cruz.png",
+			"tono": 0.3,
+			"rojo": 0.2,
+			"inicial": {
+				"zona": "mejilla_r",
+				"x": 0.0,
+				"y": 0.005,
+				"giro": 0,
+				"tamano": 0.045,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "aranazo",
+			"nombre": "Arañazo de tres líneas",
+			"archivo": "aranazo.png",
+			"tono": 0.05,
+			"rojo": 0.55,
+			"inicial": {
+				"zona": "mejilla_l",
+				"x": 0.005,
+				"y": 0.0,
+				"giro": -20,
+				"tamano": 0.06,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "quemadura",
+			"nombre": "Quemadura",
+			"archivo": "quemadura.png",
+			"tono": -0.12,
+			"rojo": 0.5,
+			"inicial": {
+				"zona": "antebrazo_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 0,
+				"tamano": 0.08,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "sutura",
+			"nombre": "Puntos de sutura",
+			"archivo": "sutura.png",
+			"tono": -0.4,
+			"rojo": 0.1,
+			"inicial": {
+				"zona": "antebrazo_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 80,
+				"tamano": 0.1,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "cicatriz_ojo",
+			"nombre": "Cicatriz de ojo",
+			"archivo": "cicatriz_ojo.png",
+			"tono": 0.3,
+			"rojo": 0.15,
+			"inicial": {
+				"zona": "ojo_l",
+				"x": 0.0,
+				"y": 0.01,
+				"giro": 0,
+				"tamano": 0.07,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "lunar",
+			"nombre": "Lunar",
+			"archivo": "lunar.png",
+			"tono": -0.55,
+			"rojo": 0.1,
+			"inicial": {
+				"zona": "mejilla_l",
+				"x": -0.01,
+				"y": 0.01,
+				"giro": 0,
+				"tamano": 0.007,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "lunares",
+			"nombre": "Grupo de lunares",
+			"archivo": "lunares.png",
+			"tono": -0.5,
+			"rojo": 0.1,
+			"inicial": {
+				"zona": "mejilla_r",
+				"x": 0.0,
+				"y": 0.005,
+				"giro": 0,
+				"tamano": 0.045,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "lunar_belleza",
+			"nombre": "Lunar de belleza",
+			"archivo": "lunar_belleza.png",
+			"tono": -0.6,
+			"rojo": 0.0,
+			"inicial": {
+				"zona": "boca",
+				"x": -0.02,
+				"y": -0.02,
+				"giro": 0,
+				"tamano": 0.009,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "marca_nacimiento",
+			"nombre": "Marca de nacimiento",
+			"archivo": "marca_nacimiento.png",
+			"tono": -0.2,
+			"rojo": 0.3,
+			"inicial": {
+				"zona": "brazo_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 0,
+				"tamano": 0.07,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "manchas_claras",
+			"nombre": "Manchas claras",
+			"archivo": "manchas_claras.png",
+			"tono": 0.45,
+			"rojo": 0.0,
+			"inicial": {
+				"zona": "brazo_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 0,
+				"tamano": 0.12,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "ojeras",
+			"nombre": "Ojeras",
+			"archivo": "ojeras.png",
+			"tono": -0.28,
+			"rojo": 0.0,
+			"inicial": {
+				"zona": "ojo_l",
+				"x": 0.0,
+				"y": -0.016,
+				"giro": 0,
+				"tamano": 0.042,
+				"espejo": true,
+				"opacidad": 0.9
+			}
+		},
+		{
+			"id": "arrugas",
+			"nombre": "Arrugas de expresión",
+			"archivo": "arrugas.png",
+			"tono": -0.25,
+			"rojo": 0.0,
+			"inicial": {
+				"zona": "boca",
+				"x": 0.03,
+				"y": 0.012,
+				"giro": 0,
+				"tamano": 0.05,
+				"espejo": true,
+				"opacidad": 0.8
+			}
+		},
+		{
+			"id": "marca_tribal",
+			"nombre": "Marca tribal",
+			"archivo": "marca_tribal.png",
+			"tono": -0.65,
+			"rojo": 0.15,
+			"inicial": {
+				"zona": "mejilla_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 10,
+				"tamano": 0.04,
+				"espejo": true,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "cicatriz_nariz",
+			"nombre": "Cicatriz en el puente",
+			"archivo": "cicatriz_nariz.png",
+			"tono": 0.3,
+			"rojo": 0.2,
+			"inicial": {
+				"zona": "puente",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 0,
+				"tamano": 0.04,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "cicatriz_larga",
+			"nombre": "Cicatriz larga",
+			"archivo": "cicatriz_larga.png",
+			"tono": 0.28,
+			"rojo": 0.2,
+			"inicial": {
+				"zona": "pecho",
+				"x": 0.0,
+				"y": -0.02,
+				"giro": -25,
+				"tamano": 0.16,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		},
+		{
+			"id": "cicatriz_radial",
+			"nombre": "Cicatriz radial",
+			"archivo": "cicatriz_radial.png",
+			"tono": 0.25,
+			"rojo": 0.3,
+			"inicial": {
+				"zona": "hombro_l",
+				"x": 0.0,
+				"y": 0.0,
+				"giro": 0,
+				"tamano": 0.05,
+				"espejo": false,
+				"opacidad": 1.0
+			}
+		}
+	]
+}

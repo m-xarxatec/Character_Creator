@@ -12,8 +12,10 @@ extends RefCounted
 ##   SkinPaint.skin_image(2048, skin_color, zones_image, params, regions_image, makeup_image)
 ## Los brillos y la translucidez son luz, no color: no se pintan (viajan en el .tres).
 ## M24a: y la pintura facial (FacePaint.paint; claves paint_*, paint_color y paint_frame), después de la sombra de ojos.
+## PO.3a: y los tatuajes (params["tattoo_layer"]: la capa de TattooPaint), al final, como toon_soft.
 
 const FacePaint := preload("face_paint.gd")  # M24a
+const TattooPaint := preload("tattoo_paint.gd")  # PO.3a
 const FRECKLE_CELLS := 240.0  # = toon_soft
 const FRECKLE_FIRST := 0.035
 const FRECKLE_OPACITY := 0.6
@@ -52,6 +54,8 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 		_paint_shadow(data, size, _rgba(makeup), params)
 	if params.get("paint_design", 0.0) >= 0.5:  # M24a: la pintura facial, después (como toon_soft)
 		FacePaint.paint(data, size, source, params)
+	if params.get("tattoo_layer") is Image:  # PO.3a
+		TattooPaint.blend(data, size, params["tattoo_layer"])
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, data)
 
 

@@ -122,7 +122,7 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M20c | Hacha y maza de muestra (listo, falta revisión visual) | Solo una de cada, en `claude_objetos`, para probar el agarre (con el bastón y los escudos). El resto de armas lo hace el usuario con sus assets. |
 | M21 | Memoria (investigada: ver ficha) | Investigar los 0,48 GB de RAM de más al arrancar. |
 | M22 | Pelo de varios colores (listo, falta revisión visual) | Mechas, puntas de otro color y degradado. Idea nueva. |
-| M23 | Cicatrices, lunares y marcas (después de D1 · PO.3, aprobado: 16 diseños procedurales con color desde el tono de piel) | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
+| M23 | Cicatrices, lunares y marcas (listo, falta revisión visual; después de D1 · PO.3, aprobado: 16 diseños procedurales con color desde el tono de piel) | Usan lo mismo que los tatuajes (D1), con otra biblioteca. |
 | M24 | Maquillaje completo (partida en M24a y M24b; investigación: `ruta/investigacion_maquillaje.md`) | Maquillaje de toda la cara y pintura facial. |
 | M24a | Pintura facial (listo, falta revisión visual) | 12 diseños por código (ficha `ruta/pasos/M24a_pintura_facial.md`) con color, intensidad, grosor, difuminado, variante y lado. |
 | M24b | Resto del maquillaje de cara | Base, contorno e iluminador; formas de labios y de rubor. Sobre el mismo sistema (SkinPaint y toon_soft). |
@@ -178,7 +178,10 @@ Cada una es una fase entera. Hay 27. De D1 a D3 son de las Fases PO y SL.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
-| D1 | PO.3 Tatuajes (aprobada por el usuario el 2026-12-08: va antes de M23) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
+| D1 | PO.3 Tatuajes (aprobada por el usuario el 2026-12-08: va antes de M23; partida en PO.3a y PO.3b, D77) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
+| D1a | PO.3a Tatuajes: núcleo, biblioteca de serie, shader, `.glb`, `.tres` y guardado (listo, falta revisión visual) | 8 diseños propios, 30 zonas, proyección sobre la piel; se guardan en el preset (`"tatuajes"`, opcional). Sin interfaz todavía. |
+| D1b | PO.3b Tatuajes: interfaz, Deshacer y bibliotecas del usuario (listo, falta revisión visual) | Sección «Tatuajes» en Acabado (sencilla: se rediseñará), Deshacer (un arrastre = un paso) y PNG propios en `user://tatuajes/`. Mover uno de 10 cm tarda ~0,12 s (meta 0,1 s, PROVISIONAL). |
+| D1c | Idea: colocar un tatuaje con un clic en el cuerpo | Después de PO.3b. |
 | D2 | PO.4 Piercings | Piezas que siguen un punto de la piel (oreja, nariz, labio, ombligo). |
 | D3 | SL.3 Brillos de cara (listo) | Brillos en la cara y piel que deja pasar un poco la luz. |
 | D4 | TA.6 Equipar la espada del Taller | Ponerla en la mano y exportarla con el personaje. |

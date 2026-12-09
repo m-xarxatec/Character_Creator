@@ -13,6 +13,7 @@ class_name Preset
 ##   else: Preset.apply_look(species.mesh, loaded)
 ## Cargado: {error, nombre, valores, colores: {skin_color: Color, …}, prenda_visible, acabado: {softness: 0.04, …},
 ## estilo, piel: {edge_strength: 0.6, …}, ojos: {l: {iris_color: Color, …}, r: {…}}, desconocidas}.
+## PO.3a (D77): "tatuajes" (opcional): lista de TattooLibrary; se escribe solo si hay alguno; al leer, [] si falta.
 ##
 ## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
 ##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
@@ -37,11 +38,15 @@ class_name Preset
 const BodyMaterial := preload("body_material.gd")
 const EyeStyle := preload("eye_style.gd")
 const StyleLibrary := preload("style_library.gd")  # M8
+const TattooLibrary := preload("tattoo_library.gd")  # PO.3a
 const Proportions := preload("proportions.gd")
 const ShapeWeights := preload("shape_weights.gd")
 
 const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
+## PO.3a (D77): campos opcionales, sin subir VERSION: si faltan, su valor por defecto; se escriben solo si no lo son.
+## Para que uno deje de ser opcional: pasarlo a FIELDS y escribirlo siempre (los presets viejos, con _migrate).
+const OPTIONAL_FIELDS := {"tatuajes": []}
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -54,7 +59,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := []) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -72,9 +77,13 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 	var rounded_skin: Dictionary = BodyMaterial.SKIN_START.duplicate()
 	for key: String in rounded_skin:
 		rounded_skin[key] = snappedf(skin.get(key, rounded_skin[key]), DECIMALS)
-	return {"version": VERSION, "especie": species_id, "nombre": preset_name, "valores": rounded, "colores": rgb,
+	var out := {"version": VERSION, "especie": species_id, "nombre": preset_name, "valores": rounded, "colores": rgb,
 		"prenda_visible": garment_visible, "acabado": rounded_finish, "estilo": style, "piel": rounded_skin,
 		"ojos": _eyes_dict(eyes)}
+	var clean_tattoos := TattooLibrary.clean(tattoos)  # PO.3a: opcional
+	if not clean_tattoos.is_empty():
+		out["tatuajes"] = clean_tattoos
+	return out
 
 
 ## F63: los dos ojos completos (lo que falta, el de serie), con colores [r, g, b] y números a 4 decimales.
@@ -112,7 +121,7 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		if not data.has(field):
 			return _fail("falta el campo '%s'" % field)
 	for field: Variant in data:
-		if not field in FIELDS:
+		if not field in FIELDS and not OPTIONAL_FIELDS.has(field):
 			return _fail("campo desconocido '%s'" % field)
 	if not _is_number(data["version"]) or data["version"] != VERSION:
 		return _fail("versión %s; este código lee la %d" % [data["version"], VERSION])
@@ -142,7 +151,8 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		return eyes
 	return {"error": "", "nombre": data["nombre"], "valores": values["valores"], "desconocidas": values["desconocidas"],
 		"colores": colors["colores"], "prenda_visible": data["prenda_visible"], "acabado": finish["acabado"],
-		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"]}
+		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"],
+		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"]))}  # PO.3a: lectura tolerante
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
@@ -162,6 +172,7 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 		var skin: Dictionary = loaded.get("piel", BodyMaterial.SKIN_START)
 		for key: String in skin:
 			BodyMaterial.set_skin(mesh, key, skin[key])
+	BodyMaterial.set_tattoos(mesh, loaded.get("tatuajes", []))  # PO.3a: se ven solo en anime (D77)
 
 
 ## Un preset viejo pasa a la versión 4: la 1 recibe "acabado" vacío (valores por defecto); la 1 y la 2, estilo

@@ -122,6 +122,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 			for name: String in ["blush_color", "lips_color", "freckle_color", "shadow_color", "paint_color"]:  # PO.1, M4 y M24a
 				params[name] = BodyMaterial.get_color(mesh, name)
 			params["paint_frame"] = (mesh.material_override as ShaderMaterial).get_shader_parameter("paint_frame")  # M24a
+			params["tattoo_layer"] = BodyMaterial.tattoo_image(mesh)  # PO.3a: null si no hay tatuajes
 			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
 				"makeup": _map_image(mesh, "skin_makeup")}  # M4: pecas por zona y sombra de ojos
 		var skin_values := BodyMaterial.skin_material_values(roundi(BodyMaterial.get_skin(mesh)["skin_material"]))
