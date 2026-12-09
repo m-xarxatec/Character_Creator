@@ -27,6 +27,8 @@ extends RefCounted
 #   await studio.save_png(ruta, 4.0); await studio.save_sheet(ruta, 1.0)   # last_size: lo que midió el último PNG
 # M32 (ficha ruta/pasos/M32_estilos_semirrealista_pixel.md): el modo «pixel» pixela la vista (una capa encima,
 #   pixel_view) y las imágenes (StudioPhoto.pixelate). No toca el personaje vivo ni lo exportado.
+# M38 (ficha ruta/pasos/M38_mano_agarra_sola.md): la mano que agarra algo (view.grips) cierra los dedos al entrar, al
+#   cargar una pose y al volver a la pose T; esos dedos no se guardan en la pose (salen del agarre).
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -36,6 +38,9 @@ const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 const BoneLabels := preload("bone_labels.gd")  # M11: los huesos que se pueden elegir
 const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
 const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
+const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
+const PieceLight := preload("../addons/creador/piece_light.gd")  # M39
+const RigidPiece := preload("../addons/creador/rigid_piece.gd")
 
 const PICK_PX := 24.0  # M11: distancia máxima en pantalla del toque al hueso (cómoda con el dedo)
 const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento sigue al cuello × esto
@@ -173,12 +178,15 @@ func _place(baked: Node3D) -> Error:
 		return ERR_CANT_CREATE
 	skeleton = character.find_children("*", "Skeleton3D", true, false)[0]
 	_paint()
+	for holder: BoneAttachment3D in view.accessories.values():  # M39: las piezas que dan luz, también aquí
+		PieceLight.copy_to_socket(skeleton, holder.bone_name, RigidPiece.get_place(holder), holder.get_meta("light", null))
 	view.viewport.add_child(character)
 	head_axes = _head_axes()
 	reference = JointLimits.t_reference(skeleton)
 	_show_live(false)
 	WorldPose.apply(skeleton, WorldPose.from_data(pose["huesos"]))
 	apply_limits()
+	HandGrip.apply(skeleton, view.grips)  # M38
 	follow_head()
 	modes = DrawModes.new(character, character.find_children("*", "MeshInstance3D", true, false)[0])  # M13
 	if focal > 0.0 or orthographic:
@@ -200,6 +208,9 @@ func leave() -> void:
 	if character == null:
 		return
 	pose["huesos"] = WorldPose.to_data(WorldPose.capture(skeleton))
+	for side: String in view.grips:  # M38: los dedos de la mano que agarra los pone el agarre
+		for name: String in HandGrip.bones(side):
+			pose["huesos"].erase(name)
 	character.free()
 	character = null
 	skeleton = null
@@ -216,6 +227,7 @@ func reset_pose() -> void:
 	if skeleton != null:
 		for bone in skeleton.get_bone_count():
 			skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion())
+		HandGrip.apply(skeleton, view.grips)  # M38
 		follow_head()
 
 
@@ -247,6 +259,7 @@ func load_pose(bones: Dictionary) -> void:
 	if skeleton != null:
 		WorldPose.apply(skeleton, WorldPose.from_data(bones))
 		apply_limits()
+		HandGrip.apply(skeleton, view.grips)  # M38
 		follow_head()
 
 

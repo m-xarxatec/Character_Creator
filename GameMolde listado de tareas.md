@@ -90,7 +90,7 @@ Cada una cabe en un paso corto. Hay 48.
 | F76 | `probar_carga` en rojo (listo) | Visto en F74: espera 387 formas y hay 396. Cambiar el número esperado es un límite de prueba: lo decide el usuario. |
 | F77 | `probar_materiales` con ventana espera 10 materiales (listo) | Visto en M27: con M74 hay 12 de serie. Cambiar el número esperado lo decide el usuario. |
 | F78 | `exportar_datos.py` borra entradas del manifiesto (listo) | Visto en M30b: al regenerar `datos/humana/` quita los sha256 de `grosor.png`, `maquillaje.png` y `regiones.png` (añadidos en F74). Se repusieron a mano; el script debe conservarlos o generarlos. |
-| F79 | Traza en `rescan_packs` durante la autoprueba | Visto en M31b: la autoprueba da TODO BIEN pero imprime una traza (error) en `rescan_packs`. Investigar la causa. |
+| F79 | Traza en `rescan_packs` durante la autoprueba (listo) | Visto en M31b: la autoprueba da TODO BIEN pero imprime una traza (error) en `rescan_packs`. Investigar la causa. |
 | F80 (listo) | `probar_presets.gd` en rojo (6 FALLOS) | Los presets no tienen las 12 claves de los deslizadores nuevos de M27/M30 (dedos, pies, orejas). Ficha `ruta/pasos/F80_presets_en_rojo.md`; espera aprobación para tocar presets. |
 
 ## Medias
@@ -145,9 +145,10 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M32 | Estilos semirrealista y pixel art (listo, falta revisión visual; ficha `ruta/pasos/M32_estilos_semirrealista_pixel.md`) | Dos estilos nuevos. El pixel art es para imágenes del estudio, no para el .glb. Hecho: «Semirrealista» en Acabado (archivo `estilos/semirrealista.json`) y «Pixel art» en la lista «Dibujo» del estudio (vista, PNG y hoja de giro). |
 | M33 | Piezas que crecen (listo, falta revisión visual) | Cuernos, púas, placas y cristales con un deslizador de largo. |
 | M34 | Vida en la vista (listo, falta revisión visual) | Parpadeo automático y pequeños movimientos de ojos. |
-| M36 | Zonas de daño | Exportar una forma de choque por hueso, para el daño por zonas en el juego. |
-| M38 | La mano agarra sola | La mano se cierra según el tipo de arma. |
-| M39 | Luces como pieza | Antorcha, linterna y orbe que dan luz. |
+| M36 | Zonas de daño (listo, falta revisión visual) | Exportar una forma de choque por hueso, para el daño por zonas en el juego. |
+| M38 | La mano agarra sola (listo, falta revisión visual; ficha `ruta/pasos/M38_mano_agarra_sola.md`) | La mano se cierra según el tipo de arma. Pendiente de decidir: girar los objetos en la mano para que el mango vaya por dentro del puño (ficha §5). |
+| M39 | Luces como pieza (listo, falta revisión visual; ficha `ruta/pasos/M39_luces_como_pieza.md`) | Antorcha, linterna y orbe que dan luz. Exportar la luz al `.glb` (Godot sí escribe `KHR_lights_punctual`) queda como tarea aparte. |
+| M39b | Idea: las luces de las piezas en el `.glb` | Visto en M39: Godot 4.7.2 escribe `KHR_lights_punctual`, pero hay que pasar los datos de la luz por el horneado (`glb_exporter.gd`, `character_baker.gd`) y colgarla del anclaje. Hoy el `.glb` sale sin luces. |
 | M40 | Exportar optimizado para juego | Todo en una sola malla y una sola textura. |
 | M41 | Deslizador «Exageración» | Lleva todos los valores más lejos de golpe. |
 | M42 | Delineado abajo y rabillo | Engordar también la línea de abajo del ojo y añadir una punta de rabillo anime, con filas en la tira como la de arriba. Pintarlo en la piel se probó y se descartó: se notaba el corte. |

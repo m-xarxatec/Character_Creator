@@ -11,6 +11,15 @@ CATEGORIAS = {
     "puas_muestra": "puas",
     "placas_muestra": "placas",
     "cristales_muestra": "cristales",
+    "baston": "baston",  # M38: postura de mano (godot/addons/creador/agarres.json «manos»)
+    "hacha": "hacha",
+    "maza": "maza",
+    "escudo_redondo": "escudo",
+    "escudo_cometa": "escudo",
+    "escudo_rectangular": "escudo",
+    "antorcha": "antorcha",  # M39: luz y postura de mano (agarres.json «luces» y «manos»)
+    "linterna": "linterna",
+    "orbe": "orbe",
 }
 
 

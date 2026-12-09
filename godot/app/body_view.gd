@@ -67,6 +67,8 @@ const BodyDerived := preload("../addons/creador/body_derived.gd")  # paso AB.9a
 const EyeMesh := preload("../addons/creador/eye_mesh.gd")  # paso AC.3c
 const EyeGaze := preload("../addons/creador/eye_gaze.gd")  # OV.1
 const EyeLife := preload("../addons/creador/eye_life.gd")  # M34
+const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
+const PieceLight := preload("../addons/creador/piece_light.gd")  # M39
 const GAZE_MODES := ["camara", "raton", "frente"]  # OV.1: a la cámara, al ratón o al frente
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # paso AB.11
 const GarmentCut := preload("../addons/creador/garment_cut.gd")  # paso AB.5
@@ -117,6 +119,8 @@ var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
 var life_on := true  # M34: parpadeo y micro-movimientos de ojos solos (preferencia del editor)
 var life := EyeLife.new()
+var light_time := 0.0  # M39: reloj del parpadeo de las luces de las piezas
+var grips := {}  # M38: lado → postura de la mano que agarra (HandGrip), la del último fotograma
 var gaze_mode := "camara"  # OV.1: uno de GAZE_MODES (preferencia del editor: settings_file.gd)
 var updater  # CharacterUpdater
 var values: Dictionary
@@ -297,6 +301,26 @@ func _process(delta: float) -> void:
 		retarget.apply(delta)  # F49: con delta avanza la mezcla entre clips
 	life_step(delta)
 	_update_gaze()
+	grip_hands()
+	light_time += delta
+	for light: Light3D in get_tree().get_nodes_in_group(PieceLight.GROUP):  # M39: también las del estudio
+		PieceLight.flicker(light, light_time)
+
+
+## M38: cierra los dedos de cada mano con una pieza en socket_hand_r o socket_hand_l (encima de la animación o la pose)
+## y abre la que la suelta. Ninguna pose fija mueve los dedos: al soltar, su reposo es lo que tenían.
+func grip_hands() -> void:
+	if species == null:
+		return
+	var held := []
+	for key: String in accessories:
+		held.append([accessories[key].bone_name, library.piece(key.get_base_dir(), key.get_file())])
+	var now := HandGrip.hands(held)
+	for side: String in grips:
+		if not now.has(side):
+			HandGrip.open(species.skeleton, side)
+	HandGrip.apply(species.skeleton, now)
+	grips = now
 
 
 ## M34: avanza el parpadeo. Se respeta lo del usuario: con una expresión puesta a mano no se toca nada.
@@ -364,11 +388,11 @@ func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
 ## después no entra en el archivo.
 ## OPT.3a: con las formas de la caché de la vista; use_cache = false las pide a la malla (para comparar en las pruebas).
 ## F41: for_blender = perfil Blender (GlbExporter, D64): huesos sin los ejes del perfil y solo el .glb.
-## M14: cull = borrar la piel tapada por la ropa (GlbExporter, SkinCull).
-func start_export(use_cache := true, for_blender := false, cull := false) -> Dictionary:
+## M14: cull = borrar la piel tapada por la ropa (GlbExporter, SkinCull). M36: damage = zonas de daño (DamageZones).
+func start_export(use_cache := true, for_blender := false, cull := false, damage := false) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true, pieces.values(),
-		accessories.values(), eyes, species.eyes, cache, for_blender, cull)  # AC.6b: con los ojos
+		accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
 	return job
 
@@ -952,6 +976,9 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 		_copy_line(meshes[k])
 	if not parts.is_empty():
 		holder.set_meta("own_colors", true)  # cada malla con su color, hasta que se elija uno (set_piece_color)
+	var light := PieceLight.attach(meshes[0], card)  # M39: la luz de su categoría (tabla de agarres.json), hija de la malla
+	if light != null:
+		holder.set_meta("light", light)
 	accessories[key] = holder
 	_set_zones(key, card, meshes, library.color_of(card))  # MZ.2
 	pieces_changed.emit()

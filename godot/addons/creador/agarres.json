@@ -4,5 +4,23 @@
 	"nota": "F72: sitio de partida de una pieza al llevarla a cada punto de agarre con «Colocar» (RigidPiece.grip_place). giro: cuaternion [x, y, z, w]; posicion: metros. Sin entrada = sin giro ni desplazamiento. Las manos y la cadera salen alineadas con el cuerpo (mirando a +Z); la espalda, no: la cara de la pieza (+Z) tiene que mirar hacia atras.",
 	"agarres": {
 		"socket_back": {"giro": [0, 1, 0, 0], "posicion": [0, 0, -0.05]}
+	},
+	"nota_manos": "M38: postura de los dedos de una mano con una pieza en socket_hand_r o socket_hand_l (HandGrip). categorias: «categoria» de pack.json -> postura; defecto: la de una pieza sin categoria en la tabla. posturas: grados hacia la palma de cada falange (dedos: proximal, intermedia, distal; pulgar: metacarpo, proximal, distal). Valores PROVISIONALES, pendientes de la revision visual.",
+	"manos": {
+		"defecto": "puno",
+		"categorias": {"espada": "puno", "hacha": "puno", "maza": "puno", "baston": "puno", "escudo": "asa", "antorcha": "puno", "linterna": "puno", "orbe": "esfera"},
+		"posturas": {
+			"puno": {"dedos": [75, 85, 55], "pulgar": [15, 35, 35]},
+			"asa": {"dedos": [60, 70, 45], "pulgar": [10, 25, 25]},
+			"esfera": {"dedos": [35, 45, 30], "pulgar": [10, 20, 20]}
+		}
+	},
+	"nota_luces": "M39: piezas que dan luz (PieceLight). categorias: «categoria» de pack.json -> luz. tipo: omni o spot; color [r, g, b]; energia; alcance (m); punto [x, y, z] (m, sitio de la pieza: el origen es su agarre); spot: angulo (grados) y direccion; parpadeo: fraccion de energia que oscila (0 = fija). Valores PROVISIONALES, pendientes de la revision visual.",
+	"luces": {
+		"categorias": {
+			"antorcha": {"tipo": "omni", "color": [1.0, 0.6, 0.25], "energia": 1.6, "alcance": 6.0, "punto": [0, 0.40, 0], "parpadeo": 0.25},
+			"linterna": {"tipo": "spot", "color": [1.0, 0.95, 0.8], "energia": 3.0, "alcance": 12.0, "angulo": 35.0, "punto": [0, 0.20, 0], "direccion": [0, 1, 0]},
+			"orbe": {"tipo": "omni", "color": [0.4, 0.7, 1.0], "energia": 1.2, "alcance": 5.0, "punto": [0, 0.01, 0]}
+		}
 	}
 }

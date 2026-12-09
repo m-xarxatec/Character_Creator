@@ -43,6 +43,7 @@ extends RefCounted
 ## con cull = false, el archivo sale igual que antes.
 ## M27b: una pieza con UV y textura de material (trama, rayado, escamas) lleva el dibujo horneado en su textura de color
 ## (pattern_bake.gd), en todas sus superficies. Sin UV o sin textura, el archivo sale igual que antes.
+## M36: damage = true añade una forma de choque por zona (damage_zones.gd), hija de su hueso. Con false, igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -56,6 +57,7 @@ const HairColors := preload("hair_colors.gd")  # M22
 const MeshBaker := preload("mesh_baker.gd")  # paso 9.7.3
 const SkinCull := preload("skin_cull.gd")  # M14
 const PatternBake := preload("pattern_bake.gd")  # M27b
+const DamageZones := preload("damage_zones.gd")  # M36
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -66,8 +68,9 @@ const LINE_CHUNK_PIXELS := 32768  # F67: píxeles de cada trozo de línea (32 fi
 ## El personaje que se exporta, en memoria (quien llama lo libera). null si no se puede (ver Sockets.error).
 ## En pose T, los huesos salen con los ejes del perfil humanoide (D11, paso 5.16): un juego lo anima sin «Overwrite Axis».
 static func build(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool, pieces: Array = [],
-		rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, for_blender := false, cull := false) -> Node3D:
-	var job := prepare(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, null, for_blender, cull)
+		rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, for_blender := false, cull := false,
+		damage := false) -> Node3D:
+	var job := prepare(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, null, for_blender, cull, damage)
 	compute(job)
 	return finish(job)
 
@@ -77,8 +80,8 @@ static func build(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 ## prepare = start + compute_bake + after_bake, todo seguido (para quien no usa hilos).
 static func prepare(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool,
 		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null,
-		for_blender := false, cull := false) -> Dictionary:
-	var job := start(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, cache, for_blender, cull)
+		for_blender := false, cull := false, damage := false) -> Dictionary:
+	var job := start(mesh, skeleton, socket_names, t_pose, pieces, rigid, eyes, eye_data, cache, for_blender, cull, damage)
 	compute_bake(job)
 	after_bake(job)
 	return job
@@ -89,7 +92,7 @@ static func prepare(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Ar
 ## (335–386 ms con ventana). Solo se le añaden las que falten; el archivo sale igual.
 static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array, t_pose: bool,
 		pieces: Array = [], rigid: Array = [], eyes: Array = [], eye_data: Dictionary = {}, cache: Variant = null,
-		for_blender := false, cull := false) -> Dictionary:
+		for_blender := false, cull := false, damage := false) -> Dictionary:
 	var colors := {}  # paso AB.7 y AB.11: color del editor de cada pieza y accesorio, por nombre
 	var textures := {}  # paso 13.3h-c: textura de las que la tienen, por nombre
 	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
@@ -122,7 +125,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "patterns": patterns, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
-		"garment_visible": BodyMaterial.is_garment_visible(mesh)}
+		"garment_visible": BodyMaterial.is_garment_visible(mesh), "damage": damage}
 	if BodyMaterial.is_soft(mesh):  # SH.8c: el rubor, los labios y las pecas van pintados en la textura del .glb
 		var zones: Texture2D = (mesh.material_override as ShaderMaterial).get_shader_parameter("skin_zones")
 		var image: Image = zones.get_image() if zones != null else null
@@ -378,6 +381,8 @@ static func finish(job: Dictionary) -> Node3D:
 				var texture := ImageTexture.create_from_image(job["patterns"][name]["image"])
 				for surface in piece.mesh.get_surface_count():
 					(piece.mesh.surface_get_material(surface) as BaseMaterial3D).albedo_texture = texture
+		if job.get("damage", false):  # M36
+			DamageZones.add(character, job["arrays"])
 	return character
 
 

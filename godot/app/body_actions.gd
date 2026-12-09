@@ -33,6 +33,7 @@ const ProjectFile := preload("../addons/creador/project_file.gd")  # paso F7
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const BLENDER_OPTION := "Para Blender"  # F41: casilla del diálogo de exportar
 const CULL_OPTION := "Borrar la piel tapada"  # M14: casilla del diálogo de exportar (apagada por defecto: ropa que no se quita)
+const DAMAGE_OPTION := "Zonas de daño"  # M36: casilla del diálogo de exportar (apagada: una forma de choque por zona)
 const SettingsFile := preload("settings_file.gd")
 const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
@@ -443,7 +444,8 @@ func _on_file_selected(path: String) -> void:
 	export_button.disabled = true
 	var for_blender: bool = file_dialog.get_selected_options().get(BLENDER_OPTION, false)
 	var cull: bool = file_dialog.get_selected_options().get(CULL_OPTION, false)
-	var job: Dictionary = view.start_export(true, for_blender, cull)
+	var damage: bool = file_dialog.get_selected_options().get(DAMAGE_OPTION, false)
+	var job: Dictionary = view.start_export(true, for_blender, cull, damage)
 	if not await _in_thread(GlbExporter.compute_bake.bind(job)):  # OPT.3b: formas y huesos
 		return
 	GlbExporter.after_bake(job)
@@ -517,6 +519,7 @@ func _add_dialogs() -> void:
 	file_dialog.current_file = "personaje.glb"
 	file_dialog.add_option(BLENDER_OPTION, PackedStringArray(), 0)  # F41: apagada; huesos para Blender, solo el .glb
 	file_dialog.add_option(CULL_OPTION, PackedStringArray(), 0)  # M14: apagada; se enciende con ropa fija y opaca
+	file_dialog.add_option(DAMAGE_OPTION, PackedStringArray(), 0)  # M36: apagada; formas de choque para el juego
 	file_dialog.file_selected.connect(_remember_folder)
 	file_dialog.file_selected.connect(_on_file_selected)
 	add_child(file_dialog)
