@@ -220,6 +220,7 @@ func _ready() -> void:
 	settings.grid_chosen.connect(set_grid)  # paso IU.3
 	settings.light_chosen.connect(set_light)  # SL.6
 	settings.gaze_chosen.connect(set_gaze)  # OV.1
+	settings.life_chosen.connect(set_life)  # M34
 	settings.touch_zones_chosen.connect(set_touch_zones)  # paso IU.7a
 	settings_button = Button.new()
 	settings_button.text = "Ajustes"
@@ -251,6 +252,7 @@ func _ready() -> void:
 	preview_light = SettingsFile.get_preview_light()  # SL.6 (con el resplandor de SL.2)
 	body_view.set_preview_light(preview_light)
 	body_view.gaze_mode = SettingsFile.get_gaze()  # OV.1
+	body_view.life_on = SettingsFile.get_life()  # M34
 	if body_view.floor_shadow:
 		body_view.floor_shadow.set_grid(grid)
 	if "--autoprueba" in OS.get_cmdline_user_args():
@@ -583,6 +585,7 @@ func open_settings() -> void:
 	settings.refresh_view(grid, body_view.touch_zones)
 	settings.refresh_light(preview_light)
 	settings.refresh_gaze(body_view.gaze_mode)
+	settings.refresh_life(body_view.life_on)
 	settings.popup_centered()
 
 
@@ -624,6 +627,12 @@ func set_grid(on: bool) -> void:
 func set_gaze(mode: String) -> void:
 	body_view.gaze_mode = mode
 	SettingsFile.set_gaze(mode)
+
+
+## M34: parpadeo y ojos con vida; lo recuerda (preferencia del editor: no va al personaje ni se exporta).
+func set_life(on: bool) -> void:
+	body_view.life_on = on
+	SettingsFile.set_life(on)
 
 
 ## Paso SL.6: iluminación de vista previa; la recuerda (preferencia del editor: no va al personaje ni se exporta).

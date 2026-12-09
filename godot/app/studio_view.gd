@@ -25,6 +25,8 @@ extends RefCounted
 #   studio.set_draw_mode("silueta")       # una clave de DrawModes.MODES; «normal» = el estilo
 #   var image: Image = await studio.render_image(2.0)            # 1× = la vista; 2× y 4× aparte, con tope
 #   await studio.save_png(ruta, 4.0); await studio.save_sheet(ruta, 1.0)   # last_size: lo que midió el último PNG
+# M32 (ficha ruta/pasos/M32_estilos_semirrealista_pixel.md): el modo «pixel» pixela la vista (una capa encima,
+#   pixel_view) y las imágenes (StudioPhoto.pixelate). No toca el personaje vivo ni lo exportado.
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -65,6 +67,7 @@ var modes: DrawModes  # M13: los del horneado
 var last_size := Vector2i.ZERO  # M13: el tamaño del último PNG guardado
 var _camera_was := {}  # M13: campo y distancia máxima de la cámara antes de cambiar la lente
 var _glow_was := -1.0  # M13: el resplandor antes de un modo de dibujo (−1: sin tocar)
+var pixel_view: TextureRect  # M32: la vista en pixel art, encima de la vista (null fuera del modo «pixel»)
 
 
 func enter(body_view: SubViewportContainer) -> Error:
@@ -204,6 +207,7 @@ func leave() -> void:
 	hair.clear()
 	_show_live(true)
 	_restore_view()  # M13
+	_show_pixel(false)  # M32
 
 
 ## Vuelve a la pose T.
@@ -294,9 +298,10 @@ func render_image(scale := 1.0) -> Image:
 	if scale <= 1.0:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		return view.viewport.get_texture().get_image()
+		return _pixel(view.viewport.get_texture().get_image(), 1.0)
 	var size := StudioPhoto.photo_size(view.viewport.size, scale)
-	return await _render(view.camera, size, float(size.y) / view.viewport.size.y)
+	var outline_scale: float = float(size.y) / view.viewport.size.y
+	return _pixel(await _render(view.camera, size, outline_scale), outline_scale)
 
 
 ## M13: hoja de giro (StudioPhoto.SHEET_YAWS), ortográfica y a la altura del personaje, misma escala en todas. Se gira
@@ -314,7 +319,7 @@ func save_sheet(path: String, scale := 1.0) -> Error:
 		var image := await _render(camera, Vector2i(side, side), float(side) / view.viewport.size.y)
 		if image == null or character == null:
 			break
-		views.append(image)
+		views.append(_pixel(image, float(side) / view.viewport.size.y))
 	camera.queue_free()
 	if character == null:
 		return ERR_UNAVAILABLE
@@ -397,7 +402,8 @@ func _apply_lens() -> void:
 func _apply_mode() -> void:
 	_update_depth()
 	modes.apply(draw_mode)
-	if draw_mode == "normal":
+	_show_pixel(draw_mode == "pixel")  # M32
+	if draw_mode in DrawModes.KEEP_STYLE:
 		_restore_glow()
 	elif _glow_was < 0.0:  # el resplandor cambiaría los colores exactos (normales, profundidad, silueta)
 		_glow_was = view.get_glow()
@@ -427,6 +433,37 @@ func _restore_view() -> void:
 	_camera_was = {}
 	view.frame_character()
 	camera.snap()
+
+
+## M32: en el modo «pixel», la imagen pixelada (bloque × scale); en los demás, tal cual.
+func _pixel(image: Image, scale: float) -> Image:
+	if image == null or draw_mode != "pixel":
+		return image
+	return StudioPhoto.pixelate(image, roundi(StudioPhoto.PIXEL_BLOCK * scale), StudioPhoto.PIXEL_LEVELS)
+
+
+## M32: la capa de pixel art encima de la vista. La vista deja de dibujar lo suyo (self_modulate); el fondo y la capa
+## son hijos y se ven. Con el espejo puesto (F13), la capa se voltea.
+func _show_pixel(on: bool) -> void:
+	if on == (pixel_view != null):
+		return
+	view.self_modulate.a = 0.0 if on else 1.0
+	if not on:
+		pixel_view.queue_free()
+		pixel_view = null
+		return
+	pixel_view = TextureRect.new()
+	pixel_view.texture = view.viewport.get_texture()
+	pixel_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pixel_view.stretch_mode = TextureRect.STRETCH_SCALE
+	pixel_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pixel_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pixel_view.material = StudioPhoto.pixel_material()
+	pixel_view.flip_h = view.camera.mirrored
+	view.camera.mirror_changed.connect(pixel_view.set_flip_h)
+	view.add_child(pixel_view)
+	view.move_child(pixel_view, view.viewport.get_index() + 1)
+	pixel_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _restore_glow() -> void:

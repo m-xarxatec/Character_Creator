@@ -24,7 +24,7 @@ const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const LENGTH_NAMES := {"manga": "Manga", "pernera": "Pernera", "falda": "Falda"}
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # F73
-const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delante / detrás"}
+const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delante / detrás", "largo": "Largo"}
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 const HAIR_MODE_NAMES := ["Un color", "Puntas", "Degradado", "Mechas"]  # en el orden de HairColors.MODES
 

@@ -333,7 +333,10 @@ func load_clips(path: String) -> String:
 	# las poses y el rango se desplazan: se vuelve a elegir lo mismo, sin repetir la señal
 	var shift := animation_list.item_count - old_size
 	animation_list.select(selected if selected < view.animations.clips.size() - view.animations.added + 1 else selected + shift)
-	_tell("Clips cargados", "Se añadieron %d clips a la lista." % view.animations.added)
+	var text := "Se añadieron %d clips a la lista." % view.animations.added
+	if view.animations.warning != "":  # M31b
+		text += "\n\nAviso: " + view.animations.warning
+	_tell("Clips cargados", text)
 	return ""
 
 
@@ -412,7 +415,7 @@ func _add_animation_list() -> void:
 	animation_list.item_selected.connect(set_animation)
 	add_child(animation_list)
 	clips_button = _button("Más clips…", func() -> void: popup_file_dialog(_clips_dialog()))  # M31
-	clips_button.tooltip_text = "Añade a la lista los clips de un .glb o .gltf con un esqueleto humanoide (en pose T). Hay más clips de serie en datos/animaciones/UAL1_Extra.glb"
+	clips_button.tooltip_text = "Añade a la lista los clips de un .glb o .gltf con un esqueleto humanoide (en pose T)."
 	clips_button.disabled = view.animations == null
 	limits_check = CheckBox.new()  # F22
 	limits_check.text = "Límites"

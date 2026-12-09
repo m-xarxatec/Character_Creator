@@ -48,3 +48,10 @@ malo avisa. Control negativo: `REST_DEG` 25 → 250 hace fallar «reposo que no 
 
 Un archivo con otra escala de huesos o otro reposo parecido a T se ve distinto a un juego con IK; sin mapa de huesos
 manual (Mixamo `mixamorig:` no se reconoce: se pide renombrar). Ideas: mapa de nombres, guardar los clips en el proyecto.
+
+## M31b — Extra de serie y reposo como aviso (2026-12-09, decisiones del usuario)
+
+- Los 12 clips de `UAL1_Extra.glb` se añaden al cargar el editor (`body_view._load_animations`); el núcleo no cambia. Lista: 22 filas. Ids `usuario_*`, sin choque; el proyecto no guarda el clip elegido.
+- Cuentas aprobadas (2026-12-09, medida real 22): `probar_acciones` 10 → 22. `probar_animaciones` sigue en 5 (carga el .json directo).
+- `REST_DEG` (25°, PROVISIONAL): ya no rechaza; `add_clips` carga y deja `warning` («puede verse torcido»), que «Más clips…» muestra. Se siguen rechazando archivo ilegible, sin animaciones y no humanoide.
+- Prueba: `probar_mas_clips` (reposo con aviso; el botón no repite Extra). Control negativo: `REST_DEG` 250.

@@ -1,10 +1,14 @@
 {
 	"formato": "gamemolde-categorias",
 	"version": 1,
-	"nota": "M17: ajustes de cada categoria de pieza (clave «categoria» de pack.json) y sus limites [min, max]. tamano: veces el de serie; alto y adelante: metros. Limites aprobados por el usuario el 2026-12-08 (M17).",
+	"nota": "M17: ajustes de cada categoria de pieza (clave «categoria» de pack.json) y sus limites [min, max]. tamano: veces el de serie; alto y adelante: metros. Limites aprobados por el usuario el 2026-12-08 (M17). M33: largo (veces el de serie, a lo largo del eje de la pieza, desde su raiz) en cuernos, puas, placas y cristales; su limite [0.5, 2.0] es PROVISIONAL (pendiente de aprobar con la medida real).",
 	"categorias": {
 		"alas": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]},
 		"cola": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]},
-		"tentaculos": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]}
+		"tentaculos": {"tamano": [0.5, 1.6], "alto": [-0.15, 0.15], "adelante": [-0.1, 0.1]},
+		"cuernos": {"largo": [0.5, 2.0], "tamano": [0.5, 1.6]},
+		"puas": {"largo": [0.5, 2.0], "tamano": [0.5, 1.6]},
+		"placas": {"largo": [0.5, 2.0], "tamano": [0.5, 1.6]},
+		"cristales": {"largo": [0.5, 2.0], "tamano": [0.5, 1.6]}
 	}
 }

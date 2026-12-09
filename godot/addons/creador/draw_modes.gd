@@ -13,7 +13,9 @@ const BodyMaterial := preload("body_material.gd")
 const PieceShader := preload("piece_shader.gd")
 
 const MODES := {"normal": "Normal (estilo)", "silueta": "Silueta", "contorno": "Contorno", "plano": "Color plano",
-	"facetado": "Facetado", "cajas": "Maniquí de cajas", "normales": "Normales", "profundidad": "Profundidad"}
+	"facetado": "Facetado", "cajas": "Maniquí de cajas", "normales": "Normales", "profundidad": "Profundidad",
+	"pixel": "Pixel art"}  # M32: el estilo, pixelado por la vista y la foto (StudioPhoto.pixelate); no toca lo exportado
+const KEEP_STYLE := ["normal", "pixel"]  # M32: modos que dejan los materiales del estilo
 const INK := Color(0.08, 0.08, 0.1)  # silueta y línea del contorno
 const BOX_MIN_VERTICES := 12  # un hueso con menos vértices propios no lleva caja
 ## Huesos con caja; los demás (hombros, dedos, mandíbula, ojos) van a la caja de su antepasado más cercano.
@@ -73,7 +75,7 @@ func apply(new_mode: String) -> bool:
 		return false
 	_restore()
 	mode = new_mode
-	if mode == "normal":
+	if mode in KEEP_STYLE:
 		return true
 	for mesh: MeshInstance3D in meshes:
 		var material := mesh.material_override as ShaderMaterial

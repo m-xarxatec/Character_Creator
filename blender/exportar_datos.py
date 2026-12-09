@@ -48,6 +48,7 @@ TEMPLATES = ("anime", "femenino", "masculino")  # presets/: el de personaje nuev
 FILES = ("cuerpo.glb", "articulaciones.json", "deslizadores.csv") + tuple(f"presets/{t}.json" for t in TEMPLATES)
 EYES_FILE = "ojos.json"  # opcional: una especie sin este archivo no tiene capas de ojo (AC.3b)
 SKIN_FILE = "piel.png"  # opcional (SH.8): lo escribe generar_zonas_piel.py; hay que volver a lanzarlo tras exportar
+EXTRA_SKIN_FILES = ("regiones.png", "maquillaje.png", "grosor.png")  # F78: también los escribe generar_zonas_piel.py
 PC_ONLY_ZONES = ("Ojos", "Nariz", "Boca", "Mandíbula", "Orejas")  # paso 9.2: Android no carga sus formas
 
 
@@ -381,7 +382,7 @@ def joints_json(rig, shapes, socket_rules):
 
 
 def manifest(folder, basemesh, rig):
-    files = FILES + tuple(name for name in (EYES_FILE, SKIN_FILE) if os.path.exists(os.path.join(folder, name)))
+    files = FILES + tuple(name for name in (EYES_FILE, SKIN_FILE) + EXTRA_SKIN_FILES if os.path.exists(os.path.join(folder, name)))
     return {
         "version": FORMAT_VERSION,
         "species": SPECIES,

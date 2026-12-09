@@ -651,6 +651,8 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] Cargar un `.glb` humanoide tuyo en pose T: ¿entran sus clips y se ven bien?
 - [ ] Cargar un `.glb` que no sea humanoide o esté en pose A: ¿el aviso se entiende?
 - [ ] Tras cargar, ¿siguen funcionando las poses fijas y «Rango de movimiento» de la lista?
+- [ ] M31b: al abrir el editor, ¿la lista Animación trae ya los 12 clips de Extra (tras los 5 de serie), sin pulsar «Más clips…»?
+- [ ] M31b: cargar un `.glb` humanoide en pose A: ¿carga y el aviso «puede verse torcido» se entiende (y el personaje se ve torcido, como avisa)?
 
 ## M30b — Orejas de elfo y forma del pie
 
@@ -673,3 +675,38 @@ falda plisada), darle a una zona un material propio con Textura (Materiales › 
 - [ ] Casco felino o botas: ¿molestan las partes donde las UV se pisan (dibujo de otra fase o de otra zona)? (idea M27c)
 - [ ] La costura de detrás (donde se cierra el cilindro): ¿se nota una franja?
 - [ ] Sabido: escudos y objetos no tienen UV y salen sin dibujo.
+
+## M32 — Estilos semirrealista y pixel art
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`.
+
+- [ ] Acabado › Estilo «Semirrealista»: ¿sombras suaves y continuas, sin bandas, y contorno fino? ¿Cara y manos bien?
+- [ ] Con semirrealista: rubor, labios, maquillaje y pintura facial, tatuajes, piel mojada y materiales de piel: ¿se ven bien?
+- [ ] Semirrealista y exportar (Ctrl + E): ¿el `.glb` sale como con el anime (pintado igual)?
+- [ ] Estudio › Foto › Dibujo «Pixel art»: ¿la vista se ve pixelada y con pocos colores? ¿Con el espejo (M), también?
+- [ ] «Guardar imagen» a 1×, 2× y 4× y «Guardar hoja de giro» en pixel art: ¿los píxeles se ven del mismo tamaño?
+- [ ] ¿El tamaño del píxel (4 px) y la paleta (216 colores) te gustan, o los quieres más gruesos o con menos colores?
+
+## M33 — Piezas que crecen
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Accesorios › poner una pieza de «Piezas que crecen (pruebas)» › «Ajustar ▸».
+
+- [ ] Cuernos: ¿el deslizador Largo los alarga desde la frente sin moverlos de sitio?
+- [ ] Púas (nuca), placas (hombros) y cristales (espalda baja): ¿salen bien pegadas al cuerpo y el Largo las estira hacia fuera?
+- [ ] Largo al máximo (2) y al mínimo (0,5): ¿se ven bien, o prefieres otros límites? (provisionales)
+- [ ] Con Largo y Tamaño, animar el personaje: ¿siguen al cuerpo?
+- [ ] Exportar (Ctrl + E): ¿el `.glb` lleva el largo elegido?
+- [ ] Sabido: las formas de muestra son sencillas (sin UV) y el eje del Largo es de la raíz a la media de la pieza.
+
+## M34 — Vida en la vista
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Con el personaje quieto, mirar la cara unos 30 segundos.
+
+- [ ] ¿Parpadea cada pocos segundos, con ritmo irregular, y el parpadeo se ve natural (ni muy lento ni muy rápido)?
+- [ ] ¿Los pequeños movimientos de los ojos se notan sin ser exagerados (como mucho 1,5°)?
+- [ ] Ajustes › «Parpadeo y ojos con vida» apagado: ¿todo queda quieto? ¿Se recuerda al reabrir el editor?
+- [ ] Poner una expresión (Cara › expresión, p. ej. «Sonrisa» o «Guiño izquierdo»): ¿el parpadeo automático se calla?
+- [ ] Con una animación en marcha o una pose: ¿los ojos siguen bien, sin temblar?
+- [ ] Con estilo anime y con semirrealista: ¿el párpado cerrado se ve bien (pestañas y cejas siguen)?
+- [ ] Exportar (Ctrl + E) en pleno parpadeo: ¿el `.glb` sale con los ojos abiertos?
+- [ ] Sabido: no se exporta; F64 (Cabeza › Alto) sigue pendiente aparte.

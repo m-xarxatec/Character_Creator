@@ -17,6 +17,7 @@ const PIECES := {"claude_alas/alas_demonio": "alas", "claude_colas/colas_kitsune
 	"claude_cola_tiburon/cola_tiburon": "cola", "claude_tentaculos/tentaculos_espalda": "tentaculos"}
 const PLAIN := "claude_gorras/gorra_plana"  # accesorio con pesos y sin categoría
 const WANTED := {"tamano": 1.4, "alto": 0.05, "adelante": -0.03}
+const NEUTRAL_M17 := {"tamano": 1.0, "alto": 0.0, "adelante": 0.0}  # M33: PieceAdjust.NEUTRAL ya lleva «largo»
 const TOL := 0.00001  # metros
 
 var failures := 0
@@ -144,11 +145,11 @@ func _check_project(view) -> void:
 		"%s %.7f m %s" % [view.adjust_of(key), moved, warnings])
 	pieces[0]["parametros"] = {}
 	ProjectIO.wear_pieces(view, pieces)
-	check("un proyecto viejo abre sin ajuste", view.adjust_of(key) == PieceAdjust.NEUTRAL and not view.piece_adjusts.has(key))
+	check("un proyecto viejo abre sin ajuste", view.adjust_of(key) == NEUTRAL_M17 and not view.piece_adjusts.has(key))
 	pieces[0]["parametros"] = {"ajuste": {"ancho": 1.2, "tamano": "grande"}}
 	warnings = ProjectIO.wear_pieces(view, pieces)
 	check("un ajuste desconocido o mal escrito: aviso y se ignora", warnings.size() == 2
-		and view.adjust_of(key) == PieceAdjust.NEUTRAL, str(warnings))
+		and view.adjust_of(key) == NEUTRAL_M17, str(warnings))
 	view.set_piece(key.get_base_dir(), key.get_file(), false)
 
 

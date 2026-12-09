@@ -7,6 +7,10 @@ CATEGORIAS = {
     "colas_kitsune": "cola",
     "cola_tiburon": "cola",
     "tentaculos_espalda": "tentaculos",
+    "cuernos_muestra": "cuernos",
+    "puas_muestra": "puas",
+    "placas_muestra": "placas",
+    "cristales_muestra": "cristales",
 }
 
 
