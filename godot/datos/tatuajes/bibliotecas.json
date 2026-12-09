@@ -1,0 +1,14 @@
+{
+	"bibliotecas": [
+		{
+			"id": "serie",
+			"nombre": "Tatuajes",
+			"carpeta": "serie"
+		},
+		{
+			"id": "marcas",
+			"nombre": "Cicatrices y marcas",
+			"carpeta": "marcas"
+		}
+	]
+}

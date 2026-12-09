@@ -559,3 +559,35 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo ani
 - [ ] Piel normal: ¿queda exactamente como antes? Tela: ¿igual que la normal?
 - [ ] Guardar y abrir el proyecto: ¿vuelve el material? Restablecer acabado: ¿lo quita?
 - [ ] El `.glb` con Metal, en otro visor: ¿la piel sale metálica y la prenda base no?
+
+## PO.3 — Tatuajes
+
+Aún sin interfaz (PO.3b). Cómo verlo: lanzar `DISPLAY=:1 (ulimit -v 8000000; timeout 300 godot --path pruebas/godot -s probar_tatuajes.gd)`, que escribe `tatuajes_muestra.json` (ruta en la línea «MEDIDA preset de muestra»); abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, y abrir ese preset. Lleva los 8 diseños en tinta y a color en antebrazo, brazo, pecho, espalda, muslo, pantorrilla, mano y cuello. Los diseños sueltos están en `godot/datos/tatuajes/serie/`.
+
+- [ ] Los 8 diseños (estrella, corazón, ancla, rosa, tribal, letras, enredadera, ola): ¿se entienden y valen como biblioteca de serie?
+- [ ] ¿Cada tatuaje cae donde dice su zona y derecho (la parte de arriba hacia el hombro, la cadera o la cabeza)?
+- [ ] En brazos y piernas: ¿se apaga bien hacia los lados, sin estirarse?
+- [ ] Con poses y con formas del cuerpo cambiadas: ¿sigue pegado a la piel?
+- [ ] Bordes: ¿limpios, sin halo oscuro?
+- [ ] Exportar el `.glb` y abrirlo en otro visor: ¿salen igual que en el editor? ¿Y el `.tres` en Godot (512²: más borroso)?
+
+PO.3b (interfaz): abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime; la sección «Tatuajes» está en Piel, tras «Pintura facial». Tus diseños: una carpeta con PNG dentro de `~/.local/share/godot/app_userdata/GameMolde/tatuajes/` (en Linux).
+
+- [ ] Añadir, elegir en la lista y Quitar: ¿se entiende qué tatuaje se edita?
+- [ ] Barras Horizontal, Vertical, Giro, Tamaño y Opacidad: el tatuaje se mueve **al soltar** (no durante el arrastre). ¿Se hace pesado? (al soltar: ~0,05 s uno de 10 cm, ~0,7 s uno de 40 cm)
+- [ ] Biblioteca, Diseño y Zona; Color (cambia al cerrar el selector), «A color» y «Espejo»: ¿hacen lo que dicen?
+- [ ] Ctrl+Z / Ctrl+Y: ¿cada arrastre o cambio se deshace de una vez?
+- [ ] Una carpeta tuya con PNG en `tatuajes/`: ¿sale como biblioteca y sus diseños se ponen bien?
+
+## M23 — Cicatrices, lunares y marcas
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime; sección «Tatuajes» (en Piel, tras «Pintura facial»), Biblioteca **Cicatrices y marcas**. Cada diseño sale con su zona y tamaño de serie. El color sale de la piel (no del selector de color). Prueba con una piel clara y otra oscura (el color de piel se cambia en Colores).
+
+- [ ] ¿Hay variedad suficiente? Los 17: corte recto, corte en cruz, arañazo de tres líneas, quemadura, puntos de sutura, cicatriz de ojo, lunar, grupo de lunares, lunar de belleza, marca de nacimiento, manchas claras, ojeras, arrugas de expresión, marca tribal, cicatriz en el puente, cicatriz larga y cicatriz radial. ¿Falta algo o sobra algo?
+- [ ] ¿Se ven bien con piel clara y oscura? (sobre todo las manchas claras y las ojeras en piel clara)
+- [ ] ¿Cada diseño cae en su sitio de serie? Ojeras bajo el ojo, lunar de belleza junto a la boca, arrugas del labio a la nariz, cicatriz de ojo cruzando la ceja. (Las zonas de la cara son nuevas: ojo, mejilla, puente y boca.)
+- [ ] Estilo anime: ¿trazos limpios, sin verse sucios ni duros? ¿Las ojeras y arrugas, suaves?
+- [ ] Al cambiar la piel con una marca puesta, ¿la marca cambia de tono sola y sin tardar?
+- [ ] «Espejo» en ojeras, arrugas y marca tribal: ¿sale igual al otro lado?
+- [ ] Exportar el `.glb` y abrirlo en otro visor: ¿las marcas salen con el mismo color que en el editor?
+- [ ] Los controles Color y «A color» no hacen nada en estas marcas (a propósito): ¿te confunde? Si sí, se apunta ocultarlos para ellas.

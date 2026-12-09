@@ -20,6 +20,7 @@ extends RefCounted
 ##   BodyMaterial.set_hide_mask(species.mesh, mask)       # 12.1b: piel que no se dibuja (A > 0,5 sobre las UV; null: nada)
 ##   BodyMaterial.set_base_texture(piece_mesh, texture)   # 13.3h: textura de una pieza, teñida por su color (null: ninguna)
 ##   BodyMaterial.set_line_zone(hair_mesh, "pelo")        # M9: la línea de esa pieza, con la zona «pelo» de su estilo
+##   BodyMaterial.set_tattoos(species.mesh, lista)        # PO.3a: tatuajes (TattooLibrary); devuelve los avisos
 ## Paso AB.6: una pieza usa una copia del toon que se adelanta PIECE_PULL metros hacia la cámara: tapa la piel que
 ## asoma a menos de esa distancia al moverse (sin borrar nada). El shader del cuerpo no cambia.
 ## El interruptor de la prenda, los colores y el grosor son parámetros del material: el exportador (paso 3.6) lee
@@ -30,6 +31,8 @@ extends RefCounted
 const SHADER := preload("toon.gdshader")
 const PieceShader := preload("piece_shader.gd")  # MZ.1–MZ.2: las piezas usan el shader con zonas
 const FacePaint := preload("face_paint.gd")  # M24a: pintura facial
+const TattooPaint := preload("tattoo_paint.gd")  # PO.3a: tatuajes
+const TattooLibrary := preload("tattoo_library.gd")
 const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la piel
 const SKIN_MATERIALS := 10  # M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
 const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
@@ -151,8 +154,9 @@ const EXTRA_COLORS := {"brow_color": Color(0.25, 0.16, 0.12), "blush_color": Col
 	"paint_color": Color(0.72, 0.10, 0.14)}  # M24a: la pintura facial
 const SOFT_OUTLINE_PX := 1.25  # grosor de la línea del estilo anime: el de la base aprobada en SH.1
 const EXPORT_ZONES_SIZE := 256  # SH.5: el mapa de zonas va reducido dentro del .tres (1024² en texto: 14 MB; 256²: 0,9 MB)
+const EXPORT_TATTOO_SIZE := 512  # PO.3a: la capa de tatuajes dentro del .tres (aprobado; peso medido en probar_tatuajes)
 const EXPORT_LINE_SIZE := 128  # M9: los mapas que solo lee el contorno (cara en LA8, manos en R8), aún más pequeños
-const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "paint_color", "paint_frame", "paint_strokes", "has_zones", "zone_color", "zone_gloss",
+const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "tattoo_layer", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "paint_color", "paint_frame", "paint_strokes", "has_zones", "zone_color", "zone_gloss",
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex",
 	"hair2_color", "hair2_mode", "hair2_at", "hair2_soft",  # M22: el pelo de varios colores
 	"skin_mat_gloss", "skin_mat_metal", "skin_mat_rim", "skin_mat_emission"]  # M26: salen de «skin_material», como paint_strokes
@@ -216,6 +220,8 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style :=
 		material.set_shader_parameter(name, defaults[name])
 	for name: String in kept:
 		_set_both(mesh, name, kept[name])
+	if material.has_meta("tatuajes_textura"):  # PO.3a: el clásico no tiene la capa; al volver al anime, otra vez
+		_set_both(mesh, "tattoo_layer", material.get_meta("tatuajes_textura"))
 	var finish: Dictionary = style.get("acabado", default_finish(soft))
 	for name: String in finish:
 		set_finish(mesh, name, finish[name])
@@ -358,6 +364,55 @@ static func set_skin_maps(mesh: MeshInstance3D, regions: Texture2D, makeup: Text
 	_set_both(mesh, "paint_frame", FacePaint.frame_of(makeup))  # M24a: el marco de la cara para la pintura facial
 
 
+## PO.3a: los tatuajes del cuerpo (lista de TattooLibrary; se limpia). Pinta la capa (TattooPaint) y la pone en
+## tattoo_layer; sin tatuajes, ninguna (la imagen de antes). Devuelve los avisos (diseño o zona desconocidos).
+static func set_tattoos(mesh: MeshInstance3D, list: Array) -> Array:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null:
+		return []
+	var clean := TattooLibrary.clean(list)
+	material.set_meta("tatuajes", clean)
+	if clean.is_empty():
+		material.remove_meta("tatuajes_capa")
+		material.remove_meta("tatuajes_textura")
+		_set_both(mesh, "tattoo_layer", null)
+		return []
+	var image := TattooPaint.layer(mesh, clean, {}, skin_tone(mesh))
+	var mipmapped := image.duplicate()
+	mipmapped.generate_mipmaps()
+	material.set_meta("tatuajes_capa", image)
+	material.set_meta("tatuajes_textura", ImageTexture.create_from_image(mipmapped))
+	_set_both(mesh, "tattoo_layer", material.get_meta("tatuajes_textura"))
+	return image.get_meta("avisos", [])
+
+
+## M23: el tono de la piel que ve el shader (skin_color × el promedio de la textura base, si hay); de él sacan su color
+## las marcas con "tono" (TattooLibrary.tone_color).
+static func skin_tone(mesh: MeshInstance3D) -> Color:
+	var color := get_color(mesh, "skin_color")
+	var texture := get_base_texture(mesh)
+	if texture != null and texture.get_image() != null:
+		var small := texture.get_image().duplicate()
+		if small.is_compressed():
+			small.decompress()
+		small.resize(1, 1, Image.INTERPOLATE_BILINEAR)
+		var mean: Color = small.get_pixel(0, 0)
+		color = Color(color.r * mean.r, color.g * mean.g, color.b * mean.b)
+	return color
+
+
+## PO.3a: la lista de tatuajes del cuerpo ([] si no tiene).
+static func get_tattoos(mesh: MeshInstance3D) -> Array:
+	var material := mesh.material_override as ShaderMaterial
+	return material.get_meta("tatuajes", []).duplicate(true) if material != null else []
+
+
+## PO.3a: la capa pintada (Image RGBA8, sin mipmaps) o null si no hay tatuajes.
+static func tattoo_image(mesh: MeshInstance3D) -> Image:
+	var material := mesh.material_override as ShaderMaterial
+	return material.get_meta("tatuajes_capa") if material != null and material.has_meta("tatuajes_capa") else null
+
+
 ## Paso 12.1b: máscara de piel oculta (PNG RGBA sobre las UV del cuerpo; A > 0,5 = no se dibuja, tampoco el contorno).
 ## null: nada oculto. El .tres de standalone() va sin ella (ocultar en el .glb y en el juego es el 12.5).
 static func set_hide_mask(mesh: MeshInstance3D, mask: Texture2D) -> void:
@@ -399,6 +454,9 @@ static func get_color(mesh: MeshInstance3D, name: String) -> Color:
 static func set_color(mesh: MeshInstance3D, name: String, color: Color) -> void:
 	_set_both(mesh, name, color)
 	var material := mesh.material_override as ShaderMaterial
+	if name == "skin_color" and material != null and material.has_meta("tatuajes") \
+			and TattooLibrary.uses_tone(material.get_meta("tatuajes")):  # M23: las marcas siguen al tono de la piel
+		set_tattoos(mesh, material.get_meta("tatuajes"))
 	if name in ["skin_color", "garment_color"] and material != null and PieceShader.is_piece_shader(material.shader):
 		var colors: PackedColorArray = PieceShader._colors(material)
 		colors[0] = color
@@ -565,6 +623,11 @@ static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> voi
 		if used[name]:
 			copy.set_shader_parameter(name, _small_zones(source.get_shader_parameter(name), name == "skin_regions",
 				name != "skin_makeup"))
+	if source.has_meta("tatuajes_capa"):  # PO.3a: solo si hay tatuajes, reducida
+		var small: Image = (source.get_meta("tatuajes_capa") as Image).duplicate()
+		small.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)
+		small.generate_mipmaps()
+		copy.set_shader_parameter("tattoo_layer", ImageTexture.create_from_image(small))
 
 
 static func _small_zones(zones: Texture2D, nearest := false, red_only := false) -> Texture2D:

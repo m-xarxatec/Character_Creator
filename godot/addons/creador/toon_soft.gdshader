@@ -74,6 +74,7 @@ uniform float shadow_soft : hint_range(0.0, 1.0) = 0.5;  // difuminado: 0 borde 
 uniform float face_shine : hint_range(0.0, 1.0) = 0.0;
 uniform float translucency : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D skin_thickness : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D tattoo_layer : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;  // PO.3a: tatuajes (tattoo_paint.gd)
 // M24a: pintura facial (face_paint.gd). Trazos en unidades de la cara: paint_frame.xy el centro entre los ojos (UV),
 // .zw hacia la barbilla con largo = media distancia entre ojos; x hacia la izquierda del personaje. Dos vec4 por trazo:
 // [a, b] y [r0, r1]. paint_side: 0 los dos lados, 1 solo el izquierdo, 2 solo el derecho.
@@ -370,6 +371,8 @@ void fragment() {
 		color = mix(color, shadow_color, shadow * skin);
 	}
 	color = mix(color, paint_color, paint_cover(UV, all_zones.a, zones.b) * skin);  // M24a: pintura facial
+	vec4 tattoo = texture(tattoo_layer, UV);  // PO.3a: tatuajes, como TattooPaint.blend
+	color = mix(color, tattoo.rgb, tattoo.a * skin);
 	color = mix(color, mouth_color, (1.0 - COLOR.g) * skin);  // 9.8b (D58): el verde es 0 en la bolsa de la boca
 	if (detail_amount > 0.0) {
 		color *= mix(vec3(1.0), texture(detail_tex, UV).rgb / 0.266, detail_amount);

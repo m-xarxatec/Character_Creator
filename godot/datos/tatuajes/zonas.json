@@ -1,0 +1,29 @@
+{
+	"_nota": "PO.3a: zonas de la piel donde se pone un tatuaje. Punto = del hueso a «hasta», en t; el ancla es la piel que se toca yendo desde ahí hacia «hacia» (en la malla base: +Z delante, +X izquierda del personaje). «arriba»: hacia dónde mira la parte de arriba del diseño (sin ella, hacia el hueso). «mover» (M23): corre el punto de partida (m). «recto» (M23): cara; el ancla queda sobre el rayo y su normal es «hacia». «par»: también la del lado derecho (Left → Right, x al revés).",
+	"zonas": [
+		{"id": "ojo_l", "nombre": "Ojo izquierdo", "hueso": "LeftEye", "hasta": "RightEye", "t": 0, "mover": [0, 0, 0], "hacia": [0, 0, 1], "arriba": [0, 1, 0], "recto": true, "lado": "l"},
+		{"id": "ojo_r", "nombre": "Ojo derecho", "hueso": "RightEye", "hasta": "LeftEye", "t": 0, "mover": [0, 0, 0], "hacia": [0, 0, 1], "arriba": [0, 1, 0], "recto": true, "lado": "r"},
+		{"id": "mejilla_l", "nombre": "Mejilla izquierda", "hueso": "LeftEye", "hasta": "RightEye", "t": 0, "mover": [0.012, -0.045, 0], "hacia": [0, 0, 1], "arriba": [0, 1, 0], "recto": true, "lado": "l"},
+		{"id": "mejilla_r", "nombre": "Mejilla derecha", "hueso": "RightEye", "hasta": "LeftEye", "t": 0, "mover": [-0.012, -0.045, 0], "hacia": [0, 0, 1], "arriba": [0, 1, 0], "recto": true, "lado": "r"},
+		{"id": "puente", "nombre": "Puente de la nariz", "hueso": "LeftEye", "hasta": "RightEye", "t": 0.5, "mover": [0, -0.012, 0], "hacia": [0, 0, 1], "arriba": [0, 1, 0], "recto": true},
+		{"id": "boca", "nombre": "Boca", "hueso": "LeftEye", "hasta": "RightEye", "t": 0.5, "mover": [0, -0.062, 0], "hacia": [0, 0, 1], "arriba": [0, 1, 0], "recto": true},
+		{"id": "cuello", "nombre": "Cuello", "hueso": "Neck", "hasta": "Head", "t": 0.4, "hacia": [0, 0, 1], "arriba": [0, 1, 0]},
+		{"id": "nuca", "nombre": "Nuca", "hueso": "Neck", "hasta": "Head", "t": 0.4, "hacia": [0, 0, -1], "arriba": [0, 1, 0]},
+		{"id": "pecho", "nombre": "Pecho", "hueso": "UpperChest", "hasta": "Neck", "t": 0.35, "hacia": [0, 0, 1], "arriba": [0, 1, 0]},
+		{"id": "vientre", "nombre": "Vientre", "hueso": "Spine", "hasta": "Chest", "t": 0.5, "hacia": [0, 0, 1], "arriba": [0, 1, 0]},
+		{"id": "espalda_alta", "nombre": "Espalda alta", "hueso": "UpperChest", "hasta": "Neck", "t": 0.3, "hacia": [0, 0, -1], "arriba": [0, 1, 0]},
+		{"id": "espalda_baja", "nombre": "Espalda baja", "hueso": "Spine", "hasta": "Chest", "t": 0.2, "hacia": [0, 0, -1], "arriba": [0, 1, 0]},
+		{"id": "costado_l", "nombre": "Costado", "hueso": "Chest", "hasta": "UpperChest", "t": 0.5, "hacia": [1, 0, 0], "arriba": [0, 1, 0], "par": true},
+		{"id": "hombro_l", "nombre": "Hombro", "hueso": "LeftUpperArm", "hasta": "LeftLowerArm", "t": 0.08, "hacia": [0.5, 1, 0], "par": true},
+		{"id": "brazo_l", "nombre": "Brazo", "hueso": "LeftUpperArm", "hasta": "LeftLowerArm", "t": 0.5, "hacia": [1, 0, 0], "par": true},
+		{"id": "antebrazo_l", "nombre": "Antebrazo", "hueso": "LeftLowerArm", "hasta": "LeftHand", "t": 0.5, "hacia": [1, 0, 0], "par": true},
+		{"id": "antebrazo_dentro_l", "nombre": "Antebrazo por dentro", "hueso": "LeftLowerArm", "hasta": "LeftHand", "t": 0.5, "hacia": [-1, 0, 0], "par": true},
+		{"id": "muneca_l", "nombre": "Muñeca", "hueso": "LeftLowerArm", "hasta": "LeftHand", "t": 0.9, "hacia": [1, 0, 0], "par": true},
+		{"id": "mano_l", "nombre": "Dorso de la mano", "hueso": "LeftHand", "hasta": "LeftMiddleProximal", "t": 0.5, "hacia": [1, 0, 0], "par": true},
+		{"id": "cadera_l", "nombre": "Cadera", "hueso": "LeftUpperLeg", "hasta": "LeftLowerLeg", "t": 0.05, "hacia": [1, 0, 0], "par": true},
+		{"id": "muslo_l", "nombre": "Muslo", "hueso": "LeftUpperLeg", "hasta": "LeftLowerLeg", "t": 0.45, "hacia": [0, 0, 1], "par": true},
+		{"id": "pantorrilla_l", "nombre": "Pantorrilla", "hueso": "LeftLowerLeg", "hasta": "LeftFoot", "t": 0.35, "hacia": [0, 0, -1], "par": true},
+		{"id": "tobillo_l", "nombre": "Tobillo", "hueso": "LeftLowerLeg", "hasta": "LeftFoot", "t": 0.9, "hacia": [1, 0, 0], "par": true},
+		{"id": "empeine_l", "nombre": "Empeine", "hueso": "LeftFoot", "hasta": "LeftToes", "t": 0.5, "hacia": [0, 1, 0], "par": true}
+	]
+}

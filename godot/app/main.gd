@@ -166,7 +166,7 @@ func _ready() -> void:
 		zone_picker.zone_chosen.connect(func(_zone: String) -> void: top_bar.tab_bar.current_tab = ACTIVE_TAB)
 		body_view.zone_touched.connect(_on_zone_touched)  # paso IU.7a: igual que elegirla en la silueta
 		body_actions.setup(body_view, editor)
-		finish_panel.setup(body_view)
+		finish_panel.setup(body_view, editor)  # PO.3b: los tatuajes, con Deshacer
 		eyes_panel.setup(body_view, editor)  # OV.2; F63b: con Deshacer
 		if studio_panel != null:  # M11
 			studio_panel.setup(body_view)

@@ -1,0 +1,44 @@
+{
+	"disenos": [
+		{
+			"id": "estrella",
+			"nombre": "Estrella",
+			"archivo": "estrella.png"
+		},
+		{
+			"id": "corazon",
+			"nombre": "Corazón",
+			"archivo": "corazon.png"
+		},
+		{
+			"id": "ancla",
+			"nombre": "Ancla",
+			"archivo": "ancla.png"
+		},
+		{
+			"id": "rosa",
+			"nombre": "Rosa",
+			"archivo": "rosa.png"
+		},
+		{
+			"id": "tribal",
+			"nombre": "Tribal",
+			"archivo": "tribal.png"
+		},
+		{
+			"id": "letras",
+			"nombre": "Letras",
+			"archivo": "letras.png"
+		},
+		{
+			"id": "enredadera",
+			"nombre": "Enredadera",
+			"archivo": "enredadera.png"
+		},
+		{
+			"id": "ola",
+			"nombre": "Ola",
+			"archivo": "ola.png"
+		}
+	]
+}

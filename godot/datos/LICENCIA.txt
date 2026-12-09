@@ -3,3 +3,5 @@ El cuerpo y sus formas salen de los MakeHuman system assets (CC0, MakeHuman Comm
 Las formas propias (cara anime y las de la Fase 6: hombros, glúteos y alisado) las calculan scripts del proyecto
 sobre esa malla y también son CC0. Las animaciones son la Universal Animation Library de Quaternius (CC0).
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+Los tatuajes de serie (tatuajes/serie/, PO.3a) son diseños propios generados por scripts/generar_tatuajes.py: CC0.
+Las marcas (tatuajes/marcas/, M23: cicatrices, lunares y marcas) son diseños propios generados por scripts/generar_tatuajes.py: CC0.
