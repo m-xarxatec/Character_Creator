@@ -33,6 +33,7 @@ extends RefCounted
 # M53 (ficha ruta/pasos/M53_escena_estudio.md): studio.scene (StudioScene: objetos, fondo y efectos) igual que las luces;
 #   studio.cast (StudioCast: otros personajes) se vacía al salir. paint, start_job, head_axes_of y follow son estáticas
 #   para que StudioCast hornee y pinte igual.
+# M54a (ficha ruta/pasos/M54a_capas_png.md): await studio.save_layers(carpeta, 2.0)   # una capa por PNG (StudioPhoto.LAYERS)
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -42,6 +43,7 @@ const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 const BoneLabels := preload("bone_labels.gd")  # M11: los huesos que se pueden elegir
 const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
 const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
+const Platform := preload("platform.gd")  # F90: tope de lado de la imagen
 const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
 const PieceLight := preload("../addons/creador/piece_light.gd")  # M39
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")
@@ -197,7 +199,7 @@ func _place(baked: Node3D) -> Error:
 		PieceLight.copy_to_socket(skeleton, holder.bone_name, RigidPiece.get_place(holder), holder.get_meta("light") if holder.has_meta("light") else null)
 	view.viewport.add_child(character)
 	lights.attach(view.viewport)  # M52
-	scene.attach(view.viewport, view.environment, view.viewport.find_children("*", "WorldEnvironment", false, false)[0])  # M53
+	_attach_scene()  # M53
 	head_axes = head_axes_of(view.species.skeleton, skeleton)
 	reference = JointLimits.t_reference(skeleton)
 	_show_live(false)
@@ -363,6 +365,35 @@ func save_sheet(path: String, scale := 1.0) -> Error:
 	return _save(StudioPhoto.sheet(views), path)
 
 
+## M54a: el mismo encuadre en una carpeta, una capa por PNG (StudioPhoto.LAYERS: «<n>_<nombre>.png»), solo el
+## personaje sobre transparente: sin la escena de M53 ni los otros personajes mientras se dibuja. Vuelve el modo de antes.
+func save_layers(folder: String, scale := 1.0) -> Error:
+	if DisplayServer.get_name() == "headless" or character == null:
+		return ERR_UNAVAILABLE
+	var mode_was := draw_mode
+	scene.detach()
+	if cast.holder != null:
+		cast.holder.visible = false
+	var error := OK
+	for i in StudioPhoto.LAYERS.size():
+		var layer: Array = StudioPhoto.LAYERS[i]
+		set_draw_mode(layer[1])
+		var image: Image = await render_image(scale)
+		if character == null:  # se salió a mitad: la escena ya se quitó al salir
+			set_draw_mode(mode_was)
+			return ERR_UNAVAILABLE
+		if layer[1] == "contorno" and image != null:
+			image = StudioPhoto.lines_only(image, DrawModes.INK)
+		error = _save(image, folder.path_join("%d_%s.png" % [i + 1, layer[0]]))
+		if error != OK:
+			break
+	set_draw_mode(mode_was)
+	_attach_scene()
+	if cast.holder != null:
+		cast.holder.visible = true
+	return error
+
+
 ## M13: mm de la lente (MIN_FOCAL-MAX_FOCAL) y vista ortográfica; se reencuadra.
 func set_lens(mm: float, ortho: bool) -> void:
 	focal = clampf(mm, MIN_FOCAL, MAX_FOCAL)
@@ -384,9 +415,14 @@ func set_draw_mode(mode: String) -> bool:
 func _save(image: Image, path: String) -> Error:
 	if image == null or image.is_empty():
 		return ERR_UNAVAILABLE
+	image = StudioPhoto.fit_side(image, Platform.max_image_side())  # F90
 	last_size = image.get_size()
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	return image.save_png(path)
+
+
+func _attach_scene() -> void:
+	scene.attach(view.viewport, view.environment, view.viewport.find_children("*", "WorldEnvironment", false, false)[0])
 
 
 func _render(camera: Camera3D, size: Vector2i, outline_scale: float) -> Image:

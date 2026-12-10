@@ -83,18 +83,18 @@ func open(id: String) -> Dictionary:
 	var read := _read_piece(folder, id)
 	if read.error != "":
 		return {"error": "La pieza está dañada: %s." % read.error}
-	var built := _build(read.receta, read.contorno)
-	if built.error != "":
-		return {"error": "No se pudo rehacer la pieza: " + built.error}
 	var notes := PackedStringArray()
-	if not read.glb_ok:
-		notes.append("Su archivo .glb falta o ha cambiado: guarda la pieza para rehacerlo.")
 	var image: Image = null
 	if read.receta.modo == IMAGE_MODE:
 		var source := _read_source(folder, read.receta)
 		image = source.get("imagen")
 		if source.has("aviso"):
 			notes.append(source.aviso)
+	var built := _build(read.receta, read.contorno, image)  # M56a: sin su imagen, la pieza se abre sin textura
+	if built.error != "":
+		return {"error": "No se pudo rehacer la pieza: " + built.error}
+	if not read.glb_ok:
+		notes.append("Su archivo .glb falta o ha cambiado: guarda la pieza para rehacerlo.")
 	return {"error": "", "id": id, "nombre": read.nombre, "receta": read.receta, "malla": built.malla,
 		"contorno": read.contorno, "ajustes": read.ajustes, "imagen": image, "avisos": notes}
 
@@ -227,7 +227,12 @@ func _prepare(entry: Dictionary) -> Dictionary:
 		problem = _prepare_image(entry, data)
 		if problem != "":
 			return {"error": problem}
-	var built := _build(data.receta, data.contorno)
+	var image: Image = null
+	if data.receta.get("textura", false):
+		image = Image.new()
+		if image.load_png_from_buffer(data.fuente_bytes) != OK:
+			return {"error": "No se pudo leer la imagen de origen para la textura."}
+	var built := _build(data.receta, data.contorno, image)
 	if built.error != "":
 		return {"error": built.error}
 	if not entry.get("malla") is ArrayMesh or not _same_mesh(entry.malla, built.malla):
@@ -276,11 +281,11 @@ func _prepare_image(entry: Dictionary, data: Dictionary) -> String:
 	return ""
 
 
-static func _build(recipe: Dictionary, contour: PackedVector2Array) -> Dictionary:
+static func _build(recipe: Dictionary, contour: PackedVector2Array, image: Image = null) -> Dictionary:
 	if recipe.modo == SWORD_MODE:
 		return SwordGenerator.generate(recipe)
 	if recipe.modo == IMAGE_MODE:
-		return SilhouetteMesh.generate(recipe, contour)
+		return SilhouetteMesh.generate(recipe, contour, image)
 	return {"error": "Este tipo de pieza aún no se puede guardar."}
 
 
@@ -294,7 +299,18 @@ static func _same_mesh(a: ArrayMesh, b: ArrayMesh) -> bool:
 		var second := b.surface_get_material(i) as StandardMaterial3D
 		if first == null or second == null or first.albedo_color != second.albedo_color:
 			return false
+		if not _same_texture(first.albedo_texture, second.albedo_texture):
+			return false
 	return true
+
+
+## M56a: las dos sin textura, o con la misma imagen.
+static func _same_texture(a: Texture2D, b: Texture2D) -> bool:
+	if a == null or b == null:
+		return a == b
+	var first := a.get_image()
+	var second := b.get_image()
+	return first.get_size() == second.get_size() and first.get_data() == second.get_data()
 
 
 ## Un id libre a partir del nombre, con número si ya existe.

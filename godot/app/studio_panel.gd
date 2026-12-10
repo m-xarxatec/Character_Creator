@@ -14,6 +14,7 @@ extends VBoxContainer
 # M13 (ficha ruta/pasos/M13_foto_estudio.md): sección «Foto»: modo de dibujo, vista ortográfica, lente en mm, tamaño
 # (1×, 2×, 4×), «Guardar imagen» y «Guardar hoja de giro» (studio_view.gd hace el trabajo).
 #   panel.save_image()    panel.save_sheet()     (con el modo, la lente y el tamaño elegidos)
+# M54a (ficha ruta/pasos/M54a_capas_png.md): «Guardar capas»: una carpeta con una capa por PNG.   panel.save_layers()
 # M52 (ficha ruta/pasos/M52_luces_estudio.md): sección «Luces»: hasta StudioLights.MAX_LIGHTS luces de color, con
 # animación; con «Mover la luz arrastrando», arrastrar en la vista mueve la elegida (en vez de girar la vista).
 #   panel.add_light()    panel.remove_light()    panel.set_light_color(Color.RED)    panel.set_light_mode("pulso")
@@ -286,6 +287,15 @@ func save_sheet() -> Error:
 	return error
 
 
+## M54a: el mismo encuadre en capas (StudioPhoto.LAYERS), en la carpeta capas_<fecha>.
+func save_layers() -> Error:
+	var folder := _image_path("capas").get_basename()
+	status.text = "Guardando las capas…"
+	var error: Error = await studio.save_layers(folder, chosen_scale())
+	_say_saved(error, folder, "Capas guardadas")
+	return error
+
+
 func chosen_scale() -> float:
 	return SCALES[maxi(scale_list.selected, 0)]
 
@@ -462,6 +472,7 @@ func _build_photo() -> void:
 	var flow := _flow()
 	_button(flow, "Guardar imagen (PNG)", save_image)
 	_button(flow, "Guardar hoja de giro (PNG)", save_sheet)
+	_button(flow, "Guardar capas (PNG)", save_layers).tooltip_text = "Color, color plano, líneas, silueta, profundidad y normales,\nun PNG por capa en una carpeta, sin fondo ni objetos"
 
 
 ## M52: las luces del estudio.

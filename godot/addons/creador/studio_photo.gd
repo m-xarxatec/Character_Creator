@@ -9,6 +9,8 @@ extends RefCounted
 # M32 (ficha ruta/pasos/M32_estilos_semirrealista_pixel.md): pixel art, solo para las imágenes del estudio.
 #   var pixel_image := StudioPhoto.pixelate(image, StudioPhoto.PIXEL_BLOCK, StudioPhoto.PIXEL_LEVELS)
 #   capa.material = StudioPhoto.pixel_material()   # canvas_item: la misma cuenta sobre la textura de la vista
+# M54a (ficha ruta/pasos/M54a_capas_png.md): capas para dibujantes (LAYERS) y la de líneas sobre transparente.
+#   var lines := StudioPhoto.lines_only(imagen_del_modo_contorno, DrawModes.INK)
 
 const SENSOR_HALF := 12.0  # mm: medio alto del negativo de 35 mm (24 mm)
 const MAX_SIDE := 4096  # px por lado como mucho (tope común de texturas en móviles)
@@ -18,6 +20,9 @@ const SHEET_PAD := 8  # px de aire alrededor de lo opaco
 const SHEET_YAWS := [0.0, 45.0, 90.0, 180.0]  # frente, ¾, lado y espalda (como las vistas rápidas)
 const PIXEL_BLOCK := 4  # M32: px de la vista por píxel del pixel art (× escala en la foto)
 const PIXEL_LEVELS := 6  # M32: niveles por canal (6³ = 216 colores)
+## M54a: las capas para dibujantes, [nombre del archivo, modo de DrawModes], de abajo arriba.
+const LAYERS := [["color", "normal"], ["color_plano", "plano"], ["lineas", "contorno"], ["silueta", "silueta"],
+	["profundidad", "profundidad"], ["normales", "normales"]]
 ## M32: cada bloque, el color de su píxel central, con PIXEL_LEVELS niveles por canal y alfa 0 o 1 (como pixelate).
 const PIXEL_SHADER := """shader_type canvas_item;
 uniform float block = 4.0;
@@ -48,6 +53,18 @@ static func photo_size(base: Vector2i, scale: float) -> Vector2i:
 		return Vector2i.ONE
 	var fit := minf(minf(scale, float(MAX_SIDE) / maxi(base.x, base.y)), sqrt(float(MAX_PIXELS) / (base.x * base.y)))
 	return Vector2i(maxi(floori(base.x * fit), 1), maxi(floori(base.y * fit), 1))
+
+
+## F90: la imagen bajada, con la misma forma, hasta que su lado mayor no pase de max_side (el tope de la plataforma).
+static func fit_side(image: Image, max_side: int) -> Image:
+	var longest := maxi(image.get_width(), image.get_height())
+	if max_side < 1 or longest <= max_side:
+		return image
+	var factor := float(max_side) / longest
+	var fitted: Image = image.duplicate()
+	fitted.resize(maxi(roundi(image.get_width() * factor), 1), maxi(roundi(image.get_height() * factor), 1),
+		Image.INTERPOLATE_LANCZOS)
+	return fitted
 
 
 ## Dibuja lo que ve source (posición, proyección, campo y tamaño) en un SubViewport de size px con el mundo y los
@@ -134,3 +151,19 @@ static func pixel_material(block := PIXEL_BLOCK) -> ShaderMaterial:
 	material.set_shader_parameter("block", float(block))
 	material.set_shader_parameter("levels", float(PIXEL_LEVELS))
 	return material
+
+
+## M54a: las líneas del modo «contorno» sin el papel: cada píxel del color de ink, con alfa según lo oscuro que es
+## (blanco → 0, ink → 1; el antialias se conserva) por el alfa que tenía.
+static func lines_only(image: Image, ink: Color) -> Image:
+	var source: Image = image.duplicate()
+	source.convert(Image.FORMAT_RGBA8)
+	var data := source.get_data()
+	var paper := maxi(255 - mini(ink.r8, mini(ink.g8, ink.b8)), 1)  # oscuridad de la tinta (la del blanco es 0)
+	for i in range(0, data.size(), 4):
+		var dark := 255 - mini(data[i], mini(data[i + 1], data[i + 2]))
+		data[i + 3] = mini(dark * 255 / paper, 255) * data[i + 3] / 255
+		data[i] = ink.r8
+		data[i + 1] = ink.g8
+		data[i + 2] = ink.b8
+	return Image.create_from_data(source.get_width(), source.get_height(), false, Image.FORMAT_RGBA8, data)

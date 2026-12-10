@@ -97,6 +97,7 @@ func check_window(platform: GDScript, godot_dir: String, name: String) -> void:
 	check("%s: Abrir y Guardar arriba" % name, main.body_actions.open_button in actions
 		and main.body_actions.save_button in actions)
 	check("%s: hay Estudio" % name, main.studio_panel != null)
+	_check_photo_side(main, name)
 	main.body_actions.set_pose_t(false)  # sin su control no falla
 	main.body_actions.set_animation(0)
 	main.update_report()
@@ -104,6 +105,18 @@ func check_window(platform: GDScript, godot_dir: String, name: String) -> void:
 		_compare_tree(main)
 	main.free()
 	platform.simulated = ""
+
+
+## F90: la hoja de giro más ancha (5792 × 1448) sale de 4096 de lado en android, con su forma, y sin cambios en pc.
+func _check_photo_side(main: Control, name: String) -> void:
+	var studio = main.studio_panel.studio
+	var error: Error = studio._save(Image.create(5792, 1448, false, Image.FORMAT_RGBA8), "user://f90_foto.png")
+	var want := Vector2i(5792, 1448) if name == "pc" else Vector2i(4096, 1024)
+	check("%s: la foto grande sale de %s" % [name, want], error == OK and studio.last_size == want, str(studio.last_size))
+	var core: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../../godot/addons/creador/studio_photo.gd"))
+	check("%s: fit_side 5000×2500 → 4096×2048, 3000×2000 igual" % name, core.fit_side(
+		Image.create(5000, 2500, false, Image.FORMAT_RGBA8), 4096).get_size() == Vector2i(4096, 2048)
+		and core.fit_side(Image.create(3000, 2000, false, Image.FORMAT_RGBA8), 4096).get_size() == Vector2i(3000, 2000))
 
 
 ## Clase, texto y atajo de cada botón de la barra de arriba, la de abajo y la de estado, en orden.
