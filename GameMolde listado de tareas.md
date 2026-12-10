@@ -99,8 +99,8 @@ Cada una cabe en un paso corto. Hay 48.
 | F85 | Triángulos invertidos fuera de la raja del ojo en `probar_expresiones` (listo, falta revisión visual) | Visto en F81 (medido el 2026-12-10, `probar_expresiones.gd`, cuerpos de serie + 10 al azar, semilla 38): con el parpadeo, 6 en la cara anime (los mismos de M5; `probar_expresiones_m5.py` los admite con `BLINK_INVERTED` 6), de 4 a 10 en los 10 extremos de Ojos y de 10 a 58 en los cuerpos al azar; además, otras expresiones en cuerpos al azar: happy hasta 36 (`azar_8`), angry hasta 10, surprised hasta 6, sad 2 y visemas de 2 a 8; `eye_corner_1` + happy, 2. Es el único fallo que queda en `probar_expresiones.gd`. Ficha `ruta/pasos/F85_invertidos_fuera_de_la_raja.md`. |
 | F86 (pospuesto: con otro agente al rehacer peinados) | `probar_fisica_por_peinado` en rojo | Visto en M44 (ya fallaba sin su cambio): la trenza da 34,3 mm con límite 30. |
 | F87 (listo) | `pruebas/fase_3/probar_expresiones.py` en rojo | Visto en F85: 13 FALLOS porque cuenta los invertidos de la raja del ojo cerrado (la de Godot ya no, F81) y «formas de antes, idénticas» falla a propósito tras F81 y F85 (hay que rehacer su referencia). |
-| F88 | `probar_zonas_packs` en rojo | Visto en M27c (ya fallaba antes): fallan la linterna y el orbe de `claude_luces`. |
-| F89 | `probar_licencias` en rojo | Visto en M27c (ya fallaba en HEAD): la línea 15 de `CREDITOS.md` (M31) no está copiada en `godot/CREDITOS.txt`. |
+| F88 (listo, falta revisión visual) | `probar_zonas_packs` en rojo | Visto en M27c (ya fallaba antes): fallan la linterna y el orbe de `claude_luces`. |
+| F89 | (listo) `probar_licencias` en rojo | Visto en M27c (ya fallaba en HEAD): la línea 15 de `CREDITOS.md` (M31) no está copiada en `godot/CREDITOS.txt`. |
 
 ## Medias
 
@@ -167,8 +167,8 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M44 | Pelo con la cabeza muy grande (listo, falta revisión visual) | Con Cabeza › Tamaño ×2,5 la nuca del pelo se hunde en cuello y hombros en el .glb. En el editor no pasa. |
 | M45 | Hombros de la mujer musculada (listo, falta revisión visual) | `shoulder_height_decr` invierte 4 triángulos con mujer, músculo y grasa al máximo. |
 | M46 | Varios personajes a la vez (listo) | Compartir la caché del mapa del cuerpo por especie, para no rehacerla al pasar de uno a otro. |
-| M47 | Piezas rígidas más ligeras | Colas, cascos, gorras y orejas guardan el mismo movimiento en cada vértice. Con uno por forma se ahorran unos 61 MB. |
-| M48 | Exportar con 8 influencias | Opción de exportar con 8 influencias por vértice. Godot lo admite; otros motores solo leen 4. |
+| M47 (pospuesto: hacerlo junto al próximo cambio de formato de pack o con M21; medido en `ruta/pasos/M47_piezas_rigidas_ligeras.md`) | Piezas rígidas más ligeras | Colas, cascos, gorras y orejas guardan el mismo movimiento en cada vértice. Con uno por forma se ahorran unos 61 MB. |
+| M48 (pospuesto: hasta que una especie con más huesos —alas, colas con huesos— lo necesite; medido: MPFB da hasta 6 influencias, `blender/poner_rig.py` recorta a 4; 608 vértices de tronco y cuello, error máx. 3,9 mm con el tronco a 45°) | Exportar con 8 influencias | Opción de exportar con 8 influencias por vértice. Godot lo admite; otros motores solo leen 4. |
 | M49 | Prendas por rehacer | Las 18 del 12.1b (lista `REMAKE` de `probar_ropa_extremos.gd`) y las 7 de OverScore que no pasaron en RE.1c. |
 | M50 | La ventana según la plataforma (15.2b) | La ventana consulta la tabla de funciones por plataforma. Necesita el Estudio (10.3). |
 | M51 | TA.10 y TA.11 Cerrar el Taller | Mensajes de error claros, límites, documentación y el informe final del Taller. |

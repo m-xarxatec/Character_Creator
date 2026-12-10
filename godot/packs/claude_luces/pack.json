@@ -105,7 +105,7 @@
    "id": "linterna",
    "nombre": "Linterna",
    "archivo": "linterna.glb",
-   "sha256": "0977fe277ccb38cfcd9d013931ee4596d4fc6ae89ba904dccf9553f53633ac8d",
+   "sha256": "8980aedbb44b22fa5890a1f04017bbab6481cf342ec183d6c468ad555a699822",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "linterna",
@@ -116,9 +116,9 @@
     "principal"
    ],
    "color": [
-    0.45,
-    0.3,
-    0.17
+    0.75,
+    0.76,
+    0.78
    ],
    "sigue_al_cuerpo": false,
    "fisica": [],
@@ -139,7 +139,7 @@
    "zonas": [
     {
      "codigo": [
-      1,
+      0,
       0,
       0
      ],
@@ -185,7 +185,7 @@
    "id": "orbe",
    "nombre": "Orbe de luz",
    "archivo": "orbe.glb",
-   "sha256": "8168d071ef55d63774b6ee1dd8d02ef360d4896e7de4b9bc79046c7ad3a5e4f6",
+   "sha256": "65529d650def78f949c434a2d9112ce6ba0911e303d064a762c3e19ddcd02d7f",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "orbe",
@@ -196,9 +196,9 @@
     "principal"
    ],
    "color": [
-    0.45,
-    0.3,
-    0.17
+    0.75,
+    0.76,
+    0.78
    ],
    "sigue_al_cuerpo": false,
    "fisica": [],
@@ -219,7 +219,7 @@
    "zonas": [
     {
      "codigo": [
-      1,
+      0,
       0,
       0
      ],

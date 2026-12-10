@@ -841,6 +841,16 @@ Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y po
 - [ ] La prenda sigue al cuerpo como antes al mover deslizadores.
 - [ ] No hay avisos nuevos en la consola al ponerla.
 
+## F88 — Linterna y orbe: zona 0 = metal
+
+- [ ] Poner la linterna y el orbe (pack `claude_luces`): el metal se ve gris plata como antes (ahora es la zona 0 y el color de la pieza es gris).
+- [ ] En el panel de zonas, la primera zona de cada una es «Metal»; cambiarle el color pinta el cuerpo/peana.
+- [ ] La luz (foco / orbe azul) sigue saliendo igual.
+
+## F89 — Copia de créditos
+
+- [ ] Nada visual cambia (solo `godot/CREDITOS.txt`).
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
