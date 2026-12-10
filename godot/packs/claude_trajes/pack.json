@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "mono_rosa",
-   "largos": ["pernera"],
+   "largos": [
+    "pernera"
+   ],
    "nombre": "Mono rosa",
    "archivo": "mono_rosa.glb",
-   "sha256": "e08f1964d7afec9cda5b8be98dee32dfb0d2ed765e2dfbfaf2c54ee41b2e9bfc",
+   "sha256": "d0bc0ec8d075ed0bb7b7dc37557c6927da761a955cc49ab32cb19f8ab0563501",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -92,10 +94,12 @@
   },
   {
    "id": "chaqueta_capucha",
-   "largos": ["manga"],
+   "largos": [
+    "manga"
+   ],
    "nombre": "Chaqueta corta con capucha",
    "archivo": "chaqueta_capucha.glb",
-   "sha256": "8f73216e5e2c6d7a327708df91ce01d26252bff60d148ec168a1de3d8a0ed9cc",
+   "sha256": "f583282f4af6674e8ec33ee2d99838fc2cbcb06094086e2cbe6fb274412e8a52",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -127,7 +131,7 @@
    },
    "mapa": {
     "archivo": "chaqueta_capucha.mapa",
-    "sha256": "2bece4d6d775b1c06e0932fd3170f4dbb0eeb3f6bc8f5cf47afbed2fb5093817"
+    "sha256": "c018b071dc6158f65488748b5ed2b5e56e54fc2c3a9b21e2e7e3704c318c4dbe"
    },
    "zonas": [
     {

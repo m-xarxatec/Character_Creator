@@ -11,7 +11,7 @@
    "id": "top_amarillo",
    "nombre": "Top amarillo de cuello embudo",
    "archivo": "top_amarillo.glb",
-   "sha256": "78874ff26c0d5cb818a7f7976a546a64e1dc8a0d1b33afb5d35be940bc0a27e3",
+   "sha256": "e9c8afd3423a42ca967de80cfe258f8bd2b0a44cde21c79f70d43f74105ec1ce",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "top_amarillo.mapa",
-    "sha256": "26ed5547a54f1c57774e1feb36313c55f292f7c043e70d0a9105e0e34a58e3d4"
+    "sha256": "6fd051df15e3c1f6f2ddf6f8cfc8d88608b2cf1f46af60f936b80de30060b0a6"
    },
    "zonas": [
     {
@@ -136,7 +136,7 @@
    "id": "mangas_amarillas",
    "nombre": "Mangas amarillas abullonadas",
    "archivo": "mangas_amarillas.glb",
-   "sha256": "5ed82c80bf5feb299b67a54199fe92d093a2db00cc6cdf577e4490a88a0740b0",
+   "sha256": "7a171d91bd5f18ef7b4cfb002365fcab8d5a551d5bf65ea35f11867f0512e724",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -168,7 +168,7 @@
    },
    "mapa": {
     "archivo": "mangas_amarillas.mapa",
-    "sha256": "eaa18471547206e35eb52b587a5f1b018f5efe5a5f0b213396a3bf4b93791912"
+    "sha256": "500255b1e728ece56d0f865ba5b0d9cdda0f5ae29a533aabb4d69e7faba2c45e"
    },
    "zonas": [
     {
@@ -231,10 +231,12 @@
   },
   {
    "id": "mallas_franja",
-   "largos": ["pernera"],
+   "largos": [
+    "pernera"
+   ],
    "nombre": "Mallas grises con franja blanca",
    "archivo": "mallas_franja.glb",
-   "sha256": "0145f04842f4658169cfab0a7583b422590e836fc0a733254c665c5db8139006",
+   "sha256": "9fd85bda834c5ba1d7c74d624021e2b10a71aa540e90d93641057e7be7daeaf5",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -266,7 +268,7 @@
    },
    "mapa": {
     "archivo": "mallas_franja.mapa",
-    "sha256": "d859b74d7995790d33b5f4c6b1dfe23271c83acd777699db03bdb6701283b64b"
+    "sha256": "dc82a7a9e92d6f8493e69ad13190ae18a402f7a88c2fd49d064d1d8b5943268f"
    },
    "zonas": [
     {

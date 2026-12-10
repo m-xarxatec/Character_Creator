@@ -9,10 +9,13 @@
  "piezas": [
   {
    "id": "traje_plumas",
-   "largos": ["manga", "pernera"],
+   "largos": [
+    "manga",
+    "pernera"
+   ],
    "nombre": "Traje rojo y azul con plumas",
    "archivo": "traje_plumas.glb",
-   "sha256": "27563fdf0fd7b5b0d26044fa04b4f32b07bea795ec99e476d4991b5f28221335",
+   "sha256": "50a077f4561aaa02724445c2c52887891f35f13ff713bad64e5584d01a491038",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +50,7 @@
    ],
    "mapa": {
     "archivo": "traje_plumas.mapa",
-    "sha256": "d668f16b790421ecde15c8aef832b7e34a80025ec743365f32c6843f1a83da13"
+    "sha256": "f5e62bdfea56752453d27872a57b2781055712648a1a480f00ff4e3e203fab67"
    },
    "zonas": [
     {

@@ -9,10 +9,13 @@
  "piezas": [
   {
    "id": "traje_futurista",
-   "largos": ["manga", "pernera"],
+   "largos": [
+    "manga",
+    "pernera"
+   ],
    "nombre": "Traje futurista azul",
    "archivo": "traje_futurista.glb",
-   "sha256": "e124aebb031156ea0fabb61cb3985e8eb964861ca5092ccb8617a3696e9905c2",
+   "sha256": "7c2f808618df894ea823ddd93d5e0f62fbdae6ccae352c16eb747a1136eadcef",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +50,7 @@
    ],
    "mapa": {
     "archivo": "traje_futurista.mapa",
-    "sha256": "2c2e70794a4190005b140087156b4714c0dc427a7e75c09c3fa4ff6e2f14f22e"
+    "sha256": "96304843b3d6cc67878388bacbbffa694556988c6c526b61500ff7aec52c508c"
    },
    "zonas": [
     {

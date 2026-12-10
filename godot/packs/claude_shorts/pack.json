@@ -11,7 +11,7 @@
    "id": "shorts_deportivos",
    "nombre": "Shorts negros deportivos",
    "archivo": "shorts_deportivos.glb",
-   "sha256": "1fc73a22fde11e891e79731a215c0c43de2f8b01302f294514a76faf898dca2d",
+   "sha256": "f6a8defea9b226c0f4f7d90536d8b5a4bd26c7c21b40806fa36ae496ed012984",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "shorts_deportivos.mapa",
-    "sha256": "cf49f86a6457594f6a7ebb58a1b44a9ae2355ec97cb1d4dd3c20aaca5d71037a"
+    "sha256": "f833ab6fac47e29706105e9758675f8fe84733533cdac387f5131896541734b2"
    },
    "zonas": [
     {

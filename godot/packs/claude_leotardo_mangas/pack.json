@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "leotardo_mangas",
-   "largos": ["manga"],
+   "largos": [
+    "manga"
+   ],
    "nombre": "Leotardo blanco con mangas sueltas",
    "archivo": "leotardo_mangas.glb",
-   "sha256": "25453802a25fe4d95fa699adfcadcb5f214442d4cb78b325643dca970db96937",
+   "sha256": "f04566cef94d73182c74a758baf313c2fc2a8d8aa072b114b12ebca54d1fd1f1",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +49,7 @@
    ],
    "mapa": {
     "archivo": "leotardo_mangas.mapa",
-    "sha256": "820799937c5192f713f549600b5641ea6f237b09960d4e725de5a2dc749fe3e1"
+    "sha256": "97bb7e5024ec96df1fc0d41eeca15db591fc11a79d3bd7fd41a67a8a9f2aa2c0"
    },
    "zonas": [
     {

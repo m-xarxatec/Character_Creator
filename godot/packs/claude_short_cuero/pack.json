@@ -11,7 +11,7 @@
    "id": "short_cuero",
    "nombre": "Short de cuero con ligas",
    "archivo": "short_cuero.glb",
-   "sha256": "00baee9f7d670ff5007c034eb190582302c7863bd56aae458924c7c71547d412",
+   "sha256": "ec69eae48777fe9b5b2590219414c7aa5125e99ca2de4e4af404a50949c1c5b8",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "short_cuero.mapa",
-    "sha256": "a339e1c4622b4885734f472b642e82be1d9ce61979c11ce8e003244717e1d3af"
+    "sha256": "85104a364021da19d1627e84fcaecc82b48360117fd16eeb63b09a6d4eef2c30"
    },
    "zonas": [
     {

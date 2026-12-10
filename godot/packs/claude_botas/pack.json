@@ -11,7 +11,7 @@
    "id": "botas_medievales",
    "nombre": "Botas blindadas medievales",
    "archivo": "botas_medievales.glb",
-   "sha256": "1ee89fb08b89905f6e8f0fda49faa12b4b1e1b3a7d6dd0373468d08a2e189baa",
+   "sha256": "d724f8fae5b0653c8e52e2743d20008ec0ffb1a767a543ff597224e998cf69d8",
    "tipo": "ropa",
    "ranura": "ropa_pies",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "botas_medievales.mapa",
-    "sha256": "df0e363ab568712af23d2cef5e40f5debfb20d46c4d2c7cdb129484dd8ca56c7"
+    "sha256": "199a822dddbb81612880c7b2aa7c06788da87844f4a66184d4583fc66bb682f4"
    },
    "zonas": [
     {

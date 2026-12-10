@@ -11,7 +11,7 @@
    "id": "sombrero_bruja",
    "nombre": "Sombrero de bruja",
    "archivo": "sombrero_bruja.glb",
-   "sha256": "1cdfae3c0336b199c5bed68bace1853738589b0d0c858cde316dd3676211ab95",
+   "sha256": "98ccc655686984e677b696cde4f94d806d38655a2986119bfa09b543b82ceafe",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -62,7 +62,7 @@
    "id": "sombrero_bruja_cinta",
    "nombre": "Sombrero de bruja: cinta",
    "archivo": "sombrero_bruja_cinta.glb",
-   "sha256": "df3b16938ceeb71ee0ac107502f5662a4016f6990a22e8bee7ba2525bab0560a",
+   "sha256": "1d45db909e37104f7ff4ed2a70ca801f04d9abeb36fc302e6795a367838c802a",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -113,7 +113,7 @@
    "id": "sombrero_bruja_hebilla",
    "nombre": "Sombrero de bruja: hebilla",
    "archivo": "sombrero_bruja_hebilla.glb",
-   "sha256": "5278419e0eecdaf6280a6b436a77002cac559924af210b2227af1c0e08c36502",
+   "sha256": "a98e03b3f965dd39bce1471cbb39f6a35e7d39dcc9ac50ef6c1943d5527b3283",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [

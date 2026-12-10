@@ -11,7 +11,7 @@
    "id": "orejas_gato",
    "nombre": "Orejas de gato con cuenco",
    "archivo": "orejas_gato.glb",
-   "sha256": "537c2c2c40bd8d8fa4e6483fd324541c2cc298677bd9fb8d2cfe7652b979fe73",
+   "sha256": "f8530f36578a706a1d58e4dd54ab26fe8ce318aa15eb1e49c5cae42153d1adb8",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -62,7 +62,7 @@
    "id": "orejas_gato_interior",
    "nombre": "Orejas de gato: interior",
    "archivo": "orejas_gato_interior.glb",
-   "sha256": "aaf6b3d2ff2ae87c7a98714ec471c507b3c8a547a76661e61854dc3a7b5cb104",
+   "sha256": "0c14e765bb30753cddee00f59b1295a3b20b9c5b76d48410900b13208e978d35",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [

@@ -64,3 +64,16 @@
 ## 6. Juicio visual
 
 Lo juzga el responsable cuando se regeneren los packs (`revision-visual.md`, sección M27c).
+
+## 7. Regenerar packs (aprobado por el responsable el 2026-12-10)
+
+- **Qué:** los 61 packs `godot/packs/claude_*` con UV (todos menos `claude_escudos`, `claude_luces` y `claude_objetos`),
+  con sus generadores de `assets_3d_codex/`: `~/.venvs/gamemolde_assets/bin/python generar_<x>.py` desde su carpeta,
+  cada uno con `(ulimit -v 4000000; timeout 120 …)` (más tiempo si hace falta, nunca sin límite). Sin `--ref`.
+- **Orden en los packs de varios generadores** (el de las fichas del `pack.json`): `armadura_modular` body → chaqueta →
+  acero; `bomber` bomber → top → shorts; `mono` corto → largo; `gorra` holgada → `ajustada`. `generar_capucha.py` y
+  `claude_traje/generar_chaqueta.py` no se ejecutan solos.
+- **Antes:** copia de `godot/packs/claude_*` y sus tamaños en el scratchpad. Si un generador falla, se apunta y se sigue.
+- **Después:** `CLAUDE_MAX_BYTES` (`pruebas/godot/probar_packs.gd`) = tamaño nuevo medido de cada pack regenerado; si
+  uno crece más del 60 %, se para y se pregunta. Pruebas: `probar_uv_atlas.py`, `probar_own.py`, `probar_packs` y las
+  de Godot que cargan packs `claude_*`; control negativo: un límite más bajo → `probar_packs` falla.

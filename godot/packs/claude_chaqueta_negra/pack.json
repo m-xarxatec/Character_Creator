@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "chaqueta_negra",
-   "largos": ["manga"],
+   "largos": [
+    "manga"
+   ],
    "nombre": "Chaqueta negra con forro rojo",
    "archivo": "chaqueta_negra.glb",
-   "sha256": "24a30a63dbc0057d4e2c2a113b2b36ec5483e9ccbd55612b2bec498cbd2ed7f8",
+   "sha256": "23b81ccb66df7df9820a6d7361eae7325c2e91d1770852898d7622f241f14580",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -44,7 +46,7 @@
    },
    "mapa": {
     "archivo": "chaqueta_negra.mapa",
-    "sha256": "54b55c4247482e929dd1c1154ed62b68410378a6ba918dc9adb3deb334f73616"
+    "sha256": "297585670f4c6445ef622062e0ba6cb779605814ee102907346670db3a78b2a1"
    },
    "zonas": [
     {

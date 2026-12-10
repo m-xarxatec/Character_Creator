@@ -11,7 +11,7 @@
    "id": "medias_danza",
    "nombre": "Medias de danza con estribo",
    "archivo": "medias_danza.glb",
-   "sha256": "9acbd340e492d1d0ffcb40957a6d8f0fa9415983ade846aa252da2dba6b81008",
+   "sha256": "21bbf1841f3eefed4843a08d5eac94c572d2a28b51cfd00019f91d48a802c875",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "medias_danza.mapa",
-    "sha256": "6257b53b075c0c17b02c397e778ca4ee1bb6994b1e649aa4805ba3027fd84c7c"
+    "sha256": "1aabb1ab7c368db268a647131b7dfde66cda043a29aaf23ef95630eb6e1134f4"
    },
    "zonas": [
     {

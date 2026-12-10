@@ -11,7 +11,7 @@
    "id": "mono_corto",
    "nombre": "Mono corto utilitario",
    "archivo": "mono_corto.glb",
-   "sha256": "74fc2fa1cf83b88e4dbfa5d33c83dcabc40673b76a59860a38f648d5a3ea0cd9",
+   "sha256": "18ccdb38aa98210b82338163ae834fc5f3f50cef63ff35061935dc9706284c92",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -46,7 +46,7 @@
    ],
    "mapa": {
     "archivo": "mono_corto.mapa",
-    "sha256": "e6b6bffdc487eec0bc4df8367adfebb9834f0dcb06d9942366b165e07bea53b2"
+    "sha256": "edbc6a7a69b35f48e55d398dbd2fe9f6a807b65bb2563df8dcd448ef23d8743f"
    },
    "zonas": [
     {
@@ -123,10 +123,13 @@
   },
   {
    "id": "mono_largo",
-   "largos": ["manga", "pernera"],
+   "largos": [
+    "manga",
+    "pernera"
+   ],
    "nombre": "Mono largo utilitario",
    "archivo": "mono_largo.glb",
-   "sha256": "dfb75aec7d53b57229bc09d1e3869e0cd2d12b9e1aafa6f62ffda45cb7037f48",
+   "sha256": "389459f6544daf192b8fc7a6a5a33da6cd361605328bfa5f0905cc5c8f15cea5",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -161,7 +164,7 @@
    ],
    "mapa": {
     "archivo": "mono_largo.mapa",
-    "sha256": "cbe4b0060fb9b0f952d372ab910a4980b2ec0066005ff5bc178cd1f04b2f1c5a"
+    "sha256": "4f24474845ab863c57dddacabb62b4395c56d2983f7bf61e300eded527a82d07"
    },
    "zonas": [
     {

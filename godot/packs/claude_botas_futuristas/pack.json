@@ -11,7 +11,7 @@
    "id": "botas_futuristas",
    "nombre": "Botas futuristas",
    "archivo": "botas_futuristas.glb",
-   "sha256": "500e204a5b7cfbead29313d28fd5ba79059342e6a5b27c8e3e34a84fcbc5e6ce",
+   "sha256": "6fe8464cc79658a2233e34796f000861675233522c7f65511db054a910b45994",
    "tipo": "ropa",
    "ranura": "ropa_pies",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "botas_futuristas.mapa",
-    "sha256": "0aaf9f93bfcd7779dfe105d2e2cd3fffa796dcb5051affa013151ba677afc089"
+    "sha256": "21deb0419112385bc26397d3cc56702fde72d4fba345d626bf889df2457a627f"
    },
    "zonas": [
     {

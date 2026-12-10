@@ -11,7 +11,7 @@
    "id": "zapatillas_altas",
    "nombre": "Zapatillas altas negras",
    "archivo": "zapatillas_altas.glb",
-   "sha256": "43a084e384880d52caaa3c3315d40f61f2290891da22dd0210dd541d4a2fe736",
+   "sha256": "09a65f952a772169a55b71d03c32afd9f8232c5261381d466e1e5e7b133250f7",
    "tipo": "ropa",
    "ranura": "ropa_pies",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "zapatillas_altas.mapa",
-    "sha256": "4992d3b38c0f8835a625e4fd30708ec1852b7a5e5695273441176b4e1b762aec"
+    "sha256": "56541af5caf759de7909763c079d793d7f9fdc969a942019491a3d7d77a0d08b"
    },
    "zonas": [
     {
