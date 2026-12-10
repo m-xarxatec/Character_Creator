@@ -150,13 +150,17 @@ def main():
     basemesh = build({})
     fit = ca.EyeFit(basemesh)
     eye_names = [f"{e}_{d}" for e in EYES for d in ("decr", "incr")]
-    shapes, base, glb_names = glb_shapes(fit, list(ca.PRESET_FACE) + ["nariz_anime"] + eye_names + ex.shape_names())
+    shapes, base, glb_names = glb_shapes(fit, list(ca.PRESET_FACE) + ["nariz_anime"] + eye_names + ex.shape_names()
+                                         + list(ex.BLINK_FIXES))
     anime = fit.points + sum(shapes[n] for n in ca.PRESET_FACE)
-    made = {n[len(ex.PREFIX):]: d for n, (d, _) in ex.expression_shapes(basemesh, fit, {n: (shapes[n], None) for n in eye_names}).items()}
+    made = {n[len(ex.PREFIX):]: d for n, (d, _) in ex.expression_shapes(basemesh, fit, {n: (shapes[n], None) for n in eye_names
+                                                                                         + list(ex.BLINK_FIXES)}).items()}
     wanted = ex.shape_names()
     check("cuerpo.glb lleva las %d formas expr_* de expresiones.json" % len(wanted), [n for n in glb_names if n.startswith(ex.PREFIX)] == wanted)
     sync = max((float(np.abs(shapes[ex.PREFIX + n] - d).max()) * 1000 for n, d in made.items() if ex.PREFIX + n in shapes), default=np.inf)
     check("cuerpo.glb lleva lo que calcula el codigo (datos al dia)", sync <= MAX_SYNC_MM, "%.4f mm" % sync)
+    for b in ex.BLINKS:  # F81: en la cara anime, el parpadeo lleva su correccion de cuenca_plana (pesa 1)
+        made[b] = made[b] + sum(made[f"{b}*{f}"] for f in ca.PRESET_FACE if f in ex.BLINK_FIXES)
 
     slit = np.zeros(len(anime), bool)
     for ids in (fit.left.loop, fit.left.inner):

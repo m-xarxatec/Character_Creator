@@ -16,6 +16,8 @@ Cada receta de blender/expresiones.json (version 2) suma:
 Simetricas (promedio con el reflejo, como formas_propias), salvo los parpadeos, que salen de un solo ojo.
 Correcciones (regla del producto): cada expresion con parpados lleva expr_<nombre>*<forma de ojo> para cada forma de FIXES,
 asi se cierra o se entorna igual con los ojos de M7 (achinados, grandes, inclinados, movidos). Van al final.
+F81: el parpadeo lleva ademas expr_<blink>*<forma> para cada forma de BLINK_FIXES (las de la cabeza que lo abren), detras
+de todas; con las que ya estan en fit.anime (cuenca_plana), la base del parpadeo es la de la cara sin ellas.
 Uso (lo hace exportar_datos.export_species, con las formas de ojo ya corregidas por fit.fix_eye_shapes):
     shapes.update(expresiones.expression_shapes(basemesh, fit, shapes))
 Unidades y "Left"/"Right": el lado del personaje (Left = +X, el ojo "l" de ojos.json).
@@ -28,6 +30,7 @@ import numpy as np
 from bl_ext.blender_org.mpfb.services import TargetService
 
 import formas_propias as fp
+from cara_anime import PRESET_FACE
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RECIPES = os.path.join(HERE, "expresiones.json")
@@ -38,6 +41,15 @@ OWN = "propio"
 OWN_KEYS = ("parpados", "mandibula", "boca")
 BLINKS = {"blinkLeft": "l", "blinkRight": "r"}
 FIXES = tuple(f"eye_{s}_{d}" for s in ("tall", "size", "corner", "position", "spacing") for d in ("decr", "incr"))
+# F81: formas (no de ojo) que cambian el parpadeo mas de 0,05 mm (medido el 2026-12-10: de 6,5 mm cuenca_plana a 0,09 mm)
+BLINK_FIXES = ("cuenca_plana", "head_height_decr", "head_height_incr", "head_width_decr", "head_width_incr", "gender_decr",
+               "gender_incr", "cuenca_plana*head_height_decr", "cuenca_plana*head_height_incr",
+               "cuenca_plana*head_width_decr", "cuenca_plana*head_width_incr", "cuenca_plana*gender_decr",
+               "cuenca_plana*gender_incr", "nariz_anime", "nose_width_incr", "muscle_decr*weight_decr",
+               "gender_decr*muscle_decr*weight_decr", "gender_incr*muscle_decr*weight_decr",
+               "cuenca_plana*muscle_decr*weight_decr", "cuenca_plana*gender_decr*muscle_decr*weight_decr",
+               "cuenca_plana*gender_incr*muscle_decr*weight_decr", "muscle_incr*weight_incr",
+               "gender_decr*muscle_incr*weight_incr", "gender_incr*muscle_incr*weight_incr")
 MOUTH_REACH = 0.015  # la deformacion de la boca se apaga en 15 mm fuera de las comisuras
 MOUTH_TALL = 2.0  # y en vertical, el doble de rapido (no llega a la nariz ni a la barbilla)
 MOUTH_DEPTH = 0.030  # ni a lo que queda 30 mm por detras del fondo de la bolsa de la boca
@@ -63,7 +75,8 @@ def shape_names(recipes=None):
     """Nombres expr_* de cuerpo.glb, en el orden de expression_shapes (lo usan las pruebas): las recetas y, al final,
     las correcciones de las que mueven los parpados."""
     recipes = load_recipes() if recipes is None else recipes
-    return [PREFIX + n for n in recipes] + [f"{PREFIX}{n}*{f}" for n, r in recipes.items() if has_lids(r) for f in FIXES]
+    return ([PREFIX + n for n in recipes] + [f"{PREFIX}{n}*{f}" for n, r in recipes.items() if has_lids(r) for f in FIXES]
+            + [f"{PREFIX}{n}*{f}" for n, r in recipes.items() if r == OWN for f in BLINK_FIXES])
 
 
 def unit_deltas(basemesh, names):
@@ -99,9 +112,14 @@ def expression_shapes(basemesh, fit, shapes):
     still = {b.name: (np.zeros(3), np.zeros(3)) for b in basemesh.parent.data.bones}
     loops = np.concatenate((fit.left.loop, fit.mirror[fit.left.loop]))
     jaw = jaw_turn(basemesh)
-    out, fixes = {}, {}
+    out, fixes, heads = {}, {}, {}
     for name, recipe in recipes.items():
         delta = lids(fit, fit.anime, name, recipe)
+        for shape in BLINK_FIXES if recipe == OWN else ():  # F81
+            fix = blink_fix(fit, shapes[shape][0] @ world.T, BLINKS[name], shape in PRESET_FACE)
+            heads[f"{PREFIX}{name}*{shape}"] = (fix @ to_local.T, still)
+            if shape in PRESET_FACE:
+                delta = delta - fix
         if recipe != OWN:
             for unit, weight in recipe.items():
                 if unit not in OWN_KEYS:
@@ -117,7 +135,16 @@ def expression_shapes(basemesh, fit, shapes):
                 state = fit.anime + shapes[fix][0] @ world.T
                 fixes[f"{PREFIX}{name}*{fix}"] = ((lids(fit, state, name, recipe) - base) @ to_local.T, still)
     out.update(fixes)
+    out.update(heads)
     return out
+
+
+def blink_fix(fit, shape, side, in_anime):
+    """F81: lo que cambia el parpadeo del ojo side al poner la forma (espacio de fit) sobre fit.anime; si ya esta en
+    fit.anime (in_anime), lo que cambia al quitarla."""
+    if in_anime:
+        return fit.blink_delta(fit.anime, side) - fit.blink_delta(fit.anime - shape, side)
+    return fit.blink_delta(fit.anime + shape, side) - fit.blink_delta(fit.anime, side)
 
 
 def lids(fit, state, name, recipe):

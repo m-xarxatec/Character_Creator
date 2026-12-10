@@ -778,6 +778,30 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo an
 - [ ] ¿Los dos ojos iguales, y sigue bien al parpadear y con expresiones?
 - [ ] ¿En el `.glb` exportado se ven igual el delineado de abajo y el rabillo?
 
+## F83 — Zonas de daño: prueba en verde
+
+- [ ] Nada visual cambia (solo se arregla una prueba); sin nada que mirar en el editor.
+
+## F82 — Capturas sin parpadeo
+
+- [ ] Abrir el editor: el parpadeo automático sigue funcionando como antes (Ajustes › «Parpadeo y ojos con vida»).
+- [ ] Ninguna prueba visual cambia de resultado salvo ser más estable (sin cambios de aspecto).
+
+## F81 — El parpadeo cierra con otras cabezas
+
+- [ ] Preset anime, barra › Expresión «Parpadeo»: el ojo cierra igual que antes.
+- [ ] Con «Parpadeo» puesto, Cara › «Cuenca plana» a 0: el ojo sigue cerrado (antes quedaba abierto 7 mm).
+- [ ] Igual con Cabeza › «Alto» a 0 y a 1, Cabeza › «Ancho» a 0 y a 1, y Global › «Complexión» a 0 y a 1.
+- [ ] Mezcla difícil: «Cuenca plana» 0,3 + Ojos › «Inclinación» 0 + Cabeza › «Tamaño» 0,9: puede quedar una rendija (en cuerpos al azar, hasta 3,2 mm). ¿Se acepta?
+- [ ] Guiños izquierdo y derecho, y el parpadeo automático (Ajustes › «Parpadeo y ojos con vida»), con esas cabezas.
+
+## M44 — Pelo con la cabeza muy grande en el .glb
+
+- [ ] Cabeza › Tamaño al máximo (×2,5) con bob02, long01 y hair_long (Quaternius): exportar y abrir el `.glb`; la nuca y las puntas ya no se meten en hombros y brazos más que en el editor (en pose T los hombros suben y el pelo que los toca sube con ellos).
+- [ ] Lo mismo con la trenza (Claude) y un peinado corto (short02): nada raro.
+- [ ] Con la cabeza a ×1 y long01 (pelo apoyado en los hombros): en el `.glb` el pelo sube con los hombros; ¿se ve bien o se dobla raro?
+- [ ] «Probar huesos» con la cabeza a ×2,5: igual que el `.glb`.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -793,9 +817,11 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
 - [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).
+- [ ] F81 — Parpadeo: hueco máximo `MAX_GAP_MM` 3,21 mm en `probar_expresiones.gd` (medido 3,207 mm en `azar_8`; antes 0,3).
 - [ ] M38 / M38b — Mano que agarra: dedos cerrados 85°, puño [40, 80, 60], dedos a 3,5 mm del asa del escudo, `GRIP_RADIUS` 19,5 mm.
 - [ ] M39 — Luces: color, fuerza y alcance de antorcha, linterna y orbe; postura «esfera»; 0,1 mm y 0,1° en su prueba.
 - [ ] M40 — Exportar optimizado: atlas de 2048 px y límites de su prueba (colores del atlas).
 - [ ] M41 — Exageración: el `.glb` a ×2 debe cambiar al menos 1 mm de ancho (`GROW_MM`; medido: 197 mm).
 - [ ] M42 — Delineado de abajo y rabillo: simetría de las tiras ≤ 0,05 mm (`SYMMETRY_MM`; medido: 0,0006 mm).
 - [ ] M43 — Guardar el .glb en un hilo: `MAX_GAP_MS` 120 ms (segundo peor fotograma al escribir; medido: 58-59 ms con ventana).
+- [ ] M44 — Pelo con la cabeza grande: `NEAR` 0,01 m y `FAR` 0,04 m (`hair_contact.gd`) y `EXTRA_MM` 10 mm en `probar_pelo_cabeza_grande.gd` (medido: 7,5 mm con long01; sin el arreglo, 28–34 mm).

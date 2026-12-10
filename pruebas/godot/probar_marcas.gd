@@ -36,6 +36,7 @@ func _initialize() -> void:
 	body_material = load(repo.path_join("godot/addons/creador/body_material.gd"))
 	root.size = Vector2i(120, 90)
 	view = load(repo.path_join("godot/app/body_view.gd")).new()
+	view.life_on = false  # M34: sin parpadeo (capturas estables)
 	view.size = CELL
 	root.add_child(view)
 	await _wait(5)

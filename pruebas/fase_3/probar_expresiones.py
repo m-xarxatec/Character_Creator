@@ -31,6 +31,7 @@ EXPRESSIONS = ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkRight"]
 VISEMES = ["aa", "ih", "ou", "ee", "oh"]  # paso 9.8
 LIDS = ["happy", "sad", "surprised", "blinkLeft", "blinkRight"]  # M5: las que mueven los parpados (con correcciones)
 FIXES = ["%s%s*%s" % (ex.PREFIX, n, f) for n in LIDS for f in ex.FIXES]  # M5: al final, detras de las visemas
+FIXES += ["%s%s*%s" % (ex.PREFIX, n, f) for n in ex.BLINKS for f in ex.BLINK_FIXES]  # F81: las del parpadeo, detras
 MAX_ASYMMETRY_MM = 0.5
 failures = []
 
@@ -125,6 +126,9 @@ def main():
     start = np.cross(b - a, c - a)
     rest_cross = crossed(anime, tess)
     deltas = {n: read(n) for n in wanted}
+    for side in ex.BLINKS:  # F81: en la cara anime, el parpadeo lleva su correccion de cuenca_plana (pesa 1)
+        deltas[ex.PREFIX + side] = deltas[ex.PREFIX + side] + sum(
+            deltas["%s%s*%s" % (ex.PREFIX, side, f)] for f in ca.PRESET_FACE if f in ex.BLINK_FIXES)
 
     for e in EXPRESSIONS[:4] + VISEMES:
         d = deltas[ex.PREFIX + e]

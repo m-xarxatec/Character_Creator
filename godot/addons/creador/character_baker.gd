@@ -25,11 +25,14 @@ extends RefCounted
 ##   que las tiene sale con ellas como formas, con el nombre VRM (sin expr_), ya en la pose de la variante. A cada una se
 ##   le suman sus correcciones (expr_blinkLeft*eye_tall_incr…) con el peso que tiene ahora su otra parte.
 ## - Paso PE.5: los huesos de cadena de pelo (HairChains, los últimos del esqueleto) salen tal cual, con su malla.
+## - Paso M44: en pose T, el pelo con cadenas que toca la piel en la pose A va con ella (hair_contact.gd): con la cabeza
+##   a ×2,5 los hombros ya no suben dentro del pelo.
 
 const Baker := preload("mesh_baker.gd")
 const TPose := preload("t_pose.gd")
 const RigidPiece := preload("rigid_piece.gd")
 const ShapeWeights := preload("shape_weights.gd")  # paso 9.7.3
+const HairContact := preload("hair_contact.gd")  # M44
 
 
 static func bake(mesh: MeshInstance3D, skeleton: Skeleton3D, t_pose: bool, profile_axes := false, pieces: Array = [],
@@ -50,11 +53,20 @@ static func prepare_bake(mesh: MeshInstance3D, skeleton: Skeleton3D, t_pose: boo
 		editor_positions.append(skeleton.get_bone_pose_position(bone))
 		editor_rotations.append(skeleton.get_bone_pose_rotation(bone))
 	_set_rest_pose(skeleton)
+	var rest := {}  # M44: matrices de la pose A (la del editor) del cuerpo y del pelo con cadenas, solo para la pose T
+	if t_pose and pieces.any(func(piece: MeshInstance3D) -> bool: return HairContact.has_chains(piece, skeleton)):
+		for item: MeshInstance3D in [mesh] + pieces:
+			if item == mesh or HairContact.has_chains(item, skeleton):
+				rest[item] = Baker.skin_matrices(skeleton, item.skin)
 	if t_pose:
 		TPose.apply(skeleton)
 	var meshes: Array[Dictionary] = [_read_mesh(mesh, skeleton, cache)]  # el cuerpo, el primero
 	for piece: MeshInstance3D in pieces:
 		meshes.append(_read_mesh(piece, skeleton, null))
+	for i in meshes.size():
+		var item: MeshInstance3D = mesh if i == 0 else pieces[i - 1]
+		if rest.has(item):
+			meshes[i]["rest_matrices"] = rest[item]
 	var posed: Array[Transform3D] = Baker.global_poses(skeleton)  # con escala, para los accesorios rígidos (AB.11)
 	for bone in skeleton.get_bone_count():  # el editor queda como estaba
 		skeleton.set_bone_pose_position(bone, editor_positions[bone])
@@ -137,10 +149,17 @@ static func compute_bake(job: Dictionary) -> void:
 		var vertices: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
 		var normals: PackedVector3Array = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
 		Baker.add_shape_arrays(vertices, normals, entry["active"], entry["shapes"])
+		if entry.has("rest_matrices"):  # M44: la misma malla en la pose A
+			var rest_vertices := vertices.duplicate()
+			var rest_normals := normals.duplicate()
+			Baker._skin(entry["rest_matrices"], arrays[Mesh.ARRAY_BONES], arrays[Mesh.ARRAY_WEIGHTS], rest_vertices, rest_normals)
+			entry["rest_vertices"] = rest_vertices
+			entry["rest_normals"] = rest_normals
 		Baker._skin(entry["matrices"], arrays[Mesh.ARRAY_BONES], arrays[Mesh.ARRAY_WEIGHTS], vertices, normals)
 		entry["vertices"] = vertices
 		entry["normals"] = normals
 		entry["morphs"] = _morphs(entry)  # paso 9.7.3
+	_ride_hair(job)  # M44
 
 	var body_vertices: PackedVector3Array = job["meshes"][0]["vertices"]
 	var lowest := INF
@@ -163,6 +182,22 @@ static func compute_bake(job: Dictionary) -> void:
 			globals[bone] = Transform3D(bases[names[bone]], globals[bone].origin)
 	job["globals"] = globals
 	job["to_ground"] = to_ground
+
+
+## M44: en pose T, el pelo con cadenas que toca la piel en la pose A (la del editor) va con ella (HairContact).
+static func _ride_hair(job: Dictionary) -> void:
+	var meshes: Array = job["meshes"]
+	var body: Dictionary = meshes[0]
+	if not body.has("rest_vertices"):
+		return
+	for entry: Dictionary in meshes.slice(1):
+		if entry.has("rest_vertices"):
+			var arrays: Array = entry["arrays"]
+			var riders := HairContact.riders(arrays[Mesh.ARRAY_BONES], arrays[Mesh.ARRAY_WEIGHTS], entry["binds"], job["names"])
+			var vertices: PackedVector3Array = entry["vertices"]
+			HairContact.ride(vertices, entry["rest_vertices"], riders, body["rest_vertices"], body["rest_normals"],
+				body["vertices"])
+			entry["vertices"] = vertices
 
 
 ## Paso 9.7.3: {nombre VRM: desplazamiento en la pose de la variante} de las expresiones de una malla. Solo arrays y,
