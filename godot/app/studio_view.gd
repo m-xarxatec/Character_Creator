@@ -34,6 +34,12 @@ extends RefCounted
 #   studio.cast (StudioCast: otros personajes) se vacía al salir. paint, start_job, head_axes_of y follow son estáticas
 #   para que StudioCast hornee y pinte igual.
 # M54a (ficha ruta/pasos/M54a_capas_png.md): await studio.save_layers(carpeta, 2.0)   # una capa por PNG (StudioPhoto.LAYERS)
+# M54d (ficha ruta/pasos/M54d_hoja_expresiones.md): await studio.save_expressions(ruta, 1.0)   # la cara con cada expresión
+# M54e (ficha ruta/pasos/M54e_referencia_fondo.md): la referencia de studio.scene no sale en las fotos ni en las capas
+#   salvo con scene.reference["in_photo"]; entonces las capas llevan «0_referencia.png» debajo de todo.
+# M54f (ficha ruta/pasos/M54f_rejilla_perspectiva.md): la rejilla de studio.scene no sale en las fotos salvo con
+#   scene.grid["in_photo"]; si está puesta, las capas llevan «7_rejilla.png» encima de todo (en el .ora, oculta).
+# M54g (ficha ruta/pasos/M54g_giro_animado.md): await studio.save_turn(carpeta, 1.0)   # carpeta/000.png… y carpeta.png (APNG)
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -42,6 +48,7 @@ const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
 const BoneLabels := preload("bone_labels.gd")  # M11: los huesos que se pueden elegir
 const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
+const ApngWriter := preload("../addons/creador/apng_writer.gd")  # M54g
 const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
 const Platform := preload("platform.gd")  # F90: tope de lado de la imagen
 const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
@@ -59,6 +66,7 @@ const LENS_MAX_DISTANCE := 40.0  # M13: metros; con 135 mm el encuadre pide ~12 
 const SHEET_TOP := 0.4  # M13: metros sobre el hueso más alto (cabeza, pelo) en la hoja de giro
 const SHEET_SIDE := 0.35  # y a los lados (dedos) y bajo los pies
 const DEPTH_MARGIN := 0.3  # M13: metros que el gris de profundidad abarca más allá de los huesos
+const FACE_SPAN := 6.0  # M54d PROVISIONAL: alto de la celda en distancias entre ojos (~0,39 m en un adulto)
 
 signal entered(error: Error)  # F46: enter_async puso el personaje (o no pudo: ERR_CANT_CREATE)
 
@@ -78,6 +86,7 @@ var focal := 0.0  # M13: mm de la lente; 0 = la cámara de la vista, sin tocar
 var orthographic := false  # M13
 var draw_mode := "normal"  # M13
 var modes: DrawModes  # M13: los del horneado
+var ratio := 0.0  # M54c: proporción ancho/alto de la viñeta (0 = libre); la foto y las capas se recortan al marco
 var last_size := Vector2i.ZERO  # M13: el tamaño del último PNG guardado
 var _camera_was := {}  # M13: campo y distancia máxima de la cámara antes de cambiar la lente
 var _glow_was := -1.0  # M13: el resplandor antes de un modo de dibujo (−1: sin tocar)
@@ -331,12 +340,15 @@ func render_image(scale := 1.0) -> Image:
 		return null
 	_update_depth()
 	if scale <= 1.0:
+		var hidden := _hide_reference()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		return _pixel(view.viewport.get_texture().get_image(), 1.0)
+		var shown: Image = view.viewport.get_texture().get_image()
+		_show_reference(hidden)
+		return StudioPhoto.crop_to_ratio(_pixel(shown, 1.0), ratio)
 	var size := StudioPhoto.photo_size(view.viewport.size, scale)
 	var outline_scale: float = float(size.y) / view.viewport.size.y
-	return _pixel(await _render(view.camera, size, outline_scale), outline_scale)
+	return StudioPhoto.crop_to_ratio(_pixel(await _render(view.camera, size, outline_scale), outline_scale), ratio)
 
 
 ## M13: hoja de giro (StudioPhoto.SHEET_YAWS), ortográfica y a la altura del personaje, misma escala en todas. Se gira
@@ -365,6 +377,115 @@ func save_sheet(path: String, scale := 1.0) -> Error:
 	return _save(StudioPhoto.sheet(views), path)
 
 
+## M54g: una vuelta en StudioPhoto.GIRO_FRAMES vistas con la cámara de la hoja, con la proporción del formato (M54c) y
+## el tope (F90): folder/000.png, 001.png… y un APNG en folder + ".png" (bucle infinito).
+func save_turn(folder: String, scale := 1.0) -> Error:
+	if DisplayServer.get_name() == "headless" or character == null:
+		return ERR_UNAVAILABLE
+	var camera := _sheet_camera()
+	var height: int = view.viewport.size.y
+	var size := StudioPhoto.photo_size(Vector2i(roundi(height * ratio) if ratio > 0.0 else height, height), scale)
+	var frames: Array[Image] = []
+	for i in StudioPhoto.GIRO_FRAMES:
+		character.rotation.y = deg_to_rad(-360.0 * i / StudioPhoto.GIRO_FRAMES)
+		follow_head()
+		_update_depth()
+		var image := await _render(camera, size, float(size.y) / height)
+		if image == null or character == null:
+			break
+		image = StudioPhoto.crop_to_ratio(_pixel(image, float(size.y) / height), ratio)
+		frames.append(StudioPhoto.fit_side(image, Platform.max_image_side()))  # F90
+	camera.queue_free()
+	if character == null:
+		return ERR_UNAVAILABLE
+	character.rotation.y = 0.0
+	follow_head()
+	if frames.size() < StudioPhoto.GIRO_FRAMES:
+		return ERR_UNAVAILABLE
+	var error := OK
+	for i in frames.size():
+		if error == OK:
+			error = _save(frames[i], folder.path_join("%03d.png" % i))
+	var bytes := ApngWriter.encode(frames, StudioPhoto.GIRO_DELAY_MS)
+	if error != OK or bytes.is_empty():
+		return error if error != OK else ERR_INVALID_DATA
+	var file := FileAccess.open(folder + ".png", FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_buffer(bytes)
+	file.close()
+	return OK
+
+
+## M54d: la cara de frente con cada expresión (StudioPhoto.EXPRESSION_CELLS) en una rejilla, sin escena ni otros
+## personajes. Sin parpadeo automático mientras tanto; al acabar, formas, parpadeo y escena como estaban.
+func save_expressions(path: String, scale := 1.0) -> Error:
+	if DisplayServer.get_name() == "headless" or character == null:
+		return ERR_UNAVAILABLE
+	var life_was: bool = view.life_on
+	view.life_on = false
+	var meshes := _expression_meshes()
+	var weights_was := meshes.map(func(mesh: MeshInstance3D) -> Array:
+		return range(mesh.get_blend_shape_count()).map(mesh.get_blend_shape_value))
+	scene.detach()
+	if cast.holder != null:
+		cast.holder.visible = false
+	var camera := _face_camera()
+	var cells := StudioPhoto.EXPRESSION_CELLS
+	var side := StudioPhoto.sheet_side(view.viewport.size.y, scale, cells.size())
+	var views: Array[Image] = []
+	for cell: String in cells:
+		_put_expression(meshes, cell)
+		var image := await _render(camera, Vector2i(side, side), float(side) / view.viewport.size.y)
+		if image == null or character == null:
+			break
+		views.append(_pixel(image, float(side) / view.viewport.size.y))
+	camera.queue_free()
+	view.life_on = life_was
+	if character == null:  # se salió a mitad: el horneado y la escena ya no están
+		return ERR_UNAVAILABLE
+	for m in meshes.size():
+		for i in meshes[m].get_blend_shape_count():
+			meshes[m].set_blend_shape_value(i, weights_was[m][i])
+	_attach_scene()
+	if cast.holder != null:
+		cast.holder.visible = true
+	if views.size() < cells.size():
+		return ERR_UNAVAILABLE
+	return _save(StudioPhoto.grid(views, StudioPhoto.EXPRESSION_COLUMNS), path)
+
+
+## M54d: las mallas del horneado con formas (las expresiones VRM llevan su nombre, paso 9.7.3).
+func _expression_meshes() -> Array[MeshInstance3D]:
+	var meshes: Array[MeshInstance3D] = []
+	for mesh: MeshInstance3D in character.find_children("*", "MeshInstance3D", true, false):
+		if mesh.get_blend_shape_count() > 0:
+			meshes.append(mesh)
+	return meshes
+
+
+## M54d: una expresión entera y las demás a 0 («blink» = blinkLeft y blinkRight; "" = neutra).
+func _put_expression(meshes: Array[MeshInstance3D], expression: String) -> void:
+	var parts := ["blinkLeft", "blinkRight"] if expression == "blink" else [expression]
+	for mesh: MeshInstance3D in meshes:
+		for i in mesh.get_blend_shape_count():
+			mesh.set_blend_shape_value(i, 1.0 if String(mesh.mesh.get_blend_shape_name(i)) in parts else 0.0)
+
+
+## M54d: ortográfica, de frente (+Z), centrada entre los ojos y FACE_SPAN distancias entre ojos de alto.
+func _face_camera() -> Camera3D:
+	var heads := _posed_heads()
+	var left := heads[skeleton.find_bone("LeftEye")]
+	var right := heads[skeleton.find_bone("RightEye")]
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = FACE_SPAN * left.distance_to(right)
+	camera.far = 100.0
+	view.viewport.add_child(camera)  # current sigue siendo la de la vista
+	camera.global_position = (left + right) / 2.0 + Vector3(0.0, 0.0, 10.0)
+	return camera
+
+
 ## M54a: el mismo encuadre en una carpeta, una capa por PNG (StudioPhoto.LAYERS: «<n>_<nombre>.png»), solo el
 ## personaje sobre transparente: sin la escena de M53 ni los otros personajes mientras se dibuja. Vuelve el modo de antes.
 func save_layers(folder: String, scale := 1.0) -> Error:
@@ -387,11 +508,47 @@ func save_layers(folder: String, scale := 1.0) -> Error:
 		error = _save(image, folder.path_join("%d_%s.png" % [i + 1, layer[0]]))
 		if error != OK:
 			break
+	var full: Vector2i = view.viewport.size if scale <= 1.0 else StudioPhoto.photo_size(view.viewport.size, scale)
+	if error == OK and _reference_in_photo():  # M54e: encajada como en la vista y con el mismo recorte
+		error = _save(StudioPhoto.crop_to_ratio(scene.reference_layer(full), ratio), folder.path_join("0_referencia.png"))
+	if error == OK and scene.grid["on"]:  # M54f: con la cámara de la vista al tamaño de la foto
+		var grid := StudioScene.grid_layer(view.camera, full, scene.grid["cell"])
+		error = _save(StudioPhoto.crop_to_ratio(grid, ratio), folder.path_join(grid_file()))
 	set_draw_mode(mode_was)
 	_attach_scene()
 	if cast.holder != null:
 		cast.holder.visible = true
 	return error
+
+## M54b: las mismas capas en un solo OpenRaster (StudioPhoto.pack_ora). Visibles: color y líneas.
+func save_layers_ora(path: String, scale := 1.0) -> Error:
+	var temp := "user://capas_tmp"
+	var error: Error = await save_layers(temp, scale)
+	var files := [["referencia", temp.path_join("0_referencia.png")]] if _reference_in_photo() else []  # M54e
+	for i in StudioPhoto.LAYERS.size():
+		files.append([StudioPhoto.LAYERS[i][0], temp.path_join("%d_%s.png" % [i + 1, StudioPhoto.LAYERS[i][0]])])
+	if scene.grid["on"]:  # M54f: arriba del todo y oculta (es una guía)
+		files.append(["rejilla", temp.path_join(grid_file())])
+	var layers := []
+	for file: Array in files:
+		var name: String = file[0]
+		var png: String = file[1]
+		if error == OK:
+			var image := Image.load_from_file(png)
+			if image == null:
+				error = ERR_FILE_CANT_READ
+			else:
+				layers.append([name, image, name in ["color", "lineas", "referencia"]])
+		DirAccess.remove_absolute(png)
+	if error == OK:
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		error = StudioPhoto.pack_ora(layers, path)
+	return error
+
+
+## M54f: el nombre de la capa de la rejilla, después de las de StudioPhoto.LAYERS.
+static func grid_file() -> String:
+	return "%d_rejilla.png" % (StudioPhoto.LAYERS.size() + 1)
 
 
 ## M13: mm de la lente (MIN_FOCAL-MAX_FOCAL) y vista ortográfica; se reencuadra.
@@ -421,6 +578,28 @@ func _save(image: Image, path: String) -> Error:
 	return image.save_png(path)
 
 
+## M54e: si hay referencia y se eligió que salga en la foto.
+func _reference_in_photo() -> bool:
+	return scene.reference["image"] != null and scene.reference["in_photo"]
+
+
+## M54e: oculta la referencia mientras se dibuja una foto, si no se eligió que salga. Devuelve los nodos ocultos.
+## M54f: y la rejilla, igual.
+func _hide_reference() -> Array:
+	var hidden := []
+	for pair: Array in [[scene.reference_node, scene.reference["in_photo"]], [scene.grid_node, scene.grid["in_photo"]]]:
+		if pair[0] != null and not pair[1]:
+			pair[0].visible = false
+			hidden.append(pair[0])
+	return hidden
+
+
+func _show_reference(hidden: Array) -> void:
+	for node: Variant in hidden:  # sin tipo: si se salió a mitad, ya se liberó
+		if is_instance_valid(node):
+			node.visible = true
+
+
 func _attach_scene() -> void:
 	scene.attach(view.viewport, view.environment, view.viewport.find_children("*", "WorldEnvironment", false, false)[0])
 
@@ -428,7 +607,9 @@ func _attach_scene() -> void:
 func _render(camera: Camera3D, size: Vector2i, outline_scale: float) -> Image:
 	var drawing := modes
 	drawing.set_outline_scale(outline_scale)
+	var hidden := _hide_reference()
 	var image: Image = await StudioPhoto.render(camera, size, view.viewport)
+	_show_reference(hidden)
 	if drawing == modes:  # si se salió a mitad, el horneado ya no está
 		drawing.set_outline_scale(1.0)
 	return image

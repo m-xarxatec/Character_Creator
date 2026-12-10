@@ -907,6 +907,48 @@ Abre el editor, ve al Taller, modo «Desde imagen», y elige un PNG con dibujo y
 - [ ] Exporta el `.glb` con textura y ábrelo en otro programa: se ve el dibujo. Sin la casilla, el `.glb` es como antes.
 - [ ] Los bordes del dibujo no dejan un filo oscuro o del color del fondo (si lo dejan, apúntalo).
 
+## M54b — Capas en `.ora`
+Abrir el editor, pestaña Estudio, sección «Foto», «Guardar capas (.ora)»; el mensaje dice la ruta del `.ora`.
+- [ ] Abrir el `.ora` en Krita y en GIMP y ver que salen las 6 capas (color, color plano, líneas, silueta, profundidad, normales), del mismo tamaño y alineadas.
+- [ ] Al abrirlo se ven solo color y líneas (las otras vienen ocultas); se pueden activar.
+- [ ] La miniatura del archivo (en el explorador de archivos, si la muestra) es el personaje.
+
+## M54c — Formatos de viñeta
+Abrir el editor, pestaña Estudio, sección «Foto», desplegable «Formato».
+- [ ] Al elegir un formato aparece un marco blanco centrado en la vista con esa proporción; «Libre» lo quita.
+- [ ] El marco se ajusta al cambiar el tamaño de la ventana.
+- [ ] La imagen guardada contiene justo lo que hay dentro del marco, con esa proporción (1:1, 4:3, 3:4, 16:9, 2:3, 3:1).
+- [ ] Las capas PNG y el `.ora` salen con la misma forma y alineadas con la foto.
+
+## M54d — Hoja de expresiones
+Abrir el editor, pestaña Estudio, sección «Foto», «Guardar hoja de expresiones (PNG)»; el mensaje dice la ruta.
+- [ ] Rejilla de 4×3 con la cara de frente, en este orden: neutra, alegre, enfadada, triste, sorpresa, ojos cerrados, aa, ih, ou, ee, oh (la última casilla, vacía).
+- [ ] La cara cabe entera (con el pelo) y no sale demasiado pequeña: límite `FACE_SPAN` 6 distancias entre ojos.
+- [ ] Al acabar, el personaje sigue con la misma cara y pose, y el parpadeo automático vuelve si estaba puesto.
+- [ ] ¿Hacen falta los nombres en las celdas? (ahora no los lleva).
+
+## M54e — Imagen de referencia de fondo
+Abrir el editor, pestaña Estudio, sección «Escena», «Imagen de referencia…» (un PNG o JPG tuyo).
+- [ ] La imagen se ve entera y centrada detrás del personaje (y de los objetos y otros personajes), sobre el fondo liso o degradado.
+- [ ] El deslizador «Opacidad» la aclara y la oscurece al momento.
+- [ ] La foto, la hoja de giro y las capas salen sin ella; con «Sale en la foto», la foto la lleva y las capas añaden `0_referencia.png` (abajo en el `.ora`).
+- [ ] «Quitar» la quita; al salir y volver al Estudio sigue puesta; un archivo que no es imagen o de más de 4096 px da un mensaje claro.
+- [ ] La capa `0_referencia.png` va sin la opacidad (opaca): ¿vale así o la quieres con la opacidad de la vista?
+
+## M54f — Rejilla de perspectiva
+Abrir el editor, pestaña Estudio, sección «Escena», casilla «Rejilla de perspectiva».
+- [ ] El suelo a cuadros sale bajo el personaje y el horizonte (rojo) a la altura de los ojos de la cámara; el personaje y los objetos tapan la rejilla.
+- [ ] Al cambiar la lente (24-135 mm) y girar la vista, la rejilla y el horizonte siguen a la cámara; en ortográfica, líneas paralelas y sin horizonte.
+- [ ] «Cuadro (m)» cambia el tamaño de los cuadros al momento; los colores (azul y rojo) y el alcance de 20 m te valen.
+- [ ] La foto sale sin ella; con «Sale en la foto», la lleva. Las capas añaden `7_rejilla.png` (transparente, sin el personaje); en el `.ora` va arriba y oculta: ¿vale así o la quieres visible?
+- [ ] Al salir y volver al Estudio sigue puesta.
+
+## M54g — Giro animado
+Abrir el editor, pestaña Estudio, sección «Foto», botón «Guardar giro animado» (prueba con un formato, p. ej. 16:9).
+- [ ] La carpeta `giro_<fecha>/` tiene 12 PNG (`000.png`…`011.png`) que dan una vuelta completa, con el encuadre del formato.
+- [ ] Abrir `giro_<fecha>.png` (APNG) en Firefox/Chrome y en Krita y ver que gira sin parar; la velocidad (150 ms por vista) te vale.
+- [ ] La referencia y la rejilla solo salen si está marcado «Sale en la foto».
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -937,3 +979,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] F87 — `probar_expresiones.py` con parpadeo, fuera de la raja: `MAX_BLINK_INVERTED` 36 (el de Godot; medido 8) y `MAX_BLINK_CROSSED` 18 (medido 18, `blink + eye_spacing_decr`).
 - [ ] M53 — Escena del estudio: `MAX_EXTRA` 3 en PC y 1 en Android (`studio_cast.gd`; medido: +145 MB por personaje con ventana, pico 1,96 GB con 2); `TOL` 0,0001 y `POSE_TOL` 0,01 de `probar_escena_estudio.gd` (medido: 0 y 0).
 - [ ] M54a — Capas en PNG: `RECT_TOL` 4 px de `probar_capas_estudio.gd` (medido: 0 en las capas planas y 2 en color y líneas, por el contorno).
+- [ ] M54d — Hoja de expresiones: `FACE_SPAN` 6 (alto de la celda en distancias entre ojos).
+- [ ] M54e — Imagen de referencia: `ALPHA_TOL` 0,03 y `COLOR_TOL` 0,02 de `probar_referencia_estudio.gd` (medido: 0 y 0); opacidad de partida 0,5.
+- [ ] M54f — Rejilla de perspectiva: `HORIZON_TOL` 0,5 px y `CELL_TOL` 1,5 px de `probar_rejilla_estudio.gd` (medido: 0,000 y 0,0); cuadro de partida 0,5 m (de 0,1 a 5 m) y alcance 20 m.
+- [ ] M54g — Giro animado: `GIRO_FRAMES` 12 vistas y `GIRO_DELAY_MS` 150 ms (medido: 12 vistas de 811 × 456 en 16:9 a 1× = APNG de 220 KB).
