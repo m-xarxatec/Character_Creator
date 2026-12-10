@@ -15,6 +15,9 @@ extends VBoxContainer
 # (1×, 2×, 4×), «Guardar imagen» y «Guardar hoja de giro» (studio_view.gd hace el trabajo).
 #   panel.save_image()    panel.save_sheet()     (con el modo, la lente y el tamaño elegidos)
 # M54a (ficha ruta/pasos/M54a_capas_png.md): «Guardar capas»: una carpeta con una capa por PNG.   panel.save_layers()
+# M54d (ficha ruta/pasos/M54d_hoja_expresiones.md): «Guardar hoja de expresiones»: la cara con cada expresión, en PC y
+#   Android (cambia las formas del horneado).   panel.save_expressions()
+# M54g (ficha ruta/pasos/M54g_giro_animado.md): «Guardar giro animado»: secuencia PNG y APNG.   panel.save_turn()
 # M52 (ficha ruta/pasos/M52_luces_estudio.md): sección «Luces»: hasta StudioLights.MAX_LIGHTS luces de color, con
 # animación; con «Mover la luz arrastrando», arrastrar en la vista mueve la elegida (en vez de girar la vista).
 #   panel.add_light()    panel.remove_light()    panel.set_light_color(Color.RED)    panel.set_light_mode("pulso")
@@ -24,6 +27,11 @@ extends VBoxContainer
 #   await panel.add_character(ruta)    panel.add_prop("cubo")    panel.remove_item()    panel.place_item(x, z, giro)
 #   panel.set_prop_size(0.8)    panel.set_prop_color(c)    panel.copy_pose()    panel.set_background("liso")
 #   panel.set_effect("niebla", true)    (el desenfoque, solo donde Platform.can("desenfoque"))
+# M54e (ficha ruta/pasos/M54e_referencia_fondo.md): imagen de referencia detrás del personaje (PNG o JPG).
+#   panel.load_reference(ruta)  # "" o el error    panel.set_reference_opacity(0.4)    panel.set_reference_in_photo(true)
+#   panel.clear_reference()
+# M54f (ficha ruta/pasos/M54f_rejilla_perspectiva.md): rejilla de perspectiva (suelo a cuadros y horizonte).
+#   panel.set_grid(true)    panel.set_grid_cell(0.5)    panel.set_grid_in_photo(true)
 
 const StudioView := preload("studio_view.gd")
 const BoneLabels := preload("bone_labels.gd")
@@ -73,6 +81,8 @@ var ortho_box: CheckBox
 var lens_slider: HSlider
 var lens_label: Label
 var scale_list: OptionButton
+var format_list: OptionButton  # M54c: forma de la foto (StudioPhoto.FORMATS)
+var frame: Control  # M54c: el marco sobre la vista (null hasta setup)
 var light_list: OptionButton  # M52: la luz elegida
 var light_color: ColorPickerButton
 var light_mode: OptionButton
@@ -87,6 +97,12 @@ var background_list: OptionButton
 var background_colors: Array[ColorPickerButton] = []  # arriba, abajo
 var effect_boxes := {}  # efecto → CheckBox (sin «desenfoque» donde Platform no lo tiene)
 var character_dialog: FileDialog
+var reference_dialog: FileDialog  # M54e
+var reference_opacity: HSlider
+var reference_box: CheckBox  # «Sale en la foto»
+var grid_box: CheckBox  # M54f: «Rejilla de perspectiva»
+var grid_cell: HSlider
+var grid_photo_box: CheckBox  # M54f: «Sale en la foto»
 
 
 func _ready() -> void:
@@ -131,6 +147,12 @@ func setup(body_view: SubViewportContainer) -> void:
 	view = body_view
 	studio.entered.connect(_on_entered)
 	view.gui_input.connect(_on_view_input)
+	frame = Control.new()
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.draw.connect(_draw_frame)
+	view.resized.connect(frame.queue_redraw)
+	view.add_child(frame)
 
 
 func open() -> void:
@@ -153,6 +175,7 @@ func close() -> void:
 	_opened = false
 	studio.leave()
 	_set_ready(false)
+	frame.queue_redraw()
 	view.set_touch_zones(_touch_was)
 
 
@@ -287,6 +310,24 @@ func save_sheet() -> Error:
 	return error
 
 
+## M54g: una vuelta del personaje: secuencia en giro_<fecha>/ y APNG en giro_<fecha>.png.
+func save_turn() -> Error:
+	var folder := _image_path("giro").get_basename()
+	status.text = "Guardando el giro animado…"
+	var error: Error = await studio.save_turn(folder, chosen_scale())
+	_say_saved(error, folder + ".png", "Giro animado guardado")
+	return error
+
+
+## M54d: la cara con cada expresión VRM en un PNG.
+func save_expressions() -> Error:
+	var path := _image_path("hoja_de_expresiones")
+	status.text = "Guardando la hoja de expresiones…"
+	var error: Error = await studio.save_expressions(path, chosen_scale())
+	_say_saved(error, path, "Hoja de expresiones guardada")
+	return error
+
+
 ## M54a: el mismo encuadre en capas (StudioPhoto.LAYERS), en la carpeta capas_<fecha>.
 func save_layers() -> Error:
 	var folder := _image_path("capas").get_basename()
@@ -294,6 +335,31 @@ func save_layers() -> Error:
 	var error: Error = await studio.save_layers(folder, chosen_scale())
 	_say_saved(error, folder, "Capas guardadas")
 	return error
+
+
+## M54b: las mismas capas en un solo archivo OpenRaster (.ora) para Krita o GIMP.
+func save_layers_ora() -> Error:
+	var path := _image_path("capas").get_basename() + ".ora"
+	status.text = "Guardando las capas (.ora)…"
+	var error: Error = await studio.save_layers_ora(path, chosen_scale())
+	_say_saved(error, path, "Capas (.ora) guardadas")
+	return error
+
+
+## M54c: la forma de la foto (índice de StudioPhoto.FORMATS) y su marco en la vista.
+func set_format(index: int) -> void:
+	studio.ratio = StudioPhoto.FORMATS[index][1]
+	format_list.select(index)
+	status.text = "Formato: " + StudioPhoto.FORMATS[index][0]
+	if frame != null:
+		frame.queue_redraw()
+
+
+func _draw_frame() -> void:
+	if studio.ratio <= 0.0 or not is_open():
+		return
+	var rect := StudioPhoto.frame_rect(Vector2i(frame.size), studio.ratio)
+	frame.draw_rect(Rect2(rect), Color(1, 1, 1, 0.9), false, 2.0)
 
 
 func chosen_scale() -> float:
@@ -320,6 +386,7 @@ func _on_entered(error: Error) -> void:
 		status.text = "No se pudo preparar el estudio."
 		return
 	_set_ready(true)
+	frame.queue_redraw()
 	_fill_items([])  # M53: los objetos siguen; los personajes extra se fueron al salir
 	if bone < 0 or bone >= studio.skeleton.get_bone_count():
 		bone = studio.skeleton.find_bone(BoneLabels.BONES[bone_list.selected if bone_list.selected >= 0 else 0])
@@ -469,10 +536,17 @@ func _build_photo() -> void:
 	scale_list = _option("Tamaño")
 	for scale: float in SCALES:
 		scale_list.add_item("%d× la vista" % scale)
+	format_list = _option("Formato")
+	for entry: Array in StudioPhoto.FORMATS:
+		format_list.add_item(entry[0])
+	format_list.item_selected.connect(set_format)
 	var flow := _flow()
 	_button(flow, "Guardar imagen (PNG)", save_image)
 	_button(flow, "Guardar hoja de giro (PNG)", save_sheet)
+	_button(flow, "Guardar giro animado", save_turn).tooltip_text = "Una vuelta en %d vistas: una carpeta con un PNG por vista\ny un PNG animado (APNG) que gira sin parar" % StudioPhoto.GIRO_FRAMES
+	_button(flow, "Guardar hoja de expresiones (PNG)", save_expressions).tooltip_text = "La cara de frente con cada expresión: neutra, alegre, enfadada, triste,\nsorpresa, ojos cerrados y las bocas aa, ih, ou, ee, oh"
 	_button(flow, "Guardar capas (PNG)", save_layers).tooltip_text = "Color, color plano, líneas, silueta, profundidad y normales,\nun PNG por capa en una carpeta, sin fondo ni objetos"
+	_button(flow, "Guardar capas (.ora)", save_layers_ora).tooltip_text = "Las mismas capas en un archivo OpenRaster, para Krita o GIMP"
 
 
 ## M52: las luces del estudio.
@@ -611,6 +685,8 @@ func _build_scene() -> void:
 			func(_color: Color) -> void: set_background(studio.scene.background["mode"]))
 		color.color = studio.scene.background["top" if i == 0 else "bottom"]
 		background_colors.append(color)
+	_build_reference()
+	_build_grid()
 	var flow := _flow()
 	for key: String in StudioScene.EFFECTS:
 		if key == "desenfoque" and not Platform.can("desenfoque"):  # caro en Mobile
@@ -622,6 +698,92 @@ func _build_scene() -> void:
 		flow.add_child(box)
 		buttons.append(box)
 		effect_boxes[key] = box
+
+
+## M54e: imagen de referencia, opacidad, «Sale en la foto» y «Quitar».
+func _build_reference() -> void:
+	var row := _row()
+	_button(row, "Imagen de referencia…", _pick_reference).tooltip_text = "Un PNG o JPG detrás del personaje, para calcar o comparar"
+	_button(row, "Quitar", clear_reference)
+	reference_opacity = _scene_slider("Opacidad", 0.0, 1.0, 0.05)
+	reference_opacity.value = studio.scene.reference["opacity"]
+	reference_opacity.value_changed.connect(set_reference_opacity)
+	reference_box = CheckBox.new()
+	reference_box.text = "Sale en la foto"
+	reference_box.tooltip_text = "Si no, la referencia solo se ve aquí: ni en la foto ni en las capas"
+	reference_box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	reference_box.toggled.connect(set_reference_in_photo)
+	_row().add_child(reference_box)
+	buttons.append(reference_box)
+
+
+## M54f: rejilla de perspectiva, tamaño del cuadro y «Sale en la foto».
+func _build_grid() -> void:
+	grid_box = CheckBox.new()
+	grid_box.text = "Rejilla de perspectiva"
+	grid_box.tooltip_text = "Suelo a cuadros y línea del horizonte según la cámara; en las capas va como «rejilla»"
+	grid_box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	grid_box.toggled.connect(set_grid)
+	_row().add_child(grid_box)
+	buttons.append(grid_box)
+	grid_cell = _scene_slider("Cuadro (m)", StudioScene.MIN_CELL, StudioScene.MAX_CELL, 0.05)
+	grid_cell.value = studio.scene.grid["cell"]
+	grid_cell.value_changed.connect(set_grid_cell)
+	grid_photo_box = CheckBox.new()
+	grid_photo_box.text = "Sale en la foto"
+	grid_photo_box.tooltip_text = "Si no, la rejilla solo se ve aquí (en las capas va aparte)"
+	grid_photo_box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	grid_photo_box.toggled.connect(set_grid_in_photo)
+	_row().add_child(grid_photo_box)
+	buttons.append(grid_photo_box)
+
+
+func set_grid(on: bool) -> void:
+	studio.scene.set_grid(on)
+	grid_box.set_pressed_no_signal(on)
+
+
+func set_grid_cell(meters: float) -> void:
+	studio.scene.set_grid_cell(meters)
+	grid_cell.set_value_no_signal(studio.scene.grid["cell"])
+
+
+func set_grid_in_photo(on: bool) -> void:
+	studio.scene.set_grid_in_photo(on)
+	grid_photo_box.set_pressed_no_signal(on)
+
+
+func _pick_reference() -> void:
+	if reference_dialog == null:
+		reference_dialog = FileDialog.new()
+		reference_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		reference_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		reference_dialog.filters = PackedStringArray(["*.png, *.jpg, *.jpeg ; Imagen PNG o JPG"])
+		reference_dialog.file_selected.connect(func(path: String) -> void: load_reference(path))
+		add_child(reference_dialog)
+	reference_dialog.popup_centered_ratio(0.6)
+
+
+## M54e: pone la imagen de referencia. Devuelve el error ("" si fue bien); también va a la línea de estado.
+func load_reference(path: String) -> String:
+	var error: String = studio.scene.load_reference(path)
+	status.text = "Imagen de referencia puesta." if error == "" else "No se pudo poner la imagen: " + error
+	return error
+
+
+func set_reference_opacity(value: float) -> void:
+	studio.scene.set_reference_opacity(value)
+	reference_opacity.set_value_no_signal(studio.scene.reference["opacity"])
+
+
+func set_reference_in_photo(on: bool) -> void:
+	studio.scene.set_reference_in_photo(on)
+	reference_box.set_pressed_no_signal(on)
+
+
+func clear_reference() -> void:
+	studio.scene.clear_reference()
+	status.text = "Imagen de referencia quitada."
 
 
 func _pick_character() -> void:
