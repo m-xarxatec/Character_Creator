@@ -1,10 +1,10 @@
 extends SceneTree
-# Paso 9.2a: las 40 formas de cara existen, son simétricas y solo mueven cabeza y cuello.
+# Paso 9.2a: las 46 formas de cara existen, son simétricas y solo mueven cabeza y cuello.
 # Uso: godot --headless --path pruebas/godot -s probar_formas_rasgos.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
 # Sobre una copia de los datos: ... -s probar_formas_rasgos.gd -- <carpeta de la especie>
 
 const FACE_ZONES := ["Ojos", "Nariz", "Boca", "Mandíbula", "Orejas"]
-const FACE_ROWS := 20
+const FACE_ROWS := 23
 const MAX_ASYMMETRY_MM := 0.5  # PROVISIONAL (medido 0,30 mm)
 const MAX_OUTSIDE_MM := 0.5  # PROVISIONAL (medido 0,30 mm)
 
@@ -61,7 +61,7 @@ func _check_face(species) -> void:
 			if indices.has(shape_name):
 				found += 1
 				_check_shape(shape_name, arrays[indices[shape_name]][Mesh.ARRAY_VERTEX], base, mirror, region, worst)
-	check("las 40 formas", found == 40, "" if found == 40 else str(found))
+	check("las 46 formas", found == 46, "" if found == 46 else str(found))
 	print("MEDIDA asimetría máxima: %.3f mm" % worst[0])
 	print("MEDIDA fuera de cabeza y cuello: %.3f mm" % worst[1])
 

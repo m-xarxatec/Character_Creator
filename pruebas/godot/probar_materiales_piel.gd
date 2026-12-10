@@ -37,6 +37,7 @@ func _initialize() -> void:
 		view.viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		view.camera.instant = true
 		view.gaze_mode = "frente"
+		view.life_on = false  # M34: sin parpadeo (capturas estables)
 		view.set_anime_style(true)
 		panel = load(repo.path_join("godot/app/finish_panel.gd")).new()
 		root.add_child(panel)

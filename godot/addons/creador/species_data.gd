@@ -17,6 +17,7 @@ const SKIN_FILE := "piel.png"  # opcional (SH.8): zonas de rubor, labios y pecas
 const REGIONS_FILE := "regiones.png"  # opcional (PO.2): región del cuerpo, para las pecas por zona
 const MAKEUP_FILE := "maquillaje.png"  # opcional (PO.2): máscaras del maquillaje de ojos; SL.3: y brillos de cara (A)
 const THICKNESS_FILE := "grosor.png"  # opcional (SL.3): finura de la piel, para la translucidez
+const CharacterBaker := preload("character_baker.gd")  # F99
 
 var error := ""
 var folder: String
@@ -85,6 +86,7 @@ func _load_scene(path: String) -> String:
 	var bones: Array = manifest["bones"]["deform"] + manifest["bones"]["sockets"]
 	if skeleton.get_bone_count() != bones.size() or bones.any(func(b: String) -> bool: return skeleton.find_bone(b) < 0):
 		return "Los huesos de cuerpo.glb no son los del manifiesto"
+	CharacterBaker.keep_expressions(mesh)  # F99: las expr_* ya leídas, para que exportar no pare la ventana
 	return ""
 
 

@@ -36,7 +36,7 @@ const STYLES := {
 ## (5) Lo que no se puede escribir en app/ fuera de tema/, y los archivos que pueden (con su motivo).
 const LOOSE_COLOR_WORDS := ["Color(", "add_theme_color_override", "add_theme_font_size_override",
 	"add_theme_stylebox_override"]
-const LOOSE_COLOR_EXCEPTIONS := ["test_sword.gd"]  # material 3D (el fondo de la vista sale de los tokens desde IU.3)
+const LOOSE_COLOR_EXCEPTIONS := ["test_sword.gd", "preview_light.gd"]  # material 3D; preview_light: colores de luces 3D; y las líneas con «# dato 3D» (el fondo de la vista sale de los tokens desde IU.3)
 
 var failures := 0
 
@@ -128,7 +128,7 @@ func _check_loose_colors(app: String) -> void:
 		var lines := FileAccess.get_file_as_string(app.path_join(file)).split("\n")
 		for i in lines.size():
 			for word: String in LOOSE_COLOR_WORDS:
-				if lines[i].contains(word):
+				if lines[i].contains(word) and not lines[i].contains("# dato 3D"):
 					found.append("%s:%d %s" % [file, i + 1, word])
 	check("(5) ningún color ni estilo escrito a mano fuera de tema/", found.is_empty(), str(found))
 

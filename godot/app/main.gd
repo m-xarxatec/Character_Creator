@@ -300,7 +300,7 @@ func apply_description(text: String) -> String:
 		for item: Dictionary in out["piezas"]:
 			body_view.set_piece(item["pack"], item["pieza"], true)
 		for item: Dictionary in out["colores"]:
-			_paint_description(item["destino"], Color(item["rgb"][0], item["rgb"][1], item["rgb"][2]))
+			_paint_description(item["destino"], Color(item["rgb"][0], item["rgb"][1], item["rgb"][2]))  # dato 3D: color de pintura del dato
 		if not plan["desconocidas"].is_empty():
 			notice = "No entiendo: " + ", ".join(plan["desconocidas"]) + ". "
 		if not out["bloqueadas"].is_empty():

@@ -109,6 +109,7 @@ func _check_render() -> void:
 	view.viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	view.camera.instant = true
 	view.gaze_mode = "frente"
+	view.life_on = false  # M34: sin parpadeo (capturas estables)
 	var light_script: GDScript = load(repo.path_join("godot/app/preview_light.gd"))
 	var front: Dictionary = light_script.preset("estudio")
 	front["resplandor"] = 0.0  # sin el halo de SL.2: se mide solo el efecto

@@ -949,6 +949,9 @@ Abrir el editor, pestaña Estudio, sección «Foto», botón «Guardar giro anim
 - [ ] Abrir `giro_<fecha>.png` (APNG) en Firefox/Chrome y en Krita y ver que gira sin parar; la velocidad (150 ms por vista) te vale.
 - [ ] La referencia y la rejilla solo salen si está marcado «Sale en la foto».
 
+## F103 — Marco de la foto del Estudio
+- [ ] El marco blanco de la foto del Estudio se ve igual que antes (blanco casi opaco, 2 px); su color ahora sale de `tema/tokens.gd` (`MARCO_FOTO`).
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -962,6 +965,9 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M27b — Textura en el `.glb`: imagen de 1024 px (`SIZE`, `MARGIN`, `STRETCH`) y 4 límites de su prueba.
 - [ ] M31b — Pose de reposo de clips propios: aviso a partir de 25° (`REST_DEG`).
 - [ ] M52 — Luces del estudio: `TOL` 0,0001 y `MOVED_MIN` 0,01 de `probar_luces_estudio.gd` (medido: órbita 0,62 m, parpadeo 0,076, pulso 0,137 en 0,5 s).
+- [ ] F95 — Reservas del revisor: `GLB_MAX_BYTES` 1 730 896 (medido; antes 1 540 000, F34).
+- [ ] F95 — Reservas del revisor: `PEN_LIMITS_ON_MM` 72,0 (medido; antes 70,5, F34).
+- [ ] F106 — `probar_animacion`: la cadera se mueve más de 5 cm entre capturas (medido 0,42 m). Las capturas de `pruebas/capturas/animacion/` dejan el pie más bajo a 0,2 m del suelo porque la prueba no aplica el `motion_scale` del BoneMap; no afecta al veredicto.
 - [ ] M27c — UV sin solapes: `TAU` 0,4 y `CELL` (`uv_atlas.py`); `MAX_OVERLAP` 0,2 % en `probar_uv_atlas.py` (medido: máx. 0,09 %).
 - [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
