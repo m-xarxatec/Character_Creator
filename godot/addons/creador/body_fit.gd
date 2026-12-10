@@ -3,15 +3,15 @@ extends RefCounted
 ## Paso MP.1a: las formas de una pieza, calculadas al ponerla desde su mapa (ruta/pasos/mp_mapa_cuerpo.md §5).
 ##
 ## Uso:
-##   var error := BodyFit.fit_file(mesh, species.mesh, ruta_del_mapa)  # "" o el motivo; si falla, la pieza no cambia
-##   BodyFit.clear_cache()  # suelta la caché del cuerpo (se rehace sola en el siguiente fit)
+##   var error := BodyFit.fit_file(mesh, species.mesh, ruta_del_mapa, species.folder)  # "" o el motivo; si falla, la pieza no cambia
+##   BodyFit.clear_cache()  # suelta las cachés del cuerpo (se rehacen solas en el siguiente fit)
 ## La cuenta (§5.2): cada vértice de la pieza cuelga de hasta 8 vértices del cuerpo (anclas, con su peso); en cada forma
 ## del cuerpo se mueve como la mezcla de sus anclas, más su altura sobre la normal de la piel, que gira con la forma.
 ## Normales de la piel (B-b, §5.5b): las del generador (suma de productos vectoriales sobre la piel soldada), con el
 ## signo corregido porque Godot invierte el orden de los triángulos. Las formas calculadas llevan las normales de
 ## reposo de la pieza (lo que hace Godot con las formas sin normales, §5.5b A). Las formas propias del .glb mandan.
-## Caché de sesión (§5.6): una sola entrada, ligada a la malla del cuerpo sin guardar una referencia fuerte; otro cuerpo
-## u otra especie la sustituye. Por forma guarda solo los vértices soldados que mueve (las formas enteras, ~57 MB,
+## Caché de sesión (§5.6, M46): una por especie (la clave que se pasa en fit), compartida por todos sus personajes; sin
+## especie, una sola ligada a la malla del cuerpo sin guardar una referencia fuerte. Por forma guarda solo los vértices soldados que mueve (las formas enteras, ~57 MB,
 ## pasaban del límite de 30 MB).
 
 const Baker := preload("mesh_baker.gd")
@@ -24,7 +24,9 @@ const PRINT_TOL := 0.00001    # m: huella leída frente a la medida  PROVISIONAL
 const WELD := 0.000001        # m: la soldadura de los generadores (B-b, §5.5b)
 
 static var max_threads := -1  ## hilos de fit (-1: todos); la prueba de tiempo usa 4
-static var _cache := {}
+static var builds := 0  ## construcciones de la caché (para las pruebas)
+static var _caches := {}  # especie ("" = sin especie: ligada a la malla) → caché
+static var _lock := Mutex.new()
 
 
 ## {"error": "", "k", "ids", "pesos", "alturas", "minimos" (vacíos si no los trae), "vertices", "vertices_cuerpo",
@@ -73,7 +75,7 @@ static func check(map: Dictionary, piece: ArrayMesh, body: ArrayMesh) -> String:
 
 
 ## "" o el motivo. Cambia piece.mesh por una con las formas propias y las calculadas. Si falla, la pieza no cambia.
-static func fit(piece: MeshInstance3D, body: MeshInstance3D, map: Dictionary) -> String:
+static func fit(piece: MeshInstance3D, body: MeshInstance3D, map: Dictionary, species := "") -> String:
 	if map.get("error", "") != "":
 		return map["error"]
 	var source := piece.mesh as ArrayMesh
@@ -84,7 +86,7 @@ static func fit(piece: MeshInstance3D, body: MeshInstance3D, map: Dictionary) ->
 	if source.get_blend_shape_count() > 0 and source.blend_shape_mode != Mesh.BLEND_SHAPE_MODE_NORMALIZED:
 		return "la pieza tiene formas relativas: con mapa no se admiten"
 	var arrays := source.surface_get_arrays(0)
-	var cache := _cache_for(body.mesh as ArrayMesh)
+	var cache := _cache_for(body.mesh as ArrayMesh, species)
 	var error := _check_arrays(map, arrays[Mesh.ARRAY_VERTEX], cache["body"])
 	if error != "":
 		return error
@@ -99,12 +101,14 @@ static func fit(piece: MeshInstance3D, body: MeshInstance3D, map: Dictionary) ->
 	return ""
 
 
-static func fit_file(piece: MeshInstance3D, body: MeshInstance3D, path: String) -> String:
-	return fit(piece, body, read(path))
+static func fit_file(piece: MeshInstance3D, body: MeshInstance3D, path: String, species := "") -> String:
+	return fit(piece, body, read(path), species)
 
 
 static func clear_cache() -> void:
-	_cache = {}
+	_lock.lock()
+	_caches = {}
+	_lock.unlock()
 
 
 # ---------------- comprobación ----------------
@@ -147,11 +151,23 @@ static func _check_arrays(map: Dictionary, piece_pos: PackedVector3Array, body_p
 	return ""
 
 
-# ---------------- caché de sesión (por malla del cuerpo) ----------------
-static func _cache_for(mesh: ArrayMesh) -> Dictionary:
-	if _cache.is_empty() or (_cache["mesh"] as WeakRef).get_ref() != mesh:
-		_cache = _build_cache(mesh)
-	return _cache
+# ---------------- caché de sesión (por especie) ----------------
+static func _cache_for(mesh: ArrayMesh, species: String) -> Dictionary:
+	_lock.lock()
+	var c: Dictionary = _caches.get(species, {})
+	if c.is_empty() or not _cache_fits(c, mesh, species):
+		c = _build_cache(mesh)
+		_caches[species] = c
+		builds += 1
+	_lock.unlock()
+	return c
+
+
+## Con especie vale para cualquier malla con los mismos vértices y formas; sin ella, solo para la suya.
+static func _cache_fits(c: Dictionary, mesh: ArrayMesh, species: String) -> bool:
+	if species == "":
+		return (c["mesh"] as WeakRef).get_ref() == mesh
+	return c["body"].size() == mesh.surface_get_array_len(0) and c["names"].size() == mesh.get_blend_shape_count()
 
 
 static func _build_cache(mesh: ArrayMesh) -> Dictionary:

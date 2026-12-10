@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
+import uv_atlas  # M27c
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_tentaculos"
@@ -178,8 +179,9 @@ def write_glb(path, pos, nrm, tris, tg_all, name):
         accs.append(a)
         return len(accs) - 1
 
+    src, tris, uv = uv_atlas.atlas(pos, tris)  # M27c: islas sin solapes (repite los vértices de sus bordes)
+    pos, nrm, tg_all = pos[src], nrm[src], {k: d[src] for k, d in tg_all.items()}
     n = len(pos)
-    uv = np.stack([pos[:, 0], pos[:, 1]], 1)
     attrs = {
         "POSITION": add(pos.astype(np.float32), 5126, "VEC3", 34962, True),
         "NORMAL": add(nrm.astype(np.float32), 5126, "VEC3", 34962),

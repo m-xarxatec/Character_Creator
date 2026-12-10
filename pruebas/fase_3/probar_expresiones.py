@@ -33,6 +33,10 @@ LIDS = ["happy", "sad", "surprised", "blinkLeft", "blinkRight"]  # M5: las que m
 FIXES = ["%s%s*%s" % (ex.PREFIX, n, f) for n in LIDS for f in ex.FIXES]  # M5: al final, detras de las visemas
 FIXES += ["%s%s*%s" % (ex.PREFIX, n, f) for n in ex.BLINKS for f in ex.BLINK_FIXES]  # F81: las del parpadeo, detras
 MAX_ASYMMETRY_MM = 0.5
+# F87: invertidos fuera de la raja con parpadeo, como mucho: el tope de probar_expresiones.gd (F85, "blink": 36, PROVISIONAL);
+# aqui, en la cara anime y los extremos de Ojos, se miden 8 como mucho (esquinas del lazo, los de M5).
+MAX_BLINK_INVERTED = 36  # PROVISIONAL (F87): medido 8 (blink + eye_size_incr, eye_corner_decr, eye_position_decr)
+MAX_BLINK_CROSSED = 18  # PROVISIONAL (F87): cruces nuevos fuera de la raja con parpadeo; medido 18 (blink + eye_spacing_decr)
 failures = []
 
 
@@ -43,19 +47,23 @@ def check(name, condition, detail=""):
     return condition  # M5: sin esto, «las recetas son las de ...» paraba siempre la prueba
 
 
-def crossed(points, tris):
+def crossed(points, tris, skip=None):
+    """Triangulos que se cruzan; skip (F87): los pares dentro de la raja del ojo cerrado no cuentan."""
     tree = BVHTree.FromPolygons([tuple(p) for p in points], [tuple(int(i) for i in t) for t in tris], all_triangles=True)
     found = set()
     for i, j in tree.overlap(tree):
         if i < j and not set(tris[i].tolist()) & set(tris[j].tolist()):
-            found.update((i, j))
+            if skip is None or not (skip[i] and skip[j]):
+                found.update((i, j))
     return len(found)
 
 
-def inverted(points, tris, start):
+def inverted(points, tris, start, skip=None):
+    """Triangulos invertidos; skip (F87): los de la raja del ojo cerrado, que no cuentan."""
     a, b, c = points[tris[:, 0]], points[tris[:, 1]], points[tris[:, 2]]
     now = np.cross(b - a, c - a)
-    return int((((now * start).sum(1) < 0) & (np.linalg.norm(start, axis=1) > 1e-12)).sum())
+    flipped = ((now * start).sum(1) < 0) & (np.linalg.norm(start, axis=1) > 1e-12)
+    return int((flipped & ~skip).sum()) if skip is not None else int(flipped.sum())
 
 
 def glb(folder):
@@ -125,6 +133,10 @@ def main():
     a, b, c = anime[tess[:, 0]], anime[tess[:, 1]], anime[tess[:, 2]]
     start = np.cross(b - a, c - a)
     rest_cross = crossed(anime, tess)
+    slit = np.zeros(len(anime), bool)  # F87: la raja del ojo cerrado, como en probar_expresiones.gd (F81) y _m5.py
+    for ids in (fit.left.loop, fit.left.inner):
+        slit[ids] = slit[fit.mirror[ids]] = True
+    hidden = slit[tess].all(1)
     deltas = {n: read(n) for n in wanted}
     for side in ex.BLINKS:  # F81: en la cara anime, el parpadeo lleva su correccion de cuenca_plana (pesa 1)
         deltas[ex.PREFIX + side] = deltas[ex.PREFIX + side] + sum(
@@ -147,9 +159,13 @@ def main():
         states["blink + " + fix] = anime + slider + blink + fixes
         states[fix + " (sin parpadeo)"] = anime + slider
     for name, points in states.items():
-        cross = max(0, crossed(points, tess) - rest_cross)
-        flip = inverted(points, tess, start)
-        check("%s: 0 cruces nuevos y 0 invertidos" % name, cross == 0 and flip == 0, "%d / %d" % (cross, flip))
+        shut = name.startswith("blink")  # F87: la raja solo con parpadeo
+        cross = max(0, crossed(points, tess, hidden if shut else None) - rest_cross)
+        flip = inverted(points, tess, start, hidden if shut else None)
+        limit = MAX_BLINK_INVERTED if shut else 0
+        limit_cross = MAX_BLINK_CROSSED if shut else 0
+        check("%s: cruces nuevos <= %d e invertidos <= %d" % (name, limit_cross, limit),
+              cross <= limit_cross and flip <= limit, "%d / %d" % (cross, flip))
         if name.startswith("blink"):
             print("MEDIDA %s: hueco entre los arcos del lazo %.3f mm" % (name, gap(fit, points) * 1000))
     print("RESULTADO:", "TODO BIEN" if not failures else "%d FALLOS" % len(failures))

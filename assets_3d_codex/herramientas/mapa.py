@@ -11,6 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "claude_gorra"))
 import glb
+import uv_atlas  # M27c
 
 ROOT = Path(__file__).resolve().parents[2]
 MAGIC, VERSION, MAX_ANCHORS = b"GMMP", 1, 8
@@ -21,8 +22,12 @@ _first = np.unique(np.round(_body / 1e-6).astype(np.int64), axis=0, return_index
 
 def write_map(path, piece_pos, skin_ids, w, alturas=None, minimos=None, umbral_previo=0.0, umbral_final=0.0):
     """Escribe el .mapa y devuelve su sha256. piece_pos: (n, 3); skin_ids (piel soldada) y w: (n, k), cada fila de w
-    suma 1."""
+    suma 1. Si el .glb de esas posiciones repite vértices (uv_atlas, M27c), el mapa los repite igual."""
     skin_ids, w = np.asarray(skin_ids), np.asarray(w, np.float64)
+    src = uv_atlas.split_of(piece_pos)
+    if src is not None:
+        piece_pos, skin_ids, w = np.asarray(piece_pos)[src], skin_ids[src], w[src]
+        alturas, minimos = (None if x is None else np.asarray(x)[src] for x in (alturas, minimos))
     n, k = skin_ids.shape
     assert 1 <= k <= MAX_ANCHORS and w.shape == (n, k) and skin_ids.min() >= 0 and skin_ids.max() < len(_first)
     ids = _first[skin_ids].astype(np.int32)
