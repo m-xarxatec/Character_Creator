@@ -128,7 +128,7 @@ func _check_switch() -> void:
 ## Los valores de SOFT_DEFAULTS son los de los `uniform` de toon_soft.gdshader (ni uno más ni uno menos).
 func _check_defaults_match_shader() -> void:
 	var text := FileAccess.get_file_as_string(repo.path_join("godot/addons/creador/toon_soft.gdshader"))
-	var regex := RegEx.create_from_string("uniform\\s+(\\w+)\\s+(\\w+)\\s*(?::[^=;]*)?(?:=\\s*([^;]+))?;")
+	var regex := RegEx.create_from_string("uniform\\s+(\\w+)\\s+(\\w+)(?:\\[\\d+\\])?\\s*(?::[^=;]*)?(?:=\\s*([^;]+))?;")
 	var found := {}
 	for match in regex.search_all(text):
 		if match.get_string(1) != "sampler2D":
@@ -149,6 +149,9 @@ func _parse(type: String, value: String) -> Variant:
 	if type == "vec3":
 		var parts := value.trim_prefix("vec3(").trim_suffix(")").split(",")
 		return Color(float(parts[0]), float(parts[1]), float(parts[2]))
+	if type == "vec4":  # M24a: paint_frame; los arrays (paint_strokes, makeup_strokes) no tienen valor: null
+		var p4 := value.trim_prefix("vec4(").trim_suffix(")").split(",")
+		return Vector4(float(p4[0]), float(p4[0]), float(p4[0]), float(p4[0])) if p4.size() == 1 and value != "" else null
 	if type == "mat4":  # SH.6b: hair_head; solo se usa la identidad
 		return Transform3D.IDENTITY if value == "mat4(1.0)" else null
 	return float(value)
