@@ -8,7 +8,8 @@ const FEATURES := {  # función → plataformas que la tienen
 	"editar_cuerpo": [PC, ANDROID], "editar_cara": [PC, ANDROID],  # Android: D20, a falta de medir (15.1)
 	"estudio": [PC, ANDROID], "abrir_proyecto": [PC, ANDROID], "guardar_proyecto": [PC, ANDROID],
 	"exportar_glb": [PC], "exportar_vrm": [PC], "banco_de_pruebas": [PC], "importar_pieza": [PC],
-	"escultura": [PC], "packs_usuario": [PC]}
+	"escultura": [PC], "packs_usuario": [PC],
+	"desenfoque": [PC]}  # M53: profundidad de campo en la foto del estudio, cara en Mobile
 const MAX_IMAGE_SIDE := {PC: 8192, ANDROID: 4096}  # píxeles; el de Android, sin verificar en un aparato
 
 static var simulated := ""  # solo pruebas; "" = la plataforma real

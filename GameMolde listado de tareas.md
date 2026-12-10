@@ -101,6 +101,7 @@ Cada una cabe en un paso corto. Hay 48.
 | F87 (listo) | `pruebas/fase_3/probar_expresiones.py` en rojo | Visto en F85: 13 FALLOS porque cuenta los invertidos de la raja del ojo cerrado (la de Godot ya no, F81) y «formas de antes, idénticas» falla a propósito tras F81 y F85 (hay que rehacer su referencia). |
 | F88 (listo, falta revisión visual) | `probar_zonas_packs` en rojo | Visto en M27c (ya fallaba antes): fallan la linterna y el orbe de `claude_luces`. |
 | F89 | (listo) `probar_licencias` en rojo | Visto en M27c (ya fallaba en HEAD): la línea 15 de `CREDITOS.md` (M31) no está copiada en `godot/CREDITOS.txt`. |
+| F90 | PNG del Estudio en Android | Visto en M50: la foto PNG del Estudio no respeta el tamaño máximo de imagen de Android (4096 px de lado). Limitarla allí. |
 
 ## Medias
 
@@ -169,11 +170,11 @@ Cada una lleva varios pasos. Hay 64. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M46 | Varios personajes a la vez (listo) | Compartir la caché del mapa del cuerpo por especie, para no rehacerla al pasar de uno a otro. |
 | M47 (pospuesto: hacerlo junto al próximo cambio de formato de pack o con M21; medido en `ruta/pasos/M47_piezas_rigidas_ligeras.md`) | Piezas rígidas más ligeras | Colas, cascos, gorras y orejas guardan el mismo movimiento en cada vértice. Con uno por forma se ahorran unos 61 MB. |
 | M48 (pospuesto: hasta que una especie con más huesos —alas, colas con huesos— lo necesite; medido: MPFB da hasta 6 influencias, `blender/poner_rig.py` recorta a 4; 608 vértices de tronco y cuello, error máx. 3,9 mm con el tronco a 45°) | Exportar con 8 influencias | Opción de exportar con 8 influencias por vértice. Godot lo admite; otros motores solo leen 4. |
-| M49 | Prendas por rehacer | Las 18 del 12.1b (lista `REMAKE` de `probar_ropa_extremos.gd`) y las 7 de OverScore que no pasaron en RE.1c. |
-| M50 | La ventana según la plataforma (15.2b) | La ventana consulta la tabla de funciones por plataforma. Necesita el Estudio (10.3). |
-| M51 | TA.10 y TA.11 Cerrar el Taller | Mensajes de error claros, límites, documentación y el informe final del Taller. |
-| M52 | Luces del estudio | Varias luces de color que se mueven arrastrando, y luces animadas (órbita, parpadeo, pulso). |
-| M53 | Escena del estudio | Varios personajes, objetos de apoyo (cubo, silla, escalera), fondos y efectos de foto (niebla, desenfoque, viñeteado). |
+| M76 (pospuesto: cuando el responsable tenga sus propios assets) | Quitar los packs gratuitos de la fase inicial | Las prendas de MakeHuman y OverScore (y lo que dependa de ellas: presets, pruebas como la lista `REMAKE` de `probar_ropa_extremos.gd`, créditos y ejemplos) se van del programa. Sustituye a la antigua M49 (rehacer 25 de esas prendas), que se borra. |
+| M50 | La ventana según la plataforma (15.2b) (listo, falta revisión visual; ficha `ruta/pasos/M50_ventana_plataforma.md`) | La ventana consulta la tabla de funciones por plataforma. Necesita el Estudio (10.3). |
+| M51 | TA.10 y TA.11 Cerrar el Taller (listo, falta revisión visual; ficha `ruta/pasos/M51_cerrar_taller.md`) | Mensajes de error claros, límites, documentación y el informe final del Taller. |
+| M52 | Luces del estudio (listo, falta revisión visual; ficha `ruta/pasos/M52_luces_estudio.md`) | Varias luces de color que se mueven arrastrando, y luces animadas (órbita, parpadeo, pulso). |
+| M53 | Escena del estudio (listo, falta revisión visual; básica, ampliar en v3; ficha `ruta/pasos/M53_escena_estudio.md`) | Varios personajes, objetos de apoyo (cubo, silla, escalera), fondos y efectos de foto (niebla, desenfoque, viñeteado).  Versión básica ahora (aún no hay objetos de fondo ni fondos: lo mínimo con lo que haya); ampliar en la versión 3. |
 | M54 | Salidas para dibujantes | Capas en PNG o `.ora`, rejilla de perspectiva, imagen de referencia de fondo, formatos de viñeta, hoja de expresiones y giro en GIF o vídeo. |
 | M55 | Efectos | Auras, fuego, humo y chispas en la vista. No viajan en el .glb. |
 | M56 | Taller desde imagen: ayudas | Máscara hecha a mano, separar zonas por color y poner el dibujo como textura de la pieza. |

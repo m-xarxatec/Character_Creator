@@ -21,6 +21,14 @@ Todo va en un solo archivo: no hace falta instalar Godot.
 5. **Exportar .glb**: elige dónde guardarlo. Al lado se escriben un `.tres` con el material y un `.tscn`: la escena
    lista para Godot (material puesto y animación de reposo; con pelo con física, también el pelo).
 
+## Taller de assets
+
+Pestaña «Taller»: crea piezas sueltas (espada, o una pieza extruida desde un PNG con fondo claro o transparente), las
+guarda en la biblioteca local y las exporta a `.glb` (solo en PC). Límites: PNG de hasta 256 MB y 4096 px por lado,
+contorno de hasta 1000 puntos, nombre de hasta 40 caracteres. Si algo falla, el motivo sale en español bajo la vista
+(imagen, espada), en el diálogo de guardar, en la lista de la biblioteca o en el texto de estado (exportar, copia
+automática). Prueba: `pruebas/godot/probar_errores_taller.gd`.
+
 «Guardar preset…» y «Abrir preset…» guardan tu trabajo en un `.json` para seguir otro día.
 
 ## Usar el personaje en Godot

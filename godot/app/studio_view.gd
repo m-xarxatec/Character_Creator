@@ -1,7 +1,7 @@
 extends RefCounted
 # Paso 10.3b: el estudio de poses sobre la vista (body_view.gd). Al entrar hornea el personaje como «Exportar», sin
 # escribir archivo, y lo pone en lugar del vivo con la última pose; al salir la guarda (WorldPose) y vuelve el vivo.
-# Sin física de pelo ni sombra de suelo. Con el mismo acabado que Cuerpo (_paint). Todavía sin pestaña ni panel.
+# Sin física de pelo ni sombra de suelo. Con el mismo acabado que Cuerpo (paint). Todavía sin pestaña ni panel.
 # Paso F22: límites al posar (JointLimits): al entrar y en apply_limits(), con el interruptor y la tabla de la vista
 #   (view.limits_on, view.joint_limits).
 # Uso:
@@ -29,6 +29,10 @@ extends RefCounted
 #   pixel_view) y las imágenes (StudioPhoto.pixelate). No toca el personaje vivo ni lo exportado.
 # M38 (ficha ruta/pasos/M38_mano_agarra_sola.md): la mano que agarra algo (view.grips) cierra los dedos al entrar, al
 #   cargar una pose y al volver a la pose T; esos dedos no se guardan en la pose (salen del agarre).
+# M52 (ficha ruta/pasos/M52_luces_estudio.md): studio.lights (StudioLights) se pone al entrar y se quita al salir.
+# M53 (ficha ruta/pasos/M53_escena_estudio.md): studio.scene (StudioScene: objetos, fondo y efectos) igual que las luces;
+#   studio.cast (StudioCast: otros personajes) se vacía al salir. paint, start_job, head_axes_of y follow son estáticas
+#   para que StudioCast hornee y pinte igual.
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -41,6 +45,9 @@ const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
 const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
 const PieceLight := preload("../addons/creador/piece_light.gd")  # M39
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")
+const StudioLights := preload("../addons/creador/studio_lights.gd")  # M52
+const StudioScene := preload("../addons/creador/studio_scene.gd")  # M53
+const StudioCast := preload("studio_cast.gd")  # M53
 
 const PICK_PX := 24.0  # M11: distancia máxima en pantalla del toque al hueso (cómoda con el dedo)
 const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento sigue al cuello × esto
@@ -57,7 +64,7 @@ var view: SubViewportContainer  # BodyView
 var character: Node3D  # horneado, o null fuera del estudio
 var skeleton: Skeleton3D  # el del horneado
 var hair: Array[MeshInstance3D] = []  # las mallas de pelo del horneado (banda)
-var head_axes := Basis.IDENTITY  # _head_axes(), al entrar
+var head_axes := Basis.IDENTITY  # head_axes_of(), al entrar
 var pose := {"huesos": {}, "cadera": [0, 0, 0]}  # lo que se guarda; sobrevive a salir
 var threads_started := 0  # F46: hilos lanzados (para las pruebas)
 var _thread: Thread  # F46: el hilo del horneado mientras trabaja
@@ -73,6 +80,9 @@ var last_size := Vector2i.ZERO  # M13: el tamaño del último PNG guardado
 var _camera_was := {}  # M13: campo y distancia máxima de la cámara antes de cambiar la lente
 var _glow_was := -1.0  # M13: el resplandor antes de un modo de dibujo (−1: sin tocar)
 var pixel_view: TextureRect  # M32: la vista en pixel art, encima de la vista (null fuera del modo «pixel»)
+var lights := StudioLights.new()  # M52: las luces de color; los datos sobreviven a salir (solo en la sesión)
+var scene := StudioScene.new()  # M53: objetos, fondo y efectos; los datos sobreviven a salir (solo en la sesión)
+var cast := StudioCast.new()  # M53: los otros personajes; se van al salir
 
 
 func enter(body_view: SubViewportContainer) -> Error:
@@ -164,7 +174,12 @@ static func _drop(job: Dictionary) -> void:
 
 
 func _start_job() -> Dictionary:
-	var job: Dictionary = view.start_export()
+	return start_job(view)
+
+
+## M53: el trabajo del horneado del estudio. use_cache false: sin la caché de formas del estilo (otro personaje, M53).
+static func start_job(view: SubViewportContainer, use_cache := true) -> Dictionary:
+	var job: Dictionary = view.start_export(use_cache)
 	job.erase("paint")  # el cuerpo lleva encima el toon de la vista: sin su textura del .glb (de 1,7 s a 0,8 s, medido)
 	job["garment_visible"] = false
 	return job
@@ -177,11 +192,13 @@ func _place(baked: Node3D) -> Error:
 	if character == null:
 		return ERR_CANT_CREATE
 	skeleton = character.find_children("*", "Skeleton3D", true, false)[0]
-	_paint()
+	hair = paint(view, character)
 	for holder: BoneAttachment3D in view.accessories.values():  # M39: las piezas que dan luz, también aquí
 		PieceLight.copy_to_socket(skeleton, holder.bone_name, RigidPiece.get_place(holder), holder.get_meta("light") if holder.has_meta("light") else null)
 	view.viewport.add_child(character)
-	head_axes = _head_axes()
+	lights.attach(view.viewport)  # M52
+	scene.attach(view.viewport, view.environment, view.viewport.find_children("*", "WorldEnvironment", false, false)[0])  # M53
+	head_axes = head_axes_of(view.species.skeleton, skeleton)
 	reference = JointLimits.t_reference(skeleton)
 	_show_live(false)
 	WorldPose.apply(skeleton, WorldPose.from_data(pose["huesos"]))
@@ -212,6 +229,9 @@ func leave() -> void:
 		for name: String in HandGrip.bones(side):
 			pose["huesos"].erase(name)
 	character.free()
+	lights.detach()  # M52
+	scene.detach()  # M53
+	cast.clear()
 	character = null
 	skeleton = null
 	modes = null
@@ -505,21 +525,25 @@ func _on_screen(point: Vector3) -> Vector2:
 
 ## La banda del pelo, a la cabeza del horneado (como hace la vista con la suya en cada fotograma). Tras girar huesos.
 func follow_head() -> void:
-	var head := BodyView.head_of(skeleton, head_axes)
-	for mesh: MeshInstance3D in hair:
+	follow(hair, skeleton, head_axes)
+
+
+## M53: la banda del pelo de esas mallas, a la cabeza de ese esqueleto.
+static func follow(hair_meshes: Array[MeshInstance3D], baked: Skeleton3D, axes: Basis) -> void:
+	var head := BodyView.head_of(baked, axes)
+	for mesh: MeshInstance3D in hair_meshes:
 		(mesh.material_override as ShaderMaterial).set_shader_parameter("hair_head", head)
 
 
 ## Los ejes del hueso Head del vivo (con la escala de sus Proporciones) respecto a los del horneado, en reposo y en el
 ## mundo: con ellos la banda cae donde en Cuerpo. En reposo, para que no dependa de la animación del vivo.
-func _head_axes() -> Basis:
-	var live: Skeleton3D = view.species.skeleton
+static func head_axes_of(live: Skeleton3D, baked_skeleton: Skeleton3D) -> Basis:
 	var basis := Basis.IDENTITY
 	var bone := live.find_bone("Head")
 	while bone >= 0:
 		basis = live.get_bone_rest(bone).basis.scaled_local(live.get_bone_pose_scale(bone)) * basis
 		bone = live.get_bone_parent(bone)
-	var baked := skeleton.global_basis * skeleton.get_bone_global_rest(skeleton.find_bone("Head")).basis
+	var baked := baked_skeleton.global_basis * baked_skeleton.get_bone_global_rest(baked_skeleton.find_bone("Head")).basis
 	return baked.inverse() * live.global_basis * basis
 
 
@@ -531,7 +555,9 @@ func _show_live(on: bool) -> void:
 ## El acabado de Cuerpo sobre el horneado: cada malla lleva una copia del material de la vista (cuerpo, piezas y
 ## accesorios), con su máscara de piel oculta, contorno, adelanto por capa, línea teñida y banda del pelo. Copia y no el
 ## mismo: la vista pone en el suyo la cabeza del vivo (hair_head). Los ojos se quedan con el material del .glb.
-func _paint() -> void:
+## Devuelve las mallas de pelo del horneado (la banda).
+static func paint(view: SubViewportContainer, character: Node3D) -> Array[MeshInstance3D]:
+	var hair: Array[MeshInstance3D] = []
 	var meshes := character.find_children("*", "MeshInstance3D", true, false)
 	(meshes[0] as MeshInstance3D).material_override = _copy(view.species.mesh.material_override)
 	for key: String in view.pieces.keys() + view.accessories.keys():
@@ -540,6 +566,7 @@ func _paint() -> void:
 			baked.material_override = _copy(live.material_override)
 			if live in view.hair.values():
 				hair.append(baked)
+	return hair
 
 
 ## El material con su contorno (next_pass y la meta «outline» de BodyMaterial), los dos copiados.

@@ -851,6 +851,39 @@ Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y po
 
 - [ ] Nada visual cambia (solo `godot/CREDITOS.txt`).
 
+## M50 — La ventana según la plataforma
+
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`.
+- [ ] En PC la barra de arriba y la de abajo están igual que antes (Exportar .glb con Ctrl+E, Probar huesos, animaciones, Más clips…, Límites, expresiones, Exportar en lote…, informe).
+- [ ] F1 (Comandos) sigue con la fila «Ctrl + E».
+- [ ] En el Taller de Assets siguen los cuatro botones (Generar, Guardar, Equipar, Exportar) y Exportar abre su diálogo `.glb`.
+- [ ] Android aún no se puede ver en PC (sin la etiqueta `estudio` del preset, 15.1): lo comprueba `probar_plataforma.gd`.
+
+## M51 — Errores del Taller
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Taller.
+- [ ] «Desde imagen» con un archivo que no es PNG (renómbralo a `.png`): sale «No se pudo cargar la imagen: …» en español.
+- [ ] «Desde imagen» con un PNG de más de 4096 px o totalmente transparente: sale su motivo y la pieza anterior no cambia.
+- [ ] Exportar a una carpeta de la biblioteca (`user://packs`) o a una ruta sin permiso: el texto de estado dice «No se pudo exportar: …».
+- [ ] Con cambios sin guardar y la carpeta de la copia sin permiso de escritura: el texto de estado avisa de la copia automática.
+
+## M52 — Luces del estudio
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Luces» (abajo del panel).
+- [ ] «Añadir luz» cuatro veces: salen 4 luces de color sobre el personaje; la quinta avisa «Como mucho 4 luces».
+- [ ] Elegir una luz y cambiar su color: el personaje se tiñe de ese color por ese lado.
+- [ ] Marcar «Mover la luz arrastrando» y arrastrar en la vista: la luz se mueve y la vista no gira; desmarcada, gira como siempre.
+- [ ] Animación: Órbita (da vueltas alrededor), Parpadeo (como una antorcha), Pulso (sube y baja despacio), Ninguna (quieta).
+- [ ] «Quitar luz» quita la elegida; salir y volver al Estudio: las luces siguen (solo mientras el programa está abierto).
+- [ ] ¿Valen la energía (1,5), el alcance (6 m) y las velocidades (`studio_lights.gd`)? ¿Y el máximo de 4 (pensado para Android)?
+## M53 — Escena del estudio (básica)
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, guardar antes un personaje como `.gmolde`, pestaña Estudio, sección «Escena» (al final del panel).
+- [ ] «Añadir personaje…» y elegir el `.gmolde`: la ventana se para ~1-2 s y sale al lado, con su aspecto, su ropa y la pose del principal; al volver a Cuerpo, tu personaje está igual.
+- [ ] Con el personaje elegido en «Elemento»: Izq./der., Delante/detrás y Giro lo mueven; «Copiar la pose» le pone la pose de ahora del principal.
+- [ ] Máximo: el 4.º personaje extra avisa «como mucho 3 personajes más».
+- [ ] «Añadir objeto» con Cubo, Cilindro, Esfera y Suelo: apoyan en el suelo; Tamaño y Color cambian el elegido; «Quitar» lo quita.
+- [ ] Fondo Liso y Degradado (colores Arriba y Abajo) se ven en la vista y en «Guardar imagen»; Transparente vuelve a lo de antes.
+- [ ] Niebla, Desenfoque (nítido el principal) y Viñeteado (bordes oscuros): ¿valen la fuerza (`studio_scene.gd`: niebla 0,08, desenfoque ±0,8 m, viñeteado 0,65)?
+- [ ] Salir del Estudio: no queda nada; al volver, siguen objetos, fondo y efectos, pero no los personajes extra.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -863,6 +896,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M27 — Texturas en la ropa: 3 límites de su prueba (fuerza y variación del dibujo).
 - [ ] M27b — Textura en el `.glb`: imagen de 1024 px (`SIZE`, `MARGIN`, `STRETCH`) y 4 límites de su prueba.
 - [ ] M31b — Pose de reposo de clips propios: aviso a partir de 25° (`REST_DEG`).
+- [ ] M52 — Luces del estudio: `TOL` 0,0001 y `MOVED_MIN` 0,01 de `probar_luces_estudio.gd` (medido: órbita 0,62 m, parpadeo 0,076, pulso 0,137 en 0,5 s).
 - [ ] M27c — UV sin solapes: `TAU` 0,4 y `CELL` (`uv_atlas.py`); `MAX_OVERLAP` 0,2 % en `probar_uv_atlas.py` (medido: máx. 0,09 %).
 - [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
@@ -878,3 +912,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M44 — Pelo con la cabeza grande: `NEAR` 0,01 m y `FAR` 0,04 m (`hair_contact.gd`) y `EXTRA_MM` 10 mm en `probar_pelo_cabeza_grande.gd` (medido: 7,5 mm con long01; sin el arreglo, 28–34 mm).
 - [ ] F85 — Invertidos fuera de la raja en `probar_expresiones.gd` (`MAX_INVERTED`, peor cuerpo, medido el 2026-12-10): parpadeo 36, happy 36, visemas 8, angry 10, surprised 6, sad 2.
 - [ ] F87 — `probar_expresiones.py` con parpadeo, fuera de la raja: `MAX_BLINK_INVERTED` 36 (el de Godot; medido 8) y `MAX_BLINK_CROSSED` 18 (medido 18, `blink + eye_spacing_decr`).
+- [ ] M53 — Escena del estudio: `MAX_EXTRA` 3 en PC y 1 en Android (`studio_cast.gd`; medido: +145 MB por personaje con ventana, pico 1,96 GB con 2); `TOL` 0,0001 y `POSE_TOL` 0,01 de `probar_escena_estudio.gd` (medido: 0 y 0).

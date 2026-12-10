@@ -40,6 +40,7 @@ const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
 const WorkshopAutosave := preload("../addons/creador/taller_assets/workshop_autosave.gd")  # F47
 const ThemeBuilder := preload("tema/theme_builder.gd")  # paso IU.2: iconos
+const Platform := preload("platform.gd")  # M50: lo que no hay en la plataforma no se crea
 
 var view: SubViewportContainer  # BodyView
 var bones_button: Button
@@ -75,14 +76,20 @@ var project := {}  # paso 10.2: el último proyecto abierto o guardado ({} si fu
 func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 	view = body_view
 	editor = body_editor
-	bones_button = _button("Probar huesos", func() -> void: set_pose_t(not view.pose_t))
-	bones_button.icon = ThemeBuilder.icon("vistas")
-	bones_button.toggle_mode = true
-	_add_animation_list()
-	_add_expression_list()
-	export_button = _button("Exportar .glb", func() -> void: popup_file_dialog(file_dialog))
-	export_button.shortcut = _shortcut(KEY_E)
-	export_button.icon = ThemeBuilder.icon("exportar")
+	if Platform.can("banco_de_pruebas"):  # M50
+		bones_button = _button("Probar huesos", func() -> void: set_pose_t(not view.pose_t))
+		bones_button.name = "ProbarHuesos"
+		bones_button.icon = ThemeBuilder.icon("vistas")
+		bones_button.toggle_mode = true
+		_add_animation_list()
+	_add_limits_check()
+	if Platform.can("banco_de_pruebas"):
+		_add_expression_list()
+	if Platform.can("exportar_glb"):  # M50
+		export_button = _button("Exportar .glb", func() -> void: popup_file_dialog(file_dialog))
+		export_button.name = "Exportar"
+		export_button.shortcut = _shortcut(KEY_E)
+		export_button.icon = ThemeBuilder.icon("exportar")
 	garment_check = CheckBox.new()
 	garment_check.text = "Prenda base"
 	garment_check.button_pressed = BodyMaterial.is_garment_visible(view.species.mesh)
@@ -358,6 +365,8 @@ func _clips_dialog() -> FileDialog:
 
 
 func set_pose_t(on: bool) -> void:
+	if bones_button == null:  # M50: sin banco de pruebas
+		return
 	bones_button.set_pressed_no_signal(on)
 	view.set_pose_t(on)
 	test_changed.emit()
@@ -365,6 +374,8 @@ func set_pose_t(on: bool) -> void:
 
 ## Elige una fila de la lista: 0 = sin animación; las demás, los clips y las poses en su orden.
 func set_animation(index: int) -> void:
+	if animation_list == null:  # M50: sin banco de pruebas
+		return
 	animation_list.select(index)
 	var entries: Array = view.animations.entries() if view.animations != null else []
 	view.set_animation("" if index == 0 else (view.ROM_ID if index > entries.size() else entries[index - 1]["id"]))
@@ -392,6 +403,7 @@ func set_expression_weight(percent: float) -> void:
 
 func _add_expression_list() -> void:
 	expression_list = OptionButton.new()
+	expression_list.name = "Expresion"
 	expression_list.add_item("Sin expresión")
 	for name: String in EXPRESSION_NAMES:
 		if view.has_expression(name):  # solo las que tiene la especie
@@ -415,6 +427,7 @@ func _add_expression_list() -> void:
 
 func _add_animation_list() -> void:
 	animation_list = OptionButton.new()
+	animation_list.name = "Animacion"
 	_fill_animation_list()
 	animation_list.disabled = view.animations == null
 	animation_list.tooltip_text = view.animation_error
@@ -423,6 +436,11 @@ func _add_animation_list() -> void:
 	clips_button = _button("Más clips…", func() -> void: popup_file_dialog(_clips_dialog()))  # M31
 	clips_button.tooltip_text = "Añade a la lista los clips de un .glb o .gltf con un esqueleto humanoide (en pose T)."
 	clips_button.disabled = view.animations == null
+	clips_button.name = "MasClips"
+
+
+## F22; M50: va aparte porque sirve también al posar en el Estudio (no es del banco de pruebas).
+func _add_limits_check() -> void:
 	limits_check = CheckBox.new()  # F22
 	limits_check.text = "Límites"
 	limits_check.tooltip_text = "Que ninguna articulación se doble más de lo que puede (animaciones, poses y estudio)"
@@ -535,6 +553,22 @@ func _button(text: String, action: Callable) -> Button:
 
 
 func _add_dialogs() -> void:
+	if Platform.can("exportar_glb"):  # M50
+		_add_export_dialog()
+	message = AcceptDialog.new()
+	message.title = "Exportar .glb"
+	add_child(message)
+	paste_dialog = ConfirmationDialog.new()  # paso F8
+	paste_dialog.title = "Pegar código"
+	paste_dialog.dialog_text = "¿Sustituir el personaje actual por el del código?"
+	paste_dialog.ok_button_text = "Sustituir"
+	paste_dialog.cancel_button_text = "Cancelar"
+	paste_dialog.confirmed.connect(confirm_paste)
+	paste_dialog.canceled.connect(func() -> void: pending_paste = {})
+	add_child(paste_dialog)
+
+
+func _add_export_dialog() -> void:
 	file_dialog = FileDialog.new()
 	file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
@@ -547,14 +581,3 @@ func _add_dialogs() -> void:
 	file_dialog.file_selected.connect(_remember_folder)
 	file_dialog.file_selected.connect(_on_file_selected)
 	add_child(file_dialog)
-	message = AcceptDialog.new()
-	message.title = "Exportar .glb"
-	add_child(message)
-	paste_dialog = ConfirmationDialog.new()  # paso F8
-	paste_dialog.title = "Pegar código"
-	paste_dialog.dialog_text = "¿Sustituir el personaje actual por el del código?"
-	paste_dialog.ok_button_text = "Sustituir"
-	paste_dialog.cancel_button_text = "Cancelar"
-	paste_dialog.confirmed.connect(confirm_paste)
-	paste_dialog.canceled.connect(func() -> void: pending_paste = {})
-	add_child(paste_dialog)
