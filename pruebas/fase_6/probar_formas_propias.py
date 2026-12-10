@@ -32,6 +32,7 @@ SMOOTH_DROP = 0.5  # PROVISIONAL: la curvatura media de cada zona baja al menos 
 VOLUME_SHARE = 0.02  # PROVISIONAL (del volumen del cuerpo entero; la ficha dice «del torso»)
 COMPLEXION = ("gender", "breast_firmness")  # PL.0: estos a 0 o a 1 y las demas macros neutras
 EXTREME = ("muscle", "weight", "breast_volume")  # 6.2: todas las formas en estos a 0 y a 1
+UNTANGLE_MM = 3.0  # PROVISIONAL (M45: medido 2,64 mm): lo que desenredar mueve, como mucho, un vertice
 failures = []
 
 
@@ -143,8 +144,8 @@ def check_complexion(bodies, delta, extra, edges, triangles):
 
 def check_extremes(shapes, bodies, extra, triangles):
     """Cada forma al 100 % sobre los cuerpos de las esquinas (espacio de la malla); alisado, con sus correcciones
-    (exportar_datos.smoothing_corrections). Cuentan todas las formas en las 8 de EXTREME (6.2) y alisado en las 32
-    de SMOOTHING_SLIDERS (PL.0b); ahi las demas solo se miden (shoulder_height_decr: IDEAS.md)."""
+    (exportar_datos.smoothing_corrections). Cuentan todas las formas en las 8 de EXTREME (6.2) y en las 32 de
+    SMOOTHING_SLIDERS (PL.0b; desde M45 todas, no solo alisado: shoulder_height_decr ya va desenredada)."""
     for ids in (EXTREME, [i for i, _ in max(bodies, key=len)]):
         worst = 0
         for sides in itertools.product((0, 1), repeat=len(ids)):
@@ -156,10 +157,8 @@ def check_extremes(shapes, bodies, extra, triangles):
                 flipped = flips(skin, skin + delta, triangles)
                 if flipped:
                     print("  MEDIDA %s con %s: %d triangulos invertidos" % (name, dict(corner), flipped))
-                if ids == EXTREME or name == fp.SMOOTHING:
-                    worst = max(worst, flipped)
-        what = "todas las formas" if ids == EXTREME else "alisado"
-        check(f"macros extremas ({2 ** len(ids)} cuerpos, {what}): ningun triangulo se da la vuelta", worst == 0,
+                worst = max(worst, flipped)
+        check(f"macros extremas ({2 ** len(ids)} cuerpos, todas las formas): ningun triangulo se da la vuelta", worst == 0,
               f"peor {worst}")
 
 
@@ -228,7 +227,10 @@ def main():
     check_complexion(bodies, delta, extra, edges, triangles)
     if "--capturas" in sys.argv:
         captures({c: (bodies[c][0], smoothing_at(delta, extra, c)) for c in complexion_corners()})
-    check_extremes(local, bodies, extra, triangles)
+    untangled = fp.untangle_shapes(local, [b[0] for b in bodies.values()], triangles, fp.mirror_map(bodies[()][0]))
+    moved = max(np.linalg.norm(untangled[n][0] - local[n][0], axis=1).max() for n in fp.UNTANGLE)
+    check(f"desenredar (M45) mueve como mucho {UNTANGLE_MM} mm", moved <= UNTANGLE_MM, "%.2f mm" % (1000 * moved))
+    check_extremes(untangled, bodies, extra, triangles)
     print("RESULTADO:", "TODO BIEN" if not failures else f"{len(failures)} FALLOS")
 
 

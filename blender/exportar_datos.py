@@ -286,7 +286,7 @@ def face_shapes(basemesh, rows, fit=None):
 
 def own_shapes(basemesh, rows, bodies):
     """{forma: (desplazamiento, huesos)} de las filas «propia:<forma>» (dos sentidos: <id>_decr e <id>_incr;
-    un lado: <id>), mas las correcciones de alisado.
+    un lado: <id>), mas las correcciones de alisado. Las de formas_propias.UNTANGLE, desenredadas en bodies (M45).
 
     El alisado fijo del neutro hundia el pezon de cuerpos que ya lo traen mas plano (10 triangulos invertidos, 6.1):
     se calcula tambien sobre cada esquina de SMOOTHING_SLIDERS y se guarda lo que cada una anade, como las
@@ -300,8 +300,11 @@ def own_shapes(basemesh, rows, bodies):
             if row[direction]:
                 name = f"{row['id']}_{direction}" if row["decr"] else row["id"]
                 shapes[name] = made[row[direction][len(OWN):]]
+    _, edges, triangles, _ = fp.mesh_arrays(basemesh)
+    skins = [body[0] for body in bodies.values()]
+    shapes = fp.untangle_shapes(shapes, skins, triangles, fp.mirror_map(bodies[()][0]))  # M45
     if fp.SMOOTHING in shapes:
-        shapes.update(smoothing_corrections(*fp.mesh_arrays(basemesh)[1:3], bodies))
+        shapes.update(smoothing_corrections(edges, triangles, bodies))
     return shapes
 
 

@@ -812,6 +812,37 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo an
 - [ ] «Parpadeo» con Global › «Complexión» a 1, Cabeza › «Alto» a 0 y Cabeza › «Ancho» a 0: la piel justo encima y debajo del ojo cerrado, en las esquinas, ya no se queda quieta ni hace pico (era donde más cambia, hasta 5,3 mm).
 - [ ] Lo que queda (aceptado; casos medidos): «Parpadeo» con «Complexión» a 1 (esquinas del ojo cerrado, pliegue fino); con Cara › «Boca anime» a 0: «Alegría» y «Sorpresa» (comisuras) y las vocales (comisura); «Alegría» con Cabeza › «Alto» a 0; «Enfado» solo sale en mezclas al azar (ceja). ¿Se nota el pliegue o el pico?
 
+## F87 — `probar_expresiones.py` en verde
+
+- [ ] Nada visual: solo cambia la prueba de Blender (la raja del ojo cerrado no cuenta, como en la de Godot). Si quieres, mira «Parpadeo» en el preset anime: igual que antes.
+
+## M27c — UV sin solapes en los generadores
+
+Los packs **no** se han regenerado (cada uno sube ~+30-40 %: hay que subir `CLAUDE_MAX_BYTES`). Primero decide si se
+regeneran. Luego: abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner el casco felino v2 o las
+botas futuristas (también el leotardo negro o la sudadera con capucha), darle a una zona Textura (Materiales › «Más ▸»:
+trama o escamas) y exportar (Ctrl + E). Abrir el `.glb` en Blender o en otro visor glTF.
+
+- [ ] ¿Se regeneran los 61 packs `claude_*` con UV (más vértices: +43 % de media) y se sube `CLAUDE_MAX_BYTES`?
+- [ ] Casco felino, botas, leotardo, sudadera: ¿el dibujo del `.glb` sale igual que en el editor en todas partes (forro, cara de fuera, sisa, los dos zapatos)?
+- [ ] ¿Ya no hay franja en la costura de detrás?
+- [ ] ¿Se nota que el dibujo es algo más basto que antes (~1,1-1,5 mm por píxel)?
+
+## M45 — Hombros de la mujer musculada
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Global › «Complexión» a 0 (mujer), «Músculo» a 1
+y «Grasa» a 1; Hombros › «Altura» a 0 (hombros abajo del todo). Mirar el lado del hombro, junto a la axila.
+
+- [ ] Ya no hay pico ni pliegue en el lado del hombro (cambian 4 vértices por lado, como mucho 2,6 mm).
+- [ ] Con «Altura» a 1 y con el cuerpo de serie, los hombros igual que antes.
+
+## M46 — Caché del mapa del cuerpo por especie
+
+Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y pon una prenda con mapa (p. ej. la sudadera).
+
+- [ ] La prenda sigue al cuerpo como antes al mover deslizadores.
+- [ ] No hay avisos nuevos en la consola al ponerla.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -824,8 +855,10 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M27 — Texturas en la ropa: 3 límites de su prueba (fuerza y variación del dibujo).
 - [ ] M27b — Textura en el `.glb`: imagen de 1024 px (`SIZE`, `MARGIN`, `STRETCH`) y 4 límites de su prueba.
 - [ ] M31b — Pose de reposo de clips propios: aviso a partir de 25° (`REST_DEG`).
+- [ ] M27c — UV sin solapes: `TAU` 0,4 y `CELL` (`uv_atlas.py`); `MAX_OVERLAP` 0,2 % en `probar_uv_atlas.py` (medido: máx. 0,09 %).
 - [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
+- [ ] M45 — Hombros: `UNTANGLE_MM` 3,0 mm en `probar_formas_propias.py` (lo que desenredar mueve un vértice; medido 2,64 mm).
 - [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).
 - [ ] F81 — Parpadeo: hueco máximo `MAX_GAP_MM` 3,21 mm en `probar_expresiones.gd` (medido 3,207 mm en `azar_8`; antes 0,3).
 - [ ] M38 / M38b — Mano que agarra: dedos cerrados 85°, puño [40, 80, 60], dedos a 3,5 mm del asa del escudo, `GRIP_RADIUS` 19,5 mm.
@@ -836,3 +869,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M43 — Guardar el .glb en un hilo: `MAX_GAP_MS` 120 ms (segundo peor fotograma al escribir; medido: 58-59 ms con ventana).
 - [ ] M44 — Pelo con la cabeza grande: `NEAR` 0,01 m y `FAR` 0,04 m (`hair_contact.gd`) y `EXTRA_MM` 10 mm en `probar_pelo_cabeza_grande.gd` (medido: 7,5 mm con long01; sin el arreglo, 28–34 mm).
 - [ ] F85 — Invertidos fuera de la raja en `probar_expresiones.gd` (`MAX_INVERTED`, peor cuerpo, medido el 2026-12-10): parpadeo 36, happy 36, visemas 8, angry 10, surprised 6, sad 2.
+- [ ] F87 — `probar_expresiones.py` con parpadeo, fuera de la raja: `MAX_BLINK_INVERTED` 36 (el de Godot; medido 8) y `MAX_BLINK_CROSSED` 18 (medido 18, `blink + eye_spacing_decr`).

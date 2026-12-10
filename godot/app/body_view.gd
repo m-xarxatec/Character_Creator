@@ -826,7 +826,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	else:
 		mesh = BodyPiece.attach(library.load_piece(pack_id, piece_id), species.skeleton)
 		if mesh != null and card.has("mapa"):  # paso MP.1b: formas calculadas desde el mapa
-			var error := BodyFit.fit_file(mesh, species.mesh, library.map_file(pack_id, piece_id))
+			var error := BodyFit.fit_file(mesh, species.mesh, library.map_file(pack_id, piece_id), species.folder)
 			if error != "":
 				push_warning("pieza %s: %s" % [key, error])
 				BodyPiece.detach(mesh)

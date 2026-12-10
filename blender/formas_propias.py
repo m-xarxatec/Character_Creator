@@ -5,6 +5,8 @@ exportar_datos.py (paso 6.2) las pedira con own_shapes(basemesh), como las de ca
 Formas (cada deslizador da _decr e _incr; alisado, solo una):
 - shoulder_height: sube o baja 3 cm hombro, brazo y mano. Vertice: d por su peso en esos huesos (de 0 a 1), con
   3 pasadas de relajacion del desplazamiento en el borde; huesos: la cola del hombro y todo el brazo, d.
+  Con mujer, musculo y grasa al maximo, _decr invertia 4 triangulos junto a la axila: exportar_datos.py lo
+  desenreda en los cuerpos de las esquinas de las macros (untangle_shapes, M45).
 - buttocks_height: sube o baja 2,5 cm los gluteos, con caida suave hacia el borde (falloff).
 - buttocks_roundness: _incr empuja por la normal, mas en el centro; _decr relaja hacia una membrana tensa.
 - alisado: quita relieve de pecho y entrepierna (membrana con borde fijo que conserva una parte del relieve), con
@@ -53,6 +55,7 @@ FALLOFF_STEPS = 8
 FULL = 3000  # pasadas para llegar a la membrana
 UNFLIP_PASSES = 30  # alisado: veces, como mucho, que se reduce a la mitad donde hay triangulos invertidos
 SMOOTHING = "alisado"
+UNTANGLE = ("shoulder_height_decr", "shoulder_height_incr")  # M45: se desenredan en las esquinas de las macros
 ELF_LENGTH = 0.04  # metros que se mueve la punta de la oreja de elfo (M30b)
 ELF_AXIS = (0.0, 0.6, 1.0)  # hacia la punta: arriba y atras (atras = +Y)
 ELF_DIRECTIONS = {"_decr": (0.6, 0.6, 1.0), "_incr": (1.0, 0.8, -0.35)}  # alzada; caida (X hacia fuera)
@@ -229,6 +232,34 @@ def unflip(points, delta, triangles, mirror):
         verts = np.unique(triangles[bad])
         delta[np.union1d(verts, mirror[verts])] *= 0.5
     return delta
+
+
+def untangle(delta, skins, triangles, mirror):
+    """delta donde cada vertice de un triangulo que se da la vuelta en alguno de los cuerpos skins toma la media del
+    desplazamiento de sus triangulos invertidos (se mueven enteros), repetido hasta que no quede ninguno o
+    UNFLIP_PASSES veces. Sigue simetrico (M45)."""
+    delta = delta.copy()
+    for _ in range(UNFLIP_PASSES):
+        bad = np.zeros(len(triangles), dtype=bool)
+        for skin in skins:
+            bad |= flipped(skin, skin + delta, triangles)
+        if not bad.any():
+            break
+        corners, total, count = triangles[bad], np.zeros_like(delta), np.zeros(len(delta))
+        means = delta[corners].mean(axis=1)
+        for k in range(3):
+            np.add.at(total, corners[:, k], means)
+            np.add.at(count, corners[:, k], 1)
+        moved = count > 0
+        delta[moved] = total[moved] / count[moved][:, None]
+        delta = symmetric(delta, mirror)
+    return delta
+
+
+def untangle_shapes(shapes, skins, triangles, mirror):
+    """shapes con las formas de UNTANGLE desenredadas en esos cuerpos (espacio de la malla); los huesos, igual."""
+    return {name: (untangle(delta, skins, triangles, mirror), joints) if name in UNTANGLE else (delta, joints)
+            for name, (delta, joints) in shapes.items()}
 
 
 def own_shapes(basemesh):
