@@ -7,7 +7,8 @@ extends SceneTree
 # Que detecta el fallo: en CharacterBaker.profile_global_bases, usar solo el giro local (sin encadenar los padres)
 # -> falla «giro de reposo global = el del perfil».
 
-const SCALES := {"height": 0.3, "head_size": 0.8, "hand_size_l": 1.0, "hand_size_r": 0.0, "foot_size_l": 0.2, "foot_size_r": 0.9}
+const SCALES := {"height": 0.3, "head_size": 0.8, "hand_size_l": 1.0, "hand_size_r": 0.0, "foot_size_l": 0.2, "foot_size_r": 0.9,
+	"toe_size_l": 1.0, "thumb_size_r": 0.0}  # las mismas que al_azar en probar_exportar.gd (M30, F102)
 const POSES := {
 	"codo a 90°": {"LeftLowerArm": [0, -90, 0], "RightLowerArm": [0, 90, 0]},
 	"pierna, tronco y hombro": {"LeftUpperLeg": [-95, 0, 0], "LeftLowerLeg": [110, 0, 0], "Spine": [0, 45, 0], "RightUpperArm": [0, 0, -60]},

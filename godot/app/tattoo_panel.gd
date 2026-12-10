@@ -118,7 +118,7 @@ func refresh() -> void:
 	_select(zone_button, tattoo["zona"])
 	for key: String in sliders:
 		sliders[key].set_value_no_signal(tattoo[key])
-	color_button.color = Color(tattoo["color"][0], tattoo["color"][1], tattoo["color"][2])
+	color_button.color = Color(tattoo["color"][0], tattoo["color"][1], tattoo["color"][2])  # dato 3D: color del tatuaje
 	own_box.set_pressed_no_signal(tattoo["a_color"])
 	mirror_box.set_pressed_no_signal(tattoo["espejo"])
 

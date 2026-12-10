@@ -361,10 +361,7 @@ func _scene_data(packed: PackedScene) -> void:
 	await process_frame
 	var skeleton: Skeleton3D = instance.find_children("*", "Skeleton3D", true, false)[0]
 	var meshes := instance.find_children("*", "MeshInstance3D", true, false)
-	var body: MeshInstance3D = meshes[0]
-	for mesh: MeshInstance3D in meshes:
-		if mesh.mesh.surface_get_array_len(0) > body.mesh.surface_get_array_len(0):
-			body = mesh
+	var body := instance.find_child("Body", true, false) as MeshInstance3D  # F101: la trenza tiene más vértices que el cuerpo
 	var tres := meshes.filter(func(m: MeshInstance3D) -> bool: return _is_tres(m.material_override))
 	var player := instance.get_node_or_null("Animacion") as AnimationPlayer
 	var hand := skeleton.find_bone("LeftHand")

@@ -4,6 +4,7 @@ extends SceneTree
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_piezas_limpias.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Que detecta el fallo: en pieces_panel.gd, volver a añadir un Label con card["autor"] -> fallan «sin autor ni licencia» y «la fuente».
 
+const RIGID_PATH := "res://../../godot/addons/creador/rigid_piece.gd"
 const WORDS := ["autor", "licencia", "creador", "cc0", "cc-by"]
 
 var failures := 0
@@ -50,7 +51,7 @@ func _forbidden(library) -> Array[String]:
 ## Las piezas de ese tipo que enseña el panel (las que siguen al cuerpo o son accesorios rígidos).
 func _cards(view, type: String) -> Array:
 	return view.library.pieces(type, view.SPECIES).filter(
-		func(card: Dictionary) -> bool: return card["sigue_al_cuerpo"] or card.has("generador"))
+		func(card: Dictionary) -> bool: return card["sigue_al_cuerpo"] or load(RIGID_PATH).is_rigid(card))  # F100: igual que el panel (F73)
 
 
 func _check_buttons(view, panel, tab_name: String, type: String) -> void:

@@ -1218,7 +1218,7 @@ func _set_zones(key: String, card: Dictionary, meshes: Array, color: Color) -> v
 				material_id = MaterialLibrary.DEFAULT
 			var bits: Array = zone["codigo"]
 			zones[PackLibrary.zone_code(bits)] = {"nombre": zone["nombre"], "material": material_id,
-				"color": Color(zone["color"][0], zone["color"][1], zone["color"][2])}
+				"color": Color(zone["color"][0], zone["color"][1], zone["color"][2])}  # dato 3D: color de la zona de la pieza
 	if not zones.has(0):
 		zones[0] = {"nombre": "Principal", "material": MaterialLibrary.DEFAULT, "color": color}
 	piece_zones[key] = zones

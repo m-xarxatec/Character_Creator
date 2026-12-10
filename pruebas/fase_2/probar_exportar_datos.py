@@ -154,12 +154,12 @@ sockets = [n for n in shapes if n.startswith("cuenca_plana*")]  # F62: correccio
 fixes = [n for n in shapes if "*" in n and n not in smoothing and n not in expressions and n not in sockets]
 face = [r["id"] for r in ed.face_rows(rows)]
 own = [f"{r['id']}_{d}" if r["decr"] else r["id"] for r in ed.own_rows(rows) for d in ("decr", "incr") if r[d]]
-check("glb: las 118 formas de la tabla",
-      len(expected) == 118 and sorted(set(shapes) - set(fixes) - set(smoothing) - set(sockets) - set(face) - set(own)
+check("glb: las 132 formas de la tabla",
+      len(expected) == 132 and sorted(set(shapes) - set(fixes) - set(smoothing) - set(sockets) - set(face) - set(own)
                                       - set(expressions))
       == sorted(expected))
 check("glb: las 5 formas de cara (paso 3.14)", len(face) == 5 and set(face) <= set(shapes), face)
-check("glb: las 7 formas propias (paso 6.2)", len(own) == 7 and set(own) <= set(shapes), own)
+check("glb: las 9 formas propias (paso 6.2, M30, M30b)", len(own) == 9 and set(own) <= set(shapes), own)
 macro_ids = tuple(i for i, _ in ed.macro_sliders(rows))
 check("glb: correcciones hechas de formas de macro", fixes and all(
     p in expected and p.startswith(macro_ids) for n in fixes for p in n.split("*")),

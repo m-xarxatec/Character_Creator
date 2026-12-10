@@ -58,13 +58,14 @@ func _initialize() -> void:
 
 	# 4. La luz de vista previa no cambia lo exportado.
 	var plain := _export(view, "user://vista_bonita_a.glb")
-	main.settings.light_turn.value = 120.0
-	main.settings.light_energy.value = 2.0
+	main.settings.refresh_light(main.preview_light)
+	main.settings.light_controls["giro"].value = 120.0
+	main.settings.light_controls["intensidad"].value = 2.0
 	check("4 la luz se gira y cambia de intensidad", is_equal_approx(view.light.light_energy, 2.0)
-		and is_equal_approx(view.light.rotation_degrees.y, view.LIGHT_ANGLES.y + 120.0), str(view.light.rotation_degrees))
+		and view.light.rotation_degrees.is_equal_approx(view.PreviewLight.rotation(120.0, main.preview_light["altura"])), str(view.light.rotation_degrees))
 	var turned := _export(view, "user://vista_bonita_b.glb")
 	check("4 con la luz girada, el .glb y el .tres son iguales", plain.size() == 2 and plain == turned)
-	check("4 la luz no se guarda", not FileAccess.get_file_as_string(file).contains("luz"))
+	check("4 la luz se guarda en los ajustes (SL.6), no en el personaje", FileAccess.get_file_as_string(file).contains("luz"))
 
 	main.free()
 	await process_frame

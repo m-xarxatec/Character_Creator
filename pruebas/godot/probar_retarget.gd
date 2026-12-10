@@ -8,7 +8,8 @@ extends SceneTree
 #                   al animar (0 = se anima igual que la biblioteca); y la distancia de cada articulación a t_con.
 # Sin BoneMap (_sin_mapa) el importador no pone Skeleton3D.motion_scale y la cadera se desplaza con la escala de la
 # biblioteca: se mide tal cual (solo medida) y con motion_scale = altura de la cadera (_sin_mapa_escala, con límite).
-# Que detecta el fallo: importar t_con con retarget_method = 0 (como t_sin) -> falla «t_con se anima bien».
+# Que detecta el fallo: en CharacterBaker._skeleton, colgar LeftHand de LeftUpperArm -> falla «t_con…» (93,4°; F102).
+# (Desde el 5.16 la T lleva los ejes del perfil: quitar Overwrite Axis a t_con ya no lo rompe.)
 
 const LIBRARY := "UAL1_Standard"
 const KEEP_AS_IS: Array[StringName] = [&"Hips", &"Spine", &"Chest", &"UpperChest", &"Neck", &"Head", &"LeftUpperLeg",

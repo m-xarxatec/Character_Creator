@@ -217,7 +217,7 @@ func _build_preview() -> void:
 
 ## Todas las zonas con el material que se edita (la vista previa no distingue zonas).
 func _apply_preview() -> void:
-	var color: Color = working.get("color", Color(0.8, 0.8, 0.8))
+	var color: Color = working.get("color", Color(0.8, 0.8, 0.8))  # dato 3D: color base del material
 	var values := MaterialLibrary.to_shader(working)
 	var transparent := MaterialLibrary.is_transparent(working)
 	preview_material.shader = PieceShader.get_shader(true, transparent)

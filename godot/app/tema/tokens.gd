@@ -75,6 +75,7 @@ const PANEL_IZQUIERDO := 280  # paso IU.5: ancho del panel de zonas
 const FUENTE := "fuentes/nunito.ttf"  # relativa a esta carpeta (las pruebas cargan app/ desde otro proyecto)
 const GIZMO_EJES := [Color(0.9, 0.25, 0.25), Color(0.3, 0.8, 0.3), Color(0.3, 0.5, 0.95)]  # X, Y, Z; igual en los dos temas
 const GIZMO_ESCALA := Color(0.7, 0.7, 0.7)
+const MARCO_FOTO := Color(1, 1, 1, 0.9)  # marco de la foto del estudio (F103); igual en los dos temas
 
 
 static func palette(dark: bool) -> Dictionary:

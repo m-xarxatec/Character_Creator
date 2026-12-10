@@ -16,8 +16,8 @@ extends SceneTree
 const REVERSED_MAX := 880  # PROVISIONAL: caras de la cabeza al revés fuera de la bolsa de la boca (medido en F34)
 const REVERSED_MOUTH_MAX := 782  # PROVISIONAL: caras al revés dentro de la bolsa de la boca (medido en F34)
 const TANGENT_MAX_BYTES := 232272  # PROVISIONAL: bytes de TANGENT en el .glb neutro (medido en F34: 15,1 %); hoy SÍ lleva; solo detecta que crezca
-const GLB_MAX_BYTES := 1540000  # PROVISIONAL: tamaño del .glb neutro (medido en F34)
-const PEN_LIMITS_ON_MM := 70.5  # PROVISIONAL: penetración máxima mano–muslo con límites (medido en F34)
+const GLB_MAX_BYTES := 1730896  # PROVISIONAL (F95: medido 1730896 B / 72,0 mm; aprobado por el usuario 2026-12-10)
+const PEN_LIMITS_ON_MM := 72.0  # PROVISIONAL (F95: medido 1730896 B / 72,0 mm; aprobado por el usuario 2026-12-10)
 const PEN_LIMITS_OFF_MM := 102.7  # PROVISIONAL: penetración máxima mano–muslo sin límites (medido en F34)
 const HAND_BONES := ["Hand", "Thumb", "Index", "Middle", "Ring", "Little"]
 

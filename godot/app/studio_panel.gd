@@ -359,7 +359,7 @@ func _draw_frame() -> void:
 	if studio.ratio <= 0.0 or not is_open():
 		return
 	var rect := StudioPhoto.frame_rect(Vector2i(frame.size), studio.ratio)
-	frame.draw_rect(Rect2(rect), Color(1, 1, 1, 0.9), false, 2.0)
+	frame.draw_rect(Rect2(rect), Tokens.MARCO_FOTO, false, 2.0)
 
 
 func chosen_scale() -> float:
