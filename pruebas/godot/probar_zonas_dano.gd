@@ -22,6 +22,7 @@ var out_dir := ProjectSettings.globalize_path("res://").path_join("../fase_3/sal
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	DirAccess.remove_absolute(out_dir.path_join("quitadas.glb"))  # F83: si no, queda la de otra exportación
 	var main: Control = load(ProjectSettings.globalize_path("res://").path_join("../../godot/app/main.gd").simplify_path()).new()
 	root.add_child(main)
 	await process_frame

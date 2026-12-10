@@ -149,6 +149,7 @@ func _make_sheets() -> void:
 	var out := repo.path_join(OUT_DIR)
 	DirAccess.make_dir_recursive_absolute(out)
 	view = load(repo.path_join("godot/app/body_view.gd")).new()
+	view.life_on = false  # M34: sin parpadeo (capturas estables)
 	view.size = CELL
 	root.add_child(view)
 	await _wait(5)

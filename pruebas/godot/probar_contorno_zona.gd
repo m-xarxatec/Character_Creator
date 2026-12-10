@@ -217,6 +217,7 @@ func _zones(source: Dictionary, zones: Variant) -> Dictionary:
 
 func _check_body() -> void:
 	view = load(repo.path_join("godot/app/body_view.gd")).new()
+	view.life_on = false  # M34: sin parpadeo (capturas estables)
 	view.size = CELL
 	root.add_child(view)
 	await _wait(60)  # la vista termina de cargar y de colocar el cuerpo (con 5, el primer recuento variaba)

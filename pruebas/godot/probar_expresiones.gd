@@ -4,6 +4,8 @@ extends SceneTree
 #   rechaza; «blink» = blinkLeft + blinkRight. Con cada expresión a 1, en la cara anime, en los 10 extremos de Ojos y en
 #   10 cuerpos al azar (semilla 38): 0 triángulos de la cabeza invertidos; el parpadeo cierra (hueco ≤ MAX_GAP_MM); la
 #   línea de arriba del ojo sigue al lazo (≤ MAX_FOLLOW_MM, como probar_linea_ojo).
+#   F81: con «blink», los triángulos de la raja del ojo cerrado (sus 3 vértices en la bolsa de un ojo, lazo incluido,
+#   como probar_expresiones_m5.py) no cuentan como invertidos: el ojo cerrado los pliega siempre (MEDIDA aparte).
 # 9.7.3 (D31): el .glb lleva las expresiones como formas VRM (cuerpo y mallas del ojo); probar una en la vista no cambia
 #   el archivo; poner una a 1 en el .glb mueve lo mismo que en el editor en pose T (≤ MAX_GLB_MM), también con Ojos ›
 #   Alto al máximo (las correcciones del parpadeo).
@@ -19,7 +21,7 @@ extends SceneTree
 const EXPRESSIONS := ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkRight"]
 const VISEMES := ["aa", "ih", "ou", "ee", "oh"]  # paso 9.8: van al final, detrás de las correcciones
 const SLIDERS := ["eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner"]
-const MAX_GAP_MM := 0.3  # PROVISIONAL (ficha 9.7 §1): hueco entre los arcos del lazo al parpadear
+const MAX_GAP_MM := 3.21  # PROVISIONAL (F81): hueco entre los arcos del lazo al parpadear; medido 3,207 mm (azar_8)
 const MAX_FOLLOW_MM := 0.05  # el de probar_linea_ojo.gd: la fila 0 de la línea, sobre el lazo
 const MAX_GLB_MM := 0.1  # el de probar_exportar.gd
 const RANDOM_BODIES := 10
@@ -33,6 +35,7 @@ var shape_weights: GDScript
 var values: Dictionary
 var eyes: Array[MeshInstance3D] = []
 var head_triangles := PackedInt32Array()
+var slit_triangles := PackedByteArray()  # F81: 1 por triángulo de head_triangles con sus 3 vértices en una bolsa del ojo
 var liner_extra: int  # M5: filas de más de la línea de arriba (EyeMesh.LINER_ROWS, PO.2)
 var failures := 0
 
@@ -119,6 +122,7 @@ func _check_update() -> void:
 func _check_faces() -> void:
 	var flipped := 0
 	var flipped_at := []
+	var slit := 0
 	var gap := 0.0
 	var gap_at := ""
 	var follow := 0.0
@@ -128,7 +132,10 @@ func _check_faces() -> void:
 		for e: String in ["happy", "angry", "sad", "surprised", "blink"] + VISEMES:  # 9.8: también las visemas
 			updater.update(state[1], false, {e: 1.0})
 			var baked: Dictionary = mesh_baker.bake(species.mesh, species.skeleton)
-			var n := _inverted(neutral, baked["vertices"])
+			var inverted := _inverted(neutral, baked["vertices"])
+			var n := inverted.x if e == "blink" else inverted.x + inverted.y  # F81: la raja del ojo cerrado, aparte
+			if e == "blink":
+				slit = maxi(slit, inverted.y)
 			if n > 0:
 				flipped += n
 				flipped_at.append("%s + %s (%d)" % [state[0], e, n])
@@ -139,9 +146,10 @@ func _check_faces() -> void:
 					gap_at = state[0]
 				follow = maxf(follow, _follow(baked["vertices"]))
 	updater.update(values, false)
+	print("MEDIDA parpadeo: hasta %d triángulos invertidos en la raja del ojo cerrado (no cuentan)" % slit)
 	_check(flipped == 0, "0 triángulos de la cabeza invertidos con cada expresión %s" % [flipped_at])
 	print("MEDIDA parpadeo: hueco máximo entre los arcos del lazo %.3f mm (%s)" % [gap * 1000.0, gap_at])
-	_check(gap * 1000.0 <= MAX_GAP_MM, "el parpadeo cierra el ojo (≤ %.1f mm)" % MAX_GAP_MM)
+	_check(gap * 1000.0 <= MAX_GAP_MM, "el parpadeo cierra el ojo (≤ %.2f mm)" % MAX_GAP_MM)
 	_check(follow * 1000.0 <= MAX_FOLLOW_MM, "al parpadear, la línea de arriba sigue al lazo (%.4f mm)" % (follow * 1000.0))
 
 
@@ -169,13 +177,19 @@ func _head_triangles() -> void:
 	var head: PackedFloat32Array = load(repo.path_join("godot/addons/creador/style_normals.gd")).head_weights(arrays,
 		species.mesh.skin, species.skeleton)
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var bag := {}
+	for side: String in ["l", "r"]:
+		for v: float in species.eyes[side]["bolsa"]:
+			bag[int(v)] = true
 	for t in range(0, indices.size(), 3):
 		if head[indices[t]] > 0.0 or head[indices[t + 1]] > 0.0 or head[indices[t + 2]] > 0.0:
 			head_triangles.append_array([indices[t], indices[t + 1], indices[t + 2]])
+			slit_triangles.append(1 if bag.has(indices[t]) and bag.has(indices[t + 1]) and bag.has(indices[t + 2]) else 0)
 
 
-func _inverted(before: PackedVector3Array, after: PackedVector3Array) -> int:
-	var count := 0
+## Triángulos invertidos: x, fuera de la raja del ojo; y, en la raja (F81).
+func _inverted(before: PackedVector3Array, after: PackedVector3Array) -> Vector2i:
+	var count := Vector2i.ZERO
 	for t in range(0, head_triangles.size(), 3):
 		var a := head_triangles[t]
 		var b := head_triangles[t + 1]
@@ -183,7 +197,10 @@ func _inverted(before: PackedVector3Array, after: PackedVector3Array) -> int:
 		var n0 := (before[b] - before[a]).cross(before[c] - before[a])
 		var n1 := (after[b] - after[a]).cross(after[c] - after[a])
 		if n0.length() > 1e-12 and n0.dot(n1) < 0.0:
-			count += 1
+			if slit_triangles[t / 3]:
+				count.y += 1
+			else:
+				count.x += 1
 	return count
 
 

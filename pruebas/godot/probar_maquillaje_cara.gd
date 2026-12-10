@@ -59,6 +59,7 @@ func _initialize() -> void:
 	print("MEDIDA pruebas de CPU: %d ms" % (Time.get_ticks_msec() - started))
 	root.size = Vector2i(120, 90)
 	view = load(repo.path_join("godot/app/body_view.gd")).new()
+	view.life_on = false  # M34: sin parpadeo (capturas estables)
 	view.size = CELL
 	root.add_child(view)
 	await _wait(5)
