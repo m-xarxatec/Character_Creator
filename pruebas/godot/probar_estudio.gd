@@ -79,8 +79,8 @@ func _check_enter(view, studio) -> PackedVector3Array:
 	_check_materials(view, studio)
 	check("entra en pose T", WorldPose.capture(studio.skeleton).is_empty())
 	var again: Error = studio.enter(view)
-	check("entrar dos veces no hornea otro", again == OK and _nodes(view) == nodes + _count(studio.character),
-		"%d" % _nodes(view))
+	check("entrar dos veces no hornea otro", again == OK and _nodes_without_holders(view) == nodes + _count(studio.character),
+		"%d" % _nodes_without_holders(view))
 	var t_joints := _joints(studio.skeleton)
 	studio.leave()
 	check("salir devuelve el vivo y la sombra", studio.character == null and view.floor_shadow.visible
@@ -334,6 +334,16 @@ func _exported_meshes(view) -> int:
 ## Nodos dentro del SubViewport.
 func _nodes(view) -> int:
 	return _count(view.viewport) - 1
+
+
+## M53: sin las carpetas que pone el estudio al entrar (luces de M52 y escena de M53): solo cuenta lo horneado.
+func _nodes_without_holders(view) -> int:
+	var total := _nodes(view)
+	for name: String in ["luces_estudio", "escena_estudio"]:
+		var holder: Node = view.viewport.get_node_or_null(name)
+		if holder != null:
+			total -= _count(holder)
+	return total
 
 
 func _count(node: Node) -> int:

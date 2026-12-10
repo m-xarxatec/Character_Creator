@@ -1,6 +1,7 @@
 extends AcceptDialog
 # Paso P.8b: ventana «Comandos» con los atajos de teclado y ratón. COMMANDS es la única lista: un atajo nuevo es una
 # fila más aquí. La abre el botón «Comandos» de la barra de abajo o F1 (main.gd).
+# M50: la fila «Ctrl + E» solo donde se exporta (platform.gd); COMMANDS no cambia.
 # Uso: var dialog := CommandsDialog.new(); add_child(dialog); dialog.popup_centered()
 
 ## [teclas, qué hace], en el orden en que se enseñan.
@@ -21,6 +22,8 @@ const COMMANDS := [
 	["P", "Modo presentación: la cámara gira sola"],
 ]
 
+const Platform := preload("platform.gd")
+
 var grid: GridContainer
 
 
@@ -30,6 +33,8 @@ func _init() -> void:
 	grid = GridContainer.new()
 	grid.columns = 2
 	for command: Array in COMMANDS:
+		if command[0] == "Ctrl + E" and not Platform.can("exportar_glb"):
+			continue
 		var keys := Label.new()
 		keys.text = command[0]
 		keys.theme_type_variation = "TituloZona"

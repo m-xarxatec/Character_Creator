@@ -29,6 +29,7 @@ const ImagePanel := preload("image_panel.gd")
 const LibraryPanel := preload("library_panel.gd")
 const SaveAssetDialog := preload("save_asset_dialog.gd")
 const AssetThumbnail := preload("asset_thumbnail.gd")
+const Platform := preload("../platform.gd")  # M50: sin exportar_glb no hay «Exportar» ni su diálogo
 const MODES := ["Espada", "Desde imagen", "Camiseta"]
 const SWORD := 0
 const IMAGE := 1
@@ -38,6 +39,8 @@ const VIEWS := {"Frente": Vector2(0, 0), "Perfil": Vector2(90, 0), "¾": Vector2
 const PENDING := "Estas acciones estarán disponibles al incorporar los generadores y la biblioteca."
 const PENDING_SWORD := "Equipar llegará en un próximo paso."
 const PENDING_IMAGE := "La pieza se actualiza sola. Equipar llegará en un próximo paso."
+const AUTOSAVE_FAILED := "No se pudo escribir la copia automática de las piezas del Taller. Guarda las piezas a mano."
+const RECOVER_FAILED := "No se pudo recuperar la copia automática del Taller: está dañada."
 const PENDING_NO_SOURCE := "Para guardar esta pieza, elige otra vez su imagen."
 
 var modes := ButtonGroup.new()
@@ -77,7 +80,7 @@ var library_panel := LibraryPanel.new()
 var save_dialog := SaveAssetDialog.new()
 var save_button: Button
 var export_button: Button
-var export_dialog := FileDialog.new()
+var export_dialog: FileDialog  # M50: solo donde se exporta
 var discard_dialog := ConfirmationDialog.new()
 var saved_states := {SWORD: {}, IMAGE: {}}  # modo → lo último guardado, abierto o el estado inicial
 var library_modes := {}  # id → modo de la receta, para saber qué cambios perdería abrirla
@@ -275,6 +278,7 @@ func autosave(folder: String) -> bool:
 	if not image.is_empty() and image_origin.get("sha256", "") != _autosaved_png_sha and FileAccess.file_exists(image_origin_path):
 		png = FileAccess.get_file_as_bytes(image_origin_path)
 	if WorkshopAutosave.save(folder, text, png) != OK:
+		pending.text = AUTOSAVE_FAILED
 		return false
 	autosaved_text = text
 	if not image.is_empty() and (not png.is_empty() or image_origin.get("sha256", "") == _autosaved_png_sha):
@@ -303,6 +307,8 @@ func recover_autosave(folder: String) -> bool:
 		select_mode(mode)
 		_refresh_piece()
 		_fit_view()
+	elif not found.is_empty():
+		pending.text = RECOVER_FAILED
 	return mode >= 0
 
 
@@ -359,7 +365,7 @@ func duplicate_piece(id: String) -> Dictionary:
 
 ## TA.5c: abre el diálogo para exportar la pieza actual como .glb.
 func request_export() -> void:
-	if _export_mesh() == null:
+	if export_dialog == null or _export_mesh() == null:  # M50: sin exportar_glb no hay diálogo
 		return
 	var folder := SettingsFile.get_folder()
 	if folder != "":
@@ -602,7 +608,8 @@ func _refresh_piece() -> void:
 	diagnosis.visible = problem != ""
 	_paint_diagnosis()
 	save_button.disabled = not _can_save()
-	export_button.disabled = _export_mesh() == null
+	if export_button != null:  # M50
+		export_button.disabled = _export_mesh() == null
 	pending.text = _pending_text()
 	view_title.text = "Vista de muestra" if mesh == null else ("Vista de la espada" if current_mode == SWORD else "Vista de la pieza")
 
@@ -712,7 +719,8 @@ func _build_details() -> void:
 	details.add_child(HSeparator.new())
 	actions.columns = 2  # en dos columnas: a 1280 × 720 deja más alto a los controles
 	details.add_child(actions)
-	for caption in ["Generar", "Guardar", "Equipar", "Exportar"]:
+	var captions := ["Generar", "Guardar", "Equipar"] + (["Exportar"] if Platform.can("exportar_glb") else [])  # M50
+	for caption in captions:
 		var button := Button.new()
 		button.text = caption
 		button.disabled = true
@@ -721,7 +729,9 @@ func _build_details() -> void:
 	generate_button = actions.get_child(0)
 	generate_button.pressed.connect(generate_sword)
 	save_button = actions.get_child(1)
-	export_button = actions.get_child(3)
+	if actions.get_child_count() > 3:
+		export_button = actions.get_child(3)
+		export_button.name = "ExportarPieza"
 	pending.theme_type_variation = "Pista"
 	pending.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(pending)
@@ -749,13 +759,8 @@ func _build_library_tools() -> void:
 	save_button.pressed.connect(request_save)
 	save_dialog.save_requested.connect(_on_save_requested)
 	add_child(save_dialog)
-	export_button.pressed.connect(request_export)
-	export_dialog.title = "Exportar la pieza"
-	export_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-	export_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	export_dialog.filters = PackedStringArray(["*.glb ; Modelo glTF binario"])
-	export_dialog.file_selected.connect(_on_export_chosen)
-	add_child(export_dialog)
+	if export_button != null:  # M50
+		_add_export_dialog()
 	discard_dialog.title = "Cambios sin guardar"
 	discard_dialog.cancel_button_text = "Cancelar"
 	discard_dialog.confirmed.connect(_on_discard_confirmed)
@@ -763,6 +768,17 @@ func _build_library_tools() -> void:
 	add_child(discard_dialog)
 	visibility_changed.connect(_on_visibility_changed)
 	_on_visibility_changed()
+
+
+func _add_export_dialog() -> void:
+	export_dialog = FileDialog.new()
+	export_button.pressed.connect(request_export)
+	export_dialog.title = "Exportar la pieza"
+	export_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	export_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	export_dialog.filters = PackedStringArray(["*.glb ; Modelo glTF binario"])
+	export_dialog.file_selected.connect(_on_export_chosen)
+	add_child(export_dialog)
 
 
 func _on_visibility_changed() -> void:

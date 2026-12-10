@@ -33,6 +33,7 @@ signal pieces_changed  # paso AB.13: se puso o se quitó una pieza
 signal packs_changed  # paso 13.3d: se volvió a leer la biblioteca (rescan_packs)
 
 const PreviewLight := preload("preview_light.gd")  # SL.6
+const Platform := preload("platform.gd")  # M50: packs del usuario, solo donde los hay
 const SpeciesData := preload("../addons/creador/species_data.gd")
 const CharacterUpdater := preload("../addons/creador/character_updater.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -748,7 +749,8 @@ func _load_character() -> String:
 ## Paso 13.3d: vuelve a leer los packs de serie (junto a los datos) y los del usuario; al acabar, packs_changed.
 func rescan_packs() -> void:
 	var base := _data_folder().path_join("../../packs").simplify_path()
-	for warning: String in library.scan(PackedStringArray([base, PackLibrary.USER_ROOT])):
+	var roots := PackedStringArray([base, PackLibrary.USER_ROOT] if Platform.can("packs_usuario") else [base])  # M50
+	for warning: String in library.scan(roots):
 		push_warning(warning)
 	library.hidden = {}  # paso 13.3g
 	for key: String in SettingsFile.get_hidden_pieces():

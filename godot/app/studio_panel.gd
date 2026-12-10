@@ -14,6 +14,15 @@ extends VBoxContainer
 # M13 (ficha ruta/pasos/M13_foto_estudio.md): sección «Foto»: modo de dibujo, vista ortográfica, lente en mm, tamaño
 # (1×, 2×, 4×), «Guardar imagen» y «Guardar hoja de giro» (studio_view.gd hace el trabajo).
 #   panel.save_image()    panel.save_sheet()     (con el modo, la lente y el tamaño elegidos)
+# M52 (ficha ruta/pasos/M52_luces_estudio.md): sección «Luces»: hasta StudioLights.MAX_LIGHTS luces de color, con
+# animación; con «Mover la luz arrastrando», arrastrar en la vista mueve la elegida (en vez de girar la vista).
+#   panel.add_light()    panel.remove_light()    panel.set_light_color(Color.RED)    panel.set_light_mode("pulso")
+#   panel.drag_light(Vector2(30, -10))    (píxeles; en el plano de la cámara)
+# M53 (ficha ruta/pasos/M53_escena_estudio.md): sección «Escena»: otros personajes de un .gmolde (StudioCast), objetos
+# de apoyo, fondo y efectos de foto (StudioScene). La lista «Elemento» tiene primero los personajes y luego los objetos.
+#   await panel.add_character(ruta)    panel.add_prop("cubo")    panel.remove_item()    panel.place_item(x, z, giro)
+#   panel.set_prop_size(0.8)    panel.set_prop_color(c)    panel.copy_pose()    panel.set_background("liso")
+#   panel.set_effect("niebla", true)    (el desenfoque, solo donde Platform.can("desenfoque"))
 
 const StudioView := preload("studio_view.gd")
 const BoneLabels := preload("bone_labels.gd")
@@ -31,6 +40,13 @@ const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
 const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
 const SCALES := [1.0, 2.0, 4.0]  # M13: tamaño de la imagen × la vista
 const LENS_START := 35.0  # M13: el campo de la cámara de la vista (OrbitCamera), para la posición inicial de la lente
+const StudioLights := preload("../addons/creador/studio_lights.gd")  # M52
+const StudioScene := preload("../addons/creador/studio_scene.gd")  # M53
+const StudioCast := preload("studio_cast.gd")  # M53
+const Platform := preload("platform.gd")  # M53
+const ProjectIO := preload("project_io.gd")  # M53
+const SettingsFile := preload("settings_file.gd")  # M53
+const PLACE_RANGE := 4.0  # M53: metros a cada lado para colocar personajes y objetos
 
 var studio := StudioView.new()
 var view: SubViewportContainer  # BodyView
@@ -56,6 +72,20 @@ var ortho_box: CheckBox
 var lens_slider: HSlider
 var lens_label: Label
 var scale_list: OptionButton
+var light_list: OptionButton  # M52: la luz elegida
+var light_color: ColorPickerButton
+var light_mode: OptionButton
+var drag_box: CheckBox
+var light_clock := 0.0  # M52: segundos de la animación de las luces
+var item_list: OptionButton  # M53: personaje u objeto elegido; metadato ["personaje" | "objeto", índice]
+var shape_list: OptionButton
+var place_sliders: Array[HSlider] = []  # izq./der., delante/detrás, giro
+var size_slider: HSlider
+var prop_color: ColorPickerButton
+var background_list: OptionButton
+var background_colors: Array[ColorPickerButton] = []  # arriba, abajo
+var effect_boxes := {}  # efecto → CheckBox (sin «desenfoque» donde Platform no lo tiene)
+var character_dialog: FileDialog
 
 
 func _ready() -> void:
@@ -89,6 +119,10 @@ func _ready() -> void:
 	_build_m12()
 	add_child(HSeparator.new())
 	_build_photo()
+	add_child(HSeparator.new())
+	_build_lights()  # M52
+	add_child(HSeparator.new())
+	_build_scene()  # M53
 	_set_ready(false)
 
 
@@ -276,14 +310,23 @@ func _on_entered(error: Error) -> void:
 		status.text = "No se pudo preparar el estudio."
 		return
 	_set_ready(true)
+	_fill_items([])  # M53: los objetos siguen; los personajes extra se fueron al salir
 	if bone < 0 or bone >= studio.skeleton.get_bone_count():
 		bone = studio.skeleton.find_bone(BoneLabels.BONES[bone_list.selected if bone_list.selected >= 0 else 0])
 	select_bone(bone)
 
 
 ## Toque sin arrastrar en la vista (como body_view con las zonas): elige el hueso más cercano.
+## M52: con «Mover la luz arrastrando», arrastrar mueve la luz elegida y la vista no gira (el evento se acepta aquí).
 func _on_view_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or studio.character == null or not event is InputEventMouseButton:
+	if not is_visible_in_tree() or studio.character == null:
+		return
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not event.ctrl_pressed \
+			and drag_box.button_pressed and light_list.selected >= 0:
+		drag_light(event.relative)
+		view.accept_event()
+		return
+	if not event is InputEventMouseButton:
 		return
 	if event.button_index != MOUSE_BUTTON_LEFT or event.ctrl_pressed:
 		return
@@ -419,6 +462,324 @@ func _build_photo() -> void:
 	var flow := _flow()
 	_button(flow, "Guardar imagen (PNG)", save_image)
 	_button(flow, "Guardar hoja de giro (PNG)", save_sheet)
+
+
+## M52: las luces del estudio.
+func _build_lights() -> void:
+	_subtitle("Luces")
+	light_list = _option("Luz")
+	var row := _row()
+	_button(row, "Añadir luz", add_light)
+	_button(row, "Quitar luz", remove_light)
+	row = _row()
+	var label := Label.new()
+	label.text = "Color"
+	row.add_child(label)
+	light_color = ColorPickerButton.new()
+	light_color.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	light_color.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	light_color.edit_alpha = false
+	light_color.color_changed.connect(set_light_color)
+	row.add_child(light_color)
+	buttons.append(light_color)
+	light_mode = _option("Animación")
+	for key: String in StudioLights.MODES:
+		light_mode.add_item(StudioLights.MODES[key])
+		light_mode.set_item_metadata(light_mode.item_count - 1, key)
+	light_mode.item_selected.connect(func(index: int) -> void: set_light_mode(light_mode.get_item_metadata(index)))
+	drag_box = CheckBox.new()
+	drag_box.text = "Mover la luz arrastrando"
+	drag_box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	add_child(drag_box)
+	buttons.append(drag_box)
+	light_list.item_selected.connect(func(_index: int) -> void: _show_light())
+
+
+func _process(delta: float) -> void:
+	if studio.character != null and not studio.lights.entries.is_empty():
+		light_clock += delta
+		studio.lights.step(light_clock)
+	if studio.character != null and studio.scene.effects["desenfoque"]:  # M53: enfoca la cadera del principal
+		var hips: int = studio.skeleton.find_bone("Hips")
+		var at: Vector3 = studio.skeleton.global_transform * studio.skeleton.get_bone_global_pose(maxi(hips, 0)).origin
+		studio.scene.set_focus(view.viewport.get_camera_3d().global_position.distance_to(at))
+
+
+func add_light() -> int:
+	var i := studio.lights.add()
+	if i < 0:
+		status.text = "Como mucho %d luces." % StudioLights.MAX_LIGHTS
+		return i
+	_fill_lights(i)
+	status.text = "Luz %d añadida." % (i + 1)
+	return i
+
+
+func remove_light() -> void:
+	if light_list.selected < 0:
+		return
+	studio.lights.remove(light_list.selected)
+	_fill_lights(mini(light_list.selected, studio.lights.entries.size() - 1))
+	status.text = "Luz quitada."
+
+
+func set_light_color(color: Color) -> void:
+	if light_list.selected >= 0:
+		studio.lights.set_color(light_list.selected, color)
+
+
+func set_light_mode(mode: String) -> void:
+	if light_list.selected >= 0:
+		studio.lights.set_mode(light_list.selected, mode)
+
+
+## Píxeles arrastrados → metros a la distancia de la luz, en el plano de la cámara (como el desplazamiento con Ctrl).
+func drag_light(pixels: Vector2) -> void:
+	var i := light_list.selected
+	var camera: Camera3D = view.viewport.get_camera_3d()
+	if i < 0 or camera == null:
+		return
+	var height := maxf(float(view.viewport.size.y), 1.0)
+	var depth: float = camera.global_position.distance_to(studio.lights.entries[i]["position"])
+	var meters: float = camera.size / height if camera.projection == Camera3D.PROJECTION_ORTHOGONAL \
+		else 2.0 * depth * tan(deg_to_rad(camera.fov) / 2.0) / height
+	if view.camera.mirrored:
+		pixels.x = -pixels.x
+	studio.lights.drag(i, camera.global_basis.x, camera.global_basis.y, pixels, meters)
+
+
+## La lista de luces, con la elegida (-1: ninguna).
+func _fill_lights(selected: int) -> void:
+	light_list.clear()
+	for i in studio.lights.entries.size():
+		light_list.add_item("Luz %d" % (i + 1))
+	light_list.select(selected)
+	_show_light()
+
+
+func _show_light() -> void:
+	var i := light_list.selected
+	if i < 0:
+		return
+	light_color.color = studio.lights.entries[i]["color"]
+	light_mode.select(StudioLights.MODES.keys().find(studio.lights.entries[i]["mode"]))
+
+
+## M53: la escena del estudio.
+func _build_scene() -> void:
+	_subtitle("Escena")
+	item_list = _option("Elemento")
+	item_list.item_selected.connect(func(_index: int) -> void: _show_item())
+	var row := _row()
+	_button(row, "Añadir personaje…", _pick_character)
+	_button(row, "Quitar", remove_item)
+	shape_list = _option("Objeto")
+	for key: String in StudioScene.SHAPES:
+		shape_list.add_item(StudioScene.SHAPES[key])
+		shape_list.set_item_metadata(shape_list.item_count - 1, key)
+	_button(_row(), "Añadir objeto", func() -> void: add_prop(shape_list.get_item_metadata(maxi(shape_list.selected, 0))))
+	for text: String in ["Izq. / der.", "Delante / detrás", "Giro"]:
+		var limit := 180.0 if text == "Giro" else PLACE_RANGE
+		place_sliders.append(_scene_slider(text, -limit, limit, 1.0 if text == "Giro" else 0.05))
+	size_slider = _scene_slider("Tamaño", 0.1, 6.0, 0.05)
+	for slider: HSlider in place_sliders:
+		slider.value_changed.connect(func(_value: float) -> void:
+			if not _syncing:
+				place_item(place_sliders[0].value, place_sliders[1].value, place_sliders[2].value))
+	size_slider.value_changed.connect(func(value: float) -> void: if not _syncing: set_prop_size(value))
+	prop_color = _color_button(_row(), "Color", set_prop_color)
+	_button(_row(), "Copiar la pose", copy_pose)
+	background_list = _option("Fondo")
+	for key: String in StudioScene.BACKGROUNDS:
+		background_list.add_item(StudioScene.BACKGROUNDS[key])
+		background_list.set_item_metadata(background_list.item_count - 1, key)
+	background_list.item_selected.connect(func(index: int) -> void: set_background(background_list.get_item_metadata(index)))
+	row = _row()
+	for i in 2:
+		var color := _color_button(row, "Arriba" if i == 0 else "Abajo",
+			func(_color: Color) -> void: set_background(studio.scene.background["mode"]))
+		color.color = studio.scene.background["top" if i == 0 else "bottom"]
+		background_colors.append(color)
+	var flow := _flow()
+	for key: String in StudioScene.EFFECTS:
+		if key == "desenfoque" and not Platform.can("desenfoque"):  # caro en Mobile
+			continue
+		var box := CheckBox.new()
+		box.text = StudioScene.EFFECTS[key]
+		box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+		box.toggled.connect(func(on: bool) -> void: set_effect(key, on))
+		flow.add_child(box)
+		buttons.append(box)
+		effect_boxes[key] = box
+
+
+func _pick_character() -> void:
+	if character_dialog == null:
+		character_dialog = FileDialog.new()
+		character_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		character_dialog.access = FileDialog.ACCESS_FILESYSTEM
+		character_dialog.filters = PackedStringArray(["*.gmolde ; Proyecto de GameMolde"])
+		character_dialog.file_selected.connect(func(path: String) -> void: add_character(path))
+		add_child(character_dialog)
+	var folder: String = SettingsFile.get_folder()
+	character_dialog.current_dir = folder if folder != "" else ProjectIO.default_folder()
+	character_dialog.popup_centered_ratio(0.6)
+
+
+## Trae el personaje de un proyecto. Congela la ventana mientras se hornea (~1 s). Devuelve el error ("" si fue bien).
+func add_character(path: String) -> String:
+	if studio.character == null:
+		return "el estudio no está listo"
+	status.text = "Trayendo el personaje…"
+	await get_tree().process_frame
+	var result: Dictionary = studio.cast.add(path, view, studio.skeleton)
+	if result["error"] != "":
+		status.text = "No se pudo traer: %s." % result["error"]
+		return result["error"]
+	_fill_items(["personaje", studio.cast.entries.size() - 1])
+	status.text = "Personaje traído." + ("" if result["avisos"].is_empty() else " Avisos: " + "; ".join(result["avisos"]))
+	return ""
+
+
+func add_prop(shape: String) -> int:
+	var i: int = studio.scene.add_prop(shape)
+	if i < 0:
+		status.text = "Como mucho %d objetos." % StudioScene.MAX_PROPS
+		return i
+	_fill_items(["objeto", i])
+	status.text = "Objeto añadido."
+	return i
+
+
+func remove_item() -> void:
+	var item := _item()
+	if item.is_empty():
+		return
+	if item[0] == "personaje":
+		studio.cast.remove(item[1])
+	else:
+		studio.scene.remove_prop(item[1])
+	_fill_items([])
+	status.text = "Quitado."
+
+
+## Coloca el elegido: x y z en metros, giro en grados.
+func place_item(x: float, z: float, degrees: float) -> void:
+	var item := _item()
+	if item.is_empty():
+		return
+	if item[0] == "personaje":
+		studio.cast.move(item[1], x, z)
+		studio.cast.turn(item[1], degrees)
+	else:
+		studio.scene.set_prop(item[1], "position", Vector3(x, 0.0, z))
+		studio.scene.set_prop(item[1], "turn", degrees)
+
+
+func set_prop_size(size: float) -> void:
+	var item := _item()
+	if not item.is_empty() and item[0] == "objeto":
+		studio.scene.set_prop(item[1], "size", size)
+
+
+func set_prop_color(color: Color) -> void:
+	var item := _item()
+	if not item.is_empty() and item[0] == "objeto":
+		studio.scene.set_prop(item[1], "color", color)
+
+
+## Al personaje elegido, la pose del principal.
+func copy_pose() -> void:
+	var item := _item()
+	if not item.is_empty() and item[0] == "personaje":
+		studio.cast.copy_pose(item[1], studio.skeleton)
+
+
+func set_background(mode: String) -> void:
+	studio.scene.set_background(mode, background_colors[0].color, background_colors[1].color)
+	background_list.select(StudioScene.BACKGROUNDS.keys().find(mode))
+
+
+func set_effect(effect: String, on: bool) -> void:
+	if effect == "desenfoque" and not Platform.can("desenfoque"):
+		return
+	studio.scene.set_effect(effect, on)
+	if effect_boxes.has(effect):
+		effect_boxes[effect].set_pressed_no_signal(on)
+
+
+## [tipo, índice] del elegido, o [] si no hay.
+func _item() -> Array:
+	return [] if item_list.selected < 0 else item_list.get_item_metadata(item_list.selected)
+
+
+## La lista de personajes y objetos, con ese elegido ([]: el primero, si hay).
+func _fill_items(selected: Array) -> void:
+	item_list.clear()
+	for i in studio.cast.entries.size():
+		item_list.add_item("Personaje: " + studio.cast.entries[i]["name"])
+		item_list.set_item_metadata(item_list.item_count - 1, ["personaje", i])
+	for i in studio.scene.props.size():
+		item_list.add_item("%s %d" % [StudioScene.SHAPES[studio.scene.props[i]["shape"]], i + 1])
+		item_list.set_item_metadata(item_list.item_count - 1, ["objeto", i])
+	var at := 0
+	for i in item_list.item_count:
+		if item_list.get_item_metadata(i) == selected:
+			at = i
+	item_list.select(at if item_list.item_count > 0 else -1)
+	_show_item()
+
+
+## Los deslizadores, desde el elegido (sin moverlo).
+func _show_item() -> void:
+	var item := _item()
+	if item.is_empty():
+		return
+	var values: Array
+	if item[0] == "personaje":
+		var entry: Dictionary = studio.cast.entries[item[1]]
+		values = [entry["x"], entry["z"], entry["turn"], size_slider.value]
+	else:
+		var prop: Dictionary = studio.scene.props[item[1]]
+		values = [prop["position"].x, prop["position"].z, prop["turn"], prop["size"]]
+		prop_color.color = prop["color"]
+	_syncing = true
+	for i in 3:
+		place_sliders[i].value = values[i]
+	size_slider.value = values[3]
+	_syncing = false
+
+
+func _scene_slider(text: String, low: float, high: float, step: float) -> HSlider:
+	var row := _row()
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 120
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	row.add_child(slider)
+	sliders.append(slider)
+	return slider
+
+
+func _color_button(row: Container, text: String, action: Callable) -> ColorPickerButton:
+	var label := Label.new()
+	label.text = text
+	row.add_child(label)
+	var button := ColorPickerButton.new()
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	button.edit_alpha = false
+	button.color_changed.connect(action)
+	row.add_child(button)
+	buttons.append(button)
+	return button
 
 
 func _set_lens() -> void:

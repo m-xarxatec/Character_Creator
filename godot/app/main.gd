@@ -139,7 +139,9 @@ func _ready() -> void:
 	body_actions.name = "Acciones"
 	column.add_child(body_actions)
 	status_bar = StatusBar.new()
-	status_bar.report_pressed.connect(func() -> void: report_section.set_open(true))
+	if report_section != null:  # M50: sin banco de pruebas no hay informe
+		status_bar.report_pressed.connect(func() -> void: report_section.set_open(true))
+	status_bar.report_button.visible = report_section != null
 	column.add_child(status_bar)
 	tabs.current_tab = ACTIVE_TAB
 	top_bar.tab_bar.current_tab = ACTIVE_TAB
@@ -185,7 +187,8 @@ func _ready() -> void:
 		body_actions.test_changed.connect(update_report)
 		body_actions.look_changed.connect(finish_panel.refresh)
 		body_actions.look_changed.connect(eyes_panel.reload)  # F63
-		report_panel.zone_chosen.connect(_on_zone_chosen)
+		if report_panel != null:  # M50
+			report_panel.zone_chosen.connect(_on_zone_chosen)
 		_fill_top_bar()
 		_start_measures()
 	licenses = LicensesDialog.new()
@@ -197,12 +200,13 @@ func _ready() -> void:
 	licenses_button.icon = ThemeBuilder.icon("licencias")
 	licenses_button.pressed.connect(func() -> void: licenses.popup_centered_ratio(0.7))
 	body_actions.add_child(licenses_button)
-	if editor != null:  # paso F11
+	if editor != null and Platform.can("exportar_glb"):  # paso F11; M50
 		batch_dialog = BatchDialog.new()
 		add_child(batch_dialog)
 		batch_dialog.setup(body_view, body_actions, zone_picker)
 		var batch_button := Button.new()
 		batch_button.text = "Exportar en lote…"
+		batch_button.name = "ExportarLote"
 		batch_button.tooltip_text = "Sacar varios personajes al azar de una vez, en una carpeta"
 		batch_button.pressed.connect(func() -> void: batch_dialog.popup_centered())
 		body_actions.add_child(batch_button)
@@ -435,8 +439,10 @@ func _fill_top_bar() -> void:
 	top_bar.add_action(examples)
 	for button: Button in [body_actions.open_button, body_actions.save_button, body_actions.copy_code_button,
 			body_actions.paste_code_button, body_actions.export_button]:
-		top_bar.add_action(button)
-	body_actions.export_button.theme_type_variation = "BotonPrincipal"
+		if button != null:  # M50: Exportar, solo donde se exporta
+			top_bar.add_action(button)
+	if body_actions.export_button != null:
+		body_actions.export_button.theme_type_variation = "BotonPrincipal"
 	var timer := Timer.new()
 	timer.wait_time = FILE_REFRESH
 	timer.timeout.connect(refresh_top_bar)
@@ -479,7 +485,8 @@ func _select_page(index: int) -> void:
 	top_bar.file_label.visible = character
 	if editor != null:
 		for control: Control in [body_actions.bones_button, body_actions.animation_list, body_actions.garment_check]:
-			control.visible = character and not studio  # M11: mueven el vivo, que en el estudio está oculto
+			if control != null:  # M50: sin banco de pruebas
+				control.visible = character and not studio  # M11: mueven el vivo, que en el estudio está oculto
 	if character:
 		tabs.current_tab = tabs.get_tab_count() - 1 if studio else index
 		if editor != null:
@@ -680,26 +687,28 @@ func _self_test() -> void:
 	var problem: String = body_view.error
 	if problem == "" and body_view.animation_error != "":
 		problem = body_view.animation_error
-	if problem == "":
+	if problem == "" and Platform.can("exportar_glb"):  # M50
 		var path := "user://autoprueba.glb"
 		var err: Error = body_view.export_glb(path)
 		if err != OK:
 			problem = "exportar dio %s" % error_string(err)
 		elif not FileAccess.file_exists(path) or not FileAccess.file_exists(path.get_basename() + ".tres"):
 			problem = "no se escribieron autoprueba.glb y autoprueba.tres"
-		elif not FileAccess.file_exists(LicensesDialog.CREDITS) or not FileAccess.file_exists(LicensesDialog.PROGRAM_LICENSE):
-			problem = "faltan las licencias (paso 7.3b)"
+	if problem == "" and (not FileAccess.file_exists(LicensesDialog.CREDITS)
+			or not FileAccess.file_exists(LicensesDialog.PROGRAM_LICENSE)):
+		problem = "faltan las licencias (paso 7.3b)"
 	print("AUTOPRUEBA: ", "TODO BIEN" if problem == "" else "FALLO " + problem)
 	get_tree().quit(0 if problem == "" else 1)
 
 
 ## Calcula el informe mientras se prueban los huesos (Probar huesos o una animación); si no, lo vacía.
 func update_report() -> void:
-	if body_view.pose_t or body_view.clip != "":
+	if report_section != null and (body_view.pose_t or body_view.clip != ""):  # M50: sin informe, solo medidas
 		report_section.show_results(body_view.check_report())
-	else:
+	elif report_section != null:
 		report_section.clear()
-	status_bar.set_report(report_panel.rows)
+	if report_panel != null:
+		status_bar.set_report(report_panel.rows)
 	refresh_measures()
 
 
@@ -754,10 +763,11 @@ func _body() -> Control:
 	body_view = BodyView.new()
 	body_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(body_view)
-	report_section = ReportSection.new()
-	report_section.name = "InformeDeformacion"
-	report_panel = report_section.panel
-	left.add_child(report_section)
+	if Platform.can("banco_de_pruebas"):  # M50
+		report_section = ReportSection.new()
+		report_section.name = "InformeDeformacion"
+		report_panel = report_section.panel
+		left.add_child(report_section)
 	tabs = TabContainer.new()
 	tabs.tabs_visible = false  # paso IU.4: las pestañas están en la barra de arriba
 	tabs.custom_minimum_size.x = Tokens.PANEL_DERECHO
