@@ -11,7 +11,7 @@
    "id": "top_neos",
    "nombre": "Top naranja de cuello alto",
    "archivo": "top_neos.glb",
-   "sha256": "f449c656b315bc528444ff7138329e6a93c3ead74cbbcec8ac70080cddb68ba6",
+   "sha256": "27f7e554048c5be2db4d8cfa92e8877149d7b8ee9f510c45ae849e649ff4919e",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "top_neos.mapa",
-    "sha256": "3000c961efef322176111ae14ee9e787faa6efc6980ba17fed0003b8b7d20e11"
+    "sha256": "1b2e436a9bd393d099f73e1962acbff984f6523404acfc01c589efa21ad4afa0"
    },
    "zonas": [
     {
@@ -94,7 +94,7 @@
    "id": "falda_neos",
    "nombre": "Falda de vinilo lima",
    "archivo": "falda_neos.glb",
-   "sha256": "a344a378b34180f712f78d403af7463d4f0f947fe532423a956df4dc921b309f",
+   "sha256": "9bd58343d61a6c94a657ec840523760b9e7ce4ba040a9af76cd2d6f3db18b2d8",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -126,7 +126,7 @@
    },
    "mapa": {
     "archivo": "falda_neos.mapa",
-    "sha256": "fef1d460034f2bad8009e5424450ed3c5a3084c8da6a563a9f80a2437ac1f721"
+    "sha256": "bcac8f72d807663e0a1bca7d49429498b52e8b8c62346832dd0c81bffc8485fb"
    },
    "zonas": [
     {
@@ -177,7 +177,7 @@
    "id": "braguita_neos",
    "nombre": "Braguita gris oscuro",
    "archivo": "braguita_neos.glb",
-   "sha256": "793de9de0f4902f4be334c9f3f21f8b3ca4fd38d383c51a92894c66e77210041",
+   "sha256": "2bafc7e4a8978e5f008e7f22f34f841906f2cbed699065fbed65acb4670947c5",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -209,7 +209,7 @@
    },
    "mapa": {
     "archivo": "braguita_neos.mapa",
-    "sha256": "7f3b231a3eeeecf7c7906a28dee5c0d47956fdaba5c33cce50c7510643d99b45"
+    "sha256": "5ddd814c31c835cef08d4c57f370d3e8fb400905adb8fb65fae31091e733b0da"
    },
    "zonas": [
     {

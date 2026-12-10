@@ -9,10 +9,13 @@
  "piezas": [
   {
    "id": "vestido_mangas",
-   "largos": ["manga", "falda"],
+   "largos": [
+    "manga",
+    "falda"
+   ],
    "nombre": "Vestido negro con mangas campana",
    "archivo": "vestido_mangas.glb",
-   "sha256": "af01018885fe0a15ba6c58b15709c508b4bfe9830be240937b406b510cd61bb8",
+   "sha256": "09d106a7945847f90afc85cbc54a9ce29f6ec5dd7c04c51dddbafcb239759260",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +50,7 @@
    ],
    "mapa": {
     "archivo": "vestido_mangas.mapa",
-    "sha256": "9aa12bc585eeec956fef004f07f07fc55bcc18eb0743c08f56b1407686d6b1b4"
+    "sha256": "7742a1e69e13c17640f799a964891282661a34275a868c41a10b6285cb2bd222"
    },
    "zonas": [
     {

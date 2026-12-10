@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "sudadera_capucha",
-   "largos": ["manga"],
+   "largos": [
+    "manga"
+   ],
    "nombre": "Sudadera oversize con capucha",
    "archivo": "sudadera_capucha.glb",
-   "sha256": "d0d92efad29f163d3ad1b46f43b28a72bf8ee0d7bf7d8ecabfd2161ccd4116a6",
+   "sha256": "026b95c93b9264897eb5a99873523541a9b889357e2b5cf7f0e3aeb0dcb99c54",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -44,7 +46,7 @@
    },
    "mapa": {
     "archivo": "sudadera_capucha.mapa",
-    "sha256": "d56519f7b059de175089fa3c6a3545082504adedf01b187d9d1768df7a39b75f"
+    "sha256": "d055dfe02883f7af09c7b04af7e4684b024e0e3c8065a893f664c406d2a06560"
    },
    "zonas": [
     {

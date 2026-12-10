@@ -9,10 +9,13 @@
  "piezas": [
   {
    "id": "vestido_mangas_2",
-   "largos": ["manga", "falda"],
+   "largos": [
+    "manga",
+    "falda"
+   ],
    "nombre": "Vestido blanco y negro con mangas abullonadas",
    "archivo": "vestido_mangas_2.glb",
-   "sha256": "94ef7d75466b0c420595a0478ae33c9e1c9a11fc7d1bcf58d423ca149f4507eb",
+   "sha256": "888588845ecf321e42819e8a75d26e25ff1c5d093e1082ba1bf527da2e7a0d7b",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +50,7 @@
    ],
    "mapa": {
     "archivo": "vestido_mangas_2.mapa",
-    "sha256": "c46150c2683068ee929f618adf5581c7868ca6104261ae0f88564571e8e9a575"
+    "sha256": "59e8e79e664bb922102cbffa1d165944edaa0f7ac8788f54561e25d6e6b9a154"
    },
    "zonas": [
     {

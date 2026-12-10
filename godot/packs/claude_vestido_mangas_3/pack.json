@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "vestido_mangas_3",
-   "largos": ["manga"],
+   "largos": [
+    "manga"
+   ],
    "nombre": "Conjunto gris y rojo con mangas abullonadas",
    "archivo": "vestido_mangas_3.glb",
-   "sha256": "49e4955431f28a6a525691457db3886e6e379cd9e14eb2218671e4b07f8d4e2e",
+   "sha256": "e526a815210930cb98df0fa6bca227535c2f90fa531a709a52615771cf279fbb",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +49,7 @@
    ],
    "mapa": {
     "archivo": "vestido_mangas_3.mapa",
-    "sha256": "9ce1fed86f1244b4201379e458c29a6a691f5d90b491508f5d7f54c58e785323"
+    "sha256": "182eaaa3f6705fcd5c3b5d2bdd4eb95295e1c2d956e84b53d31ee1938fcfe30d"
    },
    "zonas": [
     {

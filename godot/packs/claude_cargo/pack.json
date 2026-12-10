@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "cargo_futurista",
-   "largos": ["pernera"],
+   "largos": [
+    "pernera"
+   ],
    "nombre": "Pantalón cargo futurista",
    "archivo": "cargo_futurista.glb",
-   "sha256": "6caaebeb1194efc51b1cc24fe8438c38bcb311dd501e33020886845f019e2aff",
+   "sha256": "540efa86fe4ee7312783f6376538dd2cfcccaa2e187530b6cc603b3ff66306a2",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -44,7 +46,7 @@
    },
    "mapa": {
     "archivo": "cargo_futurista.mapa",
-    "sha256": "745b6d18bd4ac3387b568b2620a97bb0c74c5d46a47041a5074465ea98eaf36e"
+    "sha256": "cf6d1a2a647f917bdd8b5cc72bb8328b3b23d212add03967a7ad6a23fbb4c56b"
    },
    "zonas": [
     {

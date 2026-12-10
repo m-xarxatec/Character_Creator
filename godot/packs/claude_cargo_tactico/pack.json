@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "cargo_tactico",
-   "largos": ["pernera"],
+   "largos": [
+    "pernera"
+   ],
    "nombre": "Pantalón cargo táctico",
    "archivo": "cargo_tactico.glb",
-   "sha256": "56c89c3ac8b37f5d04103e20edebf46991cdc77990b77f039dc1b135a5ea5987",
+   "sha256": "250aa28aab36559998105e4814e0f7b318cc62d0e2c2fc9532d9d514b4ab5068",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -44,7 +46,7 @@
    },
    "mapa": {
     "archivo": "cargo_tactico.mapa",
-    "sha256": "f4e66954a88dccaa4d718a6b87fa8c2ee7f6640d6ac433b3806f654f218e4908"
+    "sha256": "23099ac3046d5141e7b00fc875e08f8bbe4844524cff44cce82b361d70948077"
    },
    "zonas": [
     {

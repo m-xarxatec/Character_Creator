@@ -818,12 +818,10 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo an
 
 ## M27c — UV sin solapes en los generadores
 
-Los packs **no** se han regenerado (cada uno sube ~+30-40 %: hay que subir `CLAUDE_MAX_BYTES`). Primero decide si se
-regeneran. Luego: abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner el casco felino v2 o las
+Packs regenerados (+41 % en total; la máscara de gas, borrada): **ya se puede probar a mano**. Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner el casco felino v2 o las
 botas futuristas (también el leotardo negro o la sudadera con capucha), darle a una zona Textura (Materiales › «Más ▸»:
 trama o escamas) y exportar (Ctrl + E). Abrir el `.glb` en Blender o en otro visor glTF.
 
-- [ ] ¿Se regeneran los 61 packs `claude_*` con UV (más vértices: +43 % de media) y se sube `CLAUDE_MAX_BYTES`?
 - [ ] Casco felino, botas, leotardo, sudadera: ¿el dibujo del `.glb` sale igual que en el editor en todas partes (forro, cara de fuera, sisa, los dos zapatos)?
 - [ ] ¿Ya no hay franja en la costura de detrás?
 - [ ] ¿Se nota que el dibujo es algo más basto que antes (~1,1-1,5 mm por píxel)?

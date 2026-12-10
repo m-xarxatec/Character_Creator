@@ -9,10 +9,12 @@
  "piezas": [
   {
    "id": "bomber_verde",
-   "largos": ["manga"],
+   "largos": [
+    "manga"
+   ],
    "nombre": "Bomber verde (bomber y shorts)",
    "archivo": "bomber_verde.glb",
-   "sha256": "65c3b7de0db68cb7b70f4916d7a5affb4a9b1fd15a5d0aaba3200b89b38cfd8b",
+   "sha256": "8514d217009773d09190a1ffb2047012ca9c19816daca31b6904cee116e99b77",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -44,7 +46,7 @@
    },
    "mapa": {
     "archivo": "bomber_verde.mapa",
-    "sha256": "046301b70c869b77d06abe74ce67c9f052f6380e5a7513fc7b31e08add2bc520"
+    "sha256": "5a547bc1ac1ab2bba97c1f83bf9e18b1025c9ffdb497b86c6925f61ed3fd77ac"
    },
    "zonas": [
     {
@@ -123,7 +125,7 @@
    "id": "top_negro",
    "nombre": "Top corto negro (bomber y shorts)",
    "archivo": "top_negro.glb",
-   "sha256": "9783ac2195cbee06871441179cc4a781fdde5ccb0aedd984f08df02b89ceaa54",
+   "sha256": "f97e44cea2ebf97cde69a89e502123b5f3553593fb3c7d9e9907c96b84bbf567",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -155,7 +157,7 @@
    },
    "mapa": {
     "archivo": "top_negro.mapa",
-    "sha256": "d0f9232d7195ed7828cfd0c5697ac85a0cf702d708032a35ec06f827bfe5172b"
+    "sha256": "be141acc6076f8ab220c33fc52abffe745894884d615d56ed7ecec4c430b9e08"
    },
    "zonas": [
     {
@@ -178,7 +180,7 @@
    "id": "shorts_negros",
    "nombre": "Shorts de ciclista negros (bomber y shorts)",
    "archivo": "shorts_negros.glb",
-   "sha256": "59d20d2d95498293ea458b89cf687bbb151ee1fc07777019052547f9ec0be6a2",
+   "sha256": "2334fe776a2687659644f28f718426966db678643fc3a003df50c83b12588c12",
    "tipo": "ropa",
    "ranura": "ropa_piernas",
    "especies": [
@@ -210,7 +212,7 @@
    },
    "mapa": {
     "archivo": "shorts_negros.mapa",
-    "sha256": "ecff9a2cef20f7151b2697053a6f321ccad6803e624f7f0d95f0be9ff3c2e903"
+    "sha256": "c0b84c148b251a3f57ae5a822177daa0b4fa8e90d07dad0113685b3c01a5ec09"
    },
    "zonas": [
     {

@@ -11,7 +11,7 @@
    "id": "traje_eva",
    "nombre": "Traje espacial EVA",
    "archivo": "traje_eva.glb",
-   "sha256": "f07902c582167c1b592b1a04b0a4653fdacfea1066693c593f3fd771fd6d84ab",
+   "sha256": "5e59d5fc5b6835cd557d8f70b052640bb754c40d44aaf0f0152b5943d11bd8ff",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [

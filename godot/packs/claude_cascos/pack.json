@@ -11,7 +11,7 @@
    "id": "casco_astronauta",
    "nombre": "Casco de astronauta",
    "archivo": "casco_astronauta.glb",
-   "sha256": "a911fa8ecfef684d8a76b7d7809bbec7f27d944e7cd7fa2d528720794faf79d5",
+   "sha256": "c9104f96fbfabf0032e0a93ece67c952e1d87d2e05a1ba29a87d8a75e8d69f85",
    "tipo": "accesorio",
    "ranura": "cabeza",
    "especies": [
@@ -65,7 +65,7 @@
    "id": "casco_astronauta_metal",
    "nombre": "Casco de astronauta: metal",
    "archivo": "casco_astronauta_metal.glb",
-   "sha256": "b1732d075553bcaff3f45152132cc62bc1df5b588acd693a5fcc51eaf1ea20bb",
+   "sha256": "6bb18a31f9d89aa0d35d5468c62f60cc139a854f94bd6f58727a7b7b01a99f39",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -116,7 +116,7 @@
    "id": "casco_astronauta_acolchado",
    "nombre": "Casco de astronauta: acolchado",
    "archivo": "casco_astronauta_acolchado.glb",
-   "sha256": "7e604470a158cd8abdc7e3aa210db09a93dec2a73583d7aaa9b513d99f2235bf",
+   "sha256": "0372f5011455e73f98ce99d7aec5ae733a094f8f7818f74c61f1b425c63fedc1",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -167,7 +167,7 @@
    "id": "casco_astronauta_visor",
    "nombre": "Casco de astronauta: visor (espejo)",
    "archivo": "casco_astronauta_visor.glb",
-   "sha256": "77fefec1d4b5daf1e8c42aa93e9b77dbf0ac68be50ae67fff2867396bc91ae46",
+   "sha256": "ffa609730f9c8961770094bb3427b240f2d5771a4b75fdb690172a14aafa9c5d",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [

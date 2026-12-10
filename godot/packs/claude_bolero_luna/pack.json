@@ -11,7 +11,7 @@
    "id": "bolero_luna",
    "nombre": "Bolero negro con luna",
    "archivo": "bolero_luna.glb",
-   "sha256": "3e50eff815aced4c8f7f515a7c7ba40802543ca737977f295e9dfcd44cdf8cca",
+   "sha256": "81e5a394f32362c007ca3e7f62f16e5a8cd0f9eab4b93226f85a93ffa9a1329a",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "bolero_luna.mapa",
-    "sha256": "4eb40605b358f188d27cda59255eb8d2d5a30fa742bdd3abe462ac298be911df"
+    "sha256": "22411823fd143597670c98f86486ef258b7955710299f02f4d98d703705cf812"
    },
    "zonas": [
     {

@@ -11,7 +11,7 @@
    "id": "bodysuit_arnes",
    "nombre": "Bodysuit arnés negro",
    "archivo": "bodysuit_arnes.glb",
-   "sha256": "61951efaed723ef6fd2a383428308e1e871e13977a9e5871090979111442bfa1",
+   "sha256": "2d1a619120fcf2b32da12bc111346958663e2af72a54226a9b8b5fdad510f1f0",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -46,7 +46,7 @@
    ],
    "mapa": {
     "archivo": "bodysuit_arnes.mapa",
-    "sha256": "95371e710e5412f1097f8a31e3c8863c084e9a71fa9638d2a0d110e9e226eb44"
+    "sha256": "f6bfb3383b5065373324ea5792a46def3470f56c4107ca34698cfc30fbb13afa"
    },
    "zonas": [
     {

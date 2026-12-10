@@ -11,7 +11,7 @@
    "id": "guanteletes_medievales",
    "nombre": "Guanteletes medievales",
    "archivo": "guanteletes_medievales.glb",
-   "sha256": "f8f4cde5ec304765fa93fbecc447c9571d95aeb0991cd14c4ce024fab05413eb",
+   "sha256": "7d210d34e8aa6d7b6b0355d5261fc9ebf32fd0838cbd5c1e6c28c19588a6db8d",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "guanteletes_medievales.mapa",
-    "sha256": "e8fe04e5859b20c16ffb41ff0891427dbef3ac03529c914e144f6b19ebc89f0a"
+    "sha256": "5672d8ba0d12e216a14edeb0991869f5b24d4ee458725a9a54d85ef23bb73fec"
    },
    "zonas": [
     {

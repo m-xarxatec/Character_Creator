@@ -11,7 +11,7 @@
    "id": "cabello_trenza",
    "nombre": "Trenza larga con flequillo",
    "archivo": "cabello_trenza.glb",
-   "sha256": "94253c742b9c955c80248b2d275a515336eebd5a94c04daa58f352a68039a2ec",
+   "sha256": "50207d7798c9cd21fd74cf36d4a1e2992ea01e8f26d0d0f1da06595216f66c87",
    "tipo": "pelo",
    "ranura": "pelo",
    "especies": [
@@ -47,7 +47,7 @@
    },
    "mapa": {
     "archivo": "cabello_trenza.mapa",
-    "sha256": "897073bf0cf4dbad814327fbea6645a584f79c0e887639acda8431f2075330c3"
+    "sha256": "f643ffc6fdf8e553dc9b2a87f07f661caf5eb9f9a947888ce5c654eb20527b78"
    },
    "zonas": [
     {

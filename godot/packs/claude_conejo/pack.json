@@ -11,7 +11,7 @@
    "id": "orejas_conejo",
    "nombre": "Orejas de conejo",
    "archivo": "orejas_conejo.glb",
-   "sha256": "3c8a4b859f4e09d3ee5b2cb4e8bda323e2b683dbe33250a184f9adf0c2bffdc1",
+   "sha256": "6a03e798b8bcb4a571dfef2ee9d3bfce22d5bbd7954929a89c6c41c61a17c87b",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -62,7 +62,7 @@
    "id": "orejas_conejo_interior",
    "nombre": "Orejas de conejo: interior",
    "archivo": "orejas_conejo_interior.glb",
-   "sha256": "464cfd30bb716b47e084378d8463f3ce81aba9726ccc3794daa4ac5522274e1a",
+   "sha256": "61e73716d80eacd8e38a9be200490af215696700ec7b38a096e2cc938b84fac0",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [

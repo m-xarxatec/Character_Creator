@@ -9,10 +9,13 @@
  "piezas": [
   {
    "id": "vestido_mangas_4",
-   "largos": ["manga", "falda"],
+   "largos": [
+    "manga",
+    "falda"
+   ],
    "nombre": "Vestido menta y negro con lazo y mangas abullonadas",
    "archivo": "vestido_mangas_4.glb",
-   "sha256": "66a990263c5fb5f2b265b2eac9ed8bc1bf73cfe330132e762ae617bc65aa4901",
+   "sha256": "906e9a6f6d9ed164d2587be72f095245260e19ebbc6d111dfeb7ab0b65aa06ec",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -47,7 +50,7 @@
    ],
    "mapa": {
     "archivo": "vestido_mangas_4.mapa",
-    "sha256": "689f2edfe925cfa27a6a163c56f016d2ff8214ed03099d73421694d09a715260"
+    "sha256": "9243521d92e60d4581e68e103f0c06e3eaca0ed5222b4d2b64a98c75299a033a"
    },
    "zonas": [
     {

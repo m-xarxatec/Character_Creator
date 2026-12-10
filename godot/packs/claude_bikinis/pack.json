@@ -11,7 +11,7 @@
    "id": "bikini_negro",
    "nombre": "Bikini negro",
    "archivo": "bikini_negro.glb",
-   "sha256": "994eef81d3a183634f2f97973734f549e34b30266d1293e1870d3779e68215c8",
+   "sha256": "a803abbeec7b5e86154db1ba2a31d07e2776237e8bca145e4d6d758bd20974ed",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -46,7 +46,7 @@
    ],
    "mapa": {
     "archivo": "bikini_negro.mapa",
-    "sha256": "01ae1ed8e403abf309d332e3ed9d1ec2e8a5a2d03865791289a5799e7b48ec5b"
+    "sha256": "076d1343811a09466169fb0a73ffbca7be78ac9f4f68fe9c0a1cfc0c81a07a01"
    },
    "zonas": [
     {

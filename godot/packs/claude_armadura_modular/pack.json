@@ -11,7 +11,7 @@
    "id": "armadura_body",
    "nombre": "Body azul con mallas (armadura modular)",
    "archivo": "armadura_body.glb",
-   "sha256": "cda2dd2fdb503a025e9733e4c8df7dcf163295b3c664bae7e414261298d765a2",
+   "sha256": "82c721a824f00440772886397c9aa449a60acb5b81f869a0848086b2d14e55d8",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -46,7 +46,7 @@
    ],
    "mapa": {
     "archivo": "armadura_body.mapa",
-    "sha256": "7bacd97b6784a1b9d1daafbade48a52a55c32faef5b9d8a34e0334654078b9ba"
+    "sha256": "40c13afadb9892c41bc488929059daad30c70ffbd661cdf2003fca03b92af494"
    },
    "zonas": [
     {
@@ -97,7 +97,7 @@
    "id": "armadura_chaqueta",
    "nombre": "Chaqueta corta de cuero (armadura modular)",
    "archivo": "armadura_chaqueta.glb",
-   "sha256": "afbd23d5a11ba4581b03360aa25a19f33249aadaa2f8aa47c31a684e59bed7f1",
+   "sha256": "238c6971199b16b92f03b4a985dad36f82a091538a252e85687e909a8e1ecf91",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -129,7 +129,7 @@
    },
    "mapa": {
     "archivo": "armadura_chaqueta.mapa",
-    "sha256": "1c577cdf791caa06b662d75a323401830419a333c06f10026718ab3a1ef70663"
+    "sha256": "10d6de5c5ec057cc154222f60be4307e9c67d2c81b807e362dd96d7cbfe17096"
    },
    "zonas": [
     {
@@ -180,7 +180,7 @@
    "id": "armadura_acero",
    "nombre": "Armadura de acero (armadura modular)",
    "archivo": "armadura_acero.glb",
-   "sha256": "2634369000098dfb709f7bacd35374d2148b96a9d0b1446cb89d56fc2617b49a",
+   "sha256": "e9600f82c24acc66a1f60e65ab24574cc30ef0cee31ac6863128b5258722ecee",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -212,7 +212,7 @@
    },
    "mapa": {
     "archivo": "armadura_acero.mapa",
-    "sha256": "ec13e38a312da65956b86e35bb3feee7de1d982d328a72989dd805853d7f3821"
+    "sha256": "74a22673c492afca31de1590589029f2efb2f24578f803f23f96c6b33f39219e"
    },
    "zonas": [
     {

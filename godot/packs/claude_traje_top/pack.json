@@ -11,7 +11,7 @@
    "id": "traje_top",
    "nombre": "Body corsé negro con lazos",
    "archivo": "traje_top.glb",
-   "sha256": "adf02caa9dd2a5fd87f887e5c0d8a7f4a2fe3ec77c43fb57506b459398f4f6d9",
+   "sha256": "a457e8fcc8f7e1c43e56a57055ed391a5a5f54e709b444de59c79bb75d6d26cc",
    "tipo": "ropa",
    "ranura": "ropa_torso",
    "especies": [
@@ -46,7 +46,7 @@
    ],
    "mapa": {
     "archivo": "traje_top.mapa",
-    "sha256": "82330bbf3240527a7ee019e6ff10128e5e20625eb2a19f70b5606126d0e45c42"
+    "sha256": "246f53c1bdb551eb4b5557075f57be6bd303a6d6df3f94953ba213c2ff29bb8c"
    },
    "zonas": [
     {

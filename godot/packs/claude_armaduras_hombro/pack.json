@@ -11,7 +11,7 @@
    "id": "armadura_hombro",
    "nombre": "Armadura de hombros de acero",
    "archivo": "armadura_hombro.glb",
-   "sha256": "4d6f9fa3f6b409d14306885a471bbc85fd80f0b911d7383fb46b6d946ec8b4eb",
+   "sha256": "2ed59efac706d2359ec4f3b7243d325387642b05714fff0d6dfe278c46c4aa13",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "especies": [
@@ -43,7 +43,7 @@
    },
    "mapa": {
     "archivo": "armadura_hombro.mapa",
-    "sha256": "e4baf284fe2edf30401a67deb3f3b747322e58e303dd244befaacdb79290669f"
+    "sha256": "6d7aeb01002e90837fde90e37ecb1f082689872471a8542cfefeddf92ad9546b"
    },
    "zonas": [
     {

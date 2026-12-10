@@ -11,7 +11,7 @@
    "id": "kigurumi_conejo",
    "nombre": "Kigurumi de conejito",
    "archivo": "kigurumi_conejo.glb",
-   "sha256": "46b6c94d199e585e06cf69519e991ba70ff63081e51104d9dd530aac97387c80",
+   "sha256": "59ba9d1b0cd375107e29349dc0a8328d65737d7ebc334aa49e69c7a382fbcd5f",
    "tipo": "ropa",
    "ranura": "ropa_exterior",
    "especies": [
@@ -46,7 +46,7 @@
    ],
    "mapa": {
     "archivo": "kigurumi_conejo.mapa",
-    "sha256": "8dbe8d9f9d105d4262189ad4ce5312148cb6e2a2a27218c74b32938207da9f3b"
+    "sha256": "d2da9f5883aa590af9e8d1c622a98c31a3bb677f2fe53115f4ff850050865c73"
    },
    "zonas": [
     {

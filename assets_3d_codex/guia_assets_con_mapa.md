@@ -59,7 +59,7 @@ con 4 hilos.
   (se calcula con los mismos índices): lo ven las formas de `comparar_mapa`.
 - **`own=()` frente a `None`**: `()` es «con mapa y sin formas propias»; `None`, «sin mapa». Compara siempre con
   `is not None`, nunca con `if own:` (`()` es falso). Lo prueba `herramientas/probar_own.py`.
-- **Finales de línea CRLF**: algunos generadores (`generar_sudadera.py`, `generar_mascara.py`) son CRLF. Edita sin
+- **Finales de línea CRLF**: algunos generadores (`generar_sudadera.py`) son CRLF. Edita sin
   cambiarlos (lee y escribe bytes) y mira que `git diff --stat` solo cuente lo que cambiaste.
 - **Pack del cuerpo viejo**: si el `.glb` del pack no coincide con el generador de hoy, es del cuerpo anterior;
   la referencia se regenera, no se copia del pack.

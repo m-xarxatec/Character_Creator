@@ -14,7 +14,6 @@ extends SceneTree
 const OUT_DIR := "pruebas/capturas/mz0"
 const EXACT := 0.002  # un valor de 8 bits a menos de esto de 0 o de 1 cuenta como exacto
 const SHOTS := [["claude_cascos_felinos_v2", "casco_felino_v2", 25.0, 4.0, Vector3(0, 1.62, 0), 0.8],
-	["claude_mascaras", "mascara_gas", 25.0, 4.0, Vector3(0, 1.58, 0), 0.8],
 	["claude_bomber", "bomber_verde", 25.0, 6.0, Vector3(0, 1.2, 0), 2.0]]
 const CELL := Vector2i(480, 560)
 
