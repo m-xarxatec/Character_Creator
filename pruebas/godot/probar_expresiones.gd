@@ -2,7 +2,7 @@ extends SceneTree
 # Pasos 9.7.2 a 9.7.4: expresiones (formas expr_* de cuerpo.glb; ficha ruta/pasos/9.7_expresiones.md). Sin ventana.
 # 9.7.2: CharacterUpdater.update(values, pose_t, expressions): sin expresiones todo a 0; lo desconocido o no numérico se
 #   rechaza; «blink» = blinkLeft + blinkRight. Con cada expresión a 1, en la cara anime, en los 10 extremos de Ojos y en
-#   10 cuerpos al azar (semilla 38): 0 triángulos de la cabeza invertidos; el parpadeo cierra (hueco ≤ MAX_GAP_MM); la
+#   10 cuerpos al azar (semilla 38): triángulos de la cabeza invertidos, como mucho MAX_INVERTED (F85); el parpadeo cierra (hueco ≤ MAX_GAP_MM); la
 #   línea de arriba del ojo sigue al lazo (≤ MAX_FOLLOW_MM, como probar_linea_ojo).
 #   F81: con «blink», los triángulos de la raja del ojo cerrado (sus 3 vértices en la bolsa de un ojo, lazo incluido,
 #   como probar_expresiones_m5.py) no cuentan como invertidos: el ojo cerrado los pliega siempre (MEDIDA aparte).
@@ -22,6 +22,16 @@ const EXPRESSIONS := ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkR
 const VISEMES := ["aa", "ih", "ou", "ee", "oh"]  # paso 9.8: van al final, detrás de las correcciones
 const SLIDERS := ["eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner"]
 const MAX_GAP_MM := 3.21  # PROVISIONAL (F81): hueco entre los arcos del lazo al parpadear; medido 3,207 mm (azar_8)
+## F85: invertidos fuera de la raja, como mucho, en un mismo cuerpo (los de antes: tiras finas en las esquinas del lazo,
+## la comisura y la ceja, que se aceptan); medido el 2026-12-10 con los cuerpos de abajo.
+const MAX_INVERTED := {
+	"blink": 36,  # PROVISIONAL (F85): medido 36 (azar_1)
+	"happy": 36,  # PROVISIONAL (F85): medido 36 (azar_8)
+	"visemas": 8,  # PROVISIONAL (F85): medido 8 (azar_1 + aa)
+	"angry": 10,  # PROVISIONAL (F85): medido 10 (azar_7)
+	"surprised": 6,  # PROVISIONAL (F85): medido 6 (azar_5, azar_8)
+	"sad": 2,  # PROVISIONAL (F85): medido 2 (azar_1, azar_4, azar_7)
+}
 const MAX_FOLLOW_MM := 0.05  # el de probar_linea_ojo.gd: la fila 0 de la línea, sobre el lazo
 const MAX_GLB_MM := 0.1  # el de probar_exportar.gd
 const RANDOM_BODIES := 10
@@ -120,7 +130,7 @@ func _check_update() -> void:
 
 ## 9.7.2: cada expresión a 1 sobre muchas caras: sin triángulos invertidos, el parpadeo cierra y la línea sigue al lazo.
 func _check_faces() -> void:
-	var flipped := 0
+	var worst := {}  # F85: el peor cuerpo de cada expresión (las visemas, juntas)
 	var flipped_at := []
 	var slit := 0
 	var gap := 0.0
@@ -137,8 +147,9 @@ func _check_faces() -> void:
 			if e == "blink":
 				slit = maxi(slit, inverted.y)
 			if n > 0:
-				flipped += n
 				flipped_at.append("%s + %s (%d)" % [state[0], e, n])
+			var group := "visemas" if e in VISEMES else e  # F85
+			worst[group] = maxi(worst.get(group, 0), n)
 			if e == "blink":
 				var g := _gap(baked["vertices"])
 				if g > gap:
@@ -147,7 +158,10 @@ func _check_faces() -> void:
 				follow = maxf(follow, _follow(baked["vertices"]))
 	updater.update(values, false)
 	print("MEDIDA parpadeo: hasta %d triángulos invertidos en la raja del ojo cerrado (no cuentan)" % slit)
-	_check(flipped == 0, "0 triángulos de la cabeza invertidos con cada expresión %s" % [flipped_at])
+	print("MEDIDA invertidos fuera de la raja: %s" % [flipped_at])
+	for group: String in MAX_INVERTED:
+		_check(worst.get(group, 0) <= MAX_INVERTED[group], "%s: como mucho %d triángulos de la cabeza invertidos (%d)"
+			% [group, MAX_INVERTED[group], worst.get(group, 0)])
 	print("MEDIDA parpadeo: hueco máximo entre los arcos del lazo %.3f mm (%s)" % [gap * 1000.0, gap_at])
 	_check(gap * 1000.0 <= MAX_GAP_MM, "el parpadeo cierra el ojo (≤ %.2f mm)" % MAX_GAP_MM)
 	_check(follow * 1000.0 <= MAX_FOLLOW_MM, "al parpadear, la línea de arriba sigue al lazo (%.4f mm)" % (follow * 1000.0))

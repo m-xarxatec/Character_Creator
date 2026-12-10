@@ -582,8 +582,9 @@ class EyeFit:
         columna u el arco de arriba baja upper (mas inner hacia la esquina interior) de lo que le separa del de abajo
         (menos BLINK_GAP) y el de abajo sube lower; negativos, abren. La piel de encima y de debajo sigue a su parpado
         (caida LID_REACH, repartida LID_WIDTH a los lados y sin acercarse a el: LID_KAPPA): en cada columna es monotona,
-        asi no se dobla. La bolsa deja quieta su franja central (LID_CORE) y aprieta el resto contra su parpado (el
-        parpado tapa el iris, D68); cerrada, se hunde hasta LID_PUSH. El derecho se calcula sobre el reflejo."""
+        asi no se dobla; F85: la que en otra cara cae entre los dos arcos sigue al parpado mas cercano. La bolsa deja
+        quieta su franja central (LID_CORE) y aprieta el resto contra su parpado (el parpado tapa el iris, D68); cerrada,
+        se hunde hasta LID_PUSH. El derecho se calcula sobre el reflejo."""
         flipped = side == "r"
         g = to_godot(state[self.mirror] * FLIP if flipped else state)
         c, u, _, n = self.left.frame(g)
@@ -639,6 +640,10 @@ class EyeFit:
             elif V[w] <= bottom:
                 h = bottom - V[w]
                 out[w] = v * min(spread(U[w], 1) * _fade(h / LID_REACH), rise_low + LID_KAPPA * h)
+            elif V[w] - bottom > top - V[w]:  # F85: piel que en otra cara cae entre los arcos: sigue al mas cercano
+                out[w] = v * max(spread(U[w], 0), rise)
+            else:
+                out[w] = v * min(spread(U[w], 1), rise_low)
         for w in self.left.inner:
             if not lo < U[w] < hi:
                 continue

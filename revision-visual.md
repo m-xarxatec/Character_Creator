@@ -802,6 +802,16 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo an
 - [ ] Con la cabeza a ×1 y long01 (pelo apoyado en los hombros): en el `.glb` el pelo sube con los hombros; ¿se ve bien o se dobla raro?
 - [ ] «Probar huesos» con la cabeza a ×2,5: igual que el `.glb`.
 
+## F84 — `probar_toon_soft` en verde
+
+- [ ] Nada visual cambia (solo se arregla una prueba); sin nada que mirar en el editor.
+
+## F85 — Invertidos fuera de la raja del ojo
+
+- [ ] Preset anime, barra › Expresión «Parpadeo», «Alegría», «Sorpresa» y «Tristeza»: igual que antes (la cara anime no cambia).
+- [ ] «Parpadeo» con Global › «Complexión» a 1, Cabeza › «Alto» a 0 y Cabeza › «Ancho» a 0: la piel justo encima y debajo del ojo cerrado, en las esquinas, ya no se queda quieta ni hace pico (era donde más cambia, hasta 5,3 mm).
+- [ ] Lo que queda (aceptado; casos medidos): «Parpadeo» con «Complexión» a 1 (esquinas del ojo cerrado, pliegue fino); con Cara › «Boca anime» a 0: «Alegría» y «Sorpresa» (comisuras) y las vocales (comisura); «Alegría» con Cabeza › «Alto» a 0; «Enfado» solo sale en mezclas al azar (ceja). ¿Se nota el pliegue o el pico?
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -825,3 +835,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M42 — Delineado de abajo y rabillo: simetría de las tiras ≤ 0,05 mm (`SYMMETRY_MM`; medido: 0,0006 mm).
 - [ ] M43 — Guardar el .glb en un hilo: `MAX_GAP_MS` 120 ms (segundo peor fotograma al escribir; medido: 58-59 ms con ventana).
 - [ ] M44 — Pelo con la cabeza grande: `NEAR` 0,01 m y `FAR` 0,04 m (`hair_contact.gd`) y `EXTRA_MM` 10 mm en `probar_pelo_cabeza_grande.gd` (medido: 7,5 mm con long01; sin el arreglo, 28–34 mm).
+- [ ] F85 — Invertidos fuera de la raja en `probar_expresiones.gd` (`MAX_INVERTED`, peor cuerpo, medido el 2026-12-10): parpadeo 36, happy 36, visemas 8, angry 10, surprised 6, sad 2.
