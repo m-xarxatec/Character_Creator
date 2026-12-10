@@ -10,6 +10,8 @@ const SWORD_LIMITS := {"longitud_m": [0.5, 1.5], "ancho_hoja_m": [0.045, 0.135],
 ## TA.4c: medidas admitidas de la pieza hecha desde una imagen, en metros.
 const EXTRUSION_LIMITS := {"altura_m": [0.10, 3.00], "grosor_m": [0.002, 0.200]}
 const LIMITS := {"espada_parametrica": SWORD_LIMITS, "extrusion_imagen": EXTRUSION_LIMITS}
+## M56a: la versión 2 añade el campo opcional «textura» (el dibujo como textura). La 1 se sigue abriendo igual.
+const VERSIONS := [1, 2]
 const MIN_SCALE := 0.5
 const MAX_SCALE := 1.5
 const HEX := "0123456789abcdefABCDEF"
@@ -30,8 +32,9 @@ static func normalize(data: Dictionary) -> Dictionary:
 			return {"error": "Falta el campo '%s'" % field}
 	if not data.formato is String or data.formato != FORMAT:
 		return {"error": "formato de receta desconocido"}
-	if typeof(data.version) not in [TYPE_INT, TYPE_FLOAT] or data.version != 1:
-		return {"error": "El campo 'version' debe valer 1"}
+	if typeof(data.version) not in [TYPE_INT, TYPE_FLOAT] or not VERSIONS.has(int(data.version)) \
+			or data.version != int(data.version):  # del JSON vuelve como 1.0: has() no iguala 1.0 y 1
+		return {"error": "El campo 'version' debe valer 1 o 2"}
 	if not data.id is String or not _uses_alphabet(data.id, "abcdefghijklmnopqrstuvwxyz0123456789_"):
 		return {"error": "id debe contener letras minúsculas ASCII, dígitos o guion bajo"}
 	if not data.modo is String or not DEFAULTS.has(data.modo):
@@ -44,6 +47,10 @@ static func normalize(data: Dictionary) -> Dictionary:
 	var fields := REQUIRED + ["parametros", "colores"]
 	if data.modo == "extrusion_imagen":
 		fields += ["fuente", "simetria"]
+		if data.version == 2:
+			fields.append("textura")
+		if data.has("textura") and not data.textura is bool:
+			return {"error": "textura debe ser verdadero o falso"}
 		var source_error := _source_error(data.get("fuente"))
 		if not source_error.is_empty():
 			return {"error": source_error}
@@ -59,7 +66,9 @@ static func normalize(data: Dictionary) -> Dictionary:
 	var recipe := {}
 	for field: String in REQUIRED:
 		recipe[field] = data[field]
-	recipe.version = 1
+	recipe.version = int(data.version)
+	if data.has("textura") and "textura" in fields:
+		recipe.textura = data.textura
 	if data.has("fuente"):
 		recipe.fuente = data.fuente.duplicate()
 	if data.has("simetria"):  # F42: opcional; sin el campo, la pieza no se refleja

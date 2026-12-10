@@ -183,6 +183,7 @@ func reset_image() -> void:
 	contour_timer.stop()
 	image_values = Recipe.DEFAULTS["extrusion_imagen"].duplicate(true)
 	image_values.simetria = {"x": false, "y": false}
+	image_values.dibujo = {"textura": false}
 	image_options = ImageMask.DEFAULTS.duplicate()
 	image_panel.show_values(image_values, image_options)
 	if not image_source.is_empty():
@@ -315,7 +316,8 @@ func recover_autosave(folder: String) -> bool:
 func _restore_image(data: Dictionary, png_path: String) -> void:
 	contour_timer.stop()
 	image_values = {"parametros": data.valores.parametros.duplicate(), "colores": data.valores.colores.duplicate(),
-		"simetria": data.valores.get("simetria", {"x": false, "y": false}).duplicate()}
+		"simetria": data.valores.get("simetria", {"x": false, "y": false}).duplicate(),
+		"dibujo": data.valores.get("dibujo", {"textura": false}).duplicate()}
 	image_options = ImageMask.DEFAULTS.duplicate().merged(data.ajustes, true)
 	image_contour_options = image_options.duplicate()
 	image_problem = ""
@@ -448,7 +450,10 @@ func _build_image_piece(contour: PackedVector2Array, origin: Dictionary) -> bool
 		"licencia": "propia", "fuente": origin, "parametros": image_values.parametros, "colores": image_values.colores}
 	if image_values.get("simetria", {}).values().has(true):  # sin reflejo, la receta queda como antes
 		data.simetria = image_values.simetria.duplicate()
-	var result: Dictionary = SilhouetteMesh.generate(data, contour)
+	if image_values.get("dibujo", {}).get("textura", false):  # M56a: sin textura, la receta sigue en la versión 1
+		data.version = 2
+		data.textura = true
+	var result: Dictionary = SilhouetteMesh.generate(data, contour, image_source.get("imagen"))
 	if result.error != "":
 		_fail_image("No se pudo crear la pieza: " + result.error)
 		return false
@@ -570,7 +575,8 @@ func _show_opened_image(opened: Dictionary) -> void:
 	contour_timer.stop()
 	var recipe: Dictionary = opened.receta.duplicate(true)
 	image_values = {"parametros": recipe.parametros.duplicate(), "colores": recipe.colores.duplicate(),
-		"simetria": recipe.get("simetria", {"x": false, "y": false}).duplicate()}
+		"simetria": recipe.get("simetria", {"x": false, "y": false}).duplicate(),
+		"dibujo": {"textura": recipe.get("textura", false)}}
 	image_options = opened.ajustes.duplicate()
 	image_contour_options = opened.ajustes.duplicate()
 	image_contour = opened.contorno

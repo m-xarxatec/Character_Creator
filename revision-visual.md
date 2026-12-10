@@ -884,6 +884,29 @@ Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, guardar 
 - [ ] Niebla, Desenfoque (nítido el principal) y Viñeteado (bordes oscuros): ¿valen la fuerza (`studio_scene.gd`: niebla 0,08, desenfoque ±0,8 m, viñeteado 0,65)?
 - [ ] Salir del Estudio: no queda nada; al volver, siguen objetos, fondo y efectos, pero no los personajes extra.
 
+## F90 — PNG del Estudio en Android
+Con la etiqueta `estudio` (modo móvil en el PC), pestaña Estudio:
+- [ ] «Guardar hoja de giro» a escala alta: el PNG mide como mucho 4096 px de lado y se ve igual de nítida, sin deformarse.
+- [ ] En PC normal, la hoja y las fotos salen del mismo tamaño de siempre.
+
+## M54a — Capas en PNG
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Foto», «Guardar capas (PNG)»; abrir la carpeta que dice el mensaje (`capas_<fecha>`) en un programa de dibujo.
+- [ ] Salen 6 PNG (`1_color` … `6_normales`) del mismo tamaño y encuadre; al apilarlos, el personaje coincide.
+- [ ] `3_lineas`: solo la línea, sobre transparente, sin restos blancos; ¿vale el grosor a 1×, 2× y 4×?
+- [ ] Con un objeto, un fondo liso o otro personaje puestos, las capas salen solo con el principal; después, todo sigue en la vista.
+- [ ] Tras guardar, el modo de dibujo elegido sigue igual.
+
+## M56a — El dibujo como textura (Taller)
+
+Abre el editor, ve al Taller, modo «Desde imagen», y elige un PNG con dibujo y fondo transparente.
+
+- [ ] Marca «Usar el dibujo como textura»: el frente y la espalda muestran el dibujo, sin estirarse ni salirse del contorno.
+- [ ] El canto (lateral) lleva el color elegido en «Color»; cambiar el color no cambia el dibujo.
+- [ ] Con «Reflejar en X» o «en Y», el dibujo se refleja junto con la silueta.
+- [ ] Guarda la pieza, ciérrala y ábrela de la biblioteca: sigue con textura. Una pieza guardada antes se abre igual que antes.
+- [ ] Exporta el `.glb` con textura y ábrelo en otro programa: se ve el dibujo. Sin la casilla, el `.glb` es como antes.
+- [ ] Los bordes del dibujo no dejan un filo oscuro o del color del fondo (si lo dejan, apúntalo).
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -913,3 +936,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] F85 — Invertidos fuera de la raja en `probar_expresiones.gd` (`MAX_INVERTED`, peor cuerpo, medido el 2026-12-10): parpadeo 36, happy 36, visemas 8, angry 10, surprised 6, sad 2.
 - [ ] F87 — `probar_expresiones.py` con parpadeo, fuera de la raja: `MAX_BLINK_INVERTED` 36 (el de Godot; medido 8) y `MAX_BLINK_CROSSED` 18 (medido 18, `blink + eye_spacing_decr`).
 - [ ] M53 — Escena del estudio: `MAX_EXTRA` 3 en PC y 1 en Android (`studio_cast.gd`; medido: +145 MB por personaje con ventana, pico 1,96 GB con 2); `TOL` 0,0001 y `POSE_TOL` 0,01 de `probar_escena_estudio.gd` (medido: 0 y 0).
+- [ ] M54a — Capas en PNG: `RECT_TOL` 4 px de `probar_capas_estudio.gd` (medido: 0 en las capas planas y 2 en color y líneas, por el contorno).

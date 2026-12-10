@@ -36,6 +36,7 @@ var preview := Preview.new()
 var invert_box := CheckBox.new()
 var mirror_boxes := {"x": CheckBox.new(), "y": CheckBox.new()}  # F42
 var color_button := ColorPickerButton.new()
+var texture_box := CheckBox.new()  # M56a
 var notes := Label.new()
 var reset_button := Button.new()
 var _has_alpha := true
@@ -57,6 +58,7 @@ func _init() -> void:
 	_add_mirror(list)
 	_heading(list, "Color")
 	_add_color(list)
+	_add_texture(list)
 	notes.theme_type_variation = "Pista"
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notes.hide()
@@ -79,6 +81,7 @@ func show_values(values: Dictionary, options: Dictionary) -> void:
 	for axis: String in mirror_boxes:
 		mirror_boxes[axis].button_pressed = values.get("simetria", {}).get(axis, false)
 	color_button.color = Color.html(values.colores.principal)
+	texture_box.button_pressed = values.get("dibujo", {}).get("textura", false)
 	_loading = false
 
 
@@ -204,6 +207,16 @@ func _add_mirror(list: VBoxContainer) -> void:
 			if not _loading:
 				edited.emit("simetria", axis, on))
 		list.add_child(box)
+
+
+## M56a: el dibujo pinta el frente y la espalda; el color queda para el lateral.
+func _add_texture(list: VBoxContainer) -> void:
+	texture_box.text = "Usar el dibujo como textura"
+	texture_box.tooltip_text = "Pintar el frente y la espalda con la imagen; el color queda para el canto"
+	texture_box.toggled.connect(func(on: bool) -> void:
+		if not _loading:
+			edited.emit("dibujo", "textura", on))
+	list.add_child(texture_box)
 
 
 func _add_color(list: VBoxContainer) -> void:

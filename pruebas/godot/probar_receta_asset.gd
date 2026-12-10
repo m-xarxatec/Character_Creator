@@ -19,9 +19,9 @@ func _initialize() -> void:
 	_round_trip(image, {"altura_m": 1.0, "grosor_m": 0.02}, {"principal": "#FFFFFF"}, "altura_m", "principal")
 	_round_trip(shirt, {"holgura_m": 0.0}, {"principal": "#FFFFFF"}, "holgura_m", "principal")
 
-	var future := sword.merged({"version": 2, "nuevo": {"etiquetas": ["demo"]}}, true)
+	var future := sword.merged({"version": 3, "nuevo": {"etiquetas": ["demo"]}}, true)
 	var saved := future.duplicate(true)
-	_reject("rechaza versión futura", sword.merged({"version": 2}, true), "version")
+	_reject("rechaza versión futura", sword.merged({"version": 3}, true), "version")
 	_reject("identifica versión antes de campos futuros", future, "version")
 	_check("conserva los datos de una versión futura", future == saved)
 	for key in sword:
