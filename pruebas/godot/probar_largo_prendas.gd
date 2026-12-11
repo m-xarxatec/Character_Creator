@@ -3,10 +3,11 @@ extends SceneTree
 # Por prenda: a 1, la misma malla; más corto, la medida baja hasta el corte con un borde recto y cerrado, pesos que suman
 # 1, las mismas formas y sin vértices sueltos. Con base/tights corta: la piel que deja de tapar se ve (máscara) y M14
 # no la borra; el .glb lleva la prenda recortada; guardar → abrir conserva el largo y un proyecto viejo abre igual.
+# M71a (ruta/pasos/M71a_dobladillo.md): con dobladillo, la cara de dentro de la tela junto al corte (_check_hem).
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_largo_prendas.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
 # Escribe pruebas/fase_3/salida/largo_prendas/corta.glb.
 # Que detecta el fallo: en GarmentLength._mix_weights, sin dividir por la suma -> «pesos» (3 vértices del vestido); en GarmentLength.trim_mask, devolver la imagen sin tocar -> «piel»; en ProjectIO.worn_pieces,
-# "parametros": {} -> «guardar → abrir».
+# "parametros": {} -> «guardar → abrir»; en GarmentLength._append_flipped, sin invertir las normales -> «normales al revés».
 
 const GarmentLength := preload("res://../../godot/addons/creador/garment_length.gd")
 const PackLibrary := preload("res://../../godot/addons/creador/pack_library.gd")
@@ -34,6 +35,8 @@ func _initialize() -> void:
 	_check_data(view)
 	for key: String in PIECES:
 		_check_piece(view, key)
+	for key: String in ["base/tights", "claude_vestido_mangas/vestido_mangas"]:
+		_check_hem(view, key)
 	_check_skin(view)
 	_check_project(view)
 	_check_panel(main, view)
@@ -148,6 +151,152 @@ func _check_clean(label: String, full: ArrayMesh, trimmed: ArrayMesh, measure: A
 	for i: int in arrays[Mesh.ARRAY_INDEX]:
 		used[i] = true
 	check("%s: sin vértices sueltos" % label, used.size() == vertices.size(), "%d de %d" % [used.size(), vertices.size()])
+
+
+## M71a: con largos a 0,5 y dobladillo, la cara de dentro de la tela junto al corte: más triángulos; cada vértice nuevo
+## es uno de la tela (con la normal al revés) o está en el borde de la franja (corte − HEM_WIDTH); nada pasa del corte;
+## no entra en la piel más que la tela; pesos y formas bien. Apagado o sin cortar, la malla de M15. Guardar → abrir y
+## Deshacer lo conservan.
+func _check_hem(view, key: String) -> void:
+	view.set_piece(key.get_base_dir(), key.get_file(), true)
+	var mesh: MeshInstance3D = view.pieces[key]
+	var full: ArrayMesh = mesh.mesh
+	check("%s: sin cortar, el dobladillo no cambia la malla" % key, view.set_piece_hem(key, true) and mesh.mesh == full)
+	view.set_piece_hem(key, false)
+	for kind: String in PIECES[key]:
+		view.set_piece_length(key, kind, 0.5)
+	var plain: ArrayMesh = mesh.mesh
+	var begin := Time.get_ticks_msec()
+	view.set_piece_hem(key, true)
+	var took := Time.get_ticks_msec() - begin
+	var hemmed: ArrayMesh = mesh.mesh
+	var label := "%s con dobladillo" % key
+	print("  MEDIDA %s: triángulos %d → %d, %d ms" % [label, _tris(plain), _tris(hemmed), took])
+	check("%s: más triángulos" % label, _tris(hemmed) > _tris(plain))
+	var arrays := hemmed.surface_get_arrays(0)
+	var base := plain.surface_get_arrays(0)
+	var count: int = base[Mesh.ARRAY_VERTEX].size()
+	var fields := _fields(view, mesh, hemmed)
+	var cuts: Dictionary = view.piece_lengths[key]["cortes"]
+	var known := {}  # posición + UV de la tela → normal
+	for i in count:
+		known[_point_key(base, i)] = base[Mesh.ARRAY_NORMAL][i]
+	var flipped := 0
+	var same_side := 0
+	var loose := PackedInt32Array()  # los que no son un vértice de la tela: tienen que estar en una arista suya
+	var beyond := 0
+	for i in range(count, arrays[Mesh.ARRAY_VERTEX].size()):
+		var normal: Vector3 = arrays[Mesh.ARRAY_NORMAL][i]
+		if known.has(_point_key(arrays, i)):
+			if normal.dot(known[_point_key(arrays, i)]) < -0.99:
+				flipped += 1
+			else:
+				same_side += 1
+		else:
+			loose.append(i)
+		for field: String in cuts:
+			if fields[field][i] > cuts[field] + EDGE_TOL:
+				beyond += 1
+	var elsewhere := _off_cloth(base, arrays[Mesh.ARRAY_VERTEX], loose)
+	print("  MEDIDA %s: vértices nuevos %d (vértices de la tela %d, en una arista suya %d)" % [label,
+		arrays[Mesh.ARRAY_VERTEX].size() - count, flipped + same_side, loose.size() - elsewhere])
+	check("%s: cada vértice nuevo está sobre la tela" % label, elsewhere == 0 and flipped > 0, "%d fuera" % elsewhere)
+	check("%s: normales al revés que la tela" % label, same_side == 0, "%d del mismo lado" % same_side)
+	check("%s: nada pasa del corte" % label, beyond == 0, "%d" % beyond)
+	var depth := _depths(view, arrays, count, fields, cuts)
+	print("  MEDIDA %s: lo más hondo bajo la piel, tela de la franja %.4f m, dobladillo %.4f m" % [label, depth[0], depth[1]])
+	check("%s: no entra en la piel más que la tela" % label, depth[1] <= depth[0] + EDGE_TOL)
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var bad := 0
+	for v in arrays[Mesh.ARRAY_VERTEX].size():
+		bad += 1 if absf(weights[v * 4] + weights[v * 4 + 1] + weights[v * 4 + 2] + weights[v * 4 + 3] - 1.0) > 0.001 else 0
+	check("%s: pesos (4 que suman 1)" % label, bad == 0, "%d mal" % bad)
+	check("%s: las mismas formas" % label, hemmed.get_blend_shape_count() == full.get_blend_shape_count())
+	var worn: Array = ProjectIO.worn_pieces(view)
+	var project := ProjectFile.new_project("dobladillo", {"version": 1, "especie": "humana"})
+	project["personajes"][0]["piezas"] = worn
+	var pieces: Array = ProjectFile.from_text(ProjectFile.to_text(project))["proyecto"]["personajes"][0]["piezas"]
+	var warnings := ProjectIO.wear_pieces(view, pieces)
+	check("%s: guardar → abrir conserva el dobladillo" % label, view.hem_of(key) and _tris(view.pieces[key].mesh)
+		== _tris(hemmed) and warnings.is_empty(), "%s %s" % [pieces[0]["parametros"], warnings])
+	var state := ProjectIO.undo_state(view)
+	view.set_piece_hem(key, false)
+	check("%s: apagado, la malla de M15" % label, _tris(view.pieces[key].mesh) == _tris(plain))
+	ProjectIO.wear_state(view, state)
+	check("%s: Deshacer lo vuelve a poner" % label, view.hem_of(key) and _tris(view.pieces[key].mesh) == _tris(hemmed))
+	pieces[0]["parametros"]["dobladillo"] = "sí"
+	warnings = ProjectIO.wear_pieces(view, pieces)
+	check("%s: un dobladillo mal escrito, aviso y sin él" % label, warnings.size() == 1 and not view.hem_of(key),
+		str(warnings))
+	view.set_piece(key.get_base_dir(), key.get_file(), false)
+
+
+## Cuántos de los puntos `which` no están (±EDGE_TOL) en una arista de la malla base.
+func _off_cloth(base: Array, points: PackedVector3Array, which: PackedInt32Array) -> int:
+	var vertices: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = base[Mesh.ARRAY_INDEX]
+	var linked := {}  # vértice → los que comparten arista con él
+	var cell_size := 0.0  # la arista más larga: un punto de una arista está a menos de eso de sus dos extremos
+	for t in range(0, index.size(), 3):
+		for k in 3:
+			linked.get_or_add(index[t + k], []).append(index[t + (k + 1) % 3])
+			cell_size = maxf(cell_size, vertices[index[t + k]].distance_to(vertices[index[t + (k + 1) % 3]]))
+	var grid := {}
+	for v in vertices.size():
+		grid.get_or_add(Vector3i((vertices[v] / cell_size).floor()), []).append(v)
+	var off := 0
+	for i in which:
+		var p := points[i]
+		var cell := Vector3i((p / cell_size).floor())
+		var found := false
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				for dz in range(-1, 2):
+					for a: int in grid.get(cell + Vector3i(dx, dy, dz), []):
+						for b: int in linked.get(a, []):
+							var e := vertices[b] - vertices[a]
+							var t := clampf((p - vertices[a]).dot(e) / maxf(e.length_squared(), 1e-12), 0.0, 1.0)
+							found = found or p.distance_to(vertices[a] + e * t) <= EDGE_TOL
+		off += 0 if found else 1
+	print("  MEDIDA arista más larga de la tela: %.3f m" % cell_size)
+	return off
+
+
+func _point_key(arrays: Array, i: int) -> String:
+	return str(_snap(arrays[Mesh.ARRAY_VERTEX][i])) + str(Vector2i((arrays[Mesh.ARRAY_TEX_UV][i] * SNAP).round()))
+
+
+## [lo más hondo bajo la piel de la tela en la franja, lo más hondo del dobladillo] (metros; 0 = nada dentro). Hondo:
+## detrás del vértice de piel más cercano, según su normal (malla en reposo, sin formas).
+func _depths(view, arrays: Array, count: int, fields: Dictionary, cuts: Dictionary) -> Array:
+	var body: Array = view.species.mesh.mesh.surface_get_arrays(0)
+	var skin: PackedVector3Array = body[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = body[Mesh.ARRAY_NORMAL]
+	var grid := {}
+	for v in skin.size():
+		grid.get_or_add(Vector3i((skin[v] / 0.02).floor()), []).append(v)
+	var deepest := [0.0, 0.0]
+	for i in arrays[Mesh.ARRAY_VERTEX].size():
+		var in_band: bool = i >= count
+		if not in_band:
+			for field: String in cuts:
+				if fields[field][i] != GarmentLength.NO_CUT and fields[field][i] >= cuts[field] - GarmentLength.HEM_WIDTH:
+					in_band = true
+		if not in_band:
+			continue
+		var p: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+		var cell := Vector3i((p / 0.02).floor())
+		var nearest := -1
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				for dz in range(-1, 2):
+					for v: int in grid.get(cell + Vector3i(dx, dy, dz), []):
+						if nearest < 0 or p.distance_squared_to(skin[v]) < p.distance_squared_to(skin[nearest]):
+							nearest = v
+		if nearest >= 0:
+			var side := 1 if i >= count else 0
+			deepest[side] = maxf(deepest[side], -(p - skin[nearest]).dot(normals[nearest]))
+	return deepest
 
 
 ## Aristas de borde (de un solo triángulo), con los vértices unidos por posición: {clave: [a, b]}.
@@ -293,4 +442,6 @@ func _check_panel(main: Control, view) -> void:
 	panel.show_lengths("base/tights", true)
 	var box: Node = panel.length_boxes.get("base/tights")
 	check("abierto: un deslizador por largo", box != null and box.find_children("*", "HSlider", true, false).size() == 2)
+	check("abierto: la casilla «Dobladillo» (M71a)", box != null and box.find_children("*", "CheckBox", true, false).any(
+		func(c: CheckBox) -> bool: return c.text == "Dobladillo"))
 	view.set_piece("base", "tights", false)

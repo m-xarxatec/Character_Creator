@@ -1024,6 +1024,60 @@ Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («D
 - [ ] Elegir un `.json` guardado antes (carpeta de materiales propios): aparece en la lista con «·» y queda elegido.
 - [ ] Elegir un archivo que no es de materiales: la pista de abajo avisa y no cambia la lista.
 
+## M71a — Dobladillo al acortar una prenda
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Ropa, poner la **Malla de cuerpo completo** o el **Vestido negro con mangas campana**, «Largo ▸», bajar manga, pernera o falda y marcar «Dobladillo».
+
+- [ ] Mirando dentro de la manga, la pernera o la falda: ¿se ve la tela por dentro (3 cm) en vez del brazo, la pierna o el hueco?
+- [ ] ¿Se ve una raya oscura (contorno) justo dentro del borde? ¿Molesta?
+- [ ] ¿Quieres que el borde tenga grosor (hoy es igual de fino que sin dobladillo)? ¿Es buen ancho 3 cm (`HEM_WIDTH`, provisional)?
+- [ ] Desmarcarlo: ¿la prenda queda como sin dobladillo? Guardar, abrir y Deshacer: ¿lo conservan?
+- [ ] Con el vestido, ¿tarda demasiado al soltar el deslizador con dobladillo (~1,7 s)?
+
+## M67 — Ojo plano también en el `.glb`
+
+Qué es: el blanco del ojo ya no es un cuenco (ahora es plano de arriba abajo, ~1 mm más adelante en el centro), así que
+el iris del `.glb` no se curva hacia dentro en ¾. Cómo verlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`,
+exportar el personaje a `.glb` y abrirlo en otro visor (Blender, o importarlo en un proyecto de Godot).
+
+- [ ] En el `.glb`, vista ¾ y cerca de la cara: ¿el iris de los dos ojos se ve recto, sin hundirse?
+- [ ] En el `.glb`, de frente: ¿los ojos se ven como antes (el blanco no parece hinchado ni con escalón en el borde)?
+- [ ] Parpadeo cerrado (`blinkLeft`, `blinkRight`, o `blink` a 1): ¿no asoma nada blanco por el párpado?
+- [ ] Parpadeo a medias (0,5 y 0,75) y con Ojos › Alto al mínimo: ¿el blanco queda detrás del párpado y las líneas
+  (delineado, pestañas, pliegue) siguen pegadas al ojo?
+- [ ] En el editor, vista ¾ (tecla 2): el ojo se ve igual o mejor que antes.
+- [ ] Brillos del ojo (el grande y el punto), de frente y en ¾, en el editor y en el `.glb`: ¿siguen dentro del iris y
+  no se confunden con el blanco? (Los brillos no se han movido; solo cambió cómo los mide `probar_iris`.)
+- [ ] Límites provisionales de `probar_ojo_tres_cuartos` como en el `.glb`: 0,7 % neutro y 3,9 % el peor (medido 0,62 y 3,88).
+
+
+## M78 — Importar una pieza desde la interfaz
+
+- [ ] Pestaña Accesorios: arriba de la lista está «Importar pieza…» (Pelo y Ropa no lo llevan) y el visor no ha encogido.
+- [ ] Importar `pruebas/capturas/13.3h/con_textura.glb` (M60a/M60b): sale un aviso «Pieza importada», aparece «con_textura» en la lista; al ponerla se ve con su textura.
+- [ ] Importar `pruebas/capturas/13.3h/recorte.glb` (M60c): igual; la textura se ve recortada como se esperaba.
+- [ ] «Colocar» mueve la pieza (empieza en la mano derecha, de 0,9 m el lado mayor).
+- [ ] Elegir un archivo que no es un `.glb` bueno: avisa «El archivo no vale: …» y la lista no cambia.
+- [ ] Las piezas importadas se quedan en la lista al reabrir el programa (se guardan en tu carpeta de packs).
+
+## M70 — Color del contorno por zona
+
+Abrir: `(ulimit -v 8000000; timeout 900 godot --path godot)`. Pestaña Estilo → Acabado → «Color del contorno ▸».
+- [ ] Cambiar el color de «Cara», «Manos» y «Cuerpo»: la línea cambia solo en esa zona y se ve bien de cerca.
+- [ ] «Pelo» y «Ropa y piezas» con un peinado y una prenda puestos: su línea cambia de color.
+- [ ] Guardar el proyecto, cerrarlo y abrirlo: los colores siguen. Abrir uno antiguo: sale como siempre.
+- [ ] «Restablecer acabado» o cambiar de estilo devuelve los colores del estilo; Deshacer/Rehacer los cambia.
+- [ ] Exportar: el `.tres` lleva los colores elegidos (el `.glb` no tiene contorno).
+
+## M61b2 — Exportar una pieza con mapa de zonas
+
+Ninguna pieza de la app tiene mapa hasta M61b3: se ve con el casco de la prueba. Sacarlo:
+`cd pruebas/godot && (ulimit -v 4000000; timeout 300 godot --headless --path . -s probar_exportar_mapa_zonas.gd -- --guardar)`
+y abrir `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_mapa_zonas_guardado.glb` en Blender o en un visor glTF.
+- [ ] El casco, en tres franjas: naranja con trama (neón, brilla), cristal azul transparente y verde metálico.
+- [ ] El borde entre el cristal y lo opaco va por triángulos (dientes de la malla): ¿se acepta?
+- [ ] Sin rayas ni costuras raras en las texturas horneadas.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1044,6 +1098,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] F106 — `probar_animacion`: la cadera se mueve más de 5 cm entre capturas (medido 0,42 m). Las capturas de `pruebas/capturas/animacion/` dejan el pie más bajo a 0,2 m del suelo porque la prueba no aplica el `motion_scale` del BoneMap; no afecta al veredicto.
 - [ ] M27c — UV sin solapes: `TAU` 0,4 y `CELL` (`uv_atlas.py`); `MAX_OVERLAP` 0,2 % en `probar_uv_atlas.py` (medido: máx. 0,09 %).
 - [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
+- [ ] M71a — Dobladillo: ancho `HEM_WIDTH` 0,03 m (`garment_length.gd`).
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
 - [ ] M45 — Hombros: `UNTANGLE_MM` 3,0 mm en `probar_formas_propias.py` (lo que desenredar mueve un vértice; medido 2,64 mm).
 - [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).

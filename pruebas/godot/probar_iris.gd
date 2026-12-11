@@ -4,7 +4,8 @@ extends SceneTree
 # Paso AC.5: brillos del mismo lado en los dos ojos, radio ≤ 12 % del semieje del iris, y a oscuras no brillan.
 # Con ventana (dibuja). Uso: (ulimit -v 4000000; timeout 300 godot [--rendering-method mobile] --path pruebas/godot -s probar_iris.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
 # Que detecta el fallo: `y_line` dependiente de la cobertura en EyeMesh.iris_values; quitar el next_pass;
-# reflejar la uv.x en un ojo (EyeMesh._eye_mesh).
+# reflejar la uv.x en un ojo (EyeMesh._eye_mesh); M67: en eye_layers, ALPHA = max(iris.a, shine) y SHINE_MAIN.x = 0.95
+# (un brillo que se sale del iris) -> «los brillos no se salen del iris».
 
 const COVERS := [0.20, 0.30, 0.40]
 const MAX_DRIFT_MM := 0.0001  # PROVISIONAL: borde inferior y línea al cambiar la cobertura
@@ -139,7 +140,11 @@ func _check_shine(species, eyes: Array[MeshInstance3D], view: SubViewport, camer
 		iris.set_shader_parameter("shine_color", SHINE_TEST)
 		var tinted := await _shot(view)
 		iris.set_shader_parameter("shine_color", Color(0.98, 0.99, 1.0))
-		var inside := _diff_mask(normal, white)
+		var count: Variant = iris.get_shader_parameter("shine_count")
+		iris.set_shader_parameter("shine_count", 0.0)
+		var bare := await _shot(view)
+		iris.set_shader_parameter("shine_count", count if count != null else 2.0)
+		var inside := _diff_mask(bare, white)  # M67: el iris sin brillos (un brillo casi blanco puede igualar al blanco)
 		var shine := _diff_mask(tinted, normal)
 		var box := _span(inside, view.size.x)
 		var center := (box.x + box.y) / 2.0

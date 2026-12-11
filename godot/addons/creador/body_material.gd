@@ -171,6 +171,7 @@ const EXPORT_TATTOO_SIZE := 512  # PO.3a: la capa de tatuajes dentro del .tres (
 const EXPORT_LINE_SIZE := 128  # M9: los mapas que solo lee el contorno (cara en LA8, manos en R8), aún más pequeños
 const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_pull", "skin_zones", "skin_regions", "skin_makeup", "skin_thickness", "tattoo_layer", "brow_color", "blush_color", "lips_color", "freckle_color", "shadow_color", "liner_color", "shade_color", "paint_color", "paint_frame", "paint_strokes", "glow_color", "makeup_strokes", "has_zones", "zone_color", "zone_gloss",
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex",
+	"has_zone_map", "zone_map",  # M61b1: el mapa de zonas de la pieza
 	"hair2_color", "hair2_mode", "hair2_at", "hair2_soft",  # M22: el pelo de varios colores
 	"skin_mat_gloss", "skin_mat_metal", "skin_mat_rim", "skin_mat_emission"]  # M26: salen de «skin_material», como paint_strokes
 
@@ -279,7 +280,31 @@ static func set_line_zone(mesh: MeshInstance3D, base: String) -> void:
 		var prefix: String = LINE_ZONES[name]
 		outline.set_shader_parameter(prefix + "_scale", zones[name]["grosor"])
 		outline.set_shader_parameter(prefix + "_max_mm", zones[name]["max_mm"])
-		outline.set_shader_parameter("outline_color" if prefix == "base" else prefix + "_color", zones[name]["color"])
+		outline.set_shader_parameter("outline_color" if prefix == "base" else prefix + "_color", line_colors.get(name, zones[name]["color"]))  # M70
+
+
+## M70: colores de contorno elegidos por zona (cuerpo, cara, manos, pelo, piezas) sobre los del estilo. Valen para todas
+## las mallas (como soft_enabled); preset.gd los guarda en «contorno» y los pone al abrir. Tras cambiarlos, BodyView.sync_lines.
+static var line_colors := {}
+
+
+## El color de contorno de una zona de la malla: el elegido o, si no, el del estilo.
+static func line_color(mesh: MeshInstance3D, zone: String) -> Color:
+	var material := mesh.material_override as ShaderMaterial
+	if line_colors.has(zone) or material == null or not material.has_meta("zonas_contorno"):
+		return line_colors.get(zone, OUTLINE_DEFAULTS["outline_color"])
+	return material.get_meta("zonas_contorno")[zone]["color"]
+
+
+## Solo los que difieren del color del estilo de la malla (lo que se guarda).
+static func get_line_colors(mesh: MeshInstance3D) -> Dictionary:
+	var material := mesh.material_override as ShaderMaterial
+	var zones: Dictionary = material.get_meta("zonas_contorno") if material != null and material.has_meta("zonas_contorno") else {}
+	var out := {}
+	for name: String in line_colors:
+		if not zones.has(name) or not line_colors[name].is_equal_approx(zones[name]["color"]):
+			out[name] = line_colors[name]
+	return out
 
 
 ## M8: el nombre del estilo de la malla (el de set_style; sin él, "anime" o "clasico" según el shader).

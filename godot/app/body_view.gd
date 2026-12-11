@@ -909,20 +909,47 @@ func lengths_of(key: String) -> Dictionary:
 func set_piece_length(key: String, kind: String, value: float) -> bool:
 	if not lengths_of(key).has(kind) or not is_finite(value):
 		return false
+	_length_entry(key)["valores"][kind] = clampf(value, 0.0, 1.0)
+	_retrim(key)
+	return true
+
+
+## M71a: si la pieza puesta lleva dobladillo al acortarla.
+func hem_of(key: String) -> bool:
+	return piece_lengths.get(key, {}).get("dobladillo", false)
+
+
+## M71a: pone o quita el dobladillo de la pieza puesta (solo se ve con algún largo < 1). false si no tiene largos.
+func set_piece_hem(key: String, on: bool) -> bool:
+	if lengths_of(key).is_empty():
+		return false
+	_length_entry(key)["dobladillo"] = on
+	_retrim(key)
+	return true
+
+
+## M15: lo guardado del largo de la pieza puesta (su malla entera y sus medidas, al primer uso).
+func _length_entry(key: String) -> Dictionary:
 	var mesh: MeshInstance3D = pieces[key]
 	var entry: Dictionary = piece_lengths.get_or_add(key, {"valores": {}, "entera": mesh.mesh})
 	if not entry.has("medidas"):
 		entry["medidas"] = GarmentLength.fields(entry["entera"].surface_get_arrays(0), mesh.skin, species.skeleton,
 			species.joints, lengths_of(key).keys())
-	entry["valores"][kind] = clampf(value, 0.0, 1.0)
+	return entry
+
+
+## M15: recorta la malla y la máscara de piel de la pieza puesta con sus largos (y su dobladillo, M71a).
+func _retrim(key: String) -> void:
+	var mesh: MeshInstance3D = pieces[key]
+	var entry: Dictionary = piece_lengths[key]
 	entry["cortes"] = GarmentLength.cuts(entry["medidas"], entry["valores"])
 	entry.erase("mascara")
-	var trimmed: ArrayMesh = GarmentLength.trim(entry["entera"], entry["medidas"], entry["cortes"])
+	var trimmed: ArrayMesh = GarmentLength.trim(entry["entera"], entry["medidas"], entry["cortes"],
+		entry.get("dobladillo", false))
 	if trimmed != mesh.mesh:
 		mesh.mesh = trimmed
 		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
 	_update_hide()
-	return true
 
 
 ## M17: los ajustes que da la categoría de la pieza puesta, con su valor ({} si no tiene ninguno).
@@ -1032,6 +1059,8 @@ func set_anime_style(on: bool) -> void:
 ## M8: cuerpo y piezas al estilo de ese nombre (StyleLibrary: estilos/<nombre>.json), y la sombra de la luz.
 ## Devuelve "" o el error (y entonces no cambia nada).
 func set_style_name(style_name: String) -> String:
+	if BodyMaterial.style_id(species.mesh) != style_name:
+		BodyMaterial.line_colors = {}  # M70: otro estilo, otros colores de línea
 	var error := StyleLibrary.use(species.mesh, style_name)
 	if error != "":
 		push_warning(error)
@@ -1064,6 +1093,20 @@ func sync_lines() -> void:
 			_copy_brow(mesh)
 		elif String(mesh.name).begins_with("linea_"):
 			_copy_liner(mesh)  # PO.2; M42: también la de abajo (linea_inferior_*), por su grosor
+	if not BodyMaterial.line_colors.is_empty():
+		sync_line_colors()  # M70: sin colores elegidos, las zonas quedan como las puso el estilo
+
+
+## M70: los colores de contorno elegidos (BodyMaterial.line_colors), en el cuerpo, las piezas y el pelo.
+func sync_line_colors() -> void:
+	BodyMaterial.set_line_zone(species.mesh, "cuerpo")
+	var meshes: Array = pieces.values()
+	for holder in accessories.values():
+		meshes.append_array(RigidPiece.meshes(holder))
+	for mesh: MeshInstance3D in meshes:
+		BodyMaterial.set_line_zone(mesh, "piezas")
+	for mesh: MeshInstance3D in hair.values():
+		BodyMaterial.set_line_zone(mesh, "pelo")
 
 
 func _copy_band(mesh: MeshInstance3D) -> void:

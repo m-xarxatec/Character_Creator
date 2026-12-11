@@ -33,9 +33,9 @@ args_godot() {
 }
 # Pruebas de Godot con ventana (DISPLAY=:1, 8 GB): sin ventana fallan («necesita ventana», «Parameter "t" is null») o se cuelgan
 CON_VENTANA=" probar_base_ojo probar_brillo_translucidez probar_capas_estudio probar_capas_ora probar_cara_x7
- probar_contorno_zona probar_estilo probar_estudio_pestana probar_formatos_vineta probar_foto_estudio probar_giro_animado
+ probar_contorno_color probar_contorno_zona probar_estilo probar_estudio_pestana probar_formatos_vineta probar_foto_estudio probar_giro_animado
  probar_hoja_expresiones probar_hombro_natural probar_iris probar_legibilidad probar_linea probar_linea_ojo probar_luces
- probar_maquillaje_cara probar_materiales_piel probar_normales_cara probar_pecas_maquillaje probar_pelo_colores_shader
+ probar_mapa_zonas probar_maquillaje_cara probar_materiales_piel probar_normales_cara probar_pecas_maquillaje probar_pelo_colores_shader
  probar_pelo probar_pelo_ventana probar_piel probar_piel_mojada probar_pintura_cara probar_prenda_exportada probar_prenda
  probar_referencia_estudio probar_rejilla_estudio probar_semirrealista_pixel probar_tatuajes probar_tela_oscura
  probar_toon_soft probar_valores_estilo probar_variante_t "

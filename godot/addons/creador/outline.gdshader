@@ -11,6 +11,7 @@
 // mucho esos mm del mundo (adelgaza al alejarse: dedos sin grumos). Por defecto, neutros: igual que antes.
 // M19 (ruta/pasos/M19_visor_transparente.md): en una pieza, sin contorno en sus zonas de cristal (bit z de glass_zones,
 // zona del color por vértice como PieceShader; lo pone PieceShader.sync_glass). El cuerpo deja 0: igual que antes.
+// M61b1: con has_zone_map, la zona sale del mapa de zonas (como PieceShader).
 shader_type spatial;
 render_mode unshaded, cull_front;
 
@@ -35,6 +36,8 @@ uniform float hand_max_mm : hint_range(0.0, 20.0) = 0.0;
 uniform vec3 hand_color : source_color = vec3(0.07, 0.05, 0.06);
 uniform bool has_zones = false;  // M19
 uniform int glass_zones = 0;  // M19: bit z = zona z transparente
+uniform bool has_zone_map = false;  // M61b1: la zona sale del mapa de zonas (PieceShader)
+uniform sampler2D zone_map : hint_default_black, filter_nearest, repeat_disable;  // M61b1: R8, id = rojo × 255
 
 varying vec2 zone;  // M9: x = cara, y = manos (base = el resto)
 
@@ -89,6 +92,7 @@ void fragment() {
 	if (texture(hide_mask, UV).a > 0.5) { discard; }
 	if (texture(base_tex, UV).a < 0.5) { discard; }  // M60b: el recorte de la textura de la pieza (PieceShader)
 	int zone_id = has_zones ? int(round(COLOR.r)) + 2 * int(round(COLOR.g)) + 4 * int(round(COLOR.b)) : 0;  // M19
+	if (has_zone_map) { zone_id = min(int(round(texture(zone_map, UV).r * 255.0)), 31); }  // M61b1
 	if (((glass_zones >> zone_id) & 1) != 0) { discard; }
 	float garment = show_garment ? min(COLOR.r, COLOR.a) : 0.0;
 	vec3 hsv = rgb_to_hsv(to_srgb(clamp(mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb, 0.0, 1.0)));

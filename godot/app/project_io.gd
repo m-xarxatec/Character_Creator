@@ -19,6 +19,7 @@ extends RefCounted
 # M17: el tamaño y la posición de una pieza (PieceAdjust) van en "parametros": {"ajuste": {…}}, solo los no neutros.
 # M22: los colores de un peinado (HairColors) van en "parametros": {"pelo_colores": {modo, color, donde, suavidad}},
 # solo si no son los de partida.
+# M71a: el dobladillo de una prenda con largos va en "parametros": {"dobladillo": true}, solo si está puesto.
 # M16: undo_state y wear_state son las piezas para Deshacer (BodyEditor.watch, en main.gd).
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
@@ -126,14 +127,18 @@ static func worn_pieces(view: SubViewportContainer) -> Array:
 	return worn
 
 
-## M15: {"largos": {largo: valor}} con los largos acortados de la pieza; {} si no tiene ninguno.
+## M15: {"largos": {largo: valor}} con los largos acortados de la pieza ({} si no tiene ninguno) y, si lo lleva,
+## "dobladillo": true (M71a).
 static func _worn_lengths(view: SubViewportContainer, key: String) -> Dictionary:
 	var short := {}
 	var lengths: Dictionary = view.lengths_of(key)
 	for kind: String in lengths:
 		if lengths[kind] < 1.0:
 			short[kind] = lengths[kind]
-	return {} if short.is_empty() else {"largos": short}
+	var params := {} if short.is_empty() else {"largos": short}
+	if view.hem_of(key):
+		params["dobladillo"] = true
+	return params
 
 
 ## M17: los parámetros de la pieza: sus largos (M15) y {"ajuste": {ajuste: valor}} con los que no son neutros.
@@ -221,6 +226,7 @@ static func _dress(view: SubViewportContainer, piece: Dictionary) -> Array[Strin
 	if color is Array and color.size() == 3:
 		view.set_piece_color(key, PackLibrary.to_color(color))
 	var warnings := _wear_zones(view, key, piece.get("zonas", []))
+	warnings.append_array(_wear_hem(view, key, piece["parametros"].get("dobladillo", false)))  # M71a: antes que los largos
 	warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
 	warnings.append_array(_wear_adjust(view, key, piece["parametros"].get("ajuste", {})))  # M17
 	warnings.append_array(_wear_hair_colors(view, key, piece["parametros"].get("pelo_colores", {})))  # M22
@@ -262,6 +268,9 @@ static func wear_state(view: SubViewportContainer, state: Array) -> void:
 				if wanted[key].has("sitio"):
 					RigidPiece.set_place(view.accessories[key], wanted[key]["hueso"], wanted[key]["sitio"])
 			continue
+		var hem: Variant = wanted[key]["parametros"].get("dobladillo", false)  # M71a
+		if view.hem_of(key) != hem:
+			view.set_piece_hem(key, hem)
 		var lengths: Dictionary = wanted[key]["parametros"].get("largos", {})
 		var now: Dictionary = view.lengths_of(key)
 		for kind: String in now:
@@ -319,6 +328,15 @@ static func _wear_lengths(view: SubViewportContainer, key: String, lengths: Vari
 		if not (lengths[kind] is float or lengths[kind] is int) or not view.set_piece_length(key, str(kind), lengths[kind]):
 			warnings.append("la pieza %s no admite el largo «%s» (se ignora)" % [key.get_file(), kind])
 	return warnings
+
+
+## M71a: pone el dobladillo del proyecto a una pieza puesta. Uno que no es true/false o en una pieza sin largos, aviso.
+static func _wear_hem(view: SubViewportContainer, key: String, hem: Variant) -> Array[String]:
+	if typeof(hem) != TYPE_BOOL:
+		return ["la pieza %s: 'dobladillo' no es válido (se ignora)" % key.get_file()]
+	if hem and not view.set_piece_hem(key, true):
+		return ["la pieza %s no admite dobladillo (se ignora)" % key.get_file()]
+	return []
 
 
 ## M17: pone el ajuste del proyecto a una pieza puesta. Uno que la pieza no admite o que no es un número, con aviso.

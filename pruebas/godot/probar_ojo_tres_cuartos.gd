@@ -4,11 +4,15 @@ extends SceneTree
 # extremos, en la imagen de la cámara ¾ de orbit_camera.gd, en % del ancho del iris (+ hacia dentro). El peor ojo.
 # De frente, igual: que no empeore. Sin ventana: copia la búsqueda del iris del shader y comprueba que el shader la tiene.
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_ojo_tres_cuartos.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
-# Que detecta el fallo: iris_flat = 0 en EyeMesh.DEPTH_VALUES (la curva de antes vuelve).
+# M67: también como en el .glb (sin profundidad ni iris_flat, mirada al frente): la membrana de ojos.json es plana.
+# Que detecta el fallo: iris_flat = 0 en EyeMesh.DEPTH_VALUES (la curva de antes vuelve); la elevacion armónica de antes
+# en cara_anime.eye_data (sin _ruled_lift), con ojos.json regenerado -> FALLO en el .glb.
 
 const MAX_BOW_34_NEUTRAL := 0.1  # PROVISIONAL: % del ancho del iris en ¾, neutro (medido 0,01; antes del arreglo, 14,46)
 const MAX_BOW_34 := 8.7  # PROVISIONAL: % en ¾, el peor estado (medido 8,69, Ojos › Tamaño 0; antes, 22,70)
 const MAX_BOW_FRONT := 4.1  # PROVISIONAL: % de frente, el peor estado (medido 3,92; antes, 4,09): que no empeore
+const MAX_GLB_34_NEUTRAL := 0.7  # PROVISIONAL: % en ¾ como en el .glb, neutro (M67: medido 0,62; antes, 18,47)
+const MAX_GLB_34 := 3.9  # PROVISIONAL: % en ¾ como en el .glb, el peor estado (M67: medido 3,88, Ojos › Tamaño 0; antes, 28,34)
 const STATES := [{}, {"eye_size": 0.0}, {"eye_size": 1.0}, {"head_size": 0.0}, {"head_size": 1.0}]
 const CAMERA_DISTANCE := 1.0  # metros, OrbitCamera.MIN_DISTANCE
 const POINTS := 21
@@ -25,6 +29,7 @@ var eye_gaze
 var eyes: Array[MeshInstance3D]
 var values: Dictionary
 var failures := 0
+var as_glb := false  # M67: medir como en el .glb (sin profundidad ni iris_flat)
 
 
 func _initialize() -> void:
@@ -73,7 +78,28 @@ func _initialize() -> void:
 		_check(neutral <= MAX_BOW_34_NEUTRAL, "en ¾, neutro, el iris no se curva hacia dentro (≤ %.1f %%)" % MAX_BOW_34_NEUTRAL)
 		_check(worst["tres_cuartos"] <= MAX_BOW_34, "en ¾ el iris no se curva hacia dentro (≤ %.1f %%)" % MAX_BOW_34)
 		_check(worst["frente"] <= MAX_BOW_FRONT, "de frente no empeora (≤ %.1f %%)" % MAX_BOW_FRONT)
+		_check_glb(views["VIEWS"]["tres_cuartos"][0], pitch)
 	_finish()
+
+
+## M67: la curva ¾ como en el .glb (sin profundidad ni iris_flat; el .glb no lleva mirada).
+func _check_glb(yaw: float, pitch: float) -> void:
+	as_glb = true
+	var neutral := 0.0
+	var worst := 0.0
+	for state: Dictionary in STATES:
+		var current := values.duplicate()
+		current.merge(state, true)
+		updater.update(current, false)
+		var bow := _bow(yaw, pitch, false)
+		print("MEDIDA curva ¾ .glb %s: %.2f %% (%.3f mm)" % [state, bow[0], bow[1]])
+		worst = maxf(worst, bow[0])
+		if state.is_empty():
+			neutral = bow[0]
+	updater.update(values, false)
+	as_glb = false
+	_check(neutral <= MAX_GLB_34_NEUTRAL, "en ¾, neutro, como en el .glb (≤ %.1f %%): %.2f %%" % [MAX_GLB_34_NEUTRAL, neutral])
+	_check(worst <= MAX_GLB_34, "en ¾ como en el .glb, el peor (≤ %.1f %%): %.2f %%" % [MAX_GLB_34, worst])
 
 
 func _finish() -> void:
@@ -121,6 +147,9 @@ func _eye_bow(n: int, baked: Dictionary, camera: Vector3, basis: Basis) -> Array
 	var iris: ShaderMaterial = eyes[n].material_override.next_pass
 	for key: String in ["iris_depth", "iris_flat", "flat_normal"]:
 		surface[key] = iris.get_shader_parameter(key)
+	if as_glb:
+		surface["iris_depth"] = 0.0
+		surface["iris_flat"] = 0.0
 	surface["gaze"] = eye_gaze.iris_shift(species.skeleton, species.eyes[side], eye_gaze.BONES[side])
 	var info: Dictionary = eye_mesh.iris_values(species.eyes[side])
 	var center: Vector2 = info["iris_center"]

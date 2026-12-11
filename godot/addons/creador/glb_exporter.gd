@@ -44,6 +44,7 @@ extends RefCounted
 ## M27b: una pieza con UV y textura de material (trama, rayado, escamas) lleva el dibujo horneado en su textura de color
 ## (pattern_bake.gd), en todas sus superficies. Sin UV o sin textura, el archivo sale igual que antes.
 ## M36: damage = true añade una forma de choque por zona (damage_zones.gd), hija de su hueso. Con false, igual que antes.
+## M61b2: una pieza con mapa de zonas sale con las zonas opacas horneadas en texturas y el cristal aparte (zone_map_bake.gd).
 ## M40: job["game"] = true (lo pone quien llama tras start) junta todo en una malla, un material y un atlas (game_merge.gd)
 ## al final de finish. Sin él, igual que antes.
 
@@ -61,6 +62,7 @@ const SkinCull := preload("skin_cull.gd")  # M14
 const PatternBake := preload("pattern_bake.gd")  # M27b
 const DamageZones := preload("damage_zones.gd")  # M36
 const GameMerge := preload("game_merge.gd")  # M40
+const ZoneMapBake := preload("zone_map_bake.gd")  # M61b2
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -101,6 +103,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 	var piece_zones := {}  # MZ.5: zonas de las que las tienen, por nombre
 	var hair_colors := {}  # M22: ajustes del pelo de varios colores de los peinados con coordenadas, por nombre
 	var patterns := {}  # M27b: textura de material de las que la tienen, por nombre
+	var zone_maps := {}  # M61b2: las que tienen mapa de zonas, por nombre (sin zones ni patterns)
 	var colored: Array = pieces.duplicate()
 	for holder: Node in rigid:
 		colored.append_array(holder.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D))
@@ -109,6 +112,11 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var texture := BodyMaterial.get_base_texture(piece)
 		if texture != null:
 			textures[piece.name] = texture
+		var map_entry := ZoneMapBake.read(piece.material_override, texture.get_image() if texture != null else null)
+		if not map_entry.is_empty():  # M61b2
+			map_entry["local"] = _rigid_local(piece, pieces) if not map_entry["pattern"].is_empty() else []
+			zone_maps[piece.name] = map_entry
+			continue
 		var read_zones := ZoneExport.read(piece.material_override)
 		if not read_zones.is_empty():
 			piece_zones[piece.name] = read_zones
@@ -116,16 +124,15 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 			hair_colors[piece.name] = HairColors.read(piece.material_override)
 		var pattern := PatternBake.read(piece.material_override)
 		if not pattern.is_empty():  # M27b: el rígido, con su malla de siempre (la que ve el shader del editor)
-			var local: Array = piece.mesh.surface_get_arrays(0) if not pieces.has(piece) else []
 			patterns[piece.name] = {"pattern": pattern, "base": texture.get_image() if texture != null else null,
-				"local": [local[Mesh.ARRAY_VERTEX], local[Mesh.ARRAY_NORMAL]] if not local.is_empty() else []}
+				"local": _rigid_local(piece, pieces)}
 	var eye_values := []  # AC.6b
 	for eye: MeshInstance3D in eyes:
 		var is_eye := String(eye.name).begins_with("ojo_")
 		eye_values.append({"name": eye.name, "is_eye": is_eye,
 			"values": EyeTexture.eye_values(eye) if is_eye else EyeTexture.line_values(eye)})
 	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose and not for_blender, pieces + eyes, rigid,
-		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "patterns": patterns, "eye_values": eye_values, "eye_data": eye_data,
+		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "patterns": patterns, "zone_maps": zone_maps, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
 		"garment_visible": BodyMaterial.is_garment_visible(mesh), "damage": damage}
@@ -186,11 +193,12 @@ static func after_bake(job: Dictionary) -> void:
 		job["textures"])
 	for name: StringName in job["patterns"]:  # M27b: antes de partir en zonas (lee el código de zona del color por vértice)
 		var piece := character.find_child(String(name), true, false) as MeshInstance3D
-		var arrays: Array = piece.mesh.surface_get_arrays(0) if piece != null else []
-		if not arrays.is_empty() and not job["patterns"][name]["local"].is_empty():
-			arrays[Mesh.ARRAY_VERTEX] = job["patterns"][name]["local"][0]
-			arrays[Mesh.ARRAY_NORMAL] = job["patterns"][name]["local"][1]
-		job["patterns"][name]["arrays"] = arrays
+		job["patterns"][name]["arrays"] = _piece_arrays(piece, job["patterns"][name]["local"])
+	for name: StringName in job["zone_maps"]:  # M61b2: los arrays para hornear y la malla partida (opaca y cristal)
+		var piece := character.find_child(String(name), true, false) as MeshInstance3D
+		if piece != null:
+			job["zone_maps"][name]["arrays"] = _piece_arrays(piece, job["zone_maps"][name]["local"])
+			ZoneMapBake.split(piece, job["zone_maps"][name], job["textures"].get(name))
 	for name: StringName in job["zones"]:  # MZ.5
 		var piece := character.find_child(String(name), true, false) as MeshInstance3D
 		if piece != null:
@@ -207,6 +215,21 @@ static func after_bake(job: Dictionary) -> void:
 	if job.has("cull"):  # M14: huesos y prendas (sin los ojos ni las transparentes)
 		job["cull_data"] = SkinCull.read(character, job["eye_values"].map(func(e: Dictionary) -> StringName: return e["name"])
 			+ job["cull_skip"])
+
+
+## M27b: el rígido, con su malla de siempre (la que ve el shader del editor): [posiciones, normales]; [] si es pieza.
+static func _rigid_local(piece: MeshInstance3D, pieces: Array) -> Array:
+	var local: Array = piece.mesh.surface_get_arrays(0) if not pieces.has(piece) else []
+	return [local[Mesh.ARRAY_VERTEX], local[Mesh.ARRAY_NORMAL]] if not local.is_empty() else []
+
+
+## M27b: los arrays de la pieza horneada (con las posiciones y normales de _rigid_local, si las hay); [] sin pieza.
+static func _piece_arrays(piece: MeshInstance3D, local: Array) -> Array:
+	var arrays: Array = piece.mesh.surface_get_arrays(0) if piece != null else []
+	if not arrays.is_empty() and not local.is_empty():
+		arrays[Mesh.ARRAY_VERTEX] = local[0]
+		arrays[Mesh.ARRAY_NORMAL] = local[1]
+	return arrays
 
 
 ## AC.6b: de cada malla del ojo, sus arrays horneados y sus uniforms (leídos en start); de cada ojo con datos, los
@@ -244,6 +267,10 @@ static func compute(job: Dictionary) -> void:
 	for entry: Dictionary in job["patterns"].values():  # M27b
 		entry["image"] = PatternBake.bake(entry["arrays"], entry["pattern"], entry["base"]) if not entry["arrays"].is_empty() else null
 		entry.erase("arrays")
+	for entry: Dictionary in job["zone_maps"].values():  # M61b2
+		if entry.has("arrays"):
+			ZoneMapBake.bake(entry["arrays"], entry)
+			entry.erase("arrays")
 	var arrays: Array = job["arrays"]
 	arrays[Mesh.ARRAY_NORMAL] = StyleNormals.apply(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL],
 		arrays[Mesh.ARRAY_INDEX], job["head"])
@@ -384,6 +411,10 @@ static func finish(job: Dictionary) -> Node3D:
 				var texture := ImageTexture.create_from_image(job["patterns"][name]["image"])
 				for surface in piece.mesh.get_surface_count():
 					(piece.mesh.surface_get_material(surface) as BaseMaterial3D).albedo_texture = texture
+		for name: StringName in job["zone_maps"]:  # M61b2: las texturas horneadas en la superficie opaca
+			var piece := character.find_child(String(name), true, false) as MeshInstance3D
+			if piece != null and job["zone_maps"][name].has("albedo"):
+				ZoneMapBake.dress(piece, job["zone_maps"][name])
 		if job.get("damage", false):  # M36
 			DamageZones.add(character, job["arrays"])
 		if job.get("game", false):  # M40: al final, sobre el personaje ya hecho

@@ -37,6 +37,7 @@ Exportar .glb,Guarda el personaje como archivo .glb para usarlo en un juego
 Exportar,Guarda esta pieza como archivo para usarla en un juego
 Probar huesos,Mueve los huesos para ver si el personaje se dobla bien
 casilla:Prenda base,Muestra u oculta la ropa básica pintada sobre el cuerpo
+casilla:Dobladillo,Al acortar la prenda se ve la tela por dentro del borde (no el brazo ni la pierna)
 casilla:Mostrar al arrancar,Marca si esta ventana debe salir al abrir el programa
 Abrir…,Busca un archivo en tu ordenador
 Elegir…,Elige una carpeta de tu ordenador
@@ -59,3 +60,6 @@ Puño,Cierra la mano
 Abierta,Abre la mano
 Señalar,Señala con el dedo
 Paz,Hace el gesto de paz con los dedos
+Importar pieza…,Trae un objeto .glb propio como accesorio: se guarda y sale en la lista
+Color del contorno ▸,Elige el color de la línea de cada zona: cuerpo; cara; manos; pelo y ropa
+Color del contorno ▾,Elige el color de la línea de cada zona: cuerpo; cara; manos; pelo y ropa
