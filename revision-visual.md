@@ -999,9 +999,36 @@ Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («D
 
 - [ ] Abre en Blender `pruebas/capturas/13.3h/con_textura.glb` (lo deja `probar_textura_pieza.gd`, ahora por el camino real de la vista): la daga lleva en mango y hoja su degradado bien puesto. (Aún no hay diálogo para importar piezas desde el programa: falta 13.3f. Con transparencia, la textura se ve opaca: eso es M60b.)
 
+## M60b — Recorte de textura en las piezas
+
+- [ ] Abre en Blender `pruebas/capturas/13.3h/recorte.glb` (lo deja `probar_textura_pieza.gd`): la lámina importada solo muestra su mitad azul; la roja (alfa 0) no se ve, sin borde ni contorno. (Dentro del programa, con una pieza de hojas o plumas, cuando exista el diálogo de importar: M78.)
+
+## M60c — Recorte de textura en las piezas con zonas
+
+- [ ] Lanza `probar_exportar_zonas.gd` con `-- --guardar` y abre en Blender `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_zonas.glb`: el casco felino lleva una textura blanca con un píxel de alfa 0; sus zonas opacas salen en modo recorte (Alpha Clip) y el visor de cristal sigue transparente. (Hoy solo por código: un objeto de pack con textura aún no se puede poner desde el programa.)
+
+## M57b — Taller: imagen encima del visor
+
+- [ ] En el Taller, «Desde imagen», elige una imagen: junto a los botones de vista aparece «Imagen». Púlsalo: la imagen sale semitransparente sobre el visor, centrada, sin tapar la pieza ni quitar el giro con el ratón. Vuelve a pulsarlo y se quita. En «Espada» el botón no está.
+
+## M56b, M57c y M57d — Taller: zonas de color, pivote y lados
+
+- [ ] «Desde imagen» con un dibujo de varios colores: sube «Zonas de color» a 2 o 3. El frente y la espalda se pintan por zonas; cambia el color de una zona y solo esa cambia. ¿Se ven bien los bordes entre zonas?
+- [ ] «Pivote» en Centro (imagen) y en Base del pomo / Centro (espada): la pieza se mueve en el visor y, exportada, su origen está donde dice.
+- [ ] Espada: «Lados» de 6 a 32: el mango y el pomo se ven más o menos redondos; la hoja y la guarda no cambian.
+- [ ] Guarda una pieza con zonas, ciérrala y ábrela: sale igual.
+
+## M61a — Importar un `.json` de material
+
+- [ ] Materiales → «Importar…» (junto a «Guardar»): ¿cabe la fila de botones en el diálogo y se ve bien?
+- [ ] Elegir un `.json` guardado antes (carpeta de materiales propios): aparece en la lista con «·» y queda elegido.
+- [ ] Elegir un archivo que no es de materiales: la pista de abajo avisa y no cambia la lista.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
+
+- [ ] M56b, M57c y M57d — Receta v3: lados de 6 a 32 (`SIDES`), de 2 a 8 zonas (`ZONES`); en `zone_map.gd`, 256 px para buscar colores (`MAX_SAMPLES_SIDE`) y separación mínima 48 (`MIN_GAP`).
 
 - [ ] M22 — Pelo de varios colores: `COLOR_TOL` 0,02 y `PIXEL_TOL` 0,05.
 - [ ] F72 — Giro de agarre: `BACK_GAP_MM` (separación del objeto en la espalda).

@@ -3,12 +3,15 @@ extends RefCounted
 ## Uso: SilhouetteMesh.generate(data, contorno, imagen) devuelve {error, malla} o {error}.
 ## M56a: con «textura» en la receta y la imagen, frente y espalda llevan el dibujo (superficie «dibujo») y el
 ## lateral, el color (superficie «principal»). Sin ellas, una sola superficie «principal» sin UV, como antes.
+## M56b (receta v3): con «zonas» y la imagen, frente y espalda llevan el dibujo pintado por zonas (superficie «zonas»).
+## M57c: «pivote» «centro» baja la pieza media altura; por defecto («base»), la base queda en Y = 0.
 ## Contorno en píxeles con Y abajo (ImageMask.analyze). Malla en metros, Y arriba y frente +Z,
 ## centrada en X y Z, con la base en Y = 0.
 
 const Recipe := preload("asset_recipe.gd")
 const Validator := preload("asset_validator.gd")
 const ImageMask := preload("image_mask.gd")
+const ZoneMap := preload("zone_map.gd")
 
 
 static func generate(data: Dictionary, contour: PackedVector2Array, image: Image = null) -> Dictionary:
@@ -30,6 +33,8 @@ static func generate(data: Dictionary, contour: PackedVector2Array, image: Image
 	if triangles.size() != (outline.size() - 2) * 3:
 		return {"error": "No se pudo triangular el contorno: prueba otra simplificación"}
 	var flat := _to_meters(outline, recipe.parametros.altura_m)
+	if recipe.get("pivote", "base") == "centro":
+		flat = _lowered(flat, recipe.parametros.altura_m * 0.5)
 	var drawing := _drawing(recipe, image)
 	var uvs := _uvs(outline, mirror, drawing.get_size()) if drawing != null else PackedVector2Array()
 	var surfaces := _solid(flat, triangles, recipe.parametros.grosor_m * 0.5, uvs)
@@ -44,16 +49,26 @@ static func generate(data: Dictionary, contour: PackedVector2Array, image: Image
 		if textured:
 			material.albedo_texture = ImageTexture.create_from_image(drawing)
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surfaces[i])
-		mesh.surface_set_name(i, "dibujo" if textured else "principal")
+		mesh.surface_set_name(i, ("zonas" if recipe.has("zonas") else "dibujo") if textured else "principal")
 		mesh.surface_set_material(i, material)
 	return {"error": "", "malla": mesh}
 
 
 ## M56a: la copia de trabajo de ImageMask (la misma en la que está el contorno), o null si no hay textura.
+## M56b: con zonas, esa copia pintada por zonas.
 static func _drawing(recipe: Dictionary, image: Image) -> Image:
-	if not recipe.get("textura", false) or image == null or image.is_empty():
+	if not (recipe.get("textura", false) or recipe.has("zonas")) or image == null or image.is_empty():
 		return null
+	if recipe.has("zonas"):
+		return ZoneMap.paint(image, recipe.zonas)
 	return ImageMask._working_copy(image, PackedStringArray())
+
+
+static func _lowered(flat: PackedVector2Array, amount: float) -> PackedVector2Array:
+	var moved := PackedVector2Array()
+	for point in flat:
+		moved.append(Vector2(point.x, point.y - amount))
+	return moved
 
 
 ## UV de cada punto del contorno: su píxel en la imagen (sin el reflejo) entre el tamaño. V hacia abajo, como la imagen.

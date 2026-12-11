@@ -87,6 +87,7 @@ void vertex() {
 
 void fragment() {
 	if (texture(hide_mask, UV).a > 0.5) { discard; }
+	if (texture(base_tex, UV).a < 0.5) { discard; }  // M60b: el recorte de la textura de la pieza (PieceShader)
 	int zone_id = has_zones ? int(round(COLOR.r)) + 2 * int(round(COLOR.g)) + 4 * int(round(COLOR.b)) : 0;  // M19
 	if (((glass_zones >> zone_id) & 1) != 0) { discard; }
 	float garment = show_garment ? min(COLOR.r, COLOR.a) : 0.0;

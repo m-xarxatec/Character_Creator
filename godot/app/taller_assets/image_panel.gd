@@ -1,6 +1,8 @@
 extends ScrollContainer
 # TA.4c: controles de «Desde imagen»: elegir PNG, miniatura con su contorno, medidas, ajustes del contorno, color y avisos.
 # No genera nada: avisa de cada cambio y la página decide. Los límites salen de AssetRecipe e ImageMask.
+# M57c: «Pivote» (edited("pieza", "pivote", …)). M56b: «Zonas de color» (edited("zonas", "cantidad", n)) y un color por
+# zona (edited("zonas", índice, color)).
 # Uso: panel.edited.connect(...); panel.choose_requested.connect(...); panel.reset_requested.connect(...)
 #      panel.show_values(valores, opciones); panel.show_source(imagen, nombre); panel.show_contour(contorno, tamaño)
 
@@ -26,6 +28,7 @@ const NUMBER_WIDTH := 60.0
 const UNIT_WIDTH := 20.0
 const PREVIEW_HEIGHT := 128.0
 const THUMB_SIDE := 256
+const PIVOTS := {"base": "Base", "centro": "Centro"}
 
 var sliders := {}  # clave → HSlider
 var numbers := {}  # clave → LineEdit
@@ -37,6 +40,10 @@ var invert_box := CheckBox.new()
 var mirror_boxes := {"x": CheckBox.new(), "y": CheckBox.new()}  # F42
 var color_button := ColorPickerButton.new()
 var texture_box := CheckBox.new()  # M56a
+var pivot_picker := OptionButton.new()  # M57c
+var zone_count := SpinBox.new()  # M56b
+var zone_grid := GridContainer.new()
+var zone_buttons: Array[ColorPickerButton] = []
 var notes := Label.new()
 var reset_button := Button.new()
 var _has_alpha := true
@@ -56,9 +63,11 @@ func _init() -> void:
 			_add_field(list, key, FIELDS[section][key])
 	_add_invert(list)
 	_add_mirror(list)
+	_add_pivot(list)
 	_heading(list, "Color")
 	_add_color(list)
 	_add_texture(list)
+	_add_zones(list)
 	notes.theme_type_variation = "Pista"
 	notes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notes.hide()
@@ -82,6 +91,9 @@ func show_values(values: Dictionary, options: Dictionary) -> void:
 		mirror_boxes[axis].button_pressed = values.get("simetria", {}).get(axis, false)
 	color_button.color = Color.html(values.colores.principal)
 	texture_box.button_pressed = values.get("dibujo", {}).get("textura", false)
+	pivot_picker.select(PIVOTS.keys().find(values.get("pieza", {}).get("pivote", "base")))
+	zone_count.value = maxi(1, values.get("zonas", []).size())
+	_show_zones(values.get("zonas", []))
 	_loading = false
 
 
@@ -107,6 +119,7 @@ func set_contour_enabled(enabled: bool) -> void:
 		sliders[key].editable = enabled
 		numbers[key].editable = enabled
 	invert_box.disabled = not enabled
+	zone_count.editable = enabled  # M56b: las zonas salen de los colores del dibujo
 
 
 func show_notes(warnings: PackedStringArray) -> void:
@@ -217,6 +230,68 @@ func _add_texture(list: VBoxContainer) -> void:
 		if not _loading:
 			edited.emit("dibujo", "textura", on))
 	list.add_child(texture_box)
+
+
+## M57c: dónde queda el origen de la pieza al exportarla.
+func _add_pivot(list: VBoxContainer) -> void:
+	var line := HBoxContainer.new()
+	list.add_child(line)
+	var label := Label.new()
+	label.text = "Pivote"
+	label.custom_minimum_size.x = NAME_WIDTH
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	line.add_child(label)
+	for key: String in PIVOTS:
+		pivot_picker.add_item(PIVOTS[key])
+	pivot_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(pivot_picker)
+	for control: Control in [label, pivot_picker]:
+		control.tooltip_text = "Origen de la pieza: el centro de la base o el centro de la pieza"
+	pivot_picker.item_selected.connect(func(index: int) -> void:
+		if not _loading:
+			edited.emit("pieza", "pivote", PIVOTS.keys()[index]))
+
+
+## M56b: con 2 o más zonas, el frente y la espalda se pintan por zonas de color del dibujo, cada una con su color.
+func _add_zones(list: VBoxContainer) -> void:
+	var line := HBoxContainer.new()
+	list.add_child(line)
+	var label := Label.new()
+	label.text = "Zonas de color"
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(label)
+	zone_count.min_value = 1
+	zone_count.max_value = Recipe.ZONES[1]
+	zone_count.step = 1
+	line.add_child(zone_count)
+	for control: Control in [label, zone_count]:
+		control.tooltip_text = "Separar el dibujo en zonas por su color y pintar cada una con el color que elijas (1 = sin zonas)"
+	zone_count.value_changed.connect(func(value: float) -> void:
+		if not _loading:
+			edited.emit("zonas", "cantidad", roundi(value)))
+	zone_grid.columns = 4
+	zone_grid.hide()
+	list.add_child(zone_grid)
+
+
+func _show_zones(zones: Array) -> void:
+	for button in zone_buttons:
+		button.queue_free()
+	zone_buttons.clear()
+	for i in zones.size():
+		var button := ColorPickerButton.new()
+		button.edit_alpha = false
+		button.color = Color.html(zones[i].color)
+		button.custom_minimum_size = Vector2(Tokens.ALTO_MINIMO * 1.5, Tokens.ALTO_MINIMO)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.tooltip_text = "Color de la zona %d (en el dibujo: %s)" % [i + 1, zones[i].muestra]
+		button.color_changed.connect(func(color: Color) -> void:
+			if not _loading:
+				edited.emit("zonas", i, "#" + color.to_html(false).to_upper()))
+		zone_grid.add_child(button)
+		zone_buttons.append(button)
+	zone_grid.visible = zones.size() >= 2
 
 
 func _add_color(list: VBoxContainer) -> void:

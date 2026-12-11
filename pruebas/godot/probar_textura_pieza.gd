@@ -16,14 +16,21 @@ extends SceneTree
 # material horneados; el .tres (solo el cuerpo) no cambia. Con ventana, una lámina roja|azul se dibuja roja a la
 # izquierda y azul a la derecha. Que detecta el fallo: no llamar a set_base_texture en body_view._set_accessory ->
 # fallan «la vista lleva la textura» y los píxeles; no hornear uv1_scale en PieceImport._append -> falla «UV con escala».
+# M60b (misma ficha): recorte. Una lámina roja|azul con la roja de alfa 0: la vista la recorta (con ventana), deja ver a
+# través (SkinCull.see_through), el .glb la lleva con alphaMode MASK y alphaCutoff 0,5 y el .tres con el recorte del
+# contorno; el .tres sin textura es el de antes salvo esa línea. Deja pruebas/capturas/13.3h/recorte.glb.
+# Que detecta el fallo: quitar el discard de PieceShader.PICK -> fallan su texto y el píxel recortado; no poner
+# ALPHA_SCISSOR en GlbExporter._color_pieces -> falla «MASK»; no mirar base_tex en SkinCull.see_through -> falla «deja ver».
 
 const BodyMaterial := preload("res://../../godot/addons/creador/body_material.gd")
 const StudioView := preload("res://../../godot/app/studio_view.gd")
 const PieceImport := preload("res://../../godot/addons/creador/piece_import.gd")
+const PieceShader := preload("res://../../godot/addons/creador/piece_shader.gd")  # M60b
 const DIR := "user://textura_pieza"
 const USER_PACKS := "user://packs"
 const REFERENCE := "res://../capturas/13.3h/antes/plano.glb"
 const TEXTURED := "res://../capturas/13.3h/con_textura.glb"
+const CUT_GLB := "res://../capturas/13.3h/recorte.glb"  # M60b: para mirarlo en Blender
 const GLB_TEXEL_MAX := 1.0 / 255.0  # PROVISIONAL (13.3h-c): píxel y color releídos del .glb
 const UV_MAX := 1e-5  # PROVISIONAL (13.3h-c): UV releídas del .glb
 const BIG := 2048  # px de lado de la textura cuyo tiempo de exportar se mide
@@ -40,6 +47,7 @@ const USE_LINES := {
 	"toon_soft": "vec3 color = " + FACTOR + ";",
 	"outline": "vec3 hsv = rgb_to_hsv(to_srgb(clamp(" + FACTOR + ", 0.0, 1.0)));"}
 const TINT := Color(0.2, 0.6, 0.4)
+const CUT := "if (texture(base_tex, UV).a < 0.5) { discard; }"  # M60b: el recorte (en la pieza y en el contorno)
 const UV_SCALE := Vector2(2.0, 0.5)  # M60a: KHR_texture_transform de la hoja
 const UV_OFFSET := Vector2(0.25, 0.5)
 const VIEW_PIXEL_MIN := 0.9  # PROVISIONAL (M60a): canal del color de la textura en la lámina dibujada sin luces
@@ -48,6 +56,12 @@ const UV_BAKED_MAX := 1e-4  # PROVISIONAL (M60a, medido 2,3e-5): Godot guarda en
 const SHOT := 64  # px de lado de la vista de la lámina
 
 var failures := 0
+
+
+## M60b: SkinCull por la misma ruta que la vista (body_view.gd se carga con ruta absoluta): si no, su PieceShader es
+## otra copia con otra caché y no reconoce los shaders de pieza de la vista.
+var SkinCull: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../../godot/addons/creador/skin_cull.gd")
+		.simplify_path())
 
 
 func _initialize() -> void:
@@ -59,6 +73,9 @@ func _initialize() -> void:
 		var code := _code(BodyMaterial.piece_shader(soft))
 		check(name + ": su shader compila y lleva la textura", _has_uniform(BodyMaterial.piece_shader(soft))
 				and code.count(PIECE_FACTOR) == 1)
+		for kind: Array in [[false, false], [true, false], [false, true]]:  # M60b: opaca, transparente y capas de pelaje
+			check(name + ": recorte con el alfa de base_tex %s" % [kind], _code_of(PieceShader.compose(soft, kind[0], kind[1]))
+					.split("\n").count(CUT) == 1)
 		_check_untouched(soft, name + ", sin textura: ")
 		_check_texture(soft, name + ": ")
 	_check_without_material()
@@ -83,6 +100,12 @@ func _code(shader: Shader) -> String:
 	return "\n".join(lines)
 
 
+func _code_of(text: String) -> String:
+	var shader := Shader.new()
+	shader.code = text
+	return _code(shader)
+
+
 ## Sin ventana, un shader que no compila no da ningún uniform.
 func _has_uniform(shader: Shader) -> bool:
 	return shader.get_shader_uniform_list().any(func(u: Dictionary) -> bool: return u["name"] == "base_tex")
@@ -95,7 +118,9 @@ func _check_shader(name: String, shader: Shader) -> void:
 	check(name + ": compila y declara base_tex", _has_uniform(shader))
 	check(name + ": base_tex blanco por defecto, color sRGB", lines.count(DECLARATION) == 1)
 	check(name + ": el color × base_tex", lines.count(USE_LINES[name]) == 1)
-	check(name + ": base_tex no se usa en nada más", code.count("base_tex") == 2, str(code.count("base_tex")))
+	var cuts := 1 if name == "outline" else 0  # M60b: el contorno recorta con la textura de la pieza
+	check(name + ": recorte con el alfa de base_tex (M60b)", lines.count(CUT) == cuts)
+	check(name + ": base_tex no se usa en nada más", code.count("base_tex") == 2 + cuts, str(code.count("base_tex")))
 
 
 # --- Material ---
@@ -214,6 +239,7 @@ func _check_export() -> void:
 		_check_plain(view)
 		_check_textured(view)
 		await _check_view_pixels(view)
+		await _check_cut(view)
 	view.free()
 	_remove_tree(DIR)
 	if not had_packs:
@@ -244,8 +270,10 @@ func _check_plain(view) -> void:
 	if DisplayServer.get_name() == "headless":  # el .tres sin ventana no sale igual que con ella (la referencia es con ventana)
 		print("  AVISO M60a: sin ventana no se compara el .tres")
 	elif FileAccess.file_exists(reference_tres):  # M60a: el .tres (material del cuerpo) tampoco cambia
-		check("M60a: sin textura: el .tres, mismo sha256 que antes del paso", ok
-				and FileAccess.get_sha256(tres) == FileAccess.get_sha256(reference_tres))
+		var text := FileAccess.get_file_as_string(tres)  # M60b: salvo la línea del recorte (lleva el código del contorno)
+		var cut_line := _line_with(BodyMaterial.OUTLINE_SHADER.code, CUT) + "\n"
+		check("M60a: sin textura: el .tres, mismo sha256 que antes del paso (sin la línea del recorte, M60b)", ok
+				and text.count(cut_line) == 1 and text.replace(cut_line, "").sha256_text() == FileAccess.get_sha256(reference_tres))
 	else:  # la referencia es del código de antes de 13.3h-c: sin ella no hay con qué comparar, se avisa y no se inventa
 		print("  AVISO falta la referencia (sin comprobar el sha256): generar con -- --guardar-referencia sobre el código de antes de 13.3h-c")
 	var scene := _read(path) if ok else null
@@ -269,6 +297,7 @@ func _check_textured(view) -> void:
 		return
 	var meshes: Array = view.meshes_of(id.path_join(id))
 	_check_view_textures(meshes)
+	check("M60b: la daga con textura opaca no deja ver a través", not SkinCull.see_through(meshes[0]))
 	var path := DIR.path_join("con_textura.glb")
 	var scene := _read(path) if view.export_glb(path) == OK else null
 	check("13.3h-c: con textura: se exporta y se lee", scene != null)
@@ -302,6 +331,7 @@ func _check_part(part: MeshInstance3D, live: MeshInstance3D, k: int) -> void:
 		check("13.3h-c: parte %d (lisa) sin textura" % k, material.albedo_texture == null)
 		return
 	check("13.3h-c: parte %d: el .glb sale con la textura" % k, material.albedo_texture != null)
+	check("M60b: parte %d: textura opaca, sin recorte" % k, material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
 	if material.albedo_texture == null:
 		return
 	var image := material.albedo_texture.get_image()
@@ -373,10 +403,71 @@ func _check_view_pixels(view) -> void:
 	if DisplayServer.get_name() == "headless":
 		print("  AVISO M60a: sin ventana no se miran los píxeles de la vista")
 		return
-	var image := Image.create(4, 2, false, Image.FORMAT_RGBA8)  # dos columnas de cada color: el filtro no las mezcla
+	var saved := _put_sheet(view, _sheet(false))
+	var id: String = saved["pack"]
+	if saved["error"] != "" or not view.set_piece(id, id, true):
+		check("M60a: se pone la lámina", false, saved["error"])
+		return
+	var shot: Image = await _shot(view.meshes_of(id.path_join(id))[0])
+	var left := shot.get_pixel(SHOT / 4, SHOT / 2)
+	var right := shot.get_pixel(SHOT * 3 / 4, SHOT / 2)
+	print("  MEDIDA M60a: lámina, izquierda %s, derecha %s" % [left, right])
+	check("M60a: la vista dibuja la textura (roja a la izquierda)", left.r >= VIEW_PIXEL_MIN
+			and maxf(left.g, left.b) <= VIEW_PIXEL_MAX, str(left))
+	check("M60a: la vista dibuja la textura (azul a la derecha)", right.b >= VIEW_PIXEL_MIN
+			and maxf(right.r, right.g) <= VIEW_PIXEL_MAX, str(right))
+	view.set_piece(id, id, false)
+	_remove_tree(USER_PACKS.path_join(id))
+
+
+## M60b: la lámina con la mitad roja de alfa 0. Sin ventana, todo menos los píxeles.
+func _check_cut(view) -> void:
+	var saved := _put_sheet(view, _sheet(true))
+	var id: String = saved["pack"]
+	if saved["error"] != "" or not view.set_piece(id, id, true):
+		check("M60b: se pone la lámina con alfa", false, saved["error"])
+		return
+	var live: MeshInstance3D = view.meshes_of(id.path_join(id))[0]
+	var texture := BodyMaterial.get_base_texture(live)
+	check("M60b: la vista lleva la textura con alfa", texture != null
+			and texture.get_image().detect_alpha() != Image.ALPHA_NONE)
+	check("M60b: la lámina con alfa deja ver a través (SkinCull)", SkinCull.see_through(live))
+	var path := DIR.path_join("recorte.glb")
+	var ok: bool = view.export_glb(path) == OK
+	var masks := []
+	if ok:
+		DirAccess.copy_absolute(path, ProjectSettings.globalize_path(CUT_GLB))
+		for material: Dictionary in _json(path).get("materials", []):
+			if material.get("alphaMode") == "MASK":
+				masks.append(material.get("alphaCutoff"))
+	check("M60b: el .glb lleva la lámina con alphaMode MASK y alphaCutoff 0,5", ok and masks == [0.5], str(masks))
+	check("M60b: el .tres lleva el recorte del contorno", ok
+			and FileAccess.get_file_as_string(path.get_basename() + ".tres").count(CUT) == 1)
+	if DisplayServer.get_name() == "headless":
+		print("  AVISO M60b: sin ventana no se miran los píxeles del recorte")
+	else:
+		var shot: Image = await _shot(live)
+		var left := shot.get_pixel(SHOT / 4, SHOT / 2)
+		var right := shot.get_pixel(SHOT * 3 / 4, SHOT / 2)
+		print("  MEDIDA M60b: lámina recortada, izquierda %s, derecha %s" % [left, right])
+		check("M60b: la vista recorta donde el alfa es 0 (izquierda, fondo transparente)", left.a <= VIEW_PIXEL_MAX, str(left))
+		check("M60b: y dibuja donde es 1 (azul a la derecha)", right.b >= VIEW_PIXEL_MIN and right.a >= VIEW_PIXEL_MIN
+				and maxf(right.r, right.g) <= VIEW_PIXEL_MAX, str(right))
+	view.set_piece(id, id, false)
+	_remove_tree(USER_PACKS.path_join(id))
+
+
+## Textura roja|azul de 4×2 (dos columnas de cada color: el filtro no las mezcla); cut (M60b): la roja, con alfa 0.
+func _sheet(cut: bool) -> Image:
+	var image := Image.create(4, 2, false, Image.FORMAT_RGBA8)
 	for y: int in 2:
 		for x: int in 4:
-			image.set_pixel(x, y, Color.RED if x < 2 else Color.BLUE)
+			image.set_pixel(x, y, Color(1, 0, 0, 0.0 if cut else 1.0) if x < 2 else Color.BLUE)
+	return image
+
+
+## La lámina con esa textura, importada y guardada en user://packs: {"error", "pack"}.
+func _put_sheet(view, image: Image) -> Dictionary:
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = ImageTexture.create_from_image(image)
 	var sheet := Node3D.new()
@@ -394,14 +485,15 @@ func _check_view_pixels(view) -> void:
 	var saved := PieceImport.save(r["partes"], {"nombre": "Lámina", "autor": "", "origen": "", "especie": "humana",
 		"hueso": "socket_hand_r"}, USER_PACKS) if r["error"] == "" else {"error": r["error"], "pack": ""}
 	view.rescan_packs()
-	var id: String = saved["pack"]
-	if saved["error"] != "" or not view.set_piece(id, id, true):
-		check("M60a: se pone la lámina", false, saved["error"])
-		return
-	var live: MeshInstance3D = view.meshes_of(id.path_join(id))[0]
+	return saved
+
+
+## La malla de la vista dibujada sin luces, de frente, con fondo transparente (SHOT px; con ventana).
+func _shot(live: MeshInstance3D) -> Image:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(SHOT, SHOT)
 	viewport.own_world_3d = true
+	viewport.transparent_bg = true  # M60b: lo recortado queda con alfa 0
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
 	var camera := Camera3D.new()
@@ -417,16 +509,8 @@ func _check_view_pixels(view) -> void:
 	for i: int in 4:
 		await process_frame
 	var shot := viewport.get_texture().get_image()
-	var left := shot.get_pixel(SHOT / 4, SHOT / 2)
-	var right := shot.get_pixel(SHOT * 3 / 4, SHOT / 2)
-	print("  MEDIDA M60a: lámina, izquierda %s, derecha %s" % [left, right])
-	check("M60a: la vista dibuja la textura (roja a la izquierda)", left.r >= VIEW_PIXEL_MIN
-			and maxf(left.g, left.b) <= VIEW_PIXEL_MAX, str(left))
-	check("M60a: la vista dibuja la textura (azul a la derecha)", right.b >= VIEW_PIXEL_MIN
-			and maxf(right.r, right.g) <= VIEW_PIXEL_MAX, str(right))
 	viewport.free()
-	view.set_piece(id, id, false)
-	_remove_tree(USER_PACKS.path_join(id))
+	return shot
 
 
 ## Segundos de exportar con una textura de BIG px (solo medida).
@@ -497,6 +581,22 @@ func _add_box(parent: Node3D, size: Vector3, center: Vector3, material: Material
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	parent.add_child(instance)
+
+
+## M60b: el JSON de un .glb.
+func _json(path: String) -> Dictionary:
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var parsed: Variant = JSON.parse_string(bytes.slice(20, 20 + bytes.decode_u32(12)).get_string_from_utf8()) \
+			if bytes.size() > 20 else null
+	return parsed if parsed is Dictionary else {}
+
+
+## M60b: la línea entera (con su sangría) del código que contiene text.
+func _line_with(code: String, text: String) -> String:
+	for line: String in code.split("\n"):
+		if text in line:
+			return line
+	return ""
 
 
 ## El .glb releído como escena (quien llama la libera); null si no se lee.

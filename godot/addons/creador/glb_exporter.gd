@@ -435,6 +435,7 @@ static func save(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Array
 ## Paso AB.7: material de cada pieza exportada (todas las mallas detrás de la primera), con el color del editor.
 ## colors: {nombre: color}, leído en start. skip (AC.6b): nombres de las mallas del ojo, que llevan su textura (finish).
 ## textures (13.3h-c): {nombre: Texture2D}, leído en start; el color la tiñe.
+## M60b: con alfa en la textura, recortada como en la vista (ALPHA_SCISSOR, el .glb lleva alphaMode MASK).
 static func _color_pieces(character: Node3D, colors: Dictionary, skip: Array = [], textures: Dictionary = {}) -> void:
 	for exported: MeshInstance3D in character.find_children("*", "MeshInstance3D", true, false).slice(1):
 		if exported.name in skip:
@@ -445,6 +446,9 @@ static func _color_pieces(character: Node3D, colors: Dictionary, skip: Array = [
 		material.roughness = 1.0
 		material.albedo_color = colors.get(exported.name, Color.WHITE)
 		material.albedo_texture = textures.get(exported.name)
+		if material.albedo_texture != null and material.albedo_texture.get_image().detect_alpha() != Image.ALPHA_NONE:
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR  # M60b: recorte (glTF: MASK y alphaCutoff)
+			material.alpha_scissor_threshold = GameMerge.ALPHA_CUT
 		exported.mesh.surface_set_material(0, material)
 
 

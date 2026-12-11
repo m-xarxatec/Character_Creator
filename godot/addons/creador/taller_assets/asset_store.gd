@@ -228,7 +228,7 @@ func _prepare(entry: Dictionary) -> Dictionary:
 		if problem != "":
 			return {"error": problem}
 	var image: Image = null
-	if data.receta.get("textura", false):
+	if data.receta.get("textura", false) or data.receta.has("zonas"):  # M56b: las zonas también pintan con la imagen
 		image = Image.new()
 		if image.load_png_from_buffer(data.fuente_bytes) != OK:
 			return {"error": "No se pudo leer la imagen de origen para la textura."}

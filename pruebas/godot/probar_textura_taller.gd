@@ -59,7 +59,7 @@ func _check_recipe() -> void:
 	check("receta v2 con textura", v2.error == "" and v2.receta.version == 2 and v2.receta.textura == true, str(v2))
 	check("textura en receta v1", Recipe.normalize(_recipe(fake, 1, {"textura": true})).error != "")
 	check("textura que no es booleana", Recipe.normalize(_recipe(fake, 2, {"textura": "sí"})).error != "")
-	check("versión 3", Recipe.normalize(_recipe(fake, 3)).error != "")
+	check("versión 4", Recipe.normalize(_recipe(fake, 4)).error != "")
 
 
 func _check_mesh(source: Dictionary, contour: PackedVector2Array) -> void:

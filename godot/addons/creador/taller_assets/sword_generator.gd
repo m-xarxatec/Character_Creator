@@ -1,5 +1,7 @@
 extends RefCounted
-## TA.3a: crea las cuatro superficies de la espada virtual a partir de una receta v1.
+## TA.3a: crea las cuatro superficies de la espada virtual a partir de una receta.
+## M57c y M57d (receta v3): «pivote» sube el origen a la base o al centro (por defecto, el centro del mango) y
+## «lados» da los lados del mango y del pomo (por defecto 8). Sin ellos, la malla es la de siempre.
 ## Uso: SwordGenerator.generate(data) devuelve {error, malla} o {error}.
 
 const Recipe := preload("asset_recipe.gd")
@@ -25,6 +27,8 @@ static func generate(data: Dictionary) -> Dictionary:
 	var pommel_scale: float = recipe.parametros.get("escala_pomo", 1.0)
 	var grip := length * 0.09  # semialtura del mango, centrado en el origen
 	var base := grip + length * 0.025
+	var sides: int = recipe.get("lados", Recipe.DEFAULT_SIDES)
+	var bottom := -grip - length * 0.055 * pommel_scale
 	# Cada perfil enumera sus anillos de abajo arriba: radios X/Z y altura Y.
 	var surfaces := [
 		_surface(4, [Vector3(width * 0.5, base, depth * 0.5),
@@ -33,11 +37,15 @@ static func generate(data: Dictionary) -> Dictionary:
 		_surface(8, [Vector3(guard_width * 1.35, grip, depth * 1.25),
 			Vector3(guard_width * 1.65, grip + length * 0.012, depth * 1.6),
 			Vector3(guard_width * 1.45, base, depth * 1.25)]),
-		_surface(8, [Vector3(grip_width * 0.24, -grip, grip_width * 0.21),
+		_surface(sides, [Vector3(grip_width * 0.24, -grip, grip_width * 0.21),
 			Vector3(grip_width * 0.24, grip, grip_width * 0.21)]),
-		_surface(8, [Vector3(width * 0.18 * pommel_scale, -grip - length * 0.055 * pommel_scale, depth * 0.8 * pommel_scale),
+		_surface(sides, [Vector3(width * 0.18 * pommel_scale, bottom, depth * 0.8 * pommel_scale),
 			Vector3(width * 0.42 * pommel_scale, -grip - length * 0.027 * pommel_scale, depth * 1.65 * pommel_scale),
 			Vector3(width * 0.27 * pommel_scale, -grip, depth * 1.12 * pommel_scale)])]
+	var lift: float = {"mango": 0.0, "base": -bottom, "centro": -(bottom + base + length) * 0.5}[recipe.get("pivote", "mango")]
+	if lift != 0.0:
+		for arrays: Array in surfaces:
+			arrays[Mesh.ARRAY_VERTEX] = _lifted(arrays[Mesh.ARRAY_VERTEX], lift)
 	# Son sólidos separados que pueden tocarse: se exige el cierre a cada pieza, no al conjunto.
 	for i in surfaces.size():
 		result = Validator.validate([surfaces[i]], true)
@@ -80,6 +88,13 @@ static func _surface(sides: int, profile: Array) -> Array:
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	return arrays
+
+
+static func _lifted(vertices: PackedVector3Array, amount: float) -> PackedVector3Array:
+	var moved := PackedVector3Array()
+	for vertex in vertices:
+		moved.append(vertex + Vector3(0, amount, 0))
+	return moved
 
 
 static func _face(vertices: PackedVector3Array, normals: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3) -> void:
