@@ -105,28 +105,14 @@ static func _read_mesh(mesh: MeshInstance3D, skeleton: Skeleton3D, cache: Varian
 		"matrices": Baker.skin_matrices(skeleton, mesh.skin), "binds": binds, "expressions": _read_expressions(mesh, shapes)}
 
 
-const EXPRESSIONS_META := &"expression_positions"  # F99
-
-
-## F99: lee una vez (al cargar la especie, SpeciesData) las formas de la malla y guarda en el nodo, como metadato, las
-## posiciones de las expr_* con la ArrayMesh de la que salen (~19 MB en el cuerpo humano). Así exportar no las lee de
-## la malla: esa lectura (las 460 formas), aun desde un hilo, paraba la ventana ~550 ms.
-static func keep_expressions(mesh: MeshInstance3D) -> void:
-	var names := ShapeWeights.shape_names(mesh.mesh)
-	var all := (mesh.mesh as ArrayMesh).surface_get_blend_shape_arrays(0)
-	var positions := {}
-	for i in names.size():
-		if ShapeWeights.is_expression(names[i]):
-			positions[i] = all[i][Mesh.ARRAY_VERTEX]
-	mesh.set_meta(EXPRESSIONS_META, {"mesh": mesh.mesh, "positions": positions})
-
-
 ## Paso 9.7.3: lo que _morphs necesita de las expr_* de la malla ({} si no tiene): "list" = [[nombre VRM, forma,
 ## [[peso, forma de una corrección], …]], …] (las correcciones, con el peso que tiene ahora su otra parte), "known" =
-## {forma: posiciones} de las que ya están en shapes, "missing" = las demás y "mesh" = la ArrayMesh.
+## {forma: posiciones} de las que ya están en shapes, "missing" = las demás, "mesh" = la ArrayMesh y "kept" = su copia
+## de las formas en la CPU (M21, MeshBaker.kept_shapes: {} si no la tiene).
 ## Revisión: las que faltan no se piden aquí. La caché de la vista no suele tenerlas (no están activas) y pedirlas lee
-## todas las formas del cuerpo en el hilo principal (335–386 ms, justo lo que quitó OPT.3a). F99: salen de keep_expressions;
-## sin él, las lee _morphs (en el hilo, pero también para la ventana).
+## todas las formas del cuerpo en el hilo principal (335–386 ms, justo lo que quitó OPT.3a). M21: las saca _morphs de la
+## copia en la CPU (antes, F99, de una caché de las expr_*); sin ella, las lee de la malla (en el hilo, pero también
+## para la ventana ~550 ms).
 static func _read_expressions(mesh: MeshInstance3D, shapes: Dictionary) -> Dictionary:
 	var names := ShapeWeights.shape_names(mesh.mesh)
 	var wanted: Array[int] = []
@@ -138,12 +124,9 @@ static func _read_expressions(mesh: MeshInstance3D, shapes: Dictionary) -> Dicti
 	var known := {}
 	var missing: Array[int] = []
 	var loaded: Array = Baker._shapes.get(mesh.mesh, [])  # sin caché (o en las piezas) ya se leyeron en este fotograma
-	var kept: Dictionary = mesh.get_meta(EXPRESSIONS_META, {})  # F99: las guardadas al cargar, si son de esta malla
 	for i in wanted:
 		if shapes.has(i):
 			known[i] = shapes[i][0]
-		elif kept.get("mesh") == mesh.mesh:
-			known[i] = kept["positions"][i]
 		elif not loaded.is_empty():
 			known[i] = loaded[i][Mesh.ARRAY_VERTEX]
 		else:
@@ -159,7 +142,7 @@ static func _read_expressions(mesh: MeshInstance3D, shapes: Dictionary) -> Dicti
 			if other >= 0 and mesh.get_blend_shape_value(other) != 0.0:
 				fixes.append([mesh.get_blend_shape_value(other), j])
 		list.append([names[i].trim_prefix(ShapeWeights.EXPRESSION_PREFIX), i, fixes])
-	return {"list": list, "known": known, "missing": missing, "mesh": mesh.mesh}
+	return {"list": list, "known": known, "missing": missing, "mesh": mesh.mesh, "kept": Baker.kept_shapes(mesh.mesh)}
 
 
 ## compute_bake, en cualquier hilo: solo arrays. Formas y huesos de cada malla (como MeshBaker.bake), suelo y reposo nuevo.
@@ -221,17 +204,17 @@ static func _ride_hair(job: Dictionary) -> void:
 
 
 ## Paso 9.7.3: {nombre VRM: desplazamiento en la pose de la variante} de las expresiones de una malla. Solo arrays y,
-## si faltan formas en la caché, leerlas de la malla (revisión; desde un hilo vale, como en StyleView.refresh_async).
+## si faltan formas en la caché, leerlas de la copia en la CPU (M21) o de la malla (revisión; desde un hilo vale, como
+## en StyleView.refresh_async).
 static func _morphs(entry: Dictionary) -> Dictionary:
 	var source: Dictionary = entry["expressions"]
 	if source.is_empty():
 		return {}
 	var shapes: Dictionary = source["known"].duplicate()
 	var missing: Array[int] = source["missing"]
-	if not missing.is_empty():
-		var all := (source["mesh"] as ArrayMesh).surface_get_blend_shape_arrays(0)
-		for shape in missing:
-			shapes[shape] = all[shape][Mesh.ARRAY_VERTEX]
+	var read := Baker.read_shapes(source["mesh"], source["kept"], missing)  # M21: de la copia en la CPU, si la hay
+	for shape in missing:
+		shapes[shape] = read[shape][0]
 	var arrays: Array = entry["arrays"]
 	var base: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var out := {}
