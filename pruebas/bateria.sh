@@ -12,7 +12,7 @@
 # probar_retarget va por pruebas/fase_5/probar_overwrite_axis.sh y usa los .glb de probar_exportar y probar_ejes_perfil.
 # También con ventana, al final: probar_cara_anime y probar_animacion (copia al_azar.glb de probar_exportar como _anim.glb).
 # Pasa si acaba con código 0 y no sale «FALLO» ni «SCRIPT ERROR» («RESULTADO: 0 FALLOS» sí pasa).
-# Repaso 2026-12-11: de las 47 que no pasaban por cómo se lanzaban, 46 pasan así; probar_luces falla de verdad.
+# Repaso 2026-12-11: de las 47 que no pasaban por cómo se lanzaban, 46 pasan así; probar_luces también, tras arreglar la prueba (capturaba antes de que la vista se colocara).
 # Medidas (2026-12-10): probar_formas_propias 246 s (OK); probar_exportar_datos 1086 s (límite propio de 1500 s).
 raiz=$(cd "$(dirname "$0")/.." && pwd)
 logs=${1:?uso: pruebas/bateria.sh <carpeta de logs> [filtro]}
