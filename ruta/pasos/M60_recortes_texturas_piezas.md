@@ -31,6 +31,29 @@ Una pieza opaca no cambia (`.glb` con el mismo `sha256`).
 - Pruebas: `probar_textura_pieza.gd` (referencia `pruebas/capturas/13.3h/antes/plano.glb` y `plano.tres`, sacada con
   el código de antes). El `.tres` y los píxeles, solo con ventana.
 
+### M60b (2026-12-11, hecho)
+
+- `discard` con `texture(base_tex, UV).a < 0.5` en `PieceShader.PICK` (pasada opaca, transparente y capas) y en
+  `outline.gdshader` (justo tras la línea de `hide_mask`). Umbral: el de `GameMerge.ALPHA_CUT`.
+- `.glb`: comprobado con un script mínimo que Godot 4.7.2 escribe `ALPHA_SCISSOR` como `alphaMode: MASK` y
+  `alphaCutoff: 0.5`, y lo relee igual. Solo con alfa en la textura: la pieza opaca sale igual (mismo `sha256`).
+- `.tres`: lleva la línea nueva del contorno; la prueba del `.tres` sin textura (M60a) compara ahora el archivo sin esa
+  línea con la referencia (todo lo demás, idéntico).
+- `SkinCull.see_through`: pieza con `base_tex` con alfa = transparente.
+- Hallazgo de la prueba: `SkinCull` cargado por otra ruta que la vista (`res://../../` frente a ruta absoluta) tiene otra
+  copia de `PieceShader` y no reconoce sus shaders; la prueba lo carga como la vista.
+- Fuera: una pieza con zonas (`ZoneExport.split`, objetos de pack) rehace sus materiales sin el recorte (M60c).
+
+### M60c (2026-12-11, hecho; nivel: simple)
+
+- Archivos: `godot/addons/creador/zone_export.gd` (`material`) y `pruebas/godot/probar_exportar_zonas.gd` (caso nuevo).
+- **Diseño:** en `ZoneExport.material`, si la zona no es transparente y la textura tiene alfa → `ALPHA_SCISSOR` con
+  `GameMerge.ALPHA_CUT`, igual que `_color_pieces`; una zona de cristal sigue con `ALPHA` (mezcla, `BLEND`), que ya
+  usa el alfa de la textura.
+- Sin cambio de formato: solo `alphaMode`/`alphaCutoff` en el `.glb`. Casco sin textura: mismo `sha256` que antes.
+- Prueba: el casco felino con una textura con un píxel de alfa 0 → zonas opacas `MASK` 0,5 y el cristal `BLEND`.
+  Control negativo: quitar el recorte → falla «zonas opacas, recortadas».
+
 ## 3. Archivos (M60b)
 
 - `godot/addons/creador/piece_shader.gd` (recorte en la pasada opaca y en el contorno de pieza).

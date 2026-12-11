@@ -12,6 +12,7 @@ extends RefCounted
 ##   el pelo con un ruido en 3D de la posición de la malla (más hueco hacia fuera). Cadena: material → capas → glass →
 ##   contorno (link). Coste: cada capa es otra pasada de la malla entera (las otras zonas se descartan).
 ## - M27: textura de la zona (trama, rayado, escamas): el código es de material_pattern.gd; oscurece el color en el surco.
+## - M60b: recorte (plumas, hojas): donde el alfa de base_tex (la textura de la pieza importada) es < 0,5, nada.
 ## Uso:
 ##   material.shader = PieceShader.get_shader(soft, transparent)
 ##   PieceShader.set_zone(material, 0, Color.RED, MaterialLibrary.to_shader(values))
@@ -82,6 +83,7 @@ void vertex() {
 
 """
 const PICK := """int zone_id = zone_of(COLOR);
+	if (texture(base_tex, UV).a < 0.5) { discard; }  // M60b: recorte de la textura (GameMerge.ALPHA_CUT)
 	float garment = 1.0;  // MZ.1: la pieza no es piel
 	vec3 color = zone_color[zone_id] * texture(base_tex, UV).rgb;
 	if (zone_id == 0 && hair2_mode > 0) { color = mix(color, hair2_color * texture(base_tex, UV).rgb, hair2_amount(UV2)); }  // M22

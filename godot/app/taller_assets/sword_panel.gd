@@ -1,5 +1,6 @@
 extends ScrollContainer
 # TA.3c: controles de la espada: siete medidas (barra y número con su unidad), tres colores y Restablecer.
+# M57c y M57d: «Forma» con los lados del mango y del pomo y el pivote; avisan con edited("receta", clave, valor).
 # No genera nada: avisa de cada cambio y la página actualiza la receta. Los límites salen de AssetRecipe.
 # Uso: panel.edited.connect(...); panel.reset_requested.connect(...); panel.show_recipe(receta)
 
@@ -19,6 +20,7 @@ const FIELDS := {
 		"escala_pomo": ["Pomo", "Tamaño del pomo"]},
 }
 const COLORS := {"hoja": "Hoja", "guarda": "Guarda y pomo", "mango": "Mango"}
+const PIVOTS := {"mango": "Mango", "base": "Base del pomo", "centro": "Centro"}
 const MILLIMETERS := 1000.0  # la barra cuenta enteros: así la receta recibe valores exactos
 const PERCENT := 100.0
 const NAME_WIDTH := 64.0
@@ -30,6 +32,9 @@ var numbers := {}  # clave de la receta → LineEdit
 var color_buttons := {}  # región → ColorPickerButton
 var reset_button := Button.new()
 var preset_picker := OptionButton.new()
+var sides_slider := HSlider.new()  # M57d
+var sides_number := Label.new()
+var pivot_picker := OptionButton.new()  # M57c
 var _loading := false
 
 
@@ -44,6 +49,9 @@ func _init() -> void:
 		_heading(list, section)
 		for key: String in FIELDS[section]:
 			_add_field(list, key, FIELDS[section][key])
+	_heading(list, "Forma")
+	_add_sides(list)
+	_add_pivot(list)
 	_heading(list, "Colores")
 	_add_colors(list)
 	reset_button.text = "Restablecer"
@@ -61,6 +69,8 @@ func show_recipe(recipe: Dictionary) -> void:
 		numbers[key].text = _text(key, sliders[key].value)
 	for region: String in color_buttons:
 		color_buttons[region].color = Color.html(recipe.colores[region])
+	sides_slider.value = recipe.get("lados", Recipe.DEFAULT_SIDES)
+	pivot_picker.select(PIVOTS.keys().find(recipe.get("pivote", "mango")))
 	_loading = false
 	preset_picker.select(0)
 
@@ -75,6 +85,54 @@ func _add_presets(list: VBoxContainer) -> void:
 		preset_picker.set_item_metadata(preset_picker.item_count - 1, id)
 	preset_picker.item_selected.connect(func(index: int) -> void: preset_chosen.emit(preset_picker.get_item_metadata(index)))
 	list.add_child(preset_picker)
+
+
+## M57d: más lados, mango y pomo más redondos (y más triángulos).
+func _add_sides(list: VBoxContainer) -> void:
+	var line := _row(list, "Lados")
+	sides_slider.min_value = Recipe.SIDES[0]
+	sides_slider.max_value = Recipe.SIDES[1]
+	sides_slider.step = 1.0
+	sides_slider.scrollable = false
+	sides_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sides_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sides_slider.value = Recipe.DEFAULT_SIDES
+	line.add_child(sides_slider)
+	sides_number.custom_minimum_size.x = NUMBER_WIDTH
+	sides_number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	sides_number.text = str(Recipe.DEFAULT_SIDES)
+	line.add_child(sides_number)
+	for control: Control in line.get_children():
+		control.tooltip_text = "Lados del mango y del pomo: con más, son más redondos"
+	sides_slider.value_changed.connect(func(value: float) -> void:
+		sides_number.text = str(roundi(value))
+		if not _loading:
+			edited.emit("receta", "lados", roundi(value)))
+
+
+## M57c: dónde queda el origen de la pieza al exportarla.
+func _add_pivot(list: VBoxContainer) -> void:
+	var line := _row(list, "Pivote")
+	for key: String in PIVOTS:
+		pivot_picker.add_item(PIVOTS[key])
+	pivot_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(pivot_picker)
+	for control: Control in line.get_children():
+		control.tooltip_text = "Origen de la pieza: el centro del mango, el fondo del pomo o el centro de la espada"
+	pivot_picker.item_selected.connect(func(index: int) -> void:
+		if not _loading:
+			edited.emit("receta", "pivote", PIVOTS.keys()[index]))
+
+
+func _row(list: VBoxContainer, caption: String) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	list.add_child(line)
+	var label := Label.new()
+	label.text = caption
+	label.custom_minimum_size.x = NAME_WIDTH
+	label.mouse_filter = Control.MOUSE_FILTER_PASS
+	line.add_child(label)
+	return line
 
 
 func _heading(list: VBoxContainer, caption: String) -> void:

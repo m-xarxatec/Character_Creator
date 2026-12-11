@@ -11,7 +11,12 @@ const SWORD_LIMITS := {"longitud_m": [0.5, 1.5], "ancho_hoja_m": [0.045, 0.135],
 const EXTRUSION_LIMITS := {"altura_m": [0.10, 3.00], "grosor_m": [0.002, 0.200]}
 const LIMITS := {"espada_parametrica": SWORD_LIMITS, "extrusion_imagen": EXTRUSION_LIMITS}
 ## M56a: la versión 2 añade el campo opcional «textura» (el dibujo como textura). La 1 se sigue abriendo igual.
-const VERSIONS := [1, 2]
+const VERSIONS := [1, 2, 3]
+## M56b, M57c y M57d: la versión 3 añade «pivote», «lados» (espada) y «zonas» (imagen), todos opcionales.
+const PIVOTS := {"espada_parametrica": ["mango", "base", "centro"], "extrusion_imagen": ["base", "centro"]}
+const SIDES := [6, 32]  # PROVISIONAL: lados del mango y del pomo; hoy 8
+const DEFAULT_SIDES := 8
+const ZONES := [2, 8]  # PROVISIONAL: con una sola zona la pieza no lleva el campo
 const MIN_SCALE := 0.5
 const MAX_SCALE := 1.5
 const HEX := "0123456789abcdefABCDEF"
@@ -34,7 +39,7 @@ static func normalize(data: Dictionary) -> Dictionary:
 		return {"error": "formato de receta desconocido"}
 	if typeof(data.version) not in [TYPE_INT, TYPE_FLOAT] or not VERSIONS.has(int(data.version)) \
 			or data.version != int(data.version):  # del JSON vuelve como 1.0: has() no iguala 1.0 y 1
-		return {"error": "El campo 'version' debe valer 1 o 2"}
+		return {"error": "El campo 'version' debe valer 1, 2 o 3"}
 	if not data.id is String or not _uses_alphabet(data.id, "abcdefghijklmnopqrstuvwxyz0123456789_"):
 		return {"error": "id debe contener letras minúsculas ASCII, dígitos o guion bajo"}
 	if not data.modo is String or not DEFAULTS.has(data.modo):
@@ -47,10 +52,12 @@ static func normalize(data: Dictionary) -> Dictionary:
 	var fields := REQUIRED + ["parametros", "colores"]
 	if data.modo == "extrusion_imagen":
 		fields += ["fuente", "simetria"]
-		if data.version == 2:
+		if data.version >= 2:
 			fields.append("textura")
 		if data.has("textura") and not data.textura is bool:
 			return {"error": "textura debe ser verdadero o falso"}
+		if data.version == 3:
+			fields.append("zonas")
 		var source_error := _source_error(data.get("fuente"))
 		if not source_error.is_empty():
 			return {"error": source_error}
@@ -58,9 +65,16 @@ static func normalize(data: Dictionary) -> Dictionary:
 		var mirror_error := _mirror_error(data.simetria)
 		if not mirror_error.is_empty():
 			return {"error": mirror_error}
+	if data.version == 3:
+		fields.append("pivote")
+		if data.modo == "espada_parametrica":
+			fields.append("lados")
 	for key in data:
 		if key not in fields:
 			return {"error": "Campo desconocido '%s'" % str(key)}
+	var v3_error := _v3_error(data)
+	if not v3_error.is_empty():
+		return {"error": v3_error}
 
 	var defaults: Dictionary = DEFAULTS[data.modo]
 	var recipe := {}
@@ -73,6 +87,14 @@ static func normalize(data: Dictionary) -> Dictionary:
 		recipe.fuente = data.fuente.duplicate()
 	if data.has("simetria"):  # F42: opcional; sin el campo, la pieza no se refleja
 		recipe.simetria = {"x": data.simetria.x, "y": data.simetria.y}
+	if data.has("pivote"):
+		recipe.pivote = data.pivote
+	if data.has("lados"):
+		recipe.lados = int(data.lados)
+	if data.has("zonas"):
+		recipe.zonas = []
+		for zone: Dictionary in data.zonas:
+			recipe.zonas.append({"muestra": zone.muestra.to_upper(), "color": zone.color.to_upper()})
 	for group: String in defaults:
 		var values: Variant = data.get(group, {})
 		if not values is Dictionary:
@@ -98,6 +120,32 @@ static func normalize(data: Dictionary) -> Dictionary:
 				normalized[key] = float(value)
 		recipe[group] = normalized
 	return {"error": "", "receta": recipe}
+
+
+## La versión más baja que guarda los campos de la receta: así una pieza sin nada nuevo la abre un programa anterior.
+static func lowest_version(recipe: Dictionary) -> int:
+	if recipe.has("pivote") or recipe.has("lados") or recipe.has("zonas"):
+		return 3
+	return 2 if recipe.has("textura") else 1
+
+
+## Los campos ya están admitidos por versión y modo: aquí solo sus valores.
+static func _v3_error(data: Dictionary) -> String:
+	if data.has("pivote") and (not data.pivote is String or data.pivote not in PIVOTS[data.modo]):
+		return "pivote debe ser uno de: " + ", ".join(PIVOTS[data.modo])
+	if data.has("lados") and (typeof(data.lados) not in [TYPE_INT, TYPE_FLOAT] or data.lados != int(data.lados)
+			or data.lados < SIDES[0] or data.lados > SIDES[1]):
+		return "lados debe ser un entero de %d a %d" % SIDES
+	if not data.has("zonas"):
+		return ""
+	if not data.zonas is Array or data.zonas.size() < ZONES[0] or data.zonas.size() > ZONES[1]:
+		return "zonas debe ser una lista de %d a %d zonas" % ZONES
+	if data.get("textura", false):
+		return "zonas y textura no pueden ir juntas"
+	for zone: Variant in data.zonas:
+		if not zone is Dictionary or zone.size() != 2 or not _is_rgb(zone.get("muestra")) or not _is_rgb(zone.get("color")):
+			return "cada zona necesita muestra y color #RRGGBB"
+	return ""
 
 
 ## grosor_m existe en la espada y en la extrusión: cada modo tiene su propio límite.

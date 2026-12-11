@@ -19,6 +19,8 @@ const USER_DIR := "user://materiales"
 const FIELDS := ["formato", "version", "parametros", "materiales"]
 const MATERIAL_FIELDS := ["id", "nombre", "valores", "de"]
 const DEFAULT := "tela"
+const IMPORT_MAX_BYTES := 262144  # PROVISIONAL (M61a): un archivo de materiales sube a 256 KB como mucho
+const IMPORT_MAX_MATERIALS := 50  # PROVISIONAL (M61a): materiales por archivo importado
 const FUR_LENGTH := 0.02  # PROVISIONAL (MZ.7): metros de pelo con «Largo del pelo» = 1
 const FUR_DENSITY_MIN := 150.0  # PROVISIONAL (MZ.7): pelos por metro con «Densidad» = 0
 const FUR_DENSITY_MAX := 1000.0  # PROVISIONAL (MZ.7): y con «Densidad» = 1
@@ -202,6 +204,47 @@ func add_from_project(entry: Variant) -> Array[String]:
 	if order.size() > before and save(order[-1]) != OK:
 		warnings.append("no se pudo guardar el material «%s» del proyecto" % order[-1])
 	return warnings
+
+
+## M61a: importa los materiales de un `.json` (el mismo formato que guarda «Guardar»: user://materiales/<id>.json) como
+## propios y los guarda. Un id que ya existe o con caracteres raros se cambia por uno libre (nunca pisa nada).
+## Devuelve {"ids": [los nuevos], "warnings": [avisos]}.
+func import_file(path: String) -> Dictionary:
+	var result := {"ids": [], "warnings": [] as Array[String]}
+	var warnings: Array[String] = result["warnings"]
+	if not FileAccess.file_exists(path) or FileAccess.get_size(path) > IMPORT_MAX_BYTES:
+		warnings.append("%s: no existe o es demasiado grande" % path.get_file())
+		return result
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(data) != TYPE_DICTIONARY or data.get("formato") != FORMAT or typeof(data.get("materiales")) != TYPE_ARRAY:
+		warnings.append("%s: no es un archivo de materiales de GameMolde" % path.get_file())
+		return result
+	_warn_unknown(data, FIELDS, path.get_file(), warnings)
+	for entry: Variant in data["materiales"]:
+		if result["ids"].size() >= IMPORT_MAX_MATERIALS:
+			warnings.append("%s: se importan solo los %d primeros" % [path.get_file(), IMPORT_MAX_MATERIALS])
+			break
+		if typeof(entry) != TYPE_DICTIONARY or typeof(entry.get("id")) != TYPE_STRING or entry["id"] == "":
+			warnings.append("%s: un material sin id" % path.get_file())
+			continue
+		var fixed: Dictionary = entry.duplicate()
+		fixed["id"] = _free_id(_safe_id(entry["id"]))
+		var before := order.size()
+		_add(fixed, true, path.get_file(), warnings)
+		if order.size() > before:
+			if save(order[-1]) == OK:
+				result["ids"].append(order[-1])
+			else:
+				warnings.append("no se pudo guardar el material «%s»" % order[-1])
+	return result
+
+
+## El id va en el nombre de un archivo: solo letras minúsculas, cifras y «_».
+static func _safe_id(raw: String) -> String:
+	var out := ""
+	for ch in raw.to_lower():
+		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_" else "_"
+	return out.left(40)
 
 
 func _add(entry: Variant, own: bool, source: String, warnings: Array[String]) -> void:

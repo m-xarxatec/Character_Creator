@@ -47,6 +47,7 @@ var shape_option: OptionButton
 var restore_button: Button
 var name_edit: LineEdit  # MZ.4: el nombre; solo se cambia en los propios
 var delete_button: Button  # MZ.4
+var import_dialog: FileDialog  # M61a
 
 
 func setup(materials: MaterialLibrary, pack_library) -> void:
@@ -102,6 +103,20 @@ func select(id: String) -> void:
 	for index in list.item_count:
 		if list.get_item_metadata(index) == id:
 			list.select(index)
+
+
+## M61a: importa los materiales de un .json como propios y elige el primero. Devuelve los ids nuevos.
+func import_file(path: String) -> Array:
+	var result := library.import_file(path)
+	var ids: Array = result["ids"]
+	if not ids.is_empty():
+		current = ids[0]
+		refresh_list()
+		select(ids[0])
+		saved.emit(ids[0])
+	mode_label.text = ("Importados %d material(es)." % ids.size()) if not (result["warnings"] as Array).size() \
+		else "Importar: " + "; ".join(result["warnings"])
+	return ids
 
 
 ## Guarda lo editado. Devuelve el id guardado ("" si no se pudo).
@@ -324,6 +339,18 @@ func _buttons() -> Control:
 	copy_button.text = "Duplicar"
 	copy_button.pressed.connect(func() -> void: duplicate_current())
 	row.add_child(copy_button)
+	var import_button := Button.new()  # M61a
+	import_button.text = "Importar…"
+	import_button.tooltip_text = "Añade a tus materiales los de un archivo .json de materiales (el de otra persona)"
+	import_button.pressed.connect(func() -> void: import_dialog.popup_centered_ratio(0.6))
+	row.add_child(import_button)
+	import_dialog = FileDialog.new()
+	import_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	import_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	import_dialog.filters = PackedStringArray(["*.json ; Materiales"])
+	import_dialog.title = "Importar materiales"
+	import_dialog.file_selected.connect(func(path: String) -> void: import_file(path))
+	add_child(import_dialog)
 	var save_button := Button.new()
 	save_button.text = "Guardar"
 	save_button.pressed.connect(func() -> void: save())

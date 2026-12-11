@@ -18,6 +18,7 @@ const OrbitCamera := preload("../orbit_camera.gd")
 const Tokens := preload("../tema/tokens.gd")
 const SettingsFile := preload("../settings_file.gd")
 const Recipe := preload("../../addons/creador/taller_assets/asset_recipe.gd")
+const ZoneMap := preload("../../addons/creador/taller_assets/zone_map.gd")
 const SwordGenerator := preload("../../addons/creador/taller_assets/sword_generator.gd")
 const ImageSource := preload("../../addons/creador/taller_assets/image_source.gd")
 const ImageMask := preload("../../addons/creador/taller_assets/image_mask.gd")
@@ -44,6 +45,7 @@ const PENDING_IMAGE := "La pieza se actualiza sola. Equipar llegará en un próx
 const AUTOSAVE_FAILED := "No se pudo escribir la copia automática de las piezas del Taller. Guarda las piezas a mano."
 const RECOVER_FAILED := "No se pudo recuperar la copia automática del Taller: está dañada."
 const PENDING_NO_SOURCE := "Para guardar esta pieza, elige otra vez su imagen."
+const OVERLAY_ALPHA := 0.45  # M57b
 
 var modes := ButtonGroup.new()
 var title := Label.new()
@@ -57,6 +59,8 @@ var actions := GridContainer.new()
 var generate_button: Button
 var view_buttons := {}  # nombre de la vista → Button
 var view := SubViewportContainer.new()
+var overlay_button := Button.new()  # M57b: imagen de origen encima del visor
+var overlay := TextureRect.new()
 var camera := OrbitCamera.new()
 var sample := MeshInstance3D.new()
 var placeholder := BoxMesh.new()
@@ -125,6 +129,7 @@ func select_mode(index: int) -> void:
 	properties.visible = not is_sword
 	sword_panel.visible = is_sword
 	image_panel.visible = is_image
+	_refresh_overlay()
 	generate_button.disabled = not is_sword
 	_refresh_piece()
 	library_panel.select_piece(open_pieces.get(index, {}).get("id", ""))
@@ -152,6 +157,7 @@ func load_image_file(path: String) -> bool:
 	image_source.ruta = path
 	image_panel.show_source(loaded.imagen, path.get_file())
 	image_panel.set_contour_enabled(true)
+	_refresh_overlay()
 	var done := analyze_image()
 	if done and current_mode == IMAGE:
 		_fit_view()
@@ -186,6 +192,8 @@ func reset_image() -> void:
 	image_values = Recipe.DEFAULTS["extrusion_imagen"].duplicate(true)
 	image_values.simetria = {"x": false, "y": false}
 	image_values.dibujo = {"textura": false}
+	image_values.pieza = {"pivote": "base"}  # M57c
+	image_values.zonas = []  # M56b
 	image_options = ImageMask.DEFAULTS.duplicate()
 	image_panel.show_values(image_values, image_options)
 	if not image_source.is_empty():
@@ -319,7 +327,8 @@ func _restore_image(data: Dictionary, png_path: String) -> void:
 	contour_timer.stop()
 	image_values = {"parametros": data.valores.parametros.duplicate(), "colores": data.valores.colores.duplicate(),
 		"simetria": data.valores.get("simetria", {"x": false, "y": false}).duplicate(),
-		"dibujo": data.valores.get("dibujo", {"textura": false}).duplicate()}
+		"dibujo": data.valores.get("dibujo", {"textura": false}).duplicate(),
+		"pieza": data.valores.get("pieza", {"pivote": "base"}).duplicate(), "zonas": data.valores.get("zonas", []).duplicate(true)}
 	image_options = ImageMask.DEFAULTS.duplicate().merged(data.ajustes, true)
 	image_contour_options = image_options.duplicate()
 	image_problem = ""
@@ -337,6 +346,7 @@ func _restore_image(data: Dictionary, png_path: String) -> void:
 	else:
 		image_panel.show_missing_source(data.origen.archivo.get_file())
 	image_panel.set_contour_enabled(not image_source.is_empty())
+	_refresh_overlay()
 	_autosaved_png_sha = data.origen.sha256 if not image_source.is_empty() else ""
 	_build_image_piece(data.contorno, data.origen)
 
@@ -435,7 +445,14 @@ func show_view(view_name: String) -> void:
 
 
 func _on_sword_edited(group: String, key: String, value: Variant) -> void:
-	sword_recipe[group][key] = value
+	if group == "receta":  # M57c y M57d: el valor de siempre no se escribe y la versión es la más baja que vale
+		if value == {"lados": Recipe.DEFAULT_SIDES, "pivote": "mango"}[key]:
+			sword_recipe.erase(key)
+		else:
+			sword_recipe[key] = value
+		sword_recipe.version = Recipe.lowest_version(sword_recipe)
+	else:
+		sword_recipe[group][key] = value
 	generate_sword()
 
 
@@ -445,9 +462,30 @@ func _on_image_edited(group: String, key: String, value: Variant) -> void:
 		image_options[key] = value
 		contour_timer.start(CONTOUR_DELAY)
 		return
-	image_values[group][key] = value
+	if group == "zonas":
+		_edit_zones(key, value)
+	else:
+		image_values[group][key] = value
+	if group == "dibujo" and value and not image_values.zonas.is_empty():  # M56b: textura y zonas no van juntas
+		image_values.zonas = []
+		image_panel.show_values(image_values, image_options)
 	if not image_contour.is_empty():
 		_build_image_piece(image_contour, image_origin)
+
+
+## M56b: «cantidad» propone como muestras los colores dominantes del dibujo; un número de zona cambia su color.
+func _edit_zones(key: Variant, value: Variant) -> void:
+	if key is int:
+		image_values.zonas[key].color = value
+		return
+	var zones := []
+	if value >= 2 and image_source.has("imagen") and not image_contour.is_empty():
+		for sample in ZoneMap.suggest(image_source.imagen, image_contour, value):
+			zones.append({"muestra": sample, "color": sample})
+	image_values.zonas = zones if zones.size() >= 2 else []
+	if not image_values.zonas.is_empty():
+		image_values.dibujo.textura = false
+	image_panel.show_values(image_values, image_options)
 
 
 func _build_image_piece(contour: PackedVector2Array, origin: Dictionary) -> bool:
@@ -459,6 +497,11 @@ func _build_image_piece(contour: PackedVector2Array, origin: Dictionary) -> bool
 	if image_values.get("dibujo", {}).get("textura", false):  # M56a: sin textura, la receta sigue en la versión 1
 		data.version = 2
 		data.textura = true
+	if image_values.get("pieza", {}).get("pivote", "base") != "base":  # M57c
+		data.pivote = image_values.pieza.pivote
+	if not image_values.get("zonas", []).is_empty():  # M56b
+		data.zonas = image_values.zonas.duplicate(true)
+	data.version = Recipe.lowest_version(data)
 	var result: Dictionary = SilhouetteMesh.generate(data, contour, image_source.get("imagen"))
 	if result.error != "":
 		_fail_image("No se pudo crear la pieza: " + result.error)
@@ -485,7 +528,8 @@ func _on_image_chosen(path: String) -> void:
 ## Lo que cuenta como cambio: medidas, colores, ajustes del contorno, contorno e imagen.
 func _state(mode: int) -> Dictionary:
 	if mode == SWORD:
-		return {"parametros": sword_recipe.parametros, "colores": sword_recipe.colores}
+		return {"parametros": sword_recipe.parametros, "colores": sword_recipe.colores,
+			"pivote": sword_recipe.get("pivote", "mango"), "lados": sword_recipe.get("lados", Recipe.DEFAULT_SIDES)}
 	return {"valores": image_values, "ajustes": image_options, "contorno": image_contour, "imagen": image_origin.get("sha256", "")}
 
 
@@ -582,7 +626,8 @@ func _show_opened_image(opened: Dictionary) -> void:
 	var recipe: Dictionary = opened.receta.duplicate(true)
 	image_values = {"parametros": recipe.parametros.duplicate(), "colores": recipe.colores.duplicate(),
 		"simetria": recipe.get("simetria", {"x": false, "y": false}).duplicate(),
-		"dibujo": {"textura": recipe.get("textura", false)}}
+		"dibujo": {"textura": recipe.get("textura", false)}, "pieza": {"pivote": recipe.get("pivote", "base")},
+		"zonas": recipe.get("zonas", []).duplicate(true)}
 	image_options = opened.ajustes.duplicate()
 	image_contour_options = opened.ajustes.duplicate()
 	image_contour = opened.contorno
@@ -607,6 +652,7 @@ func _show_opened_image(opened: Dictionary) -> void:
 		image_panel.show_notes(analysis.get("avisos", PackedStringArray()))
 		image_panel.show_background(analysis.get("fondo", ""))
 	image_panel.set_contour_enabled(opened.imagen != null)
+	_refresh_overlay()
 
 
 ## Enseña la pieza y el estado del modo actual; cada modo guarda los suyos.
@@ -677,6 +723,16 @@ func _build_selector() -> void:
 	selector.add_child(library_panel)
 
 
+## M57b: el botón solo sale en «Desde imagen» con imagen; la imagen se ve si está pulsado.
+func _refresh_overlay() -> void:
+	var image: Image = image_source.get("imagen")
+	overlay_button.visible = current_mode == IMAGE and image != null
+	overlay.visible = overlay_button.visible and overlay_button.button_pressed
+	if overlay.visible and (overlay.texture == null or overlay.get_meta("origen", "") != image_source.get("sha256", "")):
+		overlay.texture = ImageTexture.create_from_image(image)
+		overlay.set_meta("origen", image_source.get("sha256", ""))
+
+
 func _build_viewer() -> void:
 	var center := _column(0)
 	var head := HBoxContainer.new()
@@ -684,6 +740,13 @@ func _build_viewer() -> void:
 	view_title.theme_type_variation = "TituloZona"
 	view_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(view_title)
+	overlay_button.text = "Imagen"
+	overlay_button.theme_type_variation = "Chip"
+	overlay_button.toggle_mode = true
+	overlay_button.tooltip_text = "Poner la imagen de origen, semitransparente, encima del visor para compararla con la pieza"
+	overlay_button.toggled.connect(func(_on: bool) -> void: _refresh_overlay())
+	overlay_button.hide()
+	head.add_child(overlay_button)
 	for view_name: String in VIEWS:
 		var button := Button.new()
 		button.text = view_name
@@ -707,6 +770,13 @@ func _build_viewer() -> void:
 	camera.yaw = 25.0
 	camera.instant = true
 	viewport.add_child(camera)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.modulate.a = OVERLAY_ALPHA
+	overlay.hide()
+	view.add_child(overlay)
 	view.resized.connect(_frame)
 	info.theme_type_variation = "Pista"
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

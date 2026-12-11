@@ -44,14 +44,18 @@ static func read(character: Node3D, skip: Array) -> Dictionary:
 
 
 ## Una malla que deja ver a través nunca tapa piel: con pasada transparente de pieza (PieceShader, MZ.2) o con algún
-## material en modo alfa (también recorte), color con alfa < 1 o textura con alfa. Un material desconocido, tampoco.
+## material en modo alfa (también recorte), color con alfa < 1 o textura con alfa (M60b: también la de PieceShader).
+## Un material desconocido, tampoco.
 static func see_through(mesh: MeshInstance3D) -> bool:
 	if PieceShader.glass_of(mesh) != null:
 		return true
 	for surface in mesh.mesh.get_surface_count():
 		var material := mesh.get_active_material(surface)
 		if material is ShaderMaterial and PieceShader.is_piece_shader((material as ShaderMaterial).shader):
-			continue  # sin pasada transparente: opaca
+			var texture: Texture2D = (material as ShaderMaterial).get_shader_parameter("base_tex")
+			if texture != null and texture.get_image().detect_alpha() != Image.ALPHA_NONE:
+				return true  # M60b: textura con alfa, recortada
+			continue  # sin pasada transparente ni recorte: opaca
 		var base := material as BaseMaterial3D
 		if base == null or base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or base.albedo_color.a < 1.0:
 			return true

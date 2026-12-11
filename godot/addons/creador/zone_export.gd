@@ -3,6 +3,7 @@ extends RefCounted
 ## traducido desde los parámetros de su material (ruta/pasos/mz_material_por_zona.md §MZ.5):
 ##   metal → metálico; brillo (fuerza y tamaño) → rugosidad (más brillo, menos rugosidad; más grande, más rugosa);
 ##   transparencia → modo alfa y alfa; emisión → emisión = color × emisión.
+## M60c: sin transparencia y con alfa en la textura, recorte (ALPHA_SCISSOR → MASK), como las piezas sin zonas.
 ## El borde de luz y la suavidad de la sombra no tienen equivalente en glTF: no viajan (sí en el .tres del juego).
 ## El color por vértice (los códigos de zona) no viaja: glTF lo multiplicaría por el color.
 ## Uso (glb_exporter.gd):
@@ -12,7 +13,8 @@ extends RefCounted
 const PieceShader := preload("piece_shader.gd")
 const ROUGH_MIN := 0.05  # la rugosidad más baja que sale (0 da un espejo que glTF no pinta igual en cada visor)
 const SIZE_MAX := 0.3  # zone_gloss_size cuando «Tamaño del brillo» = 1 (MaterialLibrary.to_shader)
-const PARAMS := ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_alpha", "zone_emission"]
+const ALPHA_CUT := preload("game_merge.gd").ALPHA_CUT  # M60c: el umbral del recorte, el de las piezas sin zonas
+const PARAMS :=["zone_gloss", "zone_gloss_size", "zone_metal", "zone_alpha", "zone_emission"]
 
 
 ## {código: {"color", "zone_gloss", …}} de las 8 zonas; {} si el material no es de pieza o no tiene zonas.
@@ -44,6 +46,10 @@ static func material(zone: Dictionary, label: String, texture: Texture2D = null)
 		color.a = 1.0 - clampf(zone["zone_alpha"], 0.0, 1.0)
 	result.albedo_color = color
 	result.albedo_texture = texture
+	if result.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and texture != null \
+			and texture.get_image().detect_alpha() != Image.ALPHA_NONE:
+		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR  # M60c: recorte como sin zonas (glTF: MASK)
+		result.alpha_scissor_threshold = ALPHA_CUT
 	if zone["zone_emission"] > 0.0:
 		result.emission_enabled = true
 		# Godot 4.7 escribe emissiveFactor pasando la emisión de lineal a sRGB (medido en MZ.5: 0,2 → 0,484), al revés

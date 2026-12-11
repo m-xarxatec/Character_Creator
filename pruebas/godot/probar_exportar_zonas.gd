@@ -5,10 +5,13 @@ extends SceneTree
 # color por vértice, y metálico, rugosidad, alfa y emisión traducidos (zone_export.gd).
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_exportar_zonas.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
 # Que detecta el fallo: en GlbExporter.after_bake, quitar la llamada a ZoneExport.split -> «una superficie por zona».
+# M60c (ruta/pasos/M60_recortes_texturas_piezas.md): con una textura con alfa, las zonas opacas salen recortadas (MASK,
+# 0,5) y el cristal sigue mezclado (BLEND). Detecta el fallo: quitar el recorte de ZoneExport.material.
 
 const PACK := "claude_cascos_felinos_v2"
 const PIECE := "casco_felino_v2"
 const OUT := "user://prueba_exportar_zonas.glb"
+const BodyMaterial := preload("res://../../godot/addons/creador/body_material.gd")  # M60c
 const CHANGES := {1: "cristal", 2: "neon", 6: "metal"}  # código → material
 
 var failures := 0
@@ -31,6 +34,7 @@ func _initialize() -> void:
 	var helmet := _read_helmet(view.zones_of(key).size())
 	if helmet != null:
 		_check_helmet(view, key, helmet, triangles)
+	_check_cut(view, key)
 	main.free()
 	if not "--guardar" in OS.get_cmdline_user_args():
 		DirAccess.remove_absolute(OUT)
@@ -43,6 +47,25 @@ func check(label: String, ok: bool, detail := "") -> void:
 	print(("  bien  " if ok else "  FALLO ") + label, " ", detail)
 	if not ok:
 		failures += 1
+
+
+## M60c: textura con alfa en el casco → zonas opacas con MASK 0,5 y el cristal con BLEND.
+func _check_cut(view, key: String) -> void:
+	var image := Image.create(4, 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color(1, 1, 1, 1))
+	image.set_pixel(0, 0, Color(1, 1, 1, 0))
+	BodyMaterial.set_base_texture(view.meshes_of(key)[0], ImageTexture.create_from_image(image))
+	check("M60c: se exporta con la textura con alfa", view.export_glb(OUT) == OK)
+	var modes := {}  # código → [alphaMode, alphaCutoff]
+	for name: String in _written_materials():
+		if name.contains("_zona"):
+			var material: Dictionary = _written_materials()[name]
+			modes[int(name.get_slice("_zona", 1))] = [material.get("alphaMode", "OPAQUE"), material.get("alphaCutoff")]
+	var glass: Array = modes.get(1, [])
+	modes.erase(1)
+	check("M60c: las zonas opacas, recortadas (MASK, 0,5)", not modes.is_empty()
+		and modes.values().all(func(m: Array) -> bool: return m == ["MASK", 0.5]), str(modes))
+	check("M60c: el cristal, mezclado (BLEND)", not glass.is_empty() and glass[0] == "BLEND", str(glass))
 
 
 ## Los materiales tal como están escritos en el .glb (nombre → objeto JSON).
