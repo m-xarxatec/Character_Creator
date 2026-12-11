@@ -16,6 +16,7 @@ var text_edit := TextEdit.new()
 func _init() -> void:
 	title = "Licencias"
 	text_edit.editable = false
+	text_edit.tooltip_text = "Licencias y créditos del programa y del material de terceros (solo lectura)"
 	text_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	text_edit.custom_minimum_size = Vector2(700, 450)
 	text_edit.text = _text("")

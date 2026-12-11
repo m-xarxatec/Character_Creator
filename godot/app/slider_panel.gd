@@ -144,6 +144,7 @@ func _add_header(list: VBoxContainer) -> void:
 	search = LineEdit.new()
 	search.placeholder_text = "Buscar ajuste…"
 	search.clear_button_enabled = true
+	search.tooltip_text = "Escribe para ver solo los ajustes cuyo nombre lleve esas letras"
 	search.text_changed.connect(func(_text: String) -> void: _show_rows())
 	list.add_child(search)
 	_tint_search()

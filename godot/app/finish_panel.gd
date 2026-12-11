@@ -140,6 +140,7 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 	_add_row("Estilo", style_button)
 	skin_button = ColorPickerButton.new()
 	skin_button.edit_alpha = false
+	skin_button.tooltip_text = "Color de la piel"
 	skin_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skin_button.color_changed.connect(func(color: Color) -> void: _edit(func() -> void: BodyMaterial.set_color(mesh, SKIN, color)))
 	_watch_picker(skin_button)

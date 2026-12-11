@@ -25,6 +25,7 @@ const LIGHT_SLIDERS := {
 	"contraluz": ["Intensidad", 0.05, "Luz por detrás: luce el borde. 0: apagada"], "contraluz_giro": ["Giro", 15.0, "De dónde viene el contraluz"],
 	"relleno": ["Intensidad", 0.05, "Luz que llega a todo, también a la sombra"],
 	"resplandor": ["Resplandor", 0.05, "Halo suave en lo más brillante (brillos, bordes, neón)"]}
+const Tokens := preload("tema/tokens.gd")  # I4: alto de las pestañas (TAB_HEIGHT)
 ## SL.6: los grupos del panel, en orden: [título, claves] (los colores, con «_color» o «color»).
 const LIGHT_GROUPS := [["Luz principal", ["giro", "altura", "intensidad", "color"]],
 	["Contraluz", ["contraluz", "contraluz_giro", "contraluz_color"]], ["Relleno", ["relleno", "relleno_color"]],
@@ -53,8 +54,7 @@ var light_controls := {}  # SL.6: clave → HSlider o ColorPickerButton
 func _init() -> void:
 	title = "Ajustes"
 	ok_button_text = "Cerrar"
-	var grid := GridContainer.new()
-	grid.columns = 2
+	var grid := _new_grid()
 	theme_option = OptionButton.new()
 	theme_option.add_item("Oscuro")
 	theme_option.add_item("Claro")
@@ -75,12 +75,22 @@ func _init() -> void:
 	reduce_box.tooltip_text = "La cámara salta al sitio nuevo en vez de moverse suave"
 	reduce_box.toggled.connect(func(on: bool) -> void: reduce_motion_chosen.emit(on))
 	_add_row(grid, "Movimiento", reduce_box)
-	_add_view_rows(grid)
-	var column := VBoxContainer.new()
-	column.add_child(grid)
-	column.add_child(scale_warning)
-	column.add_child(touch_help)
-	add_child(column)
+	var general := VBoxContainer.new()
+	general.add_child(grid)
+	general.add_child(scale_warning)
+	var view_grid := _new_grid()
+	var light_grid := _new_grid()
+	_add_view_rows(view_grid, light_grid)
+	var view := VBoxContainer.new()
+	view.add_child(view_grid)
+	view.add_child(touch_help)
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size = Vector2(440, Tokens.TAB_HEIGHT)
+	for page: Array in [["General", general, "Tema, tamaño de la interfaz y animaciones"],
+			["Vista", view, "Rejilla, mirada, ojos con vida y zonas tocando el cuerpo"], ["Luz", light_grid, "Luz de la vista previa. " + LIGHT_HELP]]:
+		_add_tab(tabs, page[0], page[1])
+		tabs.set_tab_tooltip(tabs.get_tab_count() - 1, page[2])
+	add_child(tabs)
 
 
 ## Pone los controles como están ahora, sin emitir señales (el sol/luna puede haber cambiado el tema).
@@ -121,7 +131,23 @@ func refresh_view(grid_on: bool, touch: bool) -> void:
 	grid_box.set_pressed_no_signal(grid_on)
 
 
-func _add_view_rows(grid: GridContainer) -> void:
+## I3: cada pestaña lleva su scroll (solo vertical).
+func _add_tab(tabs: TabContainer, name_: String, content: Control) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = name_
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	tabs.add_child(scroll)
+
+
+func _new_grid() -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	return grid
+
+
+func _add_view_rows(grid: GridContainer, light_grid: GridContainer) -> void:
 	grid_box = CheckBox.new()
 	grid_box.text = "Rejilla en el suelo"
 	grid_box.tooltip_text = "Líneas cada 50 cm para ver el tamaño y la postura"
@@ -138,7 +164,7 @@ func _add_view_rows(grid: GridContainer) -> void:
 	life_box.tooltip_text = "Parpadea solo y mueve un poco los ojos. Solo para mirar: no se exporta; se calla si pones una expresión"
 	life_box.toggled.connect(func(on: bool) -> void: life_chosen.emit(on))
 	_add_row(grid, "Ojos", life_box)
-	_add_light_rows(grid)
+	_add_light_rows(light_grid)
 	touch_box = CheckBox.new()
 	touch_box.text = "Elegir zona tocando el cuerpo"
 	touch_box.tooltip_text = "Apagado, las zonas se eligen solo en la silueta y en la lista"
@@ -198,7 +224,7 @@ func _light_slider(key: String) -> HSlider:
 func _light_color(key: String) -> ColorPickerButton:
 	var button := ColorPickerButton.new()
 	button.edit_alpha = false
-	button.custom_minimum_size = Vector2(160, 24)
+	button.custom_minimum_size = Vector2(160, 0)
 	button.tooltip_text = "Color de la luz. " + LIGHT_HELP
 	button.color_changed.connect(func(color: Color) -> void: _set_light_value(key, color))
 	return button

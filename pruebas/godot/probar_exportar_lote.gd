@@ -135,7 +135,7 @@ func _check_cancel_and_overwrite() -> void:
 ## El diálogo con los controles reales, exportando en el hilo: mismos bytes que el síncrono.
 func _check_dialog() -> void:
 	var dialog = main.batch_dialog
-	check("el diálogo existe y su botón está en la barra", dialog != null and main.body_actions.get_children().any(
+	check("el diálogo existe y su botón está en «Más ▾» (I1)", dialog != null and main.more_box.get_children().any(
 		func(node: Node) -> bool: return node is Button and node.text == "Exportar en lote…"))
 	var picker = main.zone_picker
 	for zone: String in picker.locks:

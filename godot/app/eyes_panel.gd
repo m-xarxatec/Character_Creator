@@ -11,7 +11,9 @@ const EyeStyle := preload("../addons/creador/eye_style.gd")
 const NAMES := {"iris_color": "Color", "iris_color2": "Segundo color", "iris_mix": "Cantidad", "iris_mode": "Cómo",
 	"iris_lines": "Dibujo", "iris_size": "Tamaño", "pupil_size": "Tamaño", "pupil_shape": "Forma", "shine_style": "Estilo",
 	"shine_count": "Cantidad", "shine_size": "Tamaño", "tear": "Humedad"}
-const HELP := {"iris_color2": "Un segundo color en el iris", "iris_mix": "Cuánto se ve el segundo color (0: nada)",
+const HELP := {"iris_color": "Color principal del iris", "iris_size": "Tamaño del iris dentro del ojo",
+	"pupil_shape": "Forma de la pupila", "shine_style": "Forma de los brillos del ojo", "shine_size": "Tamaño de los brillos",
+	"iris_color2": "Un segundo color en el iris", "iris_mix": "Cuánto se ve el segundo color (0: nada)",
 	"iris_mode": "Anillo por fuera o degradado desde abajo", "iris_lines": "Rayas que salen del centro (0: ninguna)",
 	"pupil_size": "Menos: contraída; más: dilatada", "shine_count": "Brillos: el grande, un punto y otro punto",
 	"tear": "Brillo de lágrima sobre el párpado de abajo"}

@@ -136,6 +136,8 @@ static func _buttons(theme: Theme, c: Dictionary) -> void:
 			"icon_disabled_color": c["texto_3"]})
 	for type: String in ["CheckBox", "CheckButton"]:  # sin caja: solo el icono y el texto
 		var empty := StyleBoxEmpty.new()
+		empty.content_margin_top = Tokens.MARGEN_CASILLA  # paso I4: llegan a ALTO_MINIMO
+		empty.content_margin_bottom = Tokens.MARGEN_CASILLA
 		_set_boxes(theme, type, {"normal": empty, "hover": empty, "pressed": empty, "hover_pressed": empty,
 			"disabled": empty})
 	for state: String in ["", "_disabled"]:
@@ -145,6 +147,11 @@ static func _buttons(theme: Theme, c: Dictionary) -> void:
 		theme.set_icon("unchecked" + state, "CheckBox", _svg(CHECK_SVG % [alpha, c["panel_2"].to_html(false),
 			c["texto_3"].to_html(false), ""]))
 	theme.set_constant("h_separation", "Button", Tokens.ESPACIO[1])
+	for state: String in ["normal", "hover", "pressed", "disabled"]:  # paso I4: sin texto, el margen da el alto mínimo
+		var colored: StyleBoxFlat = theme.get_stylebox(state, "ColorPickerButton").duplicate()
+		colored.content_margin_top = Tokens.MARGEN_COLOR
+		colored.content_margin_bottom = Tokens.MARGEN_COLOR
+		theme.set_stylebox(state, "ColorPickerButton", colored)
 
 
 static func _variations(theme: Theme, c: Dictionary) -> void:

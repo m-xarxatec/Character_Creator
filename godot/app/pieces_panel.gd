@@ -19,6 +19,7 @@ extends ScrollContainer
 signal edit_material(key: String, code: int)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
+const Tokens := preload("tema/tokens.gd")  # I2
 const PlaceRow := preload("place_row.gd")
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const LENGTH_NAMES := {"manga": "Manga", "pernera": "Pernera", "falda": "Falda"}
@@ -75,13 +76,14 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 
 func _add_row(card: Dictionary) -> void:
 	var key: String = card["pack"].path_join(card["id"])
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new()  # I2: los botones «▸» bajan de línea si no caben
 	var button := Button.new()
 	button.toggle_mode = true
 	button.text = card["nombre"]
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.size_flags_horizontal = SIZE_EXPAND_FILL
-	button.tooltip_text = "Poner o quitar"
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # I2: un nombre largo baja de línea, no ensancha la columna
+	button.custom_minimum_size.x = Tokens.NOMBRE_PIEZA
+	button.tooltip_text = "Poner o quitar: " + card["nombre"]
 	button.toggled.connect(func(on: bool) -> void:
 		_recorded(func() -> void:
 			view.set_piece(card["pack"], card["id"], on)
@@ -143,7 +145,7 @@ func _add_row(card: Dictionary) -> void:
 	pickers[key] = picker
 
 
-func _add_place_button(row: HBoxContainer, key: String) -> void:
+func _add_place_button(row: Container, key: String) -> void:
 	var button := Button.new()
 	button.toggle_mode = true
 	button.text = "Colocar"
@@ -191,6 +193,16 @@ func _paint(key: String) -> void:
 		show_zones(key, true)
 
 
+## I2: un solo submenú «▸» abierto en la pestaña: al abrir uno se cierran los demás (de esta pieza y de las otras).
+func _close_other_submenus(opening: String, key: String) -> void:
+	var kinds := {"show_zones": zone_boxes, "show_lengths": length_boxes, "show_adjust": adjust_boxes,
+		"show_hair_colors": color_boxes}
+	for fn: String in kinds:
+		for other: String in kinds[fn].keys():
+			if fn != opening or other != key:
+				call(fn, other, false)
+
+
 ## MZ.4: abre (o vuelve a hacer) o cierra la lista de zonas de una pieza puesta, debajo de su fila.
 func show_zones(key: String, on: bool) -> void:
 	if zone_boxes.has(key):
@@ -201,6 +213,7 @@ func show_zones(key: String, on: bool) -> void:
 	zone_buttons[key].text = "Zonas ▾" if zone_buttons[key].button_pressed else "Zonas ▸"
 	if not zone_buttons[key].button_pressed:
 		return
+	_close_other_submenus("show_zones", key)
 	var box := VBoxContainer.new()
 	var zones: Dictionary = view.zones_of(key)
 	var codes := zones.keys()
@@ -222,6 +235,7 @@ func show_lengths(key: String, on: bool) -> void:
 	length_buttons[key].text = "Largo ▾" if length_buttons[key].button_pressed else "Largo ▸"
 	if not length_buttons[key].button_pressed:
 		return
+	_close_other_submenus("show_lengths", key)
 	var box := VBoxContainer.new()
 	var lengths: Dictionary = view.lengths_of(key)
 	for kind: String in lengths:
@@ -266,6 +280,7 @@ func show_adjust(key: String, on: bool) -> void:
 	adjust_buttons[key].text = "Ajustar ▾" if adjust_buttons[key].button_pressed else "Ajustar ▸"
 	if not adjust_buttons[key].button_pressed:
 		return
+	_close_other_submenus("show_adjust", key)
 	var box := VBoxContainer.new()
 	var values: Dictionary = view.adjust_of(key)
 	var sliders: Dictionary = PieceAdjust.sliders_of(view.library.piece(key.get_base_dir(), key.get_file()))
@@ -311,6 +326,7 @@ func show_hair_colors(key: String, on: bool) -> void:
 	color_buttons[key].text = "Colores ▾" if color_buttons[key].button_pressed else "Colores ▸"
 	if not color_buttons[key].button_pressed:
 		return
+	_close_other_submenus("show_hair_colors", key)
 	var box := VBoxContainer.new()
 	var row := HBoxContainer.new()
 	var label := Label.new()
