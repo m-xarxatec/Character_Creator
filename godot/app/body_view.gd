@@ -999,6 +999,8 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 		StyleLibrary.use(meshes[k], BodyMaterial.style_id(species.mesh), true)  # M8
 		BodyMaterial.set_color(meshes[k], "skin_color", color)
 		BodyMaterial.set_color(meshes[k], "garment_color", color)
+		if not parts.is_empty() and parts[k]["textura"] != null:  # M60a (13.3h-b): su textura, teñida por el color
+			BodyMaterial.set_base_texture(meshes[k], PieceImport.texture_of(parts[k]["textura"]))
 		_copy_line(meshes[k])
 	if not parts.is_empty():
 		holder.set_meta("own_colors", true)  # cada malla con su color, hasta que se elija uno (set_piece_color)

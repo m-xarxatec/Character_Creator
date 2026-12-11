@@ -4,6 +4,7 @@ extends HBoxContainer
 # TA.4c: en Desde imagen carga un PNG, enseña su contorno y su pieza 3D y la ajusta.
 # TA.5b: guarda la pieza en la biblioteca local y la reabre para seguir editándola.
 # TA.5c: elimina piezas, exporta un .glb suelto y pide confirmación antes de perder cambios sin guardar.
+# M57a: «Exportar» también escribe .obj (con .mtl y el dibujo en .png) si se elige ese tipo o extensión.
 # Uso: la ventana principal monta la página una vez y alterna su visibilidad.
 
 ## Una regeneración correcta de la espada.
@@ -29,6 +30,7 @@ const ImagePanel := preload("image_panel.gd")
 const LibraryPanel := preload("library_panel.gd")
 const SaveAssetDialog := preload("save_asset_dialog.gd")
 const AssetThumbnail := preload("asset_thumbnail.gd")
+const ObjExport := preload("../../addons/creador/taller_assets/obj_export.gd")  # M57a
 const Platform := preload("../platform.gd")  # M50: sin exportar_glb no hay «Exportar» ni su diálogo
 const MODES := ["Espada", "Desde imagen", "Camiseta"]
 const SWORD := 0
@@ -365,7 +367,7 @@ func duplicate_piece(id: String) -> Dictionary:
 	return result
 
 
-## TA.5c: abre el diálogo para exportar la pieza actual como .glb.
+## TA.5c: abre el diálogo para exportar la pieza actual como .glb (o .obj, M57a).
 func request_export() -> void:
 	if export_dialog == null or _export_mesh() == null:  # M50: sin exportar_glb no hay diálogo
 		return
@@ -377,10 +379,14 @@ func request_export() -> void:
 	export_dialog.popup_centered_ratio(0.6)
 
 
-## TA.5c: escribe la pieza actual en un .glb independiente. No cambia la biblioteca. Devuelve "" o el motivo.
+## TA.5c: escribe la pieza actual en un .glb (o .obj, M57a) independiente. No cambia la biblioteca. Devuelve "" o el motivo.
 func export_piece(path: String) -> String:
 	var mesh := _export_mesh()
-	var problem: String = "No hay pieza que exportar." if mesh == null else store.export_glb(mesh, path)
+	var problem := "No hay pieza que exportar."
+	if mesh != null and path.get_extension().to_lower() == "obj":
+		problem = ObjExport.write(mesh, path, PackedStringArray([store.packs_folder, store.temp_folder]))
+	elif mesh != null:
+		problem = store.export_glb(mesh, path)
 	pending.text = "Exportada: " + path.get_file() if problem == "" else "No se pudo exportar: " + problem
 	return problem
 
@@ -782,7 +788,7 @@ func _add_export_dialog() -> void:
 	export_dialog.title = "Exportar la pieza"
 	export_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	export_dialog.access = FileDialog.ACCESS_FILESYSTEM
-	export_dialog.filters = PackedStringArray(["*.glb ; Modelo glTF binario"])
+	export_dialog.filters = PackedStringArray(["*.glb ; Modelo glTF binario", "*.obj ; Modelo OBJ"])
 	export_dialog.file_selected.connect(_on_export_chosen)
 	add_child(export_dialog)
 

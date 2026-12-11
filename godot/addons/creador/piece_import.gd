@@ -8,6 +8,7 @@ extends RefCounted
 ##   var r := PieceImport.read(path)   # {error, avisos, partes: [{mesh, color, textura}], caja, triangulos}
 ##   var r := PieceImport.read(path, true)   # M20a: las mallas conservan COLOR_0 (zonas de un objeto de pack)
 ##   var parts := PieceImport.fit(r["partes"], PieceImport.scale_for(r["caja"], 0.9))   # [] si el factor no vale
+##   BodyMaterial.set_base_texture(malla, PieceImport.texture_of(parte["textura"]))   # M60a: en la vista
 ##   var s := PieceImport.save(parts, {"nombre": "Espada", "autor": "", "origen": "", "especie": "humana",
 ##       "hueso": "socket_hand_r"}, "user://packs")   # {error, pack, pieza}
 
@@ -78,6 +79,18 @@ static func fit(parts: Array, factor: float) -> Array:
 	return out
 
 
+## M60a (13.3h-b): la textura de una parte, lista para la vista: copia sin comprimir y con mipmaps (null sin imagen).
+static func texture_of(image: Image) -> ImageTexture:
+	if image == null:
+		return null
+	var copy := image.duplicate() as Image
+	if copy.is_compressed() and copy.decompress() != OK:
+		return null
+	if not copy.has_mipmaps():
+		copy.generate_mipmaps()
+	return ImageTexture.create_from_image(copy)
+
+
 ## Guarda las partes como pack propio en root/<id>/ (si ya existe, se reescribe). Si algo falla, borra lo escrito.
 static func save(parts: Array, meta: Dictionary, root: String) -> Dictionary:
 	var name: Variant = meta.get("nombre")
@@ -122,8 +135,9 @@ static func _collect(node: Node, parent: Transform3D, groups: Dictionary, warnin
 		else:
 			for surface: int in instance.mesh.get_surface_count():
 				if instance.mesh.surface_get_primitive_type(surface) == Mesh.PRIMITIVE_TRIANGLES:
-					var group := _group(groups, instance.get_active_material(surface) as BaseMaterial3D)
-					if not _append(group, instance.mesh.surface_get_arrays(surface), transform):
+					var material := instance.get_active_material(surface) as BaseMaterial3D
+					var group := _group(groups, material)
+					if not _append(group, instance.mesh.surface_get_arrays(surface), transform, material):
 						return "tiene vértices que no son números finitos"
 	for child: Node in node.get_children():
 		var error := _collect(child, transform, groups, warnings)
@@ -145,7 +159,8 @@ static func _group(groups: Dictionary, material: BaseMaterial3D) -> Dictionary:
 
 
 ## Añade una superficie al grupo con la transformación horneada. false si un vértice no es finito.
-static func _append(group: Dictionary, arrays: Array, transform: Transform3D) -> bool:
+## M60a (13.3h-b): con textura, la escala y el desplazamiento de UV del material (KHR_texture_transform) van horneados.
+static func _append(group: Dictionary, arrays: Array, transform: Transform3D, material: BaseMaterial3D = null) -> bool:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
 	var uv: Variant = arrays[Mesh.ARRAY_TEX_UV]
@@ -166,6 +181,8 @@ static func _append(group: Dictionary, arrays: Array, transform: Transform3D) ->
 		out_colors.fill(Color.BLACK)
 		group["con_color"] = true
 	var normal_basis := transform.basis.inverse().transposed()
+	var uv_scale := Vector2(material.uv1_scale.x, material.uv1_scale.y) if material else Vector2.ONE
+	var uv_offset := Vector2(material.uv1_offset.x, material.uv1_offset.y) if material else Vector2.ZERO
 	for k: int in points.size():
 		var point := transform * points[k]
 		if not point.is_finite():
@@ -174,7 +191,7 @@ static func _append(group: Dictionary, arrays: Array, transform: Transform3D) ->
 		if has_normals:
 			out_normals.append((normal_basis * normals[k]).normalized())
 		if group["textura"] != null:
-			out_uv.append(uv[k] if has_uv else Vector2.ZERO)
+			out_uv.append(uv[k] * uv_scale + uv_offset if has_uv else Vector2.ZERO)
 		if group["con_color"]:
 			out_colors.append(colors[k] if has_colors else Color.BLACK)
 	var flip := transform.basis.determinant() < 0.0  # reflejada: los triángulos se invierten para seguir mirando fuera
