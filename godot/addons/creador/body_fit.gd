@@ -190,11 +190,13 @@ static func _build_cache(mesh: ArrayMesh) -> Dictionary:
 	for r in rest.size():
 		normals[r] *= c["sign"]
 	c["normals"] = normals
-	var shapes := Baker.shape_arrays(mesh)
+	var kept := Baker.kept_shapes(mesh)  # M21: con la copia en la CPU, cada hilo rehace solo su forma
+	var shapes := Baker.shape_arrays(mesh) if kept.is_empty() else []
 	var jobs: Array[Dictionary] = []
-	for s in shapes.size():
+	for s in mesh.get_blend_shape_count():
 		jobs.append({})
-	var task := WorkerThreadPool.add_group_task(func(s: int) -> void: _moved_task(shapes[s][Mesh.ARRAY_VERTEX], c, jobs[s]),
+	var task := WorkerThreadPool.add_group_task(func(s: int) -> void: _moved_task(
+		shapes[s][Mesh.ARRAY_VERTEX] if kept.is_empty() else Baker.dense_shape(kept, s)[0], c, jobs[s]),
 		jobs.size(), max_threads, true)
 	WorkerThreadPool.wait_for_group_task_completion(task)
 	c["moved_ids"] = jobs.map(func(job: Dictionary) -> PackedInt32Array: return job["ids"])

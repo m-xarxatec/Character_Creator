@@ -1,6 +1,6 @@
 # M21 — Memoria: los 0,48 GB de más al arrancar
 
-> Ficha del 2026-12-08 (nivel: medio). Fila M21 del listado. Origen: `IDEAS.md` del commit `ce77ab6` («0,83 → 1,31 GB
+> Ficha del 2026-12-08 (nivel: medio; §5, nivel fuerte). Fila M21 del listado. Origen: `IDEAS.md` del commit `ce77ab6` («0,83 → 1,31 GB
 > al arrancar, medido el 2026-11-25»), con el método M5 de `ruta/RENDIMIENTO.md` (RSS del proceso con ventana, a los 20 s).
 > Escrita tras leer `app/body_view.gd`, `app/style_view.gd`, `addons/creador/mesh_baker.gd`, `body_fit.gd`, `body_derived.gd`.
 
@@ -45,3 +45,35 @@ cada forma del `ImporterMesh` (solo los vértices que se mueven), y `MeshBaker.s
   exportar: necesita su ficha, aprobación y las pruebas de `.glb` (sha256 iguales).
 - Lo de subir el cuerpo (256 MB) solo baja con menos formas en la tarjeta: cambio de malla/formato, fuera de M21.
 - Descartado: `rendering_device/staging_buffer/max_size_mb` = 16 (`override.cfg`) no cambia nada (no comprobé que Godot leyera el archivo).
+
+## 5. Resultado (2026-12-11): arreglo de la §4 aplicado (aprobado, nivel fuerte)
+
+**Hecho:** `SpeciesData` llama a `MeshBaker.keep_shapes` con el `ImporterMesh` del glTF: guarda en la malla (metadato
+`cpu_shapes`) la base y, por forma, solo los vértices que cambian (1,8 M entradas, 50 MB); las normales, cuantizadas como
+las devuelve la tarjeta (octaedro de 2 × 16 bits, `gpu_normals`). `shape_arrays`, `cache_shapes`, `StyleView.refresh_async`,
+`CharacterBaker._morphs` y `BodyFit._build_cache` la usan (`kept_shapes`, `dense_shape`, `read_shapes`); sin copia, como
+antes. Sustituye la caché F99 (`keep_expressions`, borrada). Archivos: `mesh_baker.gd`, `species_data.gd`,
+`character_baker.gd`, `body_fit.gd`, `app/style_view.gd`.
+
+**Igual byte a byte:** las 460 formas de la copia = `surface_get_blend_shape_arrays`, con y sin ventana. Huella (script
+en el scratchpad: `probar_exportar` t/a/b, `probar_exportar_hilo`, 3 presets —femenino con casquete y bikini, masculino
+con chaqueta— exportados con y sin caché): 28 sha256 iguales (los `.tres` sin los id aleatorios) y 12 capturas de la
+vista (anime y clásico, con `refresh_async` y con `refresh`) iguales píxel a píxel; «antes» sacada dos veces, idéntica.
+Control negativo (redondear en vez de truncar las normales): 11 `.glb` cambian de sha256 (las capturas no).
+
+**Memoria (M5, `medir_memoria.gd --solo-programa`, 2 tiradas):**
+
+| | RSS | heap | driver | estática |
+| --- | --- | --- | --- | --- |
+| Antes | 1.659–1.660 MB | 707 | 607 | 353 |
+| Después | 1.596 MB | 589 | 607 | 390 |
+
+Ahorro: **64 MB**, no los ~480 esperados. Carga de las formas: 88 ms (antes, F99: 325 ms leyendo de la tarjeta).
+Peor fotograma de `probar_exportar_hilo` (sin ventana): 58 ms (antes 184–185).
+
+**Por qué el driver no baja (medido):** `surface_get_arrays(0)` de una malla con formas baja también el búfer de formas
+(sonda: cargar 346 → `surface_get_arrays` 602 → `surface_get_blend_shape_arrays` 602). Basta una lectura de la base del
+cuerpo (`StyleView.setup`, `MeshBaker.bake`, `_read_mesh`, ojos, encuadre…; 42 llamadas en 25 archivos) para los 256 MB.
+Propuesta (no hecha): la base también en la CPU, igual byte a byte, leyéndola una vez de una malla temporal sin formas, y
+que esas lecturas del cuerpo la usen. El pico de `shape_arrays` (todas las formas densas, ojos y encuadre al abrir)
+sigue; quitarlo pide tocar `eye_mesh.gd`, `body_derived.gd` y `app/character_box.gd`.

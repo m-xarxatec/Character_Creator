@@ -73,6 +73,7 @@ func refresh_async() -> void:
 		else:
 			missing.append(shape)
 	var array_mesh := source.mesh as ArrayMesh
+	var kept := MeshBaker.kept_shapes(array_mesh)  # M21: las formas, de la copia en la CPU (si la hay)
 	var weights := _shape_weights()
 	var base_vertices: PackedVector3Array = _arrays[Mesh.ARRAY_VERTEX]
 	var base_normals: PackedVector3Array = _arrays[Mesh.ARRAY_NORMAL]
@@ -81,12 +82,8 @@ func refresh_async() -> void:
 	var task := [-1]
 	_tasks.append(task)
 	task[0] = WorkerThreadPool.add_task(func() -> void:
-		var fetched := {}
-		if not missing.is_empty():  # comprobado: desde un hilo da lo mismo y casi no para la ventana (OPT.2)
-			var all := array_mesh.surface_get_blend_shape_arrays(0)
-			for shape: int in missing:
-				fetched[shape] = [all[shape][Mesh.ARRAY_VERTEX], all[shape][Mesh.ARRAY_NORMAL]]
-			shapes.merge(fetched)
+		var fetched := MeshBaker.read_shapes(array_mesh, kept, missing)  # desde un hilo da lo mismo (OPT.2)
+		shapes.merge(fetched)
 		var vertices := base_vertices.duplicate()
 		var normals := base_normals.duplicate()
 		MeshBaker.add_shape_arrays(vertices, normals, active, shapes)

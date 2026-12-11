@@ -18,9 +18,15 @@ static var _shapes := {}  # paso OPT.1: Mesh → sus formas. AC.6b: una entrada 
 
 ## Paso OPT.1: las formas de la malla (surface_get_blend_shape_arrays, ~200 ms con 286). En el mismo fotograma se
 ## reutilizan (al abrir las piden la vista del estilo, el encuadre y las medidas); en el siguiente se sueltan (~100 MB).
+## M21: con la copia de keep_shapes salen de ella (cada forma, [vértices, normales]: índices 0 = ARRAY_VERTEX y
+## 1 = ARRAY_NORMAL, sin tangentes) y no se leen de la tarjeta.
 static func shape_arrays(mesh: Mesh) -> Array:
 	if not _shapes.has(mesh):
-		_shapes[mesh] = (mesh as ArrayMesh).surface_get_blend_shape_arrays(0)
+		var kept := kept_shapes(mesh)
+		if kept.is_empty():
+			_shapes[mesh] = (mesh as ArrayMesh).surface_get_blend_shape_arrays(0)
+		else:
+			_shapes[mesh] = range(kept["shapes"].size()).map(func(shape: int) -> Array: return dense_shape(kept, shape))
 		var tree := Engine.get_main_loop() as SceneTree
 		if tree != null and not tree.process_frame.is_connected(_forget_shapes):
 			tree.process_frame.connect(_forget_shapes, CONNECT_ONE_SHOT)
@@ -29,6 +35,91 @@ static func shape_arrays(mesh: Mesh) -> Array:
 
 static func _forget_shapes() -> void:
 	_shapes = {}
+
+
+const SHAPES_META := &"cpu_shapes"  # M21
+
+
+## M21: guarda en la malla (metadato) una copia en la CPU de sus formas, sacada del ImporterMesh del glTF del que sale
+## (SpeciesData, antes de soltar el GLTFState): base y, por forma, solo los vértices que se mueven. Las normales, como
+## vuelven de la tarjeta (gpu_normals); las posiciones vuelven tal cual. Leerlas de la tarjeta dejaba ~256 MB de driver.
+static func keep_shapes(source: ImporterMesh, mesh: ArrayMesh) -> void:
+	var base := source.get_surface_arrays(0)
+	var vertices: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = base[Mesh.ARRAY_NORMAL]
+	var all := []
+	var jobs: Array[Dictionary] = []
+	for shape in source.get_blend_shape_count():
+		all.append(source.get_surface_blend_shape_arrays(0, shape))
+		jobs.append({})
+	var task := WorkerThreadPool.add_group_task(func(shape: int) -> void:
+		jobs[shape]["moved"] = _moved(all[shape][Mesh.ARRAY_VERTEX], all[shape][Mesh.ARRAY_NORMAL], vertices, normals),
+		jobs.size(), -1, true)
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	mesh.set_meta(SHAPES_META, {"vertices": vertices, "normals": gpu_normals(normals),
+		"shapes": jobs.map(func(job: Dictionary) -> Array: return job["moved"])})
+
+
+## M21: [índices, posiciones, normales de la tarjeta] de los vértices de la forma distintos de la base. Solo arrays.
+static func _moved(shape_vertices: PackedVector3Array, shape_normals: PackedVector3Array, vertices: PackedVector3Array,
+		normals: PackedVector3Array) -> Array:
+	var ids := PackedInt32Array()
+	var moved_vertices := PackedVector3Array()
+	var moved_normals := PackedVector3Array()
+	for i in vertices.size():
+		if shape_vertices[i] != vertices[i] or shape_normals[i] != normals[i]:
+			ids.append(i)
+			moved_vertices.append(shape_vertices[i])
+			moved_normals.append(shape_normals[i])
+	return [ids, moved_vertices, gpu_normals(moved_normals)]
+
+
+## M21: las normales como las devuelve la tarjeta: Godot las guarda en octaedro de 2 × 16 bits (×65535 en float de 32
+## bits, que aquí da PackedFloat32Array, y truncado). Comprobado byte a byte con las 460 formas del cuerpo.
+static func gpu_normals(normals: PackedVector3Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	out.resize(normals.size())
+	var scaled := PackedFloat32Array([0.0, 0.0])
+	for i in normals.size():
+		var encoded := normals[i].octahedron_encode()
+		scaled[0] = encoded.x * 65535.0
+		scaled[1] = encoded.y * 65535.0
+		out[i] = Vector3.octahedron_decode(Vector2(int(clampf(scaled[0], 0.0, 65535.0)) / 65535.0,
+			int(clampf(scaled[1], 0.0, 65535.0)) / 65535.0))
+	return out
+
+
+## M21: la copia de keep_shapes ({} si la malla no la tiene). Léela en el hilo principal y pásala a los hilos.
+static func kept_shapes(mesh: Mesh) -> Dictionary:
+	return mesh.get_meta(SHAPES_META, {}) if mesh != null else {}
+
+
+## M21: [vértices, normales] completos de una forma de la copia, iguales byte a byte a los de la tarjeta. Solo arrays.
+static func dense_shape(kept: Dictionary, shape: int) -> Array:
+	var vertices: PackedVector3Array = (kept["vertices"] as PackedVector3Array).duplicate()
+	var normals: PackedVector3Array = (kept["normals"] as PackedVector3Array).duplicate()
+	var moved: Array = kept["shapes"][shape]
+	var ids: PackedInt32Array = moved[0]
+	var moved_vertices: PackedVector3Array = moved[1]
+	var moved_normals: PackedVector3Array = moved[2]
+	for k in ids.size():
+		vertices[ids[k]] = moved_vertices[k]
+		normals[ids[k]] = moved_normals[k]
+	return [vertices, normals]
+
+
+## M21: {forma: [vértices, normales]} de las pedidas: de la copia (kept, de kept_shapes) o, sin ella, de la malla (todas
+## a la vez). No toca el árbol: vale en un hilo.
+static func read_shapes(mesh: Mesh, kept: Dictionary, wanted: Array) -> Dictionary:
+	var out := {}
+	if not kept.is_empty():
+		for shape: int in wanted:
+			out[shape] = dense_shape(kept, shape)
+	elif not wanted.is_empty():
+		var all := (mesh as ArrayMesh).surface_get_blend_shape_arrays(0)
+		for shape: int in wanted:
+			out[shape] = [all[shape][Mesh.ARRAY_VERTEX], all[shape][Mesh.ARRAY_NORMAL]]
+	return out
 
 
 ## cache (opcional, paso OPT.3a): la de _add_shapes, de esta misma malla. Con ella no se piden a la malla las formas que ya
@@ -95,7 +186,10 @@ static func active_shapes(mesh: MeshInstance3D) -> Dictionary:
 
 ## Pone en cache {forma: [vértices, normales]} las de active que falten (hilo principal: pide las formas a la malla).
 static func cache_shapes(mesh: MeshInstance3D, active: Dictionary, cache: Dictionary) -> void:
-	if active.keys().any(func(shape: int) -> bool: return not cache.has(shape)):
+	var kept := kept_shapes(mesh.mesh)
+	if not kept.is_empty():  # M21: solo las que faltan, de la copia
+		cache.merge(read_shapes(mesh.mesh, kept, active.keys().filter(func(shape: int) -> bool: return not cache.has(shape))))
+	elif active.keys().any(func(shape: int) -> bool: return not cache.has(shape)):
 		var all := shape_arrays(mesh.mesh)
 		for shape: int in active:
 			if not cache.has(shape):
