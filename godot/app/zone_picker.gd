@@ -108,6 +108,7 @@ func _add_random_controls(page: VBoxContainer) -> void:
 	boldness_slider.value = 1.0
 	boldness_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	boldness_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	boldness_slider.tooltip_text = label.tooltip_text
 	box.add_child(boldness_slider)
 	page.add_child(box)
 	repeat_button = Button.new()
@@ -141,6 +142,7 @@ func _add_exaggerate_control(page: VBoxContainer) -> void:
 	exaggerate_slider.drag_ended.connect(func(_changed: bool) -> void:
 		exaggerate_ended.emit()
 		exaggerate_slider.set_value_no_signal(1.0))
+	exaggerate_slider.tooltip_text = label.tooltip_text
 	box.add_child(exaggerate_slider)
 	page.add_child(box)
 

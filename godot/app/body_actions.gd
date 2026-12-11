@@ -1,5 +1,6 @@
-extends HBoxContainer
+extends HFlowContainer
 # Paso 4.5: barra inferior de la pestaña Cuerpo (como en la maqueta de la pestaña Cuerpo (hoy diseno/maqueta-v2.html)).
+# Paso I1: es la barra de poses, flotante sobre la vista (main.gd); baja de línea si la vista es estrecha.
 # - Probar huesos: alterna el maniquí entre el reposo (pose A) y la pose T, la que se exporta. El banco es la Fase 5.
 # - Animación (paso 5.1): lista con «Sin animación», los clips de datos/animaciones (en bucle), las poses fijas (5.2) y,
 #   al final, «Rango de movimiento» (5.9). Paso F22: casilla «Límites» (view.set_limits), encendida al empezar.
@@ -40,6 +41,7 @@ const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
 const Autosave := preload("../addons/creador/autosave.gd")  # paso F7
 const WorkshopAutosave := preload("../addons/creador/taller_assets/workshop_autosave.gd")  # F47
 const ThemeBuilder := preload("tema/theme_builder.gd")  # paso IU.2: iconos
+const Tokens := preload("tema/tokens.gd")  # I1: alto de las casillas, aunque queden solas en su línea
 const Platform := preload("platform.gd")  # M50: lo que no hay en la plataforma no se crea
 
 var view: SubViewportContainer  # BodyView
@@ -92,6 +94,7 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 		export_button.icon = ThemeBuilder.icon("exportar")
 	garment_check = CheckBox.new()
 	garment_check.text = "Prenda base"
+	garment_check.custom_minimum_size.y = Tokens.ALTO_MINIMO
 	garment_check.button_pressed = BodyMaterial.is_garment_visible(view.species.mesh)
 	garment_check.toggled.connect(func(on: bool) -> void: BodyMaterial.set_garment_visible(view.species.mesh, on))
 	add_child(garment_check)
@@ -430,7 +433,7 @@ func _add_animation_list() -> void:
 	animation_list.name = "Animacion"
 	_fill_animation_list()
 	animation_list.disabled = view.animations == null
-	animation_list.tooltip_text = view.animation_error
+	animation_list.tooltip_text = view.animation_error if view.animation_error != "" else "Elige un movimiento para ver cómo se mueve el personaje"
 	animation_list.item_selected.connect(set_animation)
 	add_child(animation_list)
 	clips_button = _button("Más clips…", func() -> void: popup_file_dialog(_clips_dialog()))  # M31
@@ -443,6 +446,7 @@ func _add_animation_list() -> void:
 func _add_limits_check() -> void:
 	limits_check = CheckBox.new()  # F22
 	limits_check.text = "Límites"
+	limits_check.custom_minimum_size.y = Tokens.ALTO_MINIMO
 	limits_check.tooltip_text = "Que ninguna articulación se doble más de lo que puede (animaciones, poses y estudio)"
 	limits_check.button_pressed = view.limits_on
 	limits_check.disabled = view.joint_limits.is_empty()

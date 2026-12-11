@@ -25,7 +25,11 @@ extends Control
 # (settings_dialog.gd); se aplican al momento y se recuerdan (settings_file.gd).
 # M11: pestaña «Estudio» al final, tras el Taller (las de antes no cambian de sitio): la vista y las zonas de Cuerpo con
 # el panel studio_panel.gd a la derecha; al entrar hornea y posa (studio_view.gd), al salir vuelve el vivo.
+# Paso I1: la barra de abajo ya no ensancha la ventana: sus controles de pose flotan sobre la vista, abajo (y bajan de
+# línea), y las acciones de la aplicación van arriba en «Más ▾» (Copiar/Pegar código, Exportar en lote, Materiales,
+# Licencias, Ajustes), con «Comandos» y el sol/luna sueltos; siguen arriba también en el Taller.
 
+const UiHelp := preload("ui_help.gd")
 const BodyView := preload("body_view.gd")
 const WorkshopPage := preload("taller_assets/workshop_page.gd")
 const SliderPanel := preload("slider_panel.gd")
@@ -75,7 +79,11 @@ var character_page: Control
 var workshop_page: WorkshopPage
 var body_view: SubViewportContainer
 var slider_panel: ScrollContainer
-var body_actions: HBoxContainer
+var body_actions: HFlowContainer
+var more_button: Button  # paso I1: «Más ▾»
+var more_popup: PopupPanel  # paso I1: su lista de acciones
+var more_box: VBoxContainer  # paso I1
+var app_actions: HBoxContainer  # paso I1: «Más ▾», «Comandos» y el sol/luna, arriba
 var finish_panel: VBoxContainer
 var eyes_panel: ScrollContainer  # OV.2: pestaña Cara y ojos
 var piece_panels := {}  # paso AB.13: pestaña → PiecesPanel
@@ -115,6 +123,7 @@ var measures  # paso IU.8: Measures (null si la especie no cargó)
 
 
 func _ready() -> void:
+	UiHelp.install(get_tree(), (get_script() as Script).resource_path.get_base_dir())  # I5: ayuda para cada control (la de su fila o la de textos/ayuda_interfaz.csv)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dark = SettingsFile.get_dark()
 	theme = ThemeBuilder.build(dark)
@@ -137,7 +146,8 @@ func _ready() -> void:
 	column.add_child(workshop_page)
 	body_actions = BodyActions.new()
 	body_actions.name = "Acciones"
-	column.add_child(body_actions)
+	_add_pose_bar()
+	_add_more_menu()
 	status_bar = StatusBar.new()
 	if report_section != null:  # M50: sin banco de pruebas no hay informe
 		status_bar.report_pressed.connect(func() -> void: report_section.set_open(true))
@@ -199,7 +209,7 @@ func _ready() -> void:
 	licenses_button.text = "Licencias"
 	licenses_button.icon = ThemeBuilder.icon("licencias")
 	licenses_button.pressed.connect(func() -> void: licenses.popup_centered_ratio(0.7))
-	body_actions.add_child(licenses_button)
+	more_box.add_child(licenses_button)
 	if editor != null and Platform.can("exportar_glb"):  # paso F11; M50
 		batch_dialog = BatchDialog.new()
 		add_child(batch_dialog)
@@ -209,8 +219,8 @@ func _ready() -> void:
 		batch_button.name = "ExportarLote"
 		batch_button.tooltip_text = "Sacar varios personajes al azar de una vez, en una carpeta"
 		batch_button.pressed.connect(func() -> void: batch_dialog.popup_centered())
-		body_actions.add_child(batch_button)
-		body_actions.move_child(batch_button, licenses_button.get_index())
+		more_box.add_child(batch_button)
+		more_box.move_child(batch_button, licenses_button.get_index())
 	commands = CommandsDialog.new()
 	add_child(commands)
 	commands_button = Button.new()
@@ -220,7 +230,7 @@ func _ready() -> void:
 	commands_button.tooltip_text = "Atajos de teclado y ratón"
 	commands_button.pressed.connect(func() -> void: commands.popup_centered())
 	commands_button.shortcut = _f1_shortcut()  # paso IU.10b: el atajo del botón vale esté donde esté el foco
-	body_actions.add_child(commands_button)
+	app_actions.add_child(commands_button)
 	settings = SettingsDialog.new()
 	add_child(settings)
 	settings.dark_chosen.connect(set_dark)
@@ -237,19 +247,22 @@ func _ready() -> void:
 	settings_button.theme_type_variation = "BotonFantasma"
 	settings_button.tooltip_text = "Tema, tamaño de la interfaz y animaciones"
 	settings_button.pressed.connect(open_settings)
-	body_actions.add_child(settings_button)
-	body_actions.move_child(settings_button, commands_button.get_index())  # «Comandos» sigue junto al sol/luna (P.8b)
+	more_box.add_child(settings_button)
 	materials_button = Button.new()  # MZ.1
 	materials_button.text = "Materiales"
 	materials_button.theme_type_variation = "BotonFantasma"
 	materials_button.tooltip_text = "Editor de materiales para las piezas: tela, metal, cristal…"
 	materials_button.pressed.connect(func() -> void: open_materials())
-	body_actions.add_child(materials_button)
-	body_actions.move_child(materials_button, settings_button.get_index())
+	more_box.add_child(materials_button)
+	more_box.move_child(materials_button, settings_button.get_index())
 	theme_button = Button.new()
 	theme_button.theme_type_variation = "BotonFantasma"
 	theme_button.pressed.connect(func() -> void: set_dark(not dark))
-	body_actions.add_child(theme_button)
+	app_actions.add_child(theme_button)
+	for button: Button in more_box.get_children():  # I1: filas del menú, a lo ancho y con el texto a la izquierda
+		button.theme_type_variation = "BotonFantasma"
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(more_popup.hide)
 	_name_theme_button()
 	ui_scale = SettingsFile.get_ui_scale()  # paso IU.9: se aplican sin volver a guardarlos
 	get_window().content_scale_factor = ui_scale
@@ -437,10 +450,12 @@ func _fill_top_bar() -> void:
 	examples.get_popup().index_pressed.connect(func(index: int) -> void:
 		body_actions.open_example(examples.get_popup().get_item_metadata(index)))
 	top_bar.add_action(examples)
-	for button: Button in [body_actions.open_button, body_actions.save_button, body_actions.copy_code_button,
-			body_actions.paste_code_button, body_actions.export_button]:
+	for button: Button in [body_actions.open_button, body_actions.save_button, body_actions.export_button]:
 		if button != null:  # M50: Exportar, solo donde se exporta
 			top_bar.add_action(button)
+	for button: Button in [body_actions.copy_code_button, body_actions.paste_code_button]:  # I1: en «Más ▾»
+		body_actions.remove_child(button)
+		more_box.add_child(button)
 	if body_actions.export_button != null:
 		body_actions.export_button.theme_type_variation = "BotonPrincipal"
 	var timer := Timer.new()
@@ -760,9 +775,13 @@ func _body() -> Control:
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page.add_child(left)
+	var stage := Control.new()  # I1: la vista, con la barra de poses flotando encima
+	stage.name = "Escenario"
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(stage)
 	body_view = BodyView.new()
-	body_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(body_view)
+	body_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.add_child(body_view)
 	if Platform.can("banco_de_pruebas"):  # M50
 		report_section = ReportSection.new()
 		report_section.name = "InformeDeformacion"
@@ -786,6 +805,50 @@ func _body() -> Control:
 		studio_page.name = STUDIO
 		tabs.add_child(studio_page)
 	return page
+
+
+## Paso I1: la barra de poses (body_actions) flota abajo sobre la vista, en una tarjeta; deja pasar el ratón a la vista
+## donde no hay controles.
+func _add_pose_bar() -> void:
+	var card := PanelContainer.new()
+	card.name = "BarraPoses"
+	card.theme_type_variation = "Tarjeta"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, Tokens.ESPACIO[1])
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	body_actions.alignment = FlowContainer.ALIGNMENT_CENTER
+	body_actions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(body_actions)
+	body_view.get_parent().add_child(card)
+	var hint: Label = body_view.hint  # la pista de la primera vez, encima de la barra
+	if hint != null:
+		card.resized.connect(func() -> void: hint.offset_bottom = -card.size.y - Tokens.ESPACIO[3])
+
+
+## Paso I1: «Más ▾» abre una lista con las acciones de la aplicación; va arriba, junto a «Comandos» y el sol/luna.
+func _add_more_menu() -> void:
+	app_actions = HBoxContainer.new()
+	var row: Node = top_bar.actions.get_parent()
+	row.add_child(app_actions)
+	row.move_child(app_actions, top_bar.actions.get_index())  # Exportar sigue siendo el último
+	more_button = Button.new()
+	more_button.name = "Mas"
+	more_button.text = "Más ▾"
+	more_button.theme_type_variation = "BotonFantasma"
+	more_button.tooltip_text = "Copiar o pegar código, exportar en lote, materiales, licencias y ajustes"
+	more_button.pressed.connect(_show_more)
+	app_actions.add_child(more_button)
+	more_popup = PopupPanel.new()
+	more_box = VBoxContainer.new()
+	more_popup.add_child(more_box)
+	add_child(more_popup)
+
+
+func _show_more() -> void:
+	more_popup.reset_size()
+	var rect: Rect2 = more_button.get_screen_rect()
+	more_popup.position = Vector2i(int(rect.end.x) - more_popup.size.x, int(rect.end.y))
+	more_popup.popup()
 
 
 ## El panel dentro de un scroll vertical, como los de las otras pestañas: si no cabe, no estira la ventana.

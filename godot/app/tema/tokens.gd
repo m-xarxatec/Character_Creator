@@ -70,6 +70,10 @@ const RADIO := {"boton": 8, "tarjeta": 12, "flotante": 16, "pastilla": 999}
 const ALTO_MINIMO := 32
 const ALTO_PRINCIPAL := 36
 const MARGEN_PANEL := 16
+const MARGEN_CASILLA := 6  # paso I4: margen alto/bajo de casillas (20 de texto + 12 = ALTO_MINIMO)
+const MARGEN_COLOR := 16  # paso I4: margen alto/bajo del botón de color (sin texto: 2 × 16 = ALTO_MINIMO)
+const TAB_HEIGHT := 420  # paso I3: alto de las pestañas de Ajustes; lo que no cabe se desplaza
+const NOMBRE_PIEZA := 220  # paso I2: ancho mínimo del nombre en las filas de piezas (los botones «▸» bajan de línea)
 const PANEL_DERECHO := 360  # paso IU.6: ancho del panel de ajustes
 const PANEL_IZQUIERDO := 280  # paso IU.5: ancho del panel de zonas
 const FUENTE := "fuentes/nunito.ttf"  # relativa a esta carpeta (las pruebas cargan app/ desde otro proyecto)

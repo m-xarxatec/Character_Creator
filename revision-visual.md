@@ -952,6 +952,45 @@ Abrir el editor, pestaña Estudio, sección «Foto», botón «Guardar giro anim
 ## F103 — Marco de la foto del Estudio
 - [ ] El marco blanco de la foto del Estudio se ve igual que antes (blanco casi opaco, 2 px); su color ahora sale de `tema/tokens.gd` (`MARCO_FOTO`).
 
+## I1 — Barra de poses sobre la vista y menú «Más ▾»
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)` con la ventana a 1280×720 y luego más grande.
+
+- [ ] La barra de poses (Probar huesos, Animación, Más clips, Límites, Expresión, Prenda base) flota abajo sobre la vista: ¿se lee bien y no tapa demasiado los pies? A 1280×720 ocupa dos líneas.
+- [ ] Arrastrar en la vista por los huecos de la barra sigue girando el personaje.
+- [ ] Arriba, «Más ▾» abre Copiar código, Pegar código, Exportar en lote, Licencias, Materiales y Ajustes; «Comandos» y el sol/luna siguen sueltos. ¿Te gusta el orden? ¿Sigue ahí en el Taller?
+- [ ] A 1280×720 la vista es 53 px más estrecha que antes (antes el panel derecho se salía de la pantalla) y 44 px más alta en todos los tamaños: ¿te vale?
+
+## I2 — Filas de piezas que bajan de línea
+
+Abrir el editor, pestañas Pelo, Ropa y Accesorios, a 1280×720 y más grande; poner una pieza con «Zonas ▸» o «Largo ▸».
+
+- [ ] Cada fila lleva nombre (220 px, los largos bajan a dos líneas) y color; «Zonas ▸», «Largo ▸», «Ajustar ▸», «Colores ▸» y «Colocar» bajan de línea si no caben. ¿Se lee bien?
+- [ ] Al abrir un «▸» se cierra el que hubiera abierto (de esta pieza o de otra). ¿Te vale?
+- [ ] La columna derecha mide 360 px (antes en Ropa llegaba a 543 y se salía 90 px de la ventana) y la vista es más ancha: a 1280×720, 588 px en vez de 474.
+
+## I3 — Ajustes en tres pestañas
+
+Abrir el editor y pulsar «Ajustes» (menú «Más ▾»), a 1280×720 y más grande.
+
+- [ ] El diálogo cabe entero en 1280×720 (antes medía 762 px de alto y se salía 78 px).
+- [ ] Pestaña General: tema, tamaño de la interfaz (con su aviso a más del 100 %) y «Reducir animaciones». ¿Te vale?
+- [ ] Pestaña Vista: rejilla, mirada, ojos con vida y «Elegir zona tocando el cuerpo» (su descripción sale al encenderla).
+- [ ] Pestaña Luz: estilo, «Volver al de serie» y los 4 grupos; baja con la rueda si no cabe. Todo se aplica y se recuerda como antes.
+
+## I4 — Casillas y botones de color de 32 px
+
+Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («Desde imagen»), Ajustes y Materiales.
+
+- [ ] Las casillas («Simetría», «Mantener la diferencia», «Reducir animaciones»…) son más altas y fáciles de pulsar; el tilde sigue donde estaba.
+- [ ] Los botones de color son rectángulos de 32 px de alto (antes 20-24). ¿Se ven bien en sus filas?
+- [ ] Las filas con casillas o colores no se ven apretadas ni se montan.
+
+## I5 — Ayudas al pasar el ratón
+
+- [ ] Pasa el ratón unos segundos sobre: las pestañas de arriba, «Exportar .glb», «Probar huesos», una barra y su número en Cuerpo, y «Restablecer zona»: sale una frase corta y clara.
+- [ ] En el Estudio, sobre «Puño» y «Guardar pose»; en el diálogo Materiales, sobre la lista «Esfera». Dime si alguna frase no se entiende.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).

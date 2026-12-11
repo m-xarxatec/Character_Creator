@@ -1,0 +1,61 @@
+clave,ayuda
+Cuerpo,Cambia la forma del cuerpo con barras
+Cara y ojos,Cambia la cara y los ojos
+Pelo,Elige y colorea el peinado
+Ropa,Elige las prendas y sus colores
+Accesorios,Añade objetos al personaje: gafas o sombreros
+Estilo,Cambia cómo se ve el personaje: colores y acabado
+Taller de Assets,Crea piezas nuevas para el personaje
+Estudio,Prepara poses y expresiones para animar
+Zonas,Elige qué parte del cuerpo quieres ajustar
+Género,Empieza desde un cuerpo base ya hecho
+Global,Ajustes que afectan a todo el cuerpo
+Torso,Ajustes del torso
+Cabeza,Ajustes de la cabeza
+Cuello,Ajustes del cuello
+Hombros,Ajustes de los hombros
+Pecho,Ajustes del pecho
+Cintura,Ajustes de la cintura
+Caderas,Ajustes de las caderas
+Glúteos,Ajustes de los glúteos
+Brazos,Ajustes de los brazos
+Manos,Ajustes de las manos
+Dedos,Ajustes de los dedos
+Piernas,Ajustes de las piernas
+Pies,Ajustes de los pies
+Mandíbula,Ajustes de la mandíbula
+Cara,Ajustes de la cara
+Ojos,Ajustes de los ojos
+Nariz,Ajustes de la nariz
+Boca,Ajustes de la boca
+Orejas,Ajustes de las orejas
+Restablecer zona,Devuelve esta zona a su forma original
+Restablecer ojos,Devuelve los ojos a su forma original
+Restablecer hueso,Devuelve este hueso a su posición de reposo
+Aplicar,Aplica el cambio ahora
+Exportar .glb,Guarda el personaje como archivo .glb para usarlo en un juego
+Exportar,Guarda esta pieza como archivo para usarla en un juego
+Probar huesos,Mueve los huesos para ver si el personaje se dobla bien
+casilla:Prenda base,Muestra u oculta la ropa básica pintada sobre el cuerpo
+casilla:Mostrar al arrancar,Marca si esta ventana debe salir al abrir el programa
+Abrir…,Busca un archivo en tu ordenador
+Elegir…,Elige una carpeta de tu ordenador
+Guardar,Guarda lo que has hecho
+Guardar pose,Guarda la pose actual para usarla otra vez
+Pose de reposo,Devuelve el personaje a la pose de partida
+Espejo completo,Copia la pose de un lado al otro lado
+Izq. → der.,Copia la pose del lado izquierdo al derecho
+Der. → izq.,Copia la pose del lado derecho al izquierdo
+Espada,Crea una espada con barras
+Desde imagen,Crea una pieza a partir de una imagen
+Camiseta,Crea una camiseta para el personaje
+Generar,Crea la pieza con los ajustes actuales
+Equipar,Pone la pieza al personaje
+Duplicar,Hace una copia para cambiarla sin perder la original
+Volver al de serie,Quita tus cambios y recupera el material original
+Más ▸,Enseña más ajustes
+Licencias,Muestra de dónde viene el material de terceros
+Puño,Cierra la mano
+Abierta,Abre la mano
+Señalar,Señala con el dedo
+Paz,Hace el gesto de paz con los dedos

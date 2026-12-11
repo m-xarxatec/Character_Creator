@@ -117,6 +117,7 @@ func _ready() -> void:
 		bone_list.add_item(BoneLabels.label(name))
 		bone_list.set_item_metadata(bone_list.item_count - 1, name)
 	bone_list.item_selected.connect(func(index: int) -> void: select_bone(studio.skeleton.find_bone(bone_list.get_item_metadata(index))))
+	bone_list.tooltip_text = "Elige qué hueso del personaje quieres girar"
 	add_child(bone_list)
 	buttons.append(bone_list)
 	for axis: String in AXES:
@@ -130,6 +131,7 @@ func _ready() -> void:
 	add_child(HSeparator.new())
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = "Nombre de la pose"
+	name_edit.tooltip_text = "Nombre con el que se guardará la pose"
 	add_child(name_edit)
 	_button(_row(), "Guardar pose", func() -> void: save_pose(name_edit.text))
 	add_child(HSeparator.new())
@@ -993,6 +995,7 @@ func _slider_row() -> void:
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.custom_minimum_size.y = Tokens.ALTO_MINIMO  # se coge bien con el dedo
+	slider.tooltip_text = "Arrastra para girar el hueso elegido en este eje"
 	slider.value_changed.connect(_on_slider)
 	row.add_child(slider)
 	sliders.append(slider)

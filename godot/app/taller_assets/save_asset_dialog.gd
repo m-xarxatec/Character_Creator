@@ -25,6 +25,9 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	add_child(column)
 	name_edit.max_length = AssetStore.MAX_NAME
+	name_edit.tooltip_text = "Nombre con el que se verá la pieza en la biblioteca"
+	author_edit.tooltip_text = "Quién ha hecho la pieza"
+	license_menu.tooltip_text = "Qué permisos tiene otra persona para usar la pieza"
 	_add_field(column, "Nombre", name_edit)
 	_add_field(column, "Autor", author_edit)
 	for key: String in LICENSES:

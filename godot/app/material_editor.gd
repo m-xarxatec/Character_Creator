@@ -180,6 +180,7 @@ func _preview() -> Control:
 	preview_material.shader = PieceShader.get_shader(true)
 	box.add_child(container)
 	shape_option = OptionButton.new()
+	shape_option.tooltip_text = "Forma sobre la que se ve el material"
 	shape_option.add_item("Esfera")
 	shape_option.add_item("Casco felino")
 	shape_option.item_selected.connect(func(_index: int) -> void: _build_preview())
@@ -270,6 +271,7 @@ func _add_control(name: String, parent: Container) -> void:
 	elif name == "color":
 		var button := ColorPickerButton.new()
 		button.edit_alpha = false
+		button.tooltip_text = "Color del material"
 		button.color_changed.connect(func(color: Color) -> void: set_value(name, color))
 		control = button
 	else:
