@@ -991,6 +991,14 @@ Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («D
 - [ ] Pasa el ratón unos segundos sobre: las pestañas de arriba, «Exportar .glb», «Probar huesos», una barra y su número en Cuerpo, y «Restablecer zona»: sale una frase corta y clara.
 - [ ] En el Estudio, sobre «Puño» y «Guardar pose»; en el diálogo Materiales, sobre la lista «Esfera». Dime si alguna frase no se entiende.
 
+## M57a — Taller: exportar a OBJ
+
+- [ ] En el Taller, exporta la espada y una pieza «Desde imagen» con «Usar el dibujo como textura», eligiendo «Modelo OBJ» (o escribiendo `.obj`), y ábrelas en Blender (Archivo › Importar › Wavefront): forma, colores por región y dibujo bien puestos (no al revés).
+
+## M60a — Textura de las piezas importadas
+
+- [ ] Abre en Blender `pruebas/capturas/13.3h/con_textura.glb` (lo deja `probar_textura_pieza.gd`, ahora por el camino real de la vista): la daga lleva en mango y hoja su degradado bien puesto. (Aún no hay diálogo para importar piezas desde el programa: falta 13.3f. Con transparencia, la textura se ve opaca: eso es M60b.)
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1027,4 +1035,5 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M54d — Hoja de expresiones: `FACE_SPAN` 6 (alto de la celda en distancias entre ojos).
 - [ ] M54e — Imagen de referencia: `ALPHA_TOL` 0,03 y `COLOR_TOL` 0,02 de `probar_referencia_estudio.gd` (medido: 0 y 0); opacidad de partida 0,5.
 - [ ] M54f — Rejilla de perspectiva: `HORIZON_TOL` 0,5 px y `CELL_TOL` 1,5 px de `probar_rejilla_estudio.gd` (medido: 0,000 y 0,0); cuadro de partida 0,5 m (de 0,1 a 5 m) y alcance 20 m.
+- [ ] M60a — `VIEW_PIXEL_MIN` 0,9 y `VIEW_PIXEL_MAX` 0,1 (medido: 1,0 y 0,0) y `UV_BAKED_MAX` 1e-4 (medido 2,3e-5: Godot guarda en 16 bits las UV fuera de 0..1) de `probar_textura_pieza.gd`.
 - [ ] M54g — Giro animado: `GIRO_FRAMES` 12 vistas y `GIRO_DELAY_MS` 150 ms (medido: 12 vistas de 811 × 456 en 16:9 a 1× = APNG de 220 KB).

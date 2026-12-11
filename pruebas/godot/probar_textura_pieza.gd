@@ -10,8 +10,12 @@ extends SceneTree
 # Paso 13.3h-c: el .glb lleva la textura de cada parte (albedo_texture), su color y sus UV. Escribe en user://textura_pieza
 # y user://packs/propia_* (los borra) y deja pruebas/capturas/13.3h/con_textura.glb. Sin textura, el .glb es igual byte a
 # byte a pruebas/capturas/13.3h/antes/plano.glb, que se saca con «-- --guardar-referencia» sobre el código de antes.
-# Hasta 13.3h-b, la prueba pone la textura en la vista con set_base_texture. Que detecta el fallo: en
-# GlbExporter._color_pieces, no asignar albedo_texture -> falla «el .glb sale con la textura».
+# Que detecta el fallo: en GlbExporter._color_pieces, no asignar albedo_texture -> falla «el .glb sale con la textura».
+# M60a (13.3h-b, ficha ruta/pasos/M60_recortes_texturas_piezas.md): al poner la pieza importada, la vista lleva su
+# textura (BodyMaterial.get_base_texture) con los mismos píxeles y mipmaps, y las UV con la escala y el desplazamiento del
+# material horneados; el .tres (solo el cuerpo) no cambia. Con ventana, una lámina roja|azul se dibuja roja a la
+# izquierda y azul a la derecha. Que detecta el fallo: no llamar a set_base_texture en body_view._set_accessory ->
+# fallan «la vista lleva la textura» y los píxeles; no hornear uv1_scale en PieceImport._append -> falla «UV con escala».
 
 const BodyMaterial := preload("res://../../godot/addons/creador/body_material.gd")
 const StudioView := preload("res://../../godot/app/studio_view.gd")
@@ -36,6 +40,12 @@ const USE_LINES := {
 	"toon_soft": "vec3 color = " + FACTOR + ";",
 	"outline": "vec3 hsv = rgb_to_hsv(to_srgb(clamp(" + FACTOR + ", 0.0, 1.0)));"}
 const TINT := Color(0.2, 0.6, 0.4)
+const UV_SCALE := Vector2(2.0, 0.5)  # M60a: KHR_texture_transform de la hoja
+const UV_OFFSET := Vector2(0.25, 0.5)
+const VIEW_PIXEL_MIN := 0.9  # PROVISIONAL (M60a): canal del color de la textura en la lámina dibujada sin luces
+const VIEW_PIXEL_MAX := 0.1  # PROVISIONAL (M60a): los otros canales
+const UV_BAKED_MAX := 1e-4  # PROVISIONAL (M60a, medido 2,3e-5): Godot guarda en 16 bits al importar las UV fuera de 0..1
+const SHOT := 64  # px de lado de la vista de la lámina
 
 var failures := 0
 
@@ -203,6 +213,7 @@ func _check_export() -> void:
 	if view.error == "":
 		_check_plain(view)
 		_check_textured(view)
+		await _check_view_pixels(view)
 	view.free()
 	_remove_tree(DIR)
 	if not had_packs:
@@ -219,14 +230,22 @@ func _check_plain(view) -> void:
 			and view.set_piece(id, id, true) and view.export_glb(path) == OK
 	check("13.3h-c: sin textura: se exporta", ok)
 	var reference := ProjectSettings.globalize_path(REFERENCE)
+	var tres := path.get_basename() + ".tres"
+	var reference_tres := reference.get_basename() + ".tres"
 	if ok and OS.get_cmdline_user_args().has("--guardar-referencia"):
 		DirAccess.make_dir_recursive_absolute(reference.get_base_dir())
 		DirAccess.copy_absolute(path, reference)
+		DirAccess.copy_absolute(tres, reference_tres)  # M60a
 		print("  AVISO referencia guardada en ", reference)
 	var found := FileAccess.file_exists(reference)
 	if found:
 		check("13.3h-c: sin textura: el .glb, mismo sha256 que antes del paso", ok
 				and FileAccess.get_sha256(path) == FileAccess.get_sha256(reference))
+	if DisplayServer.get_name() == "headless":  # el .tres sin ventana no sale igual que con ella (la referencia es con ventana)
+		print("  AVISO M60a: sin ventana no se compara el .tres")
+	elif FileAccess.file_exists(reference_tres):  # M60a: el .tres (material del cuerpo) tampoco cambia
+		check("M60a: sin textura: el .tres, mismo sha256 que antes del paso", ok
+				and FileAccess.get_sha256(tres) == FileAccess.get_sha256(reference_tres))
 	else:  # la referencia es del código de antes de 13.3h-c: sin ella no hay con qué comparar, se avisa y no se inventa
 		print("  AVISO falta la referencia (sin comprobar el sha256): generar con -- --guardar-referencia sobre el código de antes de 13.3h-c")
 	var scene := _read(path) if ok else null
@@ -249,8 +268,7 @@ func _check_textured(view) -> void:
 		check("13.3h-c: se pone la daga con textura", false)
 		return
 	var meshes: Array = view.meshes_of(id.path_join(id))
-	for k: int in PATTERNS.size():  # lo que hará 13.3h-b al ponerla
-		BodyMaterial.set_base_texture(meshes[k], ImageTexture.create_from_image(_pattern(k)))
+	_check_view_textures(meshes)
 	var path := DIR.path_join("con_textura.glb")
 	var scene := _read(path) if view.export_glb(path) == OK else null
 	check("13.3h-c: con textura: se exporta y se lee", scene != null)
@@ -309,6 +327,108 @@ func _check_part(part: MeshInstance3D, live: MeshInstance3D, k: int) -> void:
 	check("13.3h-c: parte %d: sus UV" % k, uv_gap <= UV_MAX, "%d de %d" % [uv.size(), wanted.size()])
 
 
+## M60a: al ponerla, cada parte con textura la lleva en la vista (mismos píxeles, con mipmaps); la lisa, ninguna.
+func _check_view_textures(meshes: Array) -> void:
+	for k: int in PARTS.size():
+		var texture: Texture2D = BodyMaterial.get_base_texture(meshes[k])
+		if k >= PATTERNS.size():
+			check("M60a: parte %d (lisa) sin textura en la vista" % k, texture == null)
+			continue
+		check("M60a: parte %d: la vista lleva la textura" % k, texture != null)
+		if texture == null:
+			continue
+		var image := texture.get_image()
+		var source := _pattern(k)
+		var texel := INF
+		if image.get_size() == source.get_size() and not image.is_compressed():
+			texel = 0.0
+			for y: int in source.get_height():
+				for x: int in source.get_width():
+					texel = maxf(texel, _gap(image.get_pixel(x, y), source.get_pixel(x, y)))
+		check("M60a: parte %d: mismos píxeles y con mipmaps" % k, texel <= GLB_TEXEL_MAX and image.has_mipmaps(), "%.5f" % texel)
+	var box := _uv_box(BoxMesh.new().get_mesh_arrays()[Mesh.ARRAY_TEX_UV])  # la hoja es una BoxMesh
+	var live := _uv_box(meshes[1].mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV])
+	var wanted := [box[0] * UV_SCALE + UV_OFFSET, box[1] * UV_SCALE + UV_OFFSET]
+	var gap := 0.0
+	for i: int in 2:
+		var d: Vector2 = (live[i] - wanted[i]).abs()
+		gap = maxf(gap, maxf(d.x, d.y))
+	print("  MEDIDA M60a: UV horneadas, %.7f" % gap)
+	check("M60a: UV con escala y desplazamiento horneados", gap <= UV_BAKED_MAX, "%s %s" % [live, wanted])
+
+
+## [mínimo, máximo] de unas UV.
+func _uv_box(uv: PackedVector2Array) -> Array:
+	var low := Vector2(INF, INF)
+	var high := -low
+	for point: Vector2 in uv:
+		low = low.min(point)
+		high = high.max(point)
+	return [low, high]
+
+
+## M60a (con ventana): una lámina importada con textura roja|azul se dibuja, sin luces, roja a la izquierda y azul a la
+## derecha. Sin ventana no se dibuja: se avisa.
+func _check_view_pixels(view) -> void:
+	if DisplayServer.get_name() == "headless":
+		print("  AVISO M60a: sin ventana no se miran los píxeles de la vista")
+		return
+	var image := Image.create(4, 2, false, Image.FORMAT_RGBA8)  # dos columnas de cada color: el filtro no las mezcla
+	for y: int in 2:
+		for x: int in 4:
+			image.set_pixel(x, y, Color.RED if x < 2 else Color.BLUE)
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = ImageTexture.create_from_image(image)
+	var sheet := Node3D.new()
+	var quad := MeshInstance3D.new()
+	quad.mesh = QuadMesh.new()
+	quad.mesh.surface_set_material(0, material)
+	sheet.add_child(quad)
+	quad.owner = sheet
+	var path := DIR.path_join("lamina.glb")
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var written := document.append_from_scene(sheet, state) == OK and document.write_to_filesystem(state, path) == OK
+	sheet.free()
+	var r := PieceImport.read(path) if written else {"error": "no se escribe"}
+	var saved := PieceImport.save(r["partes"], {"nombre": "Lámina", "autor": "", "origen": "", "especie": "humana",
+		"hueso": "socket_hand_r"}, USER_PACKS) if r["error"] == "" else {"error": r["error"], "pack": ""}
+	view.rescan_packs()
+	var id: String = saved["pack"]
+	if saved["error"] != "" or not view.set_piece(id, id, true):
+		check("M60a: se pone la lámina", false, saved["error"])
+		return
+	var live: MeshInstance3D = view.meshes_of(id.path_join(id))[0]
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(SHOT, SHOT)
+	viewport.own_world_3d = true
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	var camera := Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 1.0
+	camera.position = Vector3(0, 0, 2)
+	viewport.add_child(camera)
+	var copy := live.duplicate() as MeshInstance3D
+	copy.material_override = live.material_override.duplicate(true)
+	copy.transform = Transform3D.IDENTITY
+	viewport.add_child(copy)
+	BodyMaterial.set_unlit(copy, true)
+	for i: int in 4:
+		await process_frame
+	var shot := viewport.get_texture().get_image()
+	var left := shot.get_pixel(SHOT / 4, SHOT / 2)
+	var right := shot.get_pixel(SHOT * 3 / 4, SHOT / 2)
+	print("  MEDIDA M60a: lámina, izquierda %s, derecha %s" % [left, right])
+	check("M60a: la vista dibuja la textura (roja a la izquierda)", left.r >= VIEW_PIXEL_MIN
+			and maxf(left.g, left.b) <= VIEW_PIXEL_MAX, str(left))
+	check("M60a: la vista dibuja la textura (azul a la derecha)", right.b >= VIEW_PIXEL_MIN
+			and maxf(right.r, right.g) <= VIEW_PIXEL_MAX, str(right))
+	viewport.free()
+	view.set_piece(id, id, false)
+	_remove_tree(USER_PACKS.path_join(id))
+
+
 ## Segundos de exportar con una textura de BIG px (solo medida).
 func _measure_big(view, mesh: MeshInstance3D) -> void:
 	var image := Image.create(BIG, BIG, false, Image.FORMAT_RGBA8)
@@ -342,6 +462,9 @@ func _save_dagger(textured: bool) -> String:
 		material.albedo_color = PARTS[k]
 		if textured and k < PATTERNS.size():
 			material.albedo_texture = ImageTexture.create_from_image(_pattern(k))
+		if textured and k == 1:  # M60a: la hoja, con KHR_texture_transform
+			material.uv1_scale = Vector3(UV_SCALE.x, UV_SCALE.y, 1.0)
+			material.uv1_offset = Vector3(UV_OFFSET.x, UV_OFFSET.y, 0.0)
 		_add_box(dagger, sizes[k], centers[k], material)
 	var path := DIR.path_join("daga.glb")
 	for child: Node in dagger.get_children():
