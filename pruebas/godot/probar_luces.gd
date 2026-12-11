@@ -295,6 +295,7 @@ func _make_sheets() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	body_material.soft_enabled = true  # antes de crear BodyView
 	view = load(repo.path_join("godot/app/body_view.gd")).new()
+	view.life_on = false  # M34: sin parpadeo (capturas estables)
 	view.size = CELL
 	root.add_child(view)
 	await _wait(5)
@@ -425,6 +426,9 @@ func _dress(row: Dictionary) -> bool:
 	for piece: Array in CLOTHES:
 		if not _put_piece(piece, row["clothes"]):
 			return false
+	if not view.frame_timer.is_stopped():  # encuadre y pelo (P.3, PE.4b) a los 0,3 s: si no, saltan en medio de una hoja
+		await view.frame_timer.timeout
+	view.restyle_timer.stop()  # sus normales, ya aquí abajo (y no en un hilo entre A y B)
 	view.style.refresh()
 	await _wait(10)
 	return true
