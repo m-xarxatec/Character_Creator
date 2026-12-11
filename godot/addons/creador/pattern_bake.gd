@@ -10,6 +10,7 @@ extends RefCounted
 ## - Un triángulo que cruza la costura del cilindro (u de 0,9 a 0,1) no se pinta: el visor lo muestra estirado por toda
 ##   la imagen igualmente. Se reconoce porque sus UV están STRETCH veces más estiradas que las de la mediana de la pieza. Los píxeles vacíos junto a los pintados se rellenan (PADDING) para que no salgan rayas.
 ## - Sin UV, sin textura activa o sin ningún píxel con dibujo: null (la pieza sale como antes).
+## - M61b2: con mapa de zonas (tones con map), la zona de cada píxel sale del mapa, no del color por vértice.
 ## Solo arrays e Image: vale en un hilo.
 ## Uso (glb_exporter.gd):
 ##   var pattern := PatternBake.read(piece.material_override)   # hilo principal; {} si no hay textura
@@ -47,8 +48,13 @@ static func bake(arrays: Array, pattern: Dictionary, base: Image = null) -> Imag
 	return _to_image(_pad(_tones(arrays, pattern, width, height), width), width, height, base)
 
 
+## M61b2: el tono de cada píxel (-1 = vacío, ya rellenado PADDING píxeles); map: el mapa de zonas (Image R8) o null.
+static func tones(arrays: Array, pattern: Dictionary, width: int, height: int, map: Image = null) -> PackedFloat32Array:
+	return _pad(_tones(arrays, pattern, width, height, map), width)
+
+
 ## Tono de cada píxel (-1 = vacío).
-static func _tones(arrays: Array, pattern: Dictionary, width: int, height: int) -> PackedFloat32Array:
+static func _tones(arrays: Array, pattern: Dictionary, width: int, height: int, map: Image = null) -> PackedFloat32Array:
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -96,6 +102,9 @@ static func _tones(arrays: Array, pattern: Dictionary, width: int, height: int) 
 				var r := Vector2(pos.x - axis.x, pos.z - axis.y).length()
 				if reach[i] >= 0.0 and r <= reach[i] + MARGIN:
 					continue
+				if map != null:  # M61b2
+					code = ZoneExport.zone_at(map, p / scale)
+					kind = roundi(pattern["kind"][code])
 				reach[i] = r
 				tones[i] = MaterialPattern.tone(kind, pos, normals[ia] * wa + normals[ib] * wb + normals[ic] * wc,
 					pattern["cell"][code], pattern["strength"][code]) if kind > 0 else 1.0

@@ -13,6 +13,8 @@ class_name Preset
 ##   else: Preset.apply_look(species.mesh, loaded)
 ## Cargado: {error, nombre, valores, colores: {skin_color: Color, …}, prenda_visible, acabado: {softness: 0.04, …},
 ## estilo, piel: {edge_strength: 0.6, …}, ojos: {l: {iris_color: Color, …}, r: {…}}, desconocidas}.
+## M70: "contorno" (opcional): {zona: [r, g, b]} con los colores de línea elegidos (zonas de BodyMaterial.LINE_ZONES); solo se
+## escribe si hay alguno; al leer, {} si falta (los del estilo). Sin subir VERSION.
 ## PO.3a (D77): "tatuajes" (opcional): lista de TattooLibrary; se escribe solo si hay alguno; al leer, [] si falta.
 ##
 ## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
@@ -46,7 +48,7 @@ const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
 ## PO.3a (D77): campos opcionales, sin subir VERSION: si faltan, su valor por defecto; se escriben solo si no lo son.
 ## Para que uno deje de ser opcional: pasarlo a FIELDS y escribirlo siempre (los presets viejos, con _migrate).
-const OPTIONAL_FIELDS := {"tatuajes": []}
+const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}}  # M70: colores del contorno por zona que cambian los del estilo
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -59,7 +61,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := []) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -83,6 +85,12 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 	var clean_tattoos := TattooLibrary.clean(tattoos)  # PO.3a: opcional
 	if not clean_tattoos.is_empty():
 		out["tatuajes"] = clean_tattoos
+	if not line.is_empty():  # M70: opcional, solo las zonas con color propio
+		var rgb_line := {}
+		for zone: String in line:
+			var c: Color = line[zone]
+			rgb_line[zone] = [snappedf(c.r, DECIMALS), snappedf(c.g, DECIMALS), snappedf(c.b, DECIMALS)]
+		out["contorno"] = rgb_line
 	return out
 
 
@@ -149,10 +157,14 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 	var eyes := _load_eyes(data["ojos"])
 	if eyes.has("error"):
 		return eyes
+	var line := _load_line(data.get("contorno", {}))  # M70
+	if line.has("error"):
+		return line
 	return {"error": "", "nombre": data["nombre"], "valores": values["valores"], "desconocidas": values["desconocidas"],
 		"colores": colors["colores"], "prenda_visible": data["prenda_visible"], "acabado": finish["acabado"],
 		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"],
-		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"]))}  # PO.3a: lectura tolerante
+		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"])),  # PO.3a: lectura tolerante
+		"contorno": line["contorno"]}
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
@@ -173,6 +185,7 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 		for key: String in skin:
 			BodyMaterial.set_skin(mesh, key, skin[key])
 	BodyMaterial.set_tattoos(mesh, loaded.get("tatuajes", []))  # PO.3a: se ven solo en anime (D77)
+	BodyMaterial.line_colors = loaded.get("contorno", {}).duplicate()  # M70: la vista llama luego a sync_lines
 
 
 ## Un preset viejo pasa a la versión 4: la 1 recibe "acabado" vacío (valores por defecto); la 1 y la 2, estilo
@@ -194,6 +207,20 @@ static func _migrate(data: Dictionary) -> Dictionary:
 		migrated["ojos"] = {}
 	migrated["version"] = VERSION
 	return migrated
+
+
+## M70: {"contorno": {zona: Color}}; una zona desconocida o un color que no es [r, g, b] de 0 a 1 es un error.
+static func _load_line(source: Variant) -> Dictionary:
+	if typeof(source) != TYPE_DICTIONARY:
+		return _fail("'contorno' debe ser un objeto")
+	var out := {}
+	for zone: Variant in source:
+		var rgb: Variant = source[zone]
+		if typeof(zone) != TYPE_STRING or not BodyMaterial.LINE_ZONES.has(zone) or typeof(rgb) != TYPE_ARRAY or rgb.size() != 3 \
+				or not rgb.all(func(v: Variant) -> bool: return _is_number(v) and v >= 0.0 and v <= 1.0):
+			return _fail("'contorno': zona o color no válido en '%s'" % zone)
+		out[zone] = Color(rgb[0], rgb[1], rgb[2])
+	return {"contorno": out}
 
 
 ## F63: {"ojos": {"l": {…}, "r": {…}}} completo, con Color en los colores.

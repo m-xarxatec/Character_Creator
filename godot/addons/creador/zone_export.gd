@@ -6,6 +6,7 @@ extends RefCounted
 ## M60c: sin transparencia y con alfa en la textura, recorte (ALPHA_SCISSOR → MASK), como las piezas sin zonas.
 ## El borde de luz y la suavidad de la sombra no tienen equivalente en glTF: no viajan (sí en el .tres del juego).
 ## El color por vértice (los códigos de zona) no viaja: glTF lo multiplicaría por el color.
+## M61b2: con mapa de zonas (has_zone_map) la pieza no se parte aquí: zone_map_bake.gd; zone_at lee el mapa.
 ## Uso (glb_exporter.gd):
 ##   var zones := ZoneExport.read(piece.material_override)  # en start(), hilo principal; {} si no tiene zonas
 ##   ZoneExport.split(exported_mesh, zones, texture)          # en after_bake, sobre la malla horneada
@@ -20,7 +21,7 @@ const PARAMS :=["zone_gloss", "zone_gloss_size", "zone_metal", "zone_alpha", "zo
 ## {código: {"color", "zone_gloss", …}} de las 8 zonas; {} si el material no es de pieza o no tiene zonas.
 static func read(material: Material) -> Dictionary:
 	if not material is ShaderMaterial or not PieceShader.is_piece_shader(material.shader) \
-			or material.get_shader_parameter("has_zones") != true:
+			or (material.get_shader_parameter("has_zones") != true and material.get_shader_parameter("has_zone_map") != true):
 		return {}
 	var colors := PieceShader._colors(material)
 	var zones := {}
@@ -38,9 +39,8 @@ static func material(zone: Dictionary, label: String, texture: Texture2D = null)
 	var result := StandardMaterial3D.new()
 	result.resource_name = label
 	var color: Color = zone["color"]
-	var size: float = clampf(zone["zone_gloss_size"] / SIZE_MAX, 0.0, 1.0)
 	result.metallic = clampf(zone["zone_metal"], 0.0, 1.0)
-	result.roughness = clampf(1.0 - zone["zone_gloss"] * (1.0 - 0.5 * size), ROUGH_MIN, 1.0)
+	result.roughness = roughness(zone)
 	if zone["zone_alpha"] > 0.0:
 		result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		color.a = 1.0 - clampf(zone["zone_alpha"], 0.0, 1.0)
@@ -57,6 +57,20 @@ static func material(zone: Dictionary, label: String, texture: Texture2D = null)
 		result.emission = Color(color.r, color.g, color.b).srgb_to_linear().srgb_to_linear()
 		result.emission_energy_multiplier = zone["zone_emission"]
 	return result
+
+
+## La rugosidad de una zona: más brillo, menos rugosidad; más grande, más rugosa.
+static func roughness(zone: Dictionary) -> float:
+	var size: float = clampf(zone["zone_gloss_size"] / SIZE_MAX, 0.0, 1.0)
+	return clampf(1.0 - zone["zone_gloss"] * (1.0 - 0.5 * size), ROUGH_MIN, 1.0)
+
+
+## M61b2: la zona del mapa (Image R8, id = rojo × 255) en unas UV, como el shader: el texel más cercano, sin repetir
+## (fuera de 0–1, el borde) y 31 como mucho.
+static func zone_at(map: Image, uv: Vector2) -> int:
+	var x := clampi(floori(uv.x * map.get_width()), 0, map.get_width() - 1)
+	var y := clampi(floori(uv.y * map.get_height()), 0, map.get_height() - 1)
+	return mini(map.get_pixel(x, y).r8, PieceShader.ZONES - 1)
 
 
 ## Código de zona de cada vértice (r + 2g + 4b, redondeados); sin color por vértice, todo la 0.

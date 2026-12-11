@@ -87,7 +87,7 @@ func _check_compose() -> void:
 		for transparent: bool in [false, true]:
 			var code: String = piece.compose(soft, transparent)
 			var label := "%s %s" % ["anime" if soft else "clásico", "transparente" if transparent else "opaco"]
-			_check(code.contains("int zone_id = zone_of(COLOR);") and code.contains("(rim_strength + z_rim)")
+			_check(code.contains("int zone_id = zone_of(COLOR, UV);") and code.contains("(rim_strength + z_rim)")
 				and code.contains("z_bands") and code.contains("zone_emission[zone_id]") and code.contains("+ z_soft")
 				and code.contains("void vertex()"), "%s: el shader lleva la zona del color y los parámetros" % label)
 			_check(code.contains("ALPHA = 1.0 - zone_alpha[zone_id]") == transparent and code.contains("blend_mix") == transparent,

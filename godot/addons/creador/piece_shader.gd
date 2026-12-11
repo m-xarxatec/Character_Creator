@@ -13,11 +13,13 @@ extends RefCounted
 ##   contorno (link). Coste: cada capa es otra pasada de la malla entera (las otras zonas se descartan).
 ## - M27: textura de la zona (trama, rayado, escamas): el código es de material_pattern.gd; oscurece el color en el surco.
 ## - M60b: recorte (plumas, hojas): donde el alfa de base_tex (la textura de la pieza importada) es < 0,5, nada.
+## - M61b1 (ruta/pasos/M61b_mas_zonas.md): con mapa de zonas (has_zone_map; R8 en las UV, id = rojo × 255, por píxel),
+##   la zona sale del mapa y no del color por vértice; set_zone_map lo pone en el material, sus pasadas y el contorno.
 ## Uso:
 ##   material.shader = PieceShader.get_shader(soft, transparent)
 ##   PieceShader.set_zone(material, 0, Color.RED, MaterialLibrary.to_shader(values))
 
-const ZONES := 8
+const ZONES := 32  # PROVISIONAL (M61b1): zonas por pieza como mucho (el mapa de zonas da hasta 32)
 const ZONE_KEYS := ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft",
 	"zone_fur", "zone_fur_density", "zone_fur_layers", "zone_tex", "zone_tex_strength", "zone_tex_cell"]  # MZ.7: pelaje; M27: textura
 const CAPAS_MAX := 12  # PROVISIONAL (MZ.7): capas de pelaje como mucho, por pieza
@@ -29,20 +31,22 @@ const MaterialPattern := preload("material_pattern.gd")  # M27: trama, rayado y 
 const UNIFORMS := """// ---- MZ.1: zonas de la pieza (PieceShader) ----
 uniform float depth_pull = 0.0;
 uniform bool has_zones = false;
-uniform vec3 zone_color[8] : source_color;
-uniform float zone_gloss[8];
-uniform float zone_gloss_size[8];
-uniform float zone_metal[8];
-uniform float zone_rim[8];
-uniform float zone_alpha[8];
-uniform float zone_emission[8];
-uniform float zone_soft[8];
-uniform float zone_fur[8];  // MZ.7: metros de pelo (0: sin pelaje)
-uniform float zone_fur_density[8];  // MZ.7: pelos por metro
-uniform float zone_fur_layers[8];  // MZ.7: capas (las lee sync_fur, no el shader)
-uniform float zone_tex[8];  // M27: textura (0 ninguna; MaterialPattern.KINDS)
-uniform float zone_tex_strength[8];  // M27: fuerza de la textura
-uniform float zone_tex_cell[8];  // M27: metros por celda de la textura
+uniform bool has_zone_map = false;  // M61b1: la zona sale del mapa (id por píxel), no del color por vértice
+uniform sampler2D zone_map : hint_default_black, filter_nearest, repeat_disable;  // M61b1: R8, id = rojo × 255
+uniform vec3 zone_color[32] : source_color;
+uniform float zone_gloss[32];
+uniform float zone_gloss_size[32];
+uniform float zone_metal[32];
+uniform float zone_rim[32];
+uniform float zone_alpha[32];
+uniform float zone_emission[32];
+uniform float zone_soft[32];
+uniform float zone_fur[32];  // MZ.7: metros de pelo (0: sin pelaje)
+uniform float zone_fur_density[32];  // MZ.7: pelos por metro
+uniform float zone_fur_layers[32];  // MZ.7: capas (las lee sync_fur, no el shader)
+uniform float zone_tex[32];  // M27: textura (0 ninguna; MaterialPattern.KINDS)
+uniform float zone_tex_strength[32];  // M27: fuerza de la textura
+uniform float zone_tex_cell[32];  // M27: metros por celda de la textura
 uniform float shell_t = 0.0;  // MZ.7: capa de pelaje (0: la superficie; solo en las pasadas «fur»)
 uniform vec3 hair2_color : source_color = vec3(0.98, 0.85, 0.55);  // M22: segundo color del pelo (zona 0)
 uniform int hair2_mode = 0;  // M22: 0 liso, 1 puntas, 2 degradado, 3 mechas (HairColors.MODES)
@@ -64,7 +68,8 @@ varying float z_metal;
 varying float z_rim;
 varying float z_soft;
 
-int zone_of(vec4 c) {
+int zone_of(vec4 c, vec2 uv) {
+	if (has_zone_map) { return min(int(round(textureLod(zone_map, uv, 0.0).r * 255.0)), 31); }  // M61b1
 	return has_zones ? int(round(c.r)) + 2 * int(round(c.g)) + 4 * int(round(c.b)) : 0;
 }
 
@@ -75,14 +80,14 @@ float fur_hash(vec3 p) {
 void vertex() {
 	fur_pos = VERTEX;
 	mt_normal = NORMAL;
-	VERTEX += NORMAL * zone_fur[zone_of(COLOR)] * shell_t;
+	VERTEX += NORMAL * zone_fur[zone_of(COLOR, UV)] * shell_t;
 	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	view.xyz -= normalize(view.xyz) * depth_pull;
 	POSITION = PROJECTION_MATRIX * view;
 }
 
 """
-const PICK := """int zone_id = zone_of(COLOR);
+const PICK := """int zone_id = zone_of(COLOR, UV);
 	if (texture(base_tex, UV).a < 0.5) { discard; }  // M60b: recorte de la textura (GameMerge.ALPHA_CUT)
 	float garment = 1.0;  // MZ.1: la pieza no es piel
 	vec3 color = zone_color[zone_id] * texture(base_tex, UV).rgb;
@@ -172,6 +177,16 @@ static func set_mesh_zone(mesh: MeshInstance3D, zone: int, color: Color, values:
 	sync_fur(mesh)  # MZ.7
 
 
+## M61b1: el mapa de zonas de la pieza (R8 en sus UV, id = rojo × 255; null: sin mapa, la zona por vértice) en el
+## material, sus pasadas extra y el contorno. La pieza tiene que tener zonas (init_zones con with_zones).
+static func set_zone_map(mesh: MeshInstance3D, map: Texture2D) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	material.set_shader_parameter("has_zone_map", map != null)
+	material.set_shader_parameter("zone_map", map)
+	sync_glass(mesh)
+	sync_fur(mesh)
+
+
 ## MZ.2: pone las zonas de partida en una malla de pieza: has_zones y todas las zonas con color y valores (tela).
 static func init_zones(material: ShaderMaterial, color: Color, with_zones := false) -> void:
 	material.set_shader_parameter("has_zones", with_zones)
@@ -209,7 +224,7 @@ static func extra_passes(material: ShaderMaterial) -> Array:
 
 ## MZ.7: copia los parámetros del material a una de sus pasadas extra.
 static func copy_params(material: ShaderMaterial, target: ShaderMaterial) -> void:
-	var names: Array = ZONE_KEYS + ["zone_color", "has_zones", "skin_color", "garment_color", "unlit", "depth_pull", "base_tex"]
+	var names: Array = ZONE_KEYS + ["zone_color", "has_zones", "has_zone_map", "zone_map", "skin_color", "garment_color", "unlit", "depth_pull", "base_tex"]
 	for uniform: Dictionary in material.shader.get_shader_uniform_list():  # sin ventana puede venir vacía
 		names.append(uniform["name"])
 	for name: String in names:
@@ -270,6 +285,8 @@ static func sync_glass(mesh: MeshInstance3D) -> void:
 		for zone in used.size():
 			mask |= int(used[zone] > 0.0) << zone
 		outline.set_shader_parameter("has_zones", material.get_shader_parameter("has_zones") == true)
+		outline.set_shader_parameter("has_zone_map", material.get_shader_parameter("has_zone_map") == true)  # M61b1
+		outline.set_shader_parameter("zone_map", material.get_shader_parameter("zone_map"))
 		outline.set_shader_parameter("glass_zones", mask)
 	if not needed:
 		if material.has_meta("glass"):

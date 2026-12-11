@@ -13,6 +13,8 @@ M7: mas recorrido (OWN_EYE) y Alto bajado que tapa el ojo (_lid_cover). Prueba: 
 M5: parpados propios (EyeFit.lid_delta) para el parpadeo y las expresiones. Prueba: pruebas/fase_3/probar_expresiones_m5.py.
 F62: correcciones cuenca_plana*<forma> (EyeFit.socket_fixes): con la cuenca anime, la bolsa y la corona del ojo siguen
 al lazo tambien en las formas de cuerpo. Prueba: pruebas/fase_3/probar_mandibula.py y probar_ojos_extremos.py.
+M67: el blanco (elevacion de ojos.json) es una membrana reglada, sin cuenco (_ruled_lift). Prueba:
+pruebas/godot/probar_ojo_tres_cuartos.gd (curva 3/4 como en el .glb).
 Tiras del ojo (AC.6a): linea de arriba (con cola para las pestanas), linea de abajo y pliegue, en ojos.json.
 Banda de la ceja (AC.6c): rejilla sobre la frente, encima de cada ojo, con el mismo formato (brow_band). Cada vertice
 es la mezcla baricentrica de 3 vertices del .glb mas un desplazamiento fijo: asi sigue a las formas y a los huesos.
@@ -995,12 +997,12 @@ def eye_data(fit, glb_path, preset_values):
         return sorted(hit[1] for hit in tree.find_range(wanted[v], 1e-5))
 
     out = {"version": 1}
-    free, border, matrix = fit.left.bag_op
-    lift_left = matrix @ to_godot(fit.anime)[border, 2] - to_godot(fit.anime)[free, 2]
+    free = fit.left.bag_op[0]
     loops = {"l": fit.left.loop, "r": fit.right_loop()}
     corners = {"l": [0, 20], "r": [0, 16]}
     upper = {"l": list(range(20, -1, -1)), "r": list(range(16, 36)) + [0]}
     lower = {"l": list(range(20, 36)) + [0], "r": list(range(16, -1, -1))}
+    lift_left = _ruled_lift(fit, free, upper["l"], lower["l"])
     frames = {}  # AC.6c: marco de cada ojo para la banda de la ceja
     for side in "lr":
         loop = loops[side]
@@ -1034,6 +1036,25 @@ def eye_data(fit, glb_path, preset_values):
     for side, band in _brows(anime, tris, frames, out["l"]["bolsa"] + out["r"]["bolsa"]).items():
         out[side]["ceja"] = band
     return out
+
+
+def _ruled_lift(fit, free, upper, lower):
+    """M67: elevacion de la bolsa del ojo izquierdo a una membrana reglada: en cada columna x (Godot), recta entre el arco
+    de abajo y el de arriba del lazo. Asi la linea vertical del iris (UV = X, Y) es recta y en 3/4 no se curva hacia
+    dentro (F35); toca el lazo en todo su borde. Fuera de los arcos, la membrana armonica de antes."""
+    g = to_godot(fit.anime)
+    matrix, border = fit.left.bag_op[2], fit.left.bag_op[1]
+    surface = matrix @ g[border, 2]
+    rim = np.array(fit.left.loop)
+    top, bottom = g[rim[upper]], g[rim[lower]]
+    for i, v in enumerate(free):
+        x, y = g[v, 0], g[v, 1]
+        y_top, y_bottom = _line_y(top[:, :2], x), _line_y(bottom[:, :2], x)
+        z_top, z_bottom = _line_y(top[:, [0, 2]], x), _line_y(bottom[:, [0, 2]], x)
+        if not np.isnan(y_top + y_bottom) and y_top - y_bottom > 0.0001:
+            h = min(max((y - y_bottom) / (y_top - y_bottom), 0.0), 1.0)
+            surface[i] = z_bottom + h * (z_top - z_bottom)
+    return surface - g[free, 2]
 
 
 def _strips(anime, tris, bones, rim, arcs, center, rise):

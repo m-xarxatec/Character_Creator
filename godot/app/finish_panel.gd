@@ -27,6 +27,9 @@ const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const FacePaint := preload("../addons/creador/face_paint.gd")  # M24a
 const FaceMakeup := preload("../addons/creador/face_makeup.gd")  # M24b
 const TattooPanel := preload("tattoo_panel.gd")  # PO.3b
+const LINE_TITLES := {"cuerpo": ["Cuerpo", "Color de la línea del cuerpo"], "cara": ["Cara", "Color de la línea de la cara"],
+	"manos": ["Manos", "Color de la línea de las manos"], "pelo": ["Pelo", "Color de la línea del pelo"],
+	"piezas": ["Ropa y piezas", "Color de la línea de la ropa y los accesorios"]}  # M70
 const SKIN := "skin_color"
 const NAMES := {"softness": "Suavidad de la sombra", "rim_strength": "Brillo de borde", "rim_width": "Ancho del brillo",
 	"width_px": "Grosor de la línea"}
@@ -115,6 +118,7 @@ var style_button: OptionButton  # M8: la lista de estilos (metadata de cada opci
 var skin_box: VBoxContainer  # SH.7a: la sección Piel, visible solo en estilo anime
 var brow_button: ColorPickerButton  # AC.6c.4b: color de la ceja (dentro de skin_box, con la sección Cejas)
 var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → ColorPickerButton
+var line_buttons := {}  # M70: zona del contorno → ColorPickerButton
 var reset_button: Button
 var advanced_button: Button  # F26: abre o pliega advanced_box
 var advanced_box: VBoxContainer
@@ -184,6 +188,7 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 			skin_box.add_child(tattoos)
 			tattoos.setup(view, editor)
 	_add_advanced()
+	_add_line_colors()  # M70
 	if editor != null:
 		editor.watch("acabado", _finish_state, _put_finish)
 	reset_button = Button.new()
@@ -200,6 +205,8 @@ func refresh() -> void:
 	brow_button.color = BodyMaterial.get_color(mesh, BROW)
 	for name: String in pick_buttons:
 		pick_buttons[name].color = BodyMaterial.get_color(mesh, name)
+	for zone: String in line_buttons:  # M70
+		line_buttons[zone].color = BodyMaterial.line_color(mesh, zone)
 	var finish: Dictionary = BodyMaterial.get_finish(mesh)
 	for key: String in sliders:
 		sliders[key].set_value_no_signal(finish[key])
@@ -257,7 +264,9 @@ func _reset_values() -> void:
 	if anime:
 		for key: String in BodyMaterial.SKIN_START:
 			BodyMaterial.set_skin(mesh, key, BodyMaterial.SKIN_START[key])
-	view.sync_lines()  # AC.6c.4b: también en clásico, por el color de la ceja
+	BodyMaterial.line_colors = {}  # M70: vuelven los colores de línea del estilo
+	view.sync_lines()
+	view.sync_line_colors()  # AC.6c.4b: también en clásico, por el color de la ceja
 
 
 func _add_slider(key: String) -> void:
@@ -295,6 +304,37 @@ func _add_advanced() -> void:
 		_add_skin_slider(key, ADVANCED[key][0], ADVANCED[key][1], advanced_box)
 	for color: String in ADVANCED_COLORS:
 		_add_pick_color(color, ADVANCED_COLORS[color][0], ADVANCED_COLORS[color][1], advanced_box)
+
+
+## M70: «Color del contorno ▸» (plegado, al final): un color por zona de la línea; el del estilo hasta que se elige otro.
+## Se guarda en el preset («contorno») solo si difiere del estilo.
+func _add_line_colors() -> void:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.flat = true
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.text = "Color del contorno ▸"
+	button.tooltip_text = "Color de la línea de cada zona; sin elegir, el del estilo"
+	add_child(button)
+	var box := VBoxContainer.new()
+	box.visible = false
+	add_child(box)
+	button.toggled.connect(func(open: bool) -> void:
+		box.visible = open
+		button.text = "Color del contorno ▾" if open else "Color del contorno ▸")
+	for zone: String in LINE_TITLES:
+		var picker := ColorPickerButton.new()
+		picker.edit_alpha = false
+		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		picker.custom_minimum_size.y = 32
+		picker.tooltip_text = LINE_TITLES[zone][1]
+		picker.color_changed.connect(func(color: Color) -> void:
+			_edit(func() -> void:
+				BodyMaterial.line_colors[zone] = color
+				view.sync_line_colors()))
+		_watch_picker(picker)
+		line_buttons[zone] = picker
+		_add_row(LINE_TITLES[zone][0], picker, box)
 
 
 func _add_skin_slider(key: String, title := "", help := "", parent: Container = null) -> void:
@@ -385,7 +425,7 @@ func _finish_state() -> Dictionary:
 	var colors := {}
 	for name: String in [SKIN, BROW] + pick_buttons.keys():
 		colors[name] = BodyMaterial.get_color(mesh, name)
-	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors,
+	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors, "contorno": BodyMaterial.line_colors.duplicate(),  # M70
 		"acabado": BodyMaterial.get_finish(mesh), "piel": BodyMaterial.get_skin(mesh)}
 
 
@@ -398,5 +438,8 @@ func _put_finish(state: Variant) -> void:
 		BodyMaterial.set_finish(mesh, key, state["acabado"][key])
 	for key: String in state["piel"]:
 		BodyMaterial.set_skin(mesh, key, state["piel"][key])
+	BodyMaterial.line_colors = state["contorno"].duplicate()  # M70
+	view.sync_lines()
+	view.sync_line_colors()
 	view.sync_lines()
 	refresh()

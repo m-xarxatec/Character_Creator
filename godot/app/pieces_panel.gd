@@ -8,11 +8,14 @@ extends ScrollContainer
 # abre debajo una fila por zona con su color, su material (de serie o propio, «·») y «Editar» (edit_material).
 # M15 (ruta/pasos/M15_largo_prendas.md): las prendas con «largos» llevan «Largo ▸» (solo puestas): abre debajo un
 # deslizador por largo (manga, pernera o falda; 1 = el de la prenda). Se recorta al soltarlo (o con el teclado).
+# M71a: y la casilla «Dobladillo» (la cara de dentro de la tela junto al borde cortado).
 # M17 (ruta/pasos/M17_assets_deslizadores.md): las piezas con «categoria» que da ajustes (categorias.json) llevan
 # «Ajustar ▸» (solo puestas): tamaño, altura y delante/detrás, como «Largo ▸». Cada cambio entra en Deshacer.
 # M22 (ruta/pasos/M22_pelo_colores.md): los peinados llevan «Colores ▸» (solo puestos): segundo color, modo (un color,
 # puntas, degradado, mechas), Dónde y Suavidad, en vivo. Un selector abierto o un arrastre es un cambio de Deshacer.
 # M16: con editor (BodyEditor), poner, quitar y cada largo son un cambio de Deshacer (las piezas las vigila main.gd).
+# M78: la pestaña Accesorios lleva «Importar pieza…» (PieceImport del núcleo): elige un .glb, lo guarda como pack propio,
+# relee los packs y rehace las filas. Un archivo que no vale avisa con el motivo y no cambia nada.
 # Uso: panel.setup(body_view, "pelo", editor)
 
 ## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
@@ -27,6 +30,10 @@ const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")  # F73
 const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delante / detrás", "largo": "Largo"}
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
+const PieceImport := preload("../addons/creador/piece_import.gd")  # M78
+const Platform := preload("platform.gd")
+const IMPORT_SIZE := 0.9  # M78: el lado mayor de la pieza importada mide 0,9 m (Colocar y Ajustar la afinan)
+const IMPORT_BONE := "socket_hand_r"  # M78: se engancha a la mano derecha; «Colocar» la mueve
 const HAIR_MODE_NAMES := ["Un color", "Puntas", "Degradado", "Mechas"]  # en el orden de HairColors.MODES
 
 var view: SubViewportContainer  # BodyView
@@ -63,7 +70,19 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 	piece_type = type
 	if view.library == null:
 		return
-	for card: Dictionary in view.library.pieces(type, view.SPECIES):
+	_fill()
+	view.pieces_changed.connect(refresh)
+
+
+func _fill() -> void:
+	if type_has_import():
+		var import_button := Button.new()
+		import_button.name = "ImportarPieza"
+		import_button.text = "Importar pieza…"
+		import_button.tooltip_text = "Trae un objeto .glb propio como accesorio"
+		import_button.pressed.connect(_ask_import)
+		list.add_child(import_button)
+	for card: Dictionary in view.library.pieces(piece_type, view.SPECIES):
 		if card["sigue_al_cuerpo"] or RigidPiece.is_rigid(card):  # pasos AB.11 y F73: también los accesorios rígidos con archivo
 			_add_row(card)
 	if buttons.is_empty():
@@ -71,7 +90,60 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 		none.text = "Todavía no hay piezas de este tipo."
 		none.theme_type_variation = "Pista"
 		list.add_child(none)
-	view.pieces_changed.connect(refresh)
+
+
+func type_has_import() -> bool:
+	return piece_type == "accesorio" and Platform.can("importar_pieza") and Platform.can("packs_usuario")
+
+
+func _ask_import() -> void:
+	var dialog := FileDialog.new()
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.filters = PackedStringArray(["*.glb ; Objeto 3D (.glb)"])
+	dialog.title = "Importar pieza"
+	dialog.file_selected.connect(import_piece)
+	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free())
+	add_child(dialog)
+	dialog.popup_centered_ratio(0.6)
+
+
+## M78: importa un .glb como accesorio propio con lo del núcleo. Devuelve el error ("" si fue bien); avisa con un diálogo.
+func import_piece(path: String) -> String:
+	var read := PieceImport.read(path)
+	if read["error"] != "":
+		return _import_told("No se pudo importar", "El archivo no vale: %s." % read["error"], read["error"])
+	var parts := PieceImport.fit(read["partes"], PieceImport.scale_for(read["caja"], IMPORT_SIZE))
+	var meta := {"nombre": path.get_file().get_basename().left(PieceImport.NAME_MAX).strip_edges(), "autor": "",
+		"origen": "", "especie": view.SPECIES, "hueso": IMPORT_BONE}
+	if meta["nombre"] == "":
+		meta["nombre"] = "Pieza importada"
+	var saved := PieceImport.save(parts, meta, view.library.USER_ROOT)
+	if saved["error"] != "":
+		return _import_told("No se pudo importar", "No se pudo guardar: %s." % saved["error"], saved["error"])
+	view.rescan_packs()
+	_close_place()
+	for child in list.get_children():
+		child.free()
+	for dict: Dictionary in [buttons, pickers, place_buttons, zone_buttons, zone_boxes, length_buttons, length_boxes,
+			adjust_buttons, adjust_boxes, color_buttons, color_boxes]:
+		dict.clear()
+	_fill()
+	var text := "Se añadió «%s» a Accesorios. Actívala y usa «Colocar» para moverla." % meta["nombre"]
+	if not read["avisos"].is_empty():
+		text += "\n\nAvisos: " + "; ".join(read["avisos"])
+	_import_told("Pieza importada", text, "")
+	return ""
+
+
+func _import_told(title: String, text: String, error: String) -> String:
+	var box := AcceptDialog.new()
+	box.title = title
+	box.dialog_text = text
+	box.visibility_changed.connect(func() -> void: if not box.visible: box.queue_free())
+	add_child(box)
+	box.popup_centered()
+	return error
 
 
 func _add_row(card: Dictionary) -> void:
@@ -240,6 +312,7 @@ func show_lengths(key: String, on: bool) -> void:
 	var lengths: Dictionary = view.lengths_of(key)
 	for kind: String in lengths:
 		box.add_child(_length_row(key, kind, lengths[kind]))
+	box.add_child(_hem_row(key))  # M71a
 	list.add_child(box)
 	list.move_child(box, buttons[key].get_parent().get_index() + 1)
 	length_boxes[key] = box
@@ -267,6 +340,18 @@ func _length_row(key: String, kind: String, value: float) -> Control:
 		if not slider.has_meta("arrastrando"):
 			_recorded(func() -> void: view.set_piece_length(key, kind, new_value)))
 	row.add_child(slider)
+	return row
+
+
+## M71a: casilla «Dobladillo» (la cara de dentro de la tela junto al borde cortado; su ayuda, en ayuda_interfaz.csv).
+func _hem_row(key: String) -> Control:
+	var row := MarginContainer.new()
+	row.add_theme_constant_override("margin_left", Tokens.ESPACIO[3])
+	var check := CheckBox.new()
+	check.text = "Dobladillo"
+	check.button_pressed = view.hem_of(key)
+	check.toggled.connect(func(on: bool) -> void: _recorded(func() -> void: view.set_piece_hem(key, on)))
+	row.add_child(check)
 	return row
 
 

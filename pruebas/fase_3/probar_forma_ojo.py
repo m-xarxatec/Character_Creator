@@ -32,7 +32,7 @@ MAX_INDEX_MM = 0.01
 EYE_BONES = {"LeftEye", "RightEye"}  # 9.3: los unicos huesos que siguen a las formas de ojo
 EYES = ("eye_size", "eye_spacing", "eye_position", "eye_tall", "eye_corner")
 # AC.6c.1: la banda de la ceja no cambia nada de antes
-EYES_OLD_SHA256 = "d66ac57510abde5471367fb9c8b35f699a1af82a613b57bd97e9b7697d355ffa"  # ojos.json de AC.6b (sin "ceja")
+EYES_OLD_SHA256 = "8fefcef150767fefbe6e33a6e1408e728ae781d9e904ecce88e1ff26d8b23ee7"  # ojos.json sin "ceja" (M67: elevacion reglada; antes d66ac575..., AC.6b)
 failures = []
 
 

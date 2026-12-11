@@ -9,12 +9,14 @@ extends RefCounted
 ## Acortar recorta la malla por esa medida: los triángulos que cruzan el corte se parten justo en él (borde recto),
 ## con posiciones, normales, UV, tangentes, pesos y formas interpolados; el color por vértice (zonas) es el del lado
 ## que se queda. Nada se estira. Alargar más que la prenda no se puede (aún).
+## M71a (ruta/pasos/M71a_dobladillo.md): con dobladillo, la prenda cortada lleva además la cara de dentro de la tela
+## a menos de HEM_WIDTH del corte (la misma tela con las caras al revés, en el mismo sitio: no entra en la piel).
 ## La piel que la prenda deja de tapar vuelve a verse: trim_mask borra de su máscara (12.1b) los triángulos del cuerpo
 ## con algún vértice a menos de SKIN_MARGIN del corte o más allá (M14 usa esa máscara: no borra piel a la vista).
 ## Uso:
 ##   var fields := GarmentLength.fields(piece.mesh.surface_get_arrays(0), piece.skin, skeleton, joints, ["manga"])
 ##   var cuts := GarmentLength.cuts(fields, {"manga": 0.4})        # {"manga": metros} (vacío: nada que cortar)
-##   piece.mesh = GarmentLength.trim(full_mesh, fields, cuts)      # la misma malla si no se corta nada
+##   piece.mesh = GarmentLength.trim(full_mesh, fields, cuts, hem)  # la misma malla si no se corta nada
 ##   var body := GarmentLength.fields(body_arrays, body.skin, skeleton, joints, ["manga"])
 ##   var mask := GarmentLength.trim_mask(image, body_arrays[Mesh.ARRAY_TEX_UV], body_arrays[Mesh.ARRAY_INDEX], body, cuts)
 
@@ -22,6 +24,7 @@ const KINDS := ["manga", "pernera", "falda"]
 const FIELD := {"manga": "manga", "pernera": "bajo", "falda": "bajo"}  # pernera y falda: el mismo corte
 const SHORTEST := {"manga": 0.06, "bajo": 0.13}  # PROVISIONAL (M15): metros desde el hombro / bajo las caderas; ficha §6
 const SKIN_MARGIN := 0.02  # PROVISIONAL (M15): metros de piel bajo el borde que vuelven a verse; ficha §6
+const HEM_WIDTH := 0.03  # PROVISIONAL (M71a): metros de dobladillo (cara de dentro) desde el corte; ficha §6
 const NO_CUT := -1000.0  # medida de los vértices que ese corte no toca
 const INSIDE := 0.0005  # metros: un vértice que ese corte no toca queda al menos así de dentro (ver _over)
 const ARMS := ["UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"]  # tras Left/Right
@@ -101,7 +104,8 @@ static func cuts(fields: Dictionary, values: Dictionary) -> Dictionary:
 
 
 ## La malla recortada (superficie 0, con sus formas) o la misma `mesh` si ningún vértice pasa del corte.
-static func trim(mesh: ArrayMesh, fields: Dictionary, cuts: Dictionary) -> ArrayMesh:
+## hem (M71a): con la cara de dentro de la tela junto al corte (_hem).
+static func trim(mesh: ArrayMesh, fields: Dictionary, cuts: Dictionary, hem := false) -> ArrayMesh:
 	var arrays := mesh.surface_get_arrays(0)
 	var count: int = arrays[Mesh.ARRAY_VERTEX].size()
 	var over := _over(fields, cuts, count, 0.0)
@@ -116,6 +120,12 @@ static func trim(mesh: ArrayMesh, fields: Dictionary, cuts: Dictionary) -> Array
 		var rebuilt := _rebuild(shape, kept, clipped["new"], count)
 		rebuilt[Mesh.ARRAY_INDEX] = null
 		shapes.append(rebuilt)
+	if hem:
+		var near := PackedFloat32Array()  # over de la malla cortada: los vértices nuevos están en el corte (0)
+		near.resize(kept.size() + clipped["new"].size())
+		for i in kept.size():
+			near[i] = over[kept[i]]
+		_hem(out_arrays, shapes, near)
 	var out := ArrayMesh.new()
 	out.blend_shape_mode = mesh.blend_shape_mode
 	for s in mesh.get_blend_shape_count():
@@ -144,6 +154,47 @@ static func trim_mask(image: Image, uvs: PackedVector2Array, index: PackedInt32A
 			_clear_triangle(data, size, uvs[index[t]] * Vector2(size), uvs[index[t + 1]] * Vector2(size),
 				uvs[index[t + 2]] * Vector2(size))
 	return Image.create_from_data(size.x, size.y, false, Image.FORMAT_RGBA8, data)
+
+
+## M71a: añade a la malla cortada (arrays y sus formas) la cara de dentro de la tela a menos de HEM_WIDTH del corte:
+## la misma franja (recortada con _clip, solo en los triángulos que la tocan) con el orden de vértices invertido, las
+## normales al revés y el signo de la tangente cambiado. over: el de cada vértice de la malla cortada (≤ 0).
+static func _hem(arrays: Array, shapes: Array, over: PackedFloat32Array) -> void:
+	var count := over.size()
+	var band := PackedFloat32Array()  # ≤ 0 dentro de la franja
+	band.resize(count)
+	for i in count:
+		band[i] = -(over[i] + HEM_WIDTH)
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var touching := PackedInt32Array()
+	for t in range(0, index.size(), 3):
+		if band[index[t]] <= 0.0 or band[index[t + 1]] <= 0.0 or band[index[t + 2]] <= 0.0:
+			touching.append_array([index[t], index[t + 1], index[t + 2]])
+	var clipped := _clip(touching, band, count)
+	var kept: PackedInt32Array = clipped["kept"]
+	_append_flipped(arrays, _rebuild(arrays, kept, clipped["new"], count))
+	for shape: Array in shapes:
+		_append_flipped(shape, _rebuild(shape, kept, clipped["new"], count))
+	var faces: PackedInt32Array = clipped["index"]
+	for t in range(0, faces.size(), 3):
+		index.append_array([count + faces[t], count + faces[t + 2], count + faces[t + 1]])
+	arrays[Mesh.ARRAY_INDEX] = index
+
+
+## Pone detrás de arrays los vértices de band, con normales al revés y el signo de la tangente cambiado.
+static func _append_flipped(arrays: Array, band: Array) -> void:
+	for slot in Mesh.ARRAY_MAX:
+		if slot == Mesh.ARRAY_INDEX or arrays[slot] == null or arrays[slot].size() == 0:
+			continue
+		var values: Variant = band[slot]
+		if slot == Mesh.ARRAY_NORMAL:
+			values = Transform3D(Basis.from_scale(-Vector3.ONE), Vector3.ZERO) * values  # todas de una vez (rápido)
+		elif slot == Mesh.ARRAY_TANGENT:
+			for i in range(3, values.size(), 4):
+				values[i] = -values[i]
+		var merged: Variant = arrays[slot]
+		merged.append_array(values)
+		arrays[slot] = merged
 
 
 ## La mayor de las medidas (NO_CUT si no hay ninguna).
