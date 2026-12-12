@@ -416,6 +416,10 @@ func _check_missing(view, io: GDScript, path: String, id: String, entry: Diction
 	view.set_piece(id, id, false)
 	DirAccess.rename_absolute(folder, aside)
 	view.rescan_packs()
+	# M59: con la pieza dentro, el archivo la traería; aquí, un .gmolde de texto sin la malla (como los de antes de M59).
+	var bundle: GDScript = load(io.resource_path.get_base_dir().path_join("../addons/creador/project_bundle.gd").simplify_path())
+	var text: String = bundle.read_text(path)
+	FileAccess.open(path, FileAccess.WRITE).store_string(text)
 	var loaded: Dictionary = io.read(path, view)
 	var warnings: Array[String] = io.wear_pieces(view, loaded["proyecto"]["personajes"][0]["piezas"])
 	check("13.3e: sin la carpeta, avisa y no la pone", view.library.piece(id, id).is_empty() and warnings.size() == 1

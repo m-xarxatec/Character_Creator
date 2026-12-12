@@ -78,7 +78,7 @@ Una clave que falta vale su valor por defecto. Así un estado viejo sigue sirvie
 
 **Piezas que faltan en el otro aparato:** el proyecto se abre igual; la pieza sale en una lista de avisos («falta la pieza coleta_01 del pack base») y se conserva en el archivo al guardar. Nunca se borra en silencio.
 
-**Piezas propias del usuario** (un `.glb` importado): no viajan en el `.gmolde`. Para llevarlas hay un segundo formato, `.gmoldez`: un ZIP con `proyecto.gmolde` y la carpeta `packs/usuario/`. Se escribe con `ZIPPacker` y se lee con `ZIPReader` (existen en Godot 4; uso en Android **NO VERIFICADO**). Va en la Fase 13, no antes.
+**Piezas propias del usuario** (un `.glb` importado): M59 (`ruta/pasos/M59_proyecto_con_piezas.md`). Sin `.gmoldez`: si el personaje las lleva, el mismo `.gmolde` es un ZIP con `proyecto.gmolde` y `packs/propia_*/` (`ZIPPacker`/`ZIPReader`; en Android **NO VERIFICADO**).
 
 **Versión y migraciones:** cada bloque lleva su versión: `version` (proyecto) y `preset.version`. Al abrir:
 

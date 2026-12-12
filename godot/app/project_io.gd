@@ -21,6 +21,8 @@ extends RefCounted
 # solo si no son los de partida.
 # M71a: el dobladillo de una prenda con largos va en "parametros": {"dobladillo": true}, solo si está puesto.
 # M16: undo_state y wear_state son las piezas para Deshacer (BodyEditor.watch, en main.gd).
+# M59 (ruta/pasos/M59_proyecto_con_piezas.md): con piezas importadas (user://packs/propia_*), el .gmolde es un ZIP con
+# el texto y esos packs (ProjectBundle); al abrirlo, los que falten se copian a user://packs (no en Android).
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -30,6 +32,8 @@ const PackLibrary := preload("../addons/creador/pack_library.gd")
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
+const ProjectBundle := preload("../addons/creador/project_bundle.gd")  # M59
+const Platform := preload("platform.gd")  # M59: packs del usuario, solo donde los hay
 const EXTENSION := "gmolde"
 const THUMB := 256  # px de la miniatura: cuadrada, con fondo transparente (la vista lo tiene)
 const FOLDER := "user://proyectos"  # carpeta por defecto de Guardar y Abrir
@@ -75,19 +79,51 @@ static func build(path: String, view: SubViewportContainer, values: Dictionary, 
 
 
 static func write(path: String, project: Dictionary) -> Error:
+	var text := ProjectFile.to_text(project) + "\n"
+	var folders := own_pack_folders(project)
+	if not folders.is_empty():  # M59
+		return OK if ProjectBundle.write(path, text, folders) == "" else ERR_FILE_CANT_WRITE
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(ProjectFile.to_text(project) + "\n")
+	file.store_string(text)
 	file.close()
 	return OK
 
 
+## M59: las carpetas de los packs propios (piezas importadas) que usa algún personaje y están en user://packs.
+static func own_pack_folders(project: Dictionary) -> Array[String]:
+	var folders: Array[String] = []
+	for character: Dictionary in project["personajes"]:
+		for piece: Dictionary in character["piezas"]:
+			var folder := PackLibrary.USER_ROOT.path_join(String(piece["pack"]))
+			if String(piece["pack"]).begins_with(PackLibrary.OWN_PREFIX) and not folder in folders \
+					and DirAccess.dir_exists_absolute(folder):
+				folders.append(folder)
+	return folders
+
+
 ## {error, proyecto, preset, avisos}. El editor enseña el primer personaje; lo demás sale en los avisos.
+## M59: de un ZIP, el texto se comprueba antes de copiar sus packs a user://packs.
 static func read(path: String, view: SubViewportContainer) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {"error": "no existe el archivo"}
-	return prepare(ProjectFile.from_text(FileAccess.get_file_as_string(path)), view)
+	if not ProjectBundle.is_bundle(path):
+		return prepare(ProjectFile.from_text(FileAccess.get_file_as_string(path)), view)
+	var bundle := ProjectBundle.read(path)
+	if bundle["error"] != "":
+		return {"error": bundle["error"]}
+	var loaded := prepare(ProjectFile.from_text(bundle["texto"]), view)
+	if loaded["error"] != "" or bundle["packs"].is_empty():
+		return loaded
+	if not Platform.can("packs_usuario"):
+		loaded["avisos"].append("este equipo no guarda piezas importadas: las %d del proyecto no se ponen" % bundle["packs"].size())
+		return loaded
+	var extracted := ProjectBundle.extract(bundle["packs"], PackLibrary.USER_ROOT)
+	loaded["avisos"].append_array(extracted["avisos"])
+	if not extracted["nuevos"].is_empty():
+		view.rescan_packs()
+	return loaded
 
 
 ## Paso F8: lo de `read` sobre un proyecto ya leído (de un archivo o de un código de personaje).
@@ -380,7 +416,7 @@ static func _is_place(numbers: Array) -> bool:
 static func thumbnail(path: String) -> Texture2D:
 	if not is_project(path) or not FileAccess.file_exists(path):
 		return null
-	var text := FileAccess.get_file_as_string(path)
+	var text := ProjectBundle.read_text(path)  # M59
 	var json := JSON.new()
 	if text.length() > ProjectFile.MAX_TEXT or json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		return null
