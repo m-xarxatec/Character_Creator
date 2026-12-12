@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 56.
+Cada una cabe en un paso corto. Hay 57.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -74,6 +74,7 @@ Cada una cabe en un paso corto. Hay 56.
 | F109 | `probar_exportar` no vigila la jerarquía de huesos (listo) | Visto en F102: con `LeftHand` colgada a propósito de `LeftUpperArm`, `probar_exportar.gd` siguió en verde; solo lo detecta `probar_retarget` (por su `.sh`). Añadir una comprobación de padre de cada hueso contra `SkeletonProfileHumanoid`. |
 | F111 | Idea: versión rápida de probar_exportar_datos | Visto en F105: tarda ~18 min por los 243 cuerpos aleatorios comparados con MPFB. Una versión corta para la batería (menos cuerpos) y la larga para pasarla de vez en cuando. |
 | F112 | `probar_textura_pieza` da 3 fallos (listo) | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
+| F113 | Idea: UV de una pieza con mapa de zonas al recortarla | Visto en M61b3 (2026-12-12): los largos (`GarmentLength`) y las cadenas del pelo (`HairChains`) rehacen la malla; comprobar con una prueba que conservan las UV, para que el mapa de zonas no se descoloque (hoy ninguna prenda con largos lleva mapa). |
 
 ## Medias
 
@@ -166,7 +167,7 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M61a (listo, falta revisión visual; ficha `ruta/pasos/M61a_importar_material.md`) | Importar un `.json` de material | «Importar…» en el editor de materiales: añade a los tuyos los materiales de un `.json` (el mismo formato de «Guardar»; sin cambio de formato). |
 | M61b | Más de 8 zonas por pieza (partida en M61b1–M61b3; ficha `ruta/pasos/M61b_mas_zonas.md`) | Decisión del usuario (2026-12-11): opción B directa, mapa de zonas en textura (id por píxel), coherente con M56b; máximo 32 zonas (PROVISIONAL). Sin mapa, el color por vértice como hoy y el `.glb` idéntico (sha256). Con mapa, en el `.glb` las zonas opacas horneadas en texturas y las transparentes (cristal) como superficie aparte (BLEND). Deja preparada M61c. Cambio de formato aprobado: solo un mapa opcional por pieza en el pack. |
 | M61b2 (listo, falta revisión visual; ficha `ruta/pasos/M61b_mas_zonas.md` §M61b2) | Exportar piezas con mapa de zonas | Zonas opacas horneadas (albedo, ORM, emisión) en una superficie `<pieza>_mapa`; cada zona transparente, su superficie BLEND (`ZoneMapBake`). El `.glb` de hoy, idéntico (sha256). |
-| M61b3 | Mapa de zonas en los packs y en el proyecto | `pack.json`: `"mapa_zonas"` opcional por pieza (aprobado) y zonas 8–31; editor de zonas con más de 8. Cambio de `.gmolde` aprobado por el usuario (2026-12-11): `zonas` hasta 32, código entero 0–31 (aditivo); `"codigo"` del `pack.json` 8–31. |
+| M61b3 (listo, falta revisión visual; ficha `ruta/pasos/M61b_mas_zonas.md` §M61b3) | Mapa de zonas en los packs y en el proyecto | `pack.json`: `"mapa_zonas"` opcional por pieza (aprobado) y zonas 8–31; editor de zonas con más de 8. Cambio de `.gmolde` aprobado por el usuario (2026-12-11): `zonas` hasta 32, código entero 0–31 (aditivo); `"codigo"` del `pack.json` 8–31. |
 | M61c | Zonas pintadas por el usuario | De la ficha mz: que el usuario pinte sus propias zonas. |
 | M62 | Pelo y ropa de MakeHuman y OverScore con mapa (pospuesto con M76: decisión del usuario 2026-12-11, opción C de la ficha M62_mapa_mhclo.md; fuentes .mhclo recuperadas a recursos_externos/) | Sacar el mapa de sus `.mhclo` en Blender para que sigan al cuerpo (de la ficha mp). |
 | M63 | Texturas de los peinados Quaternius (pospuesto con M76: pack gratuito que se quitará) | Hoy se ven lisos; el responsable las quiere como acabado final (de la ficha RE.1b). |

@@ -184,13 +184,14 @@ static func _is_unit(value: Variant) -> bool:
 
 
 ## MZ.4: las zonas de una pieza (código → {nombre, material, color}) como van en el proyecto, por código.
+## M61b3: las 0–7, [r, g, b] (como siempre: el texto de los proyectos de hoy no cambia); las 8–31, el número.
 static func worn_zones(zones: Dictionary) -> Array:
 	var codes := zones.keys()
 	codes.sort()
 	var list := []
 	for code: int in codes:
 		var color: Color = zones[code]["color"]
-		list.append({"codigo": [code & 1, (code >> 1) & 1, (code >> 2) & 1], "material": zones[code]["material"],
+		list.append({"codigo": [code & 1, (code >> 1) & 1, (code >> 2) & 1] if code < 8 else code, "material": zones[code]["material"],
 			"color": [color.r, color.g, color.b]})
 	return list
 

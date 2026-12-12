@@ -111,7 +111,7 @@ var library  # PackLibrary (paso AB.4)
 var pieces := {}  # paso AB.4: "pack/pieza" → MeshInstance3D puesta
 var accessories := {}  # paso AB.11: "pack/pieza" → BoneAttachment3D de un accesorio rígido
 var materials  # MZ.2: MaterialLibrary (los de serie y los propios)
-var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–7: {"nombre", "material", "color"}}
+var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–31 (M61b3): {"nombre", "material", "color"}}
 var piece_lengths := {}  # M15: "pack/pieza" → {"valores": {largo: 0–1}, "entera", "medidas", "cortes", "mascara"}
 var piece_adjusts := {}  # M17: "pack/pieza" → {"valores": {ajuste: valor}, "entera", "raiz"}
 var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
@@ -1185,7 +1185,7 @@ func set_piece_color(key: String, color: Color) -> void:
 		piece_zones[key][0]["color"] = color
 
 
-## MZ.2: las zonas de la pieza puesta: {código 0–7: {"nombre", "material", "color"}} (copia); {} si no está puesta.
+## MZ.2: las zonas de la pieza puesta: {código 0–31: {"nombre", "material", "color"}} (copia); {} si no está puesta.
 func zones_of(key: String) -> Dictionary:
 	return piece_zones.get(key, {}).duplicate(true)
 
@@ -1252,6 +1252,7 @@ func own_materials_used() -> Array[String]:
 
 ## MZ.2: las zonas de pack.json (o una sola, la 0, con el color de la pieza y «tela») en las mallas de la pieza. Las
 ## derivadas del cuerpo y las de generador son siempre una zona: su color por vértice no son zonas.
+## M61b3: con «mapa_zonas», la zona sale del mapa (id por píxel); si no vale, aviso y sus zonas por vértice.
 func _set_zones(key: String, card: Dictionary, meshes: Array, color: Color) -> void:
 	var zones := {}
 	var declared: bool = card.has("zonas") and not card.has("derivada") and card.get("generador") == null
@@ -1261,17 +1262,36 @@ func _set_zones(key: String, card: Dictionary, meshes: Array, color: Color) -> v
 			if not materials.has(material_id):
 				push_warning("pieza %s: el material «%s» no existe; va «tela»" % [key, material_id])
 				material_id = MaterialLibrary.DEFAULT
-			var bits: Array = zone["codigo"]
-			zones[PackLibrary.zone_code(bits)] = {"nombre": zone["nombre"], "material": material_id,
+			zones[PackLibrary.zone_code(zone["codigo"])] = {"nombre": zone["nombre"], "material": material_id,  # M61b3: código [r, g, b] o número
 				"color": Color(zone["color"][0], zone["color"][1], zone["color"][2])}  # dato 3D: color de la zona de la pieza
 	if not zones.has(0):
 		zones[0] = {"nombre": "Principal", "material": MaterialLibrary.DEFAULT, "color": color}
 	piece_zones[key] = zones
 	for mesh: MeshInstance3D in meshes:
 		(mesh.material_override as ShaderMaterial).set_shader_parameter("has_zones", declared)
+	if declared and card.has("mapa_zonas"):  # M61b3: solo estas; las demás piezas, su material de siempre
+		var map := _zone_map(key, meshes)
+		if map != null:
+			for mesh: MeshInstance3D in meshes:
+				PieceShader.set_zone_map(mesh, map)
 	if declared:  # sin zonas, la 0 ya lleva el color de la pieza (o el de cada parte de una importada)
 		for code: int in zones:
 			_paint_zone(key, code)
+
+
+## M61b3: el mapa de zonas de la pieza (PackLibrary.zone_map) como textura, el mismo en todas sus mallas; null y un
+## aviso si una malla no tiene UV o el mapa no vale.
+func _zone_map(key: String, meshes: Array) -> Texture2D:
+	for mesh: MeshInstance3D in meshes:
+		for surface in mesh.mesh.get_surface_count():
+			if (mesh.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
+				push_warning("pieza %s: no tiene UV; va sin su mapa de zonas" % key)
+				return null
+	var read: Dictionary = library.zone_map(key.get_base_dir(), key.get_file())
+	if read["imagen"] == null:
+		push_warning("pieza %s: %s; va sin él (zonas por vértice)" % [key, read["error"]])
+		return null
+	return ImageTexture.create_from_image(read["imagen"])
 
 
 func _paint_zone(key: String, code: int) -> void:

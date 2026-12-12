@@ -93,7 +93,7 @@ las mallas de `godot/packs/` y en el cuerpo:
 | --- | --- | --- |
 | **M61b1** | Núcleo: el shader de pieza y el contorno leen la zona de un mapa (R8, id por píxel) si la pieza lo tiene; `ZONES` 8 → 32 | ninguno |
 | M61b2 | Exportar con mapa: zonas opacas horneadas (albedo, ORM, emisión) en una superficie; cada zona transparente, su superficie BLEND (triángulos por la zona de su centro) | ninguno (`.glb` de hoy idéntico) |
-| M61b3 | Pack: `"mapa_zonas": {"archivo", "sha256"}` opcional por pieza (aprobado) y zonas 8–31 en `pack.json`; editor de zonas con más de 8 | **`.gmolde` (`zonas`: hasta 32 y códigos 8–31): falta aprobación** |
+| M61b3 | Pack: `"mapa_zonas": {"archivo", "sha256"}` opcional por pieza (aprobado) y zonas 8–31 en `pack.json`; editor de zonas con más de 8 | `.gmolde` (`zonas`: hasta 32 y códigos 8–31): aprobado el 2026-12-11 (aditivo) |
 
 ### M61b1 — diseño
 
@@ -145,3 +145,100 @@ las mallas de `godot/packs/` y en el cuerpo:
 
 - El `.gmolde` admite hasta 32 zonas, con código entero 0–31 (aditivo: los proyectos antiguos se abren igual).
 - El `"codigo"` de zona del `pack.json` admite 8–31.
+
+### M61b3 — diseño (fecha 2026-12-12, nivel: fuerte)
+
+Comprobado antes: nada de M61b3 está hecho (ni `mapa_zonas` en el código ni códigos > 7 en packs o proyecto). El editor
+de zonas (`pieces_panel.gd` `show_zones`/`_zone_row`) y `main.gd` `edit_zone_material` no suponen 8: listan las claves de
+`view.zones_of`. `material_editor.gd` solo pinta su bola de muestra (no lista zonas). La exportación ya recoge el mapa
+del material (M61b2): basta con que la pieza puesta lo tenga. Dos subpasos de 2 archivos de código cada uno.
+
+**Formato** (sin subir `VERSION` de pack ni de proyecto: todo es aditivo y opcional, aprobado el 2026-12-11).
+
+- `pack.json`, por pieza: `"mapa_zonas": {"archivo": "casco_zonas.png", "sha256": "…"}` (opcional). `"codigo"` de zona:
+  `[r, g, b]` de 0/1 como hoy (0–7) **o** un entero 0–31. Ejemplo:
+  `"zonas": [{"codigo": [0,0,0], "nombre": "Carcasa"}, {"codigo": 12, "nombre": "Visera", "material": "cristal"}],`
+  `"mapa_zonas": {"archivo": "casco_zonas.png", "sha256": "ab12…"}`.
+- `.gmolde`, por pieza: `"zonas"` de 1 a 32; `"codigo"`, `[r, g, b]` (los de hoy) o entero 0–31. Al guardar, las zonas
+  0–7 siguen saliendo `[r, g, b]` y solo las 8–31 como entero: el texto de los proyectos de hoy no cambia.
+- Lectura de un código (los dos archivos, `PackLibrary.zone_code`): un array de 3 → `r + 2g + 4b`; un número entero
+  (JSON lo da como float: `12.0`) → `int`. Un programa antiguo con un pack de códigos enteros lo rechaza con su motivo;
+  con un `.gmolde` nuevo, quita las `zonas` de esa pieza con aviso (como cualquier `zonas` mal escrito).
+
+**M61b3a — núcleo (formato).** Archivos: `godot/addons/creador/pack_library.gd`, `godot/addons/creador/project_file.gd`.
+
+- `pack_library.gd`:
+  - `static func zone_code(code: Variant) -> int` (antes `bits: Array`; mismo resultado con arrays).
+  - `_check_zones`: de 1 a `PieceShader.ZONES` (32) zonas; código `[0/1 ×3]` o entero 0–31; repetidos como hoy
+    (también entre las dos formas: `[0,0,1]` y `4`). Una zona 8–31 sin `mapa_zonas` → pack rechazado («la zona 12
+    necesita «mapa_zonas»»).
+  - `static func _check_zone_map(card, folder, id) -> String` (en `scan`, barato: no abre el PNG): objeto con
+    `archivo` y `sha256` texto, el archivo existe, la pieza declara `zonas`; no vale con `corte`, `derivada` ni
+    `generador` (no tienen malla propia o sus UV no son las del mapa).
+  - `func zone_map(pack_id, piece_id) -> Dictionary` → `{"imagen": Image R8 o null, "error": ""}` (sin mapa: null y
+    ""). Al ponerla (como `oculta` y `mapa`): sha256, PNG que se lee, lados de 1 a `ZONE_MAP_MAX := 2048`
+    (`# PROVISIONAL`: también fija el tamaño del horneado sin textura de M61b2), `convert(FORMAT_R8)` (PNG gris L8/LA8
+    o color: manda el rojo; antes de usarlo, script de 10 líneas que mida L8, LA8, RGB8 y RGBA8 → R8, señal §3.3), y
+    cada id del mapa ≤ 31 y declarado en `zonas` (la 0 siempre vale: body_view la crea). Un fallo da el motivo.
+- `project_file.gd`: `_is_zones` de 1 a 32 y `"codigo"` = 3 números (como hoy) o entero 0–31; nada más cambia.
+- Prueba nueva `pruebas/godot/probar_pack_mapa_zonas.gd` (sin ventana, sin main.gd): packs hechos en
+  `user://prueba_pack_mapa_zonas/` (copia de `casco_felino_v2.glb` + PNG pintados en la prueba). Mide: pack con 12
+  zonas (códigos `[..]` y enteros) y mapa → aceptado y `zone_map` da R8 con los ids pintados; rechazados (uno por
+  motivo): código 32, 3,5, 33 zonas, repetido entre formas, zona 12 sin mapa, mapa sin `zonas`, mapa con `corte`, falta
+  el PNG. `zone_map` con error: sha256 que no coincide, 4096 px, id 40, id 7 no declarado; PNG gris y RGBA dan lo
+  mismo. Proyecto: lee códigos enteros 0–31 y los `[r,g,b]`; quita con aviso 32, 33 zonas y 2,5;
+  `pruebas/godot/datos/proyecto_v1.gmolde` sale con el mismo texto (`to_text(from_text)`) antes y después.
+  MEDIDA: ms de `zone_map` con un mapa 1024² (sin límite). Control negativo: en `_check_zones`, dejar `> 8` → falla
+  «pack con 12 zonas aceptado».
+- No se toca: `body_view.gd`, `project_io.gd`, `pieces_panel.gd`, `piece_shader.gd`, exportación, `assets_3d_codex/`.
+
+**M61b3b — programa (poner la pieza y guardarla).** Archivos: `godot/app/body_view.gd`, `godot/app/project_io.gd`.
+
+- `body_view.gd`: en `_set_zones`, solo si la ficha trae `mapa_zonas` (las de hoy no pasan por aquí: material igual),
+  `func _zone_map(key, card, meshes) -> Texture2D`: si alguna malla no tiene `TEXCOORD_0`
+  (`surface_get_format & ARRAY_FORMAT_TEX_UV`) o `library.zone_map` da error → `push_warning` con el motivo y la
+  pieza se pone **sin mapa** (sus zonas por vértice, como hoy); si no, `ImageTexture.create_from_image` y
+  `PieceShader.set_zone_map(mesh, tex)` en cada malla (un accesorio con varias mallas: el mismo mapa en todas).
+  Comentarios «código 0–7» → 0–31.
+- `project_io.gd`: `worn_zones` escribe `[r,g,b]` para 0–7 y el entero para 8–31; `_wear_zones` ya usa `zone_code`
+  (vale para los dos); el aviso «ya no tiene la zona» con el número.
+- Editor de zonas: sin cambios de código. «Zonas ▾» abre, debajo de la pieza y dentro del panel con su barra de
+  desplazamiento, una fila por zona (hasta 32), ordenadas por código; el visor 3D no pierde sitio. Agruparlas, si
+  hiciera falta, va con la gran interfaz del usuario (no aquí).
+- Piezas sin UV (9 `claude_*`: escudos, luces, objetos) e importadas (`propia_*`, cuyo `pack.json` no trae
+  `mapa_zonas`): no llevan mapa; si un pack lo pone en una sin UV, aviso y sin mapa.
+- Prueba nueva `pruebas/godot/probar_mapa_zonas_programa.gd` (sin ventana, con main.gd, como `probar_zonas_panel`):
+  pack de prueba en `user://packs/prueba_mapa_zonas` (casco + mapa de franjas con 0, 3, 9 cristal, 12, 20, 31; se borra
+  al acabar; con `-- --guardar` se queda para abrir el editor y verlo). Mide: la pieza puesta tiene `has_zone_map` y
+  el mapa en el material; `zones_of` da las 6; «Zonas ▾» da 6 filas y cambiar el color de la 20 pone el color en el
+  índice 20 del shader; el proyecto guarda `"codigo": 20` y `[1,1,0]` para la 3; al reabrirlo vuelve el color de la 20;
+  con el PNG cambiado (sha256), aviso y `has_zone_map` falso; exportar da las superficies `_mapa` y `_zona9`.
+  **Igual byte a byte** (medido antes de tocar código y escrito en la prueba): sha256 del `.glb` exportado con el casco
+  de serie (sus 7 zonas, sin mapa) y el texto del `.gmolde` de ese mismo personaje. Control negativo: quitar la
+  llamada a `_zone_map` → «mapa en el material»; en `worn_zones`, siempre `[r,g,b]` → «código 20 guardado».
+- No se toca: `pieces_panel.gd`, `main.gd`, `pack_library.gd`, `project_file.gd` (M61b3a), el exportador.
+
+**Pack de prueba:** dentro de cada prueba, en `user://` (como M61b2). Ninguna pieza `claude_*` recibe un mapa real
+(tocaría `assets_3d_codex/` y su generador); eso será M61c o una tarea de asset aparte.
+
+**Riesgos:** `GarmentLength` (largos) y `HairChains` rehacen la malla: si no conservan las UV, el mapa se descoloca
+(mirarlo al probar a mano; no hay prenda con largos y mapa hasta que exista una). Leer los ids del mapa recorre sus
+píxeles en GDScript: la MEDIDA de M61b3a dice si hace falta otra forma.
+
+**Decidido por el usuario (2026-12-12):** un mapa que no vale → la pieza se pone sin mapa y con aviso; lado máximo
+2048 px (`# PROVISIONAL`); el editor de zonas, lista de hasta 32 filas sin rediseñar la interfaz.
+
+**Hecho (2026-12-12):**
+- Medido antes: `Image.convert(FORMAT_R8)` desde PNG L8 y LA8 da el gris; desde RGB8 y RGBA8, el rojo. Referencias:
+  `.glb` del casco de serie `b0c55f5f…`, su `.gmolde` `940d9c02…`, `proyecto_v1.gmolde` `70cb57a9…`: iguales después.
+- Además del diseño: `zone_map` se apoya en `PackLibrary.read_zone_map(png, codes)` (estático, sin pack: valdrá para
+  un mapa pintado en M61c); los ids se buscan ordenando los bytes (`sort` + `bsearch`), no píxel a píxel: **12 ms** con
+  un mapa 1024²; sin la firma PNG no se intenta leer (sin errores del motor). `body_view._set_zones` leía el código
+  como `Array` (`var bits: Array`): pasa a `zone_code(zone["codigo"])`. El aviso «ya no tiene la zona» se queda como
+  estaba. Las dos pruebas cuentan sus comprobaciones (un error de script no puede dar «TODO BIEN»).
+- `probar_pack_mapa_zonas.gd` (17 comprobaciones) y `probar_mapa_zonas_programa.gd` (12) TODO BIEN. Controles
+  negativos: `_check_zones` con `> 8` → 2 FALLOS; sin `_zone_map` y `worn_zones` siempre `[r,g,b]` → 4 FALLOS. Pasan
+  `probar_packs`, `probar_proyecto`, `probar_codigo_personaje`, `probar_zonas_panel`, `probar_deshacer_color_sitio`,
+  `probar_piezas`, `probar_exportar_zonas`, `probar_exportar_mapa_zonas`, `probar_mapa_zonas` (ventana) y la autoprueba.
+- Para probarlo a mano: pack `prueba_mapa_zonas` (pieza «Casco con mapa de zonas (prueba)», pestaña Accesorios) en
+  `app_userdata/GameMolde/packs/` (`probar_mapa_zonas_programa.gd -- --guardar`).

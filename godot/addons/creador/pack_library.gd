@@ -17,6 +17,9 @@ extends RefCounted
 ##   sus formas al ponerla (ruta/pasos/mp_mapa_cuerpo.md). No vale con «corte», «derivada» ni «generador»; lo da map_file.
 ## - M15: «largos» (opcional): ["manga", "pernera" o "falda"]: deslizadores de largo de la prenda (GarmentLength).
 ## - M17: «categoria» (opcional, texto; "alas", "cola"…): sus ajustes de tamaño y posición, de categorias.json (PieceAdjust).
+## - M61b3 (ruta/pasos/M61b_mas_zonas.md §M61b3): hasta 32 «zonas»; «codigo» [r, g, b] (0–7) o un entero 0–31 (8–31 solo
+##   con mapa). «mapa_zonas»: {"archivo", "sha256"} (opcional, con «zonas»; no con «corte», «derivada» ni «generador»): PNG
+##   en las UV de la pieza, id = rojo (o gris); lo da zone_map, ya comprobado, al ponerla (scan no abre el PNG).
 ## Uso:
 ##   var library := PackLibrary.new()
 ##   var warnings := library.scan(PackedStringArray(["res://packs", "user://packs"]))
@@ -32,6 +35,9 @@ const SLOTS := ["pelo", "cejas", "ojos", "ropa_interior", "ropa_torso", "ropa_pi
 const MULTI_SLOT := "accesorio"  # la única ranura que admite varias piezas a la vez
 const USER_ROOT := "user://packs"  # los del usuario
 const OWN_PREFIX := "propia_"  # carpeta de una pieza importada (PieceImport): la única que se borra
+const ZONE_MAP_MAX := 2048  # PROVISIONAL (M61b3): lado máximo del mapa de zonas (y del horneado sin textura, M61b2)
+const PNG_SIGNATURE := "89504e470d0a1a0a"  # M61b3: la firma de un PNG; sin ella no se intenta leer
+const PieceShader := preload("piece_shader.gd")  # M61b3: ZONES, las zonas que admite una pieza
 
 var packs := {}  # id → {"carpeta": String, "datos": Dictionary}
 var hidden := {}  # "pack/pieza" → true: piezas ocultas; quien usa la biblioteca la rellena. Un id que no esté se ignora
@@ -133,6 +139,39 @@ func map_file(pack_id: String, piece_id: String) -> String:
 	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != card["mapa"]["sha256"]:
 		return ""
 	return path
+
+
+## M61b3: el mapa de zonas de la pieza: {"imagen": Image R8 (id por píxel) o null, "error": ""}. Sin mapa: null y "".
+## Con error (falta, ha cambiado el sha256, no es un PNG, tamaño o ids que no valen): null y el motivo.
+func zone_map(pack_id: String, piece_id: String) -> Dictionary:
+	var card := piece(pack_id, piece_id)
+	if card.get("mapa_zonas") == null:
+		return {"imagen": null, "error": ""}
+	var path: String = (packs[pack_id]["carpeta"] as String).path_join(card["mapa_zonas"]["archivo"])
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != card["mapa_zonas"]["sha256"]:
+		return {"imagen": null, "error": "su mapa de zonas falta o ha cambiado (sha256)"}
+	var codes := {0: true}  # la 0 siempre vale: quien pone la pieza la crea
+	for zone: Dictionary in card["zonas"]:
+		codes[zone_code(zone["codigo"])] = true
+	return read_zone_map(FileAccess.get_file_as_bytes(path), codes)
+
+
+## M61b3: un PNG como mapa de zonas (gris o color: manda el rojo) → {"imagen": Image R8 o null, "error"}. Cada id del
+## mapa tiene que estar en codes ({código: true}). Sin archivo ni pack: también vale para un mapa pintado (M61c).
+static func read_zone_map(png: PackedByteArray, codes: Dictionary) -> Dictionary:
+	var image := Image.new()
+	if png.slice(0, 8).hex_encode() != PNG_SIGNATURE or image.load_png_from_buffer(png) != OK:
+		return {"imagen": null, "error": "su mapa de zonas no es un PNG"}
+	if image.get_width() > ZONE_MAP_MAX or image.get_height() > ZONE_MAP_MAX:
+		return {"imagen": null, "error": "su mapa de zonas mide más de %d px de lado" % ZONE_MAP_MAX}
+	image.convert(Image.FORMAT_R8)  # gris (L8, LA8): el gris; color: el rojo (medido en M61b3)
+	var ids := image.get_data()
+	ids.sort()  # los ids que hay, sin recorrer cada píxel en GDScript
+	for id in 256:
+		var at := ids.bsearch(id)
+		if at < ids.size() and ids[at] == id and not codes.has(id):
+			return {"imagen": null, "error": "su mapa de zonas tiene la zona %d, que no está en «zonas»" % id}
+	return {"imagen": image, "error": ""}
 
 
 ## Paso 12.1b: la máscara de piel oculta de la pieza (RGBA8), o null si no tiene, si falta o si su sha256 no coincide.
@@ -244,6 +283,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	card["anclaje"] = {"hueso": anchor.get("hueso", ""), "transform": anchor.get("transform", [0, 0, 0, 0, 0, 0, 1, 1])}
 	card["sigue_al_cuerpo"] = card.get("sigue_al_cuerpo", false) == true
 	var error := _check_map(card, folder, id)
+	if error == "":
+		error = _check_zone_map(card, folder, id)  # M61b3
 	if error != "":
 		return error
 	var lengths: Variant = card.get("largos", [])  # M15: largos que admite (GarmentLength); los desconocidos se ignoran
@@ -260,21 +301,39 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	return _check_zones(card, id)
 
 
+## M61b3: «mapa_zonas» bien escrito, con su archivo, en una pieza con «zonas» y su propio .glb. El PNG no se abre aquí.
+static func _check_zone_map(card: Dictionary, folder: String, id: Variant) -> String:
+	var map: Variant = card.get("mapa_zonas")
+	if map == null:
+		return ""
+	if typeof(map) != TYPE_DICTIONARY or typeof(map.get("archivo")) != TYPE_STRING or typeof(map.get("sha256")) != TYPE_STRING \
+			or not FileAccess.file_exists(folder.path_join(map["archivo"])):
+		return "pieza %s: «mapa_zonas» no es válido o falta su archivo" % id
+	if card.get("zonas") == null:
+		return "pieza %s: «mapa_zonas» necesita «zonas»" % id
+	for other: String in ["corte", "derivada", "generador"]:
+		if card.has(other):
+			return "pieza %s: «mapa_zonas» no vale con «%s»" % [id, other]
+	return ""
+
+
 ## Paso MZ.2: «zonas» bien escrito; pone «nombre», «material» y «color» por defecto donde falten.
+## M61b3: hasta 32; «codigo» [r, g, b] de 0 o 1, o un entero 0–31 (de 8 en adelante, solo con «mapa_zonas»).
 static func _check_zones(card: Dictionary, id: Variant) -> String:
 	var zones: Variant = card.get("zonas")
 	if zones == null:
 		return ""
-	if typeof(zones) != TYPE_ARRAY or zones.is_empty() or zones.size() > 8:
-		return "pieza %s: «zonas» debe ser una lista de 1 a 8 zonas" % id
+	if typeof(zones) != TYPE_ARRAY or zones.is_empty() or zones.size() > PieceShader.ZONES:
+		return "pieza %s: «zonas» debe ser una lista de 1 a %d zonas" % [id, PieceShader.ZONES]
 	var seen := {}
 	for zone: Variant in zones:
-		if typeof(zone) != TYPE_DICTIONARY or not _is_numbers(zone.get("codigo"), 3) \
-				or zone["codigo"].any(func(bit: Variant) -> bool: return bit != 0 and bit != 1):
-			return "pieza %s: una zona no tiene «codigo» de tres 0 o 1" % id
+		if typeof(zone) != TYPE_DICTIONARY or not is_zone_code(zone.get("codigo")):
+			return "pieza %s: una zona no tiene «codigo» (tres 0 o 1, o un entero de 0 a %d)" % [id, PieceShader.ZONES - 1]
 		var code := zone_code(zone["codigo"])
 		if seen.has(code):
-			return "pieza %s: el código de zona %s está repetido" % [id, str(zone["codigo"])]
+			return "pieza %s: el código de zona %d está repetido" % [id, code]
+		if code > 7 and card.get("mapa_zonas") == null:
+			return "pieza %s: la zona %d necesita «mapa_zonas» (el color por vértice llega a la 7)" % [id, code]
 		seen[code] = true
 		if zone.has("color") and not _is_numbers(zone["color"], 3):
 			return "pieza %s: el «color» de una zona no son 3 números" % id
@@ -286,9 +345,18 @@ static func _check_zones(card: Dictionary, id: Variant) -> String:
 	return ""
 
 
-## Paso MZ.2: el número de zona (0–7) de un código [r, g, b] (el de PieceShader: r + 2g + 4b).
-static func zone_code(bits: Array) -> int:
-	return int(bits[0]) + 2 * int(bits[1]) + 4 * int(bits[2])
+## Paso MZ.2: el número de zona de un código: [r, g, b] → r + 2g + 4b (el de PieceShader, 0–7); M61b3: un número, él.
+static func zone_code(code: Variant) -> int:
+	if typeof(code) == TYPE_ARRAY:
+		return int(code[0]) + 2 * int(code[1]) + 4 * int(code[2])
+	return int(code)
+
+
+## M61b3: ¿es un «codigo» de zona de pack? [r, g, b] de 0 o 1, o un entero de 0 a ZONES - 1 (JSON lo da como float).
+static func is_zone_code(code: Variant) -> bool:
+	if _is_numbers(code, 3):
+		return code.all(func(bit: Variant) -> bool: return bit == 0 or bit == 1)
+	return _is_number(code) and code == floorf(code) and code >= 0 and code < PieceShader.ZONES
 
 
 ## Borra la carpeta con todo, también lo oculto. De un enlace se borra el enlace, sin entrar en lo que señala.

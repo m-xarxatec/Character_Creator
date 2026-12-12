@@ -32,6 +32,7 @@ const SCENE_FIELDS := ["fondo", "luces", "camaras", "camara_activa"]
 const LIGHT_TYPES := ["direccional", "omni", "foco"]
 const BACKGROUND_TYPES := ["color", "degradado"]
 const NO_TRANSFORM := [0, 0, 0, 0, 0, 0, 1, 1]  # posición (3), giro como cuaternión (4) y escala uniforme (1)
+const PieceShader := preload("piece_shader.gd")  # M61b3: ZONES, las zonas de una pieza
 
 
 ## Proyecto nuevo con un personaje y la escena por defecto.
@@ -199,14 +200,20 @@ static func _check_piece(pieces: Array, index: int, warnings: Array[String]) -> 
 
 
 ## MZ.4: [{"codigo": [0/1 ×3], "material": texto, "color": [r, g, b]}, …], de 1 a 8.
+## M61b3: hasta 32, y «codigo» también un entero de 0 a 31 (las zonas 8–31; las 0–7 se siguen guardando [r, g, b]).
 static func _is_zones(zones: Variant) -> bool:
-	if typeof(zones) != TYPE_ARRAY or zones.is_empty() or zones.size() > 8:
+	if typeof(zones) != TYPE_ARRAY or zones.is_empty() or zones.size() > PieceShader.ZONES:
 		return false
 	for zone: Variant in zones:
-		if typeof(zone) != TYPE_DICTIONARY or not _is_numbers(zone.get("codigo"), 3) or not _is_numbers(zone.get("color"), 3) \
+		if typeof(zone) != TYPE_DICTIONARY or not _is_zone_code(zone.get("codigo")) or not _is_numbers(zone.get("color"), 3) \
 				or typeof(zone.get("material")) != TYPE_STRING:
 			return false
 	return true
+
+
+## M61b3: tres números (como antes) o un entero de 0 a ZONES - 1 (JSON lo da como float).
+static func _is_zone_code(code: Variant) -> bool:
+	return _is_numbers(code, 3) or (_is_number(code) and code == floorf(code) and code >= 0 and code < PieceShader.ZONES)
 
 
 static func _check_scene(data: Dictionary, warnings: Array[String]) -> String:

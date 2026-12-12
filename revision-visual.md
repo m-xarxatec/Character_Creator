@@ -1078,6 +1078,18 @@ y abrir `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_mapa_zonas
 - [ ] El borde entre el cristal y lo opaco va por triángulos (dientes de la malla): ¿se acepta?
 - [ ] Sin rayas ni costuras raras en las texturas horneadas.
 
+## M61b3 — Mapa de zonas (más de 8 zonas por pieza)
+
+Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (prueba)»** (ya instalada). Tiene 6 zonas: 0, 3, 12, 9 (cristal), 20 (neón) y 31 (metal).
+
+- [ ] Me pongo el casco de prueba: las zonas salen con bordes limpios, cada una de su color, sin manchas ni bordes dentados.
+- [ ] La zona de cristal se ve transparente y sin contorno; la de neón brilla; la de metal parece metal.
+- [ ] En el editor de zonas aparecen las 6 en la lista y puedo cambiar el color y el material de las zonas 12, 20 y 31.
+- [ ] Cambio de estilo (anime y clásico): el casco conserva sus zonas.
+- [ ] Guardo el proyecto, lo cierro y lo abro: el casco sale con los mismos colores.
+- [ ] Exporto el `.glb` y lo abro: el casco se ve igual que en el editor (cristal transparente incluido).
+- [ ] Los cascos y las prendas de siempre se ven igual que antes.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1119,3 +1131,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M54f — Rejilla de perspectiva: `HORIZON_TOL` 0,5 px y `CELL_TOL` 1,5 px de `probar_rejilla_estudio.gd` (medido: 0,000 y 0,0); cuadro de partida 0,5 m (de 0,1 a 5 m) y alcance 20 m.
 - [ ] M60a — `VIEW_PIXEL_MIN` 0,9 y `VIEW_PIXEL_MAX` 0,1 (medido: 1,0 y 0,0) y `UV_BAKED_MAX` 1e-4 (medido 2,3e-5: Godot guarda en 16 bits las UV fuera de 0..1) de `probar_textura_pieza.gd`.
 - [ ] M54g — Giro animado: `GIRO_FRAMES` 12 vistas y `GIRO_DELAY_MS` 150 ms (medido: 12 vistas de 811 × 456 en 16:9 a 1× = APNG de 220 KB).
+- [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
