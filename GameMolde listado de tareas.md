@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 58.
+Cada una cabe en un paso corto. Hay 57.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -59,7 +59,6 @@ Cada una cabe en un paso corto. Hay 58.
 | F60 | Limpieza y refactorización final (después de la interfaz, al final) | Limpiar directorios, referencias y código viejo. Refactorizar para que el código sea más legible y sostenible: quitar código repetido o desfasado. Hacerlo lo más independiente posible (que no dependa de recursos externos que puedan quedarse sin actualizar). Mejorar los tiempos que se pueda y comprimir lo que se pueda. Documentación completa de funciones y de las partes del código. |
 | F61 | Bolsa de la boca que cruza el labio con la cara anime (listo, falta revisión visual) | Visto en M6, medido en F61: con `cara_anime`, en reposo solo «baja» cruzaba en la boca (6 triángulos de la bolsa, tras la raja de los labios); fuerte y delgada, 0 cruces; los demás cruces (mayor 6, baja 38, alto 24) son del ojo (F62). Hecho: la bolsa sigue a su borde con pesos por largo de arista (ficha `ruta/pasos/F61_bolsa_boca_labio.md`). |
 | F62 | Piel cruzada alrededor del ojo en cuerpos no neutros (listo, falta revisión visual) | Visto en M7: con Complexión, Músculo o Grasa más la cara anime, la piel ya se cruzaba alrededor del ojo (7196 cruces en 5 cuerpos × 50 posiciones antes de M7; 7860 después). Las formas de ojo se calculan sobre el cuerpo neutro. Medido en F61 (reposo, cara anime del neutro sumada a otro cuerpo, `probar_mandibula.py`): 60 años 6, baja 38 y alto 24 triángulos cruzados alrededor del ojo; la causa es `cuenca_plana` de EyeFit (párpado y bolsa del ojo, `rim`/`inner`). Hecho: correcciones `cuenca_plana*<forma>` (la bolsa y la piel del ojo siguen al borde también en Complexión, Ancho y Alto de cabeza…; ficha `ruta/pasos/F62_piel_ojo_cuerpos.md`). |
-| F64 | Corrección del parpadeo para Cabeza › Alto y Ancho | Visto en M5: con Cabeza › Alto el parpadeo deja un hueco de hasta 1,84 mm (Ancho 0,60). Arreglo: 8 formas de corrección más (unos 7 MB, sin medir). Decidir después de la revisión visual del parpadeo. |
 | F69 | Deshacer el color de piezas sin color principal (listo, falta revisión visual) | Visto en M72: en una pieza con colores propios, Ctrl+Z devuelve zonas y sitio pero no el color. |
 | F70 | Prenda transparente que oculta la piel (listo, falta revisión visual) | Visto en M19: una prenda transparente con máscara `oculta` sigue ocultando la piel de debajo en el editor (12.1b). Hoy ningún casco la trae. |
 | F72 | Objetos en la espalda, ya girados (listo, falta revisión visual) | Visto en M20b: al llevar un escudo a `socket_back` con «Colocar», la cara mira hacia delante y se mete en el cuerpo; hay que girarlo 180° a mano. Que cada punto de agarre traiga su giro de partida. |
@@ -75,7 +74,7 @@ Cada una cabe en un paso corto. Hay 58.
 | F109 | `probar_exportar` no vigila la jerarquía de huesos | Visto en F102: con `LeftHand` colgada a propósito de `LeftUpperArm`, `probar_exportar.gd` siguió en verde; solo lo detecta `probar_retarget` (por su `.sh`). Añadir una comprobación de padre de cada hueso contra `SkeletonProfileHumanoid`. |
 | F110 | Tirón al pulsar Exportar | Visto en F99: tras la opción B, `probar_exportar_hilo` pasa con poco margen (359–384 ms, límite 400). El tirón que queda es el primer fotograma tras pulsar Exportar (`start_export` en el hilo principal, unos 200 ms según la ficha F99). Bajarlo para tener margen. |
 | F111 | Idea: versión rápida de probar_exportar_datos | Visto en F105: tarda ~18 min por los 243 cuerpos aleatorios comparados con MPFB. Una versión corta para la batería (menos cuerpos) y la larga para pasarla de vez en cuando. |
-| F112 | `probar_textura_pieza` da 3 fallos | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
+| F112 | `probar_textura_pieza` da 3 fallos (listo) | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
 
 ## Medias
 

@@ -159,14 +159,14 @@ func _check_untouched(soft: bool, label: String) -> void:
 	var expected := defaults.duplicate()
 	expected["depth_pull"] = BodyMaterial.PIECE_PULL
 	var zone_colors := PackedColorArray()  # MZ.1–MZ.2: una sola zona, con el color de serie y la tela (todo a 0)
-	zone_colors.resize(8)
+	zone_colors.resize(PieceShader.ZONES)  # F112: las zonas del shader (M61b1), no un número a mano
 	zone_colors.fill(defaults["skin_color"])
 	expected["has_zones"] = false
 	expected["zone_color"] = zone_colors
 	for name: String in ["zone_gloss", "zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft",
 			"zone_fur", "zone_fur_density", "zone_fur_layers", "zone_tex", "zone_tex_strength", "zone_tex_cell"]:  # MZ.7: pelaje, sin pelo; M27: sin textura (todo a 0)
 		var zeros := PackedFloat32Array()
-		zeros.resize(8)
+		zeros.resize(PieceShader.ZONES)
 		expected[name] = zeros
 	for name: String in BodyMaterial.OUTLINE_DEFAULTS:
 		expected["contorno/" + name] = BodyMaterial.OUTLINE_DEFAULTS[name]
@@ -261,7 +261,8 @@ func _check_plain(view) -> void:
 	if ok and OS.get_cmdline_user_args().has("--guardar-referencia"):
 		DirAccess.make_dir_recursive_absolute(reference.get_base_dir())
 		DirAccess.copy_absolute(path, reference)
-		DirAccess.copy_absolute(tres, reference_tres)  # M60a
+		var cut := _line_with(BodyMaterial.OUTLINE_SHADER.code, CUT) + "\n"  # F112: sin la línea del recorte, como se compara
+		FileAccess.open(reference_tres, FileAccess.WRITE).store_string(FileAccess.get_file_as_string(tres).replace(cut, ""))
 		print("  AVISO referencia guardada en ", reference)
 	var found := FileAccess.file_exists(reference)
 	if found:
