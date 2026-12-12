@@ -264,7 +264,7 @@ func _reset_values() -> void:
 	if anime:
 		for key: String in BodyMaterial.SKIN_START:
 			BodyMaterial.set_skin(mesh, key, BodyMaterial.SKIN_START[key])
-	BodyMaterial.line_colors = {}  # M70: vuelven los colores de línea del estilo
+	BodyMaterial.set_line_colors(mesh, {})  # M70: vuelven los colores de línea del estilo
 	view.sync_lines()
 	view.sync_line_colors()  # AC.6c.4b: también en clásico, por el color de la ceja
 
@@ -330,7 +330,9 @@ func _add_line_colors() -> void:
 		picker.tooltip_text = LINE_TITLES[zone][1]
 		picker.color_changed.connect(func(color: Color) -> void:
 			_edit(func() -> void:
-				BodyMaterial.line_colors[zone] = color
+				var colors := BodyMaterial.line_colors_of(mesh)  # M70b: los de este personaje
+				colors[zone] = color
+				BodyMaterial.set_line_colors(mesh, colors)
 				view.sync_line_colors()))
 		_watch_picker(picker)
 		line_buttons[zone] = picker
@@ -425,7 +427,7 @@ func _finish_state() -> Dictionary:
 	var colors := {}
 	for name: String in [SKIN, BROW] + pick_buttons.keys():
 		colors[name] = BodyMaterial.get_color(mesh, name)
-	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors, "contorno": BodyMaterial.line_colors.duplicate(),  # M70
+	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors, "contorno": BodyMaterial.line_colors_of(mesh),  # M70
 		"acabado": BodyMaterial.get_finish(mesh), "piel": BodyMaterial.get_skin(mesh)}
 
 
@@ -438,7 +440,7 @@ func _put_finish(state: Variant) -> void:
 		BodyMaterial.set_finish(mesh, key, state["acabado"][key])
 	for key: String in state["piel"]:
 		BodyMaterial.set_skin(mesh, key, state["piel"][key])
-	BodyMaterial.line_colors = state["contorno"].duplicate()  # M70
+	BodyMaterial.set_line_colors(mesh, state["contorno"])  # M70
 	view.sync_lines()
 	view.sync_line_colors()
 	view.sync_lines()

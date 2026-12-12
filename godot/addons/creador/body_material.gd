@@ -270,27 +270,44 @@ static func line_zones(partial: Dictionary, color: Color) -> Dictionary:
 
 ## M9: la línea de la malla con las zonas de su estilo; base: «cuerpo», «pelo» o «piezas». Cara y manos, siempre las
 ## suyas (en una pieza no hay cara ni manos: no tiene esos mapas). Sin nuestro material, nada.
-static func set_line_zone(mesh: MeshInstance3D, base: String) -> void:
+## M70b: colors, los elegidos del personaje (los del cuerpo, para sus piezas y su pelo); sin él, los de esta malla.
+static func set_line_zone(mesh: MeshInstance3D, base: String, colors: Variant = null) -> void:
 	var material := mesh.material_override as ShaderMaterial
 	if material == null or not material.has_meta("outline") or not material.has_meta("zonas_contorno"):
 		return
+	var chosen: Dictionary = line_colors_of(mesh) if colors == null else colors
 	var outline := material.get_meta("outline") as ShaderMaterial
 	var zones: Dictionary = material.get_meta("zonas_contorno")
 	for name: String in [base, "cara", "manos"]:
 		var prefix: String = LINE_ZONES[name]
 		outline.set_shader_parameter(prefix + "_scale", zones[name]["grosor"])
 		outline.set_shader_parameter(prefix + "_max_mm", zones[name]["max_mm"])
-		outline.set_shader_parameter("outline_color" if prefix == "base" else prefix + "_color", line_colors.get(name, zones[name]["color"]))  # M70
+		outline.set_shader_parameter("outline_color" if prefix == "base" else prefix + "_color", chosen.get(name, zones[name]["color"]))  # M70
 
 
-## M70: colores de contorno elegidos por zona (cuerpo, cara, manos, pelo, piezas) sobre los del estilo. Valen para todas
-## las mallas (como soft_enabled); preset.gd los guarda en «contorno» y los pone al abrir. Tras cambiarlos, BodyView.sync_lines.
-static var line_colors := {}
+## M70: colores de contorno elegidos por zona (cuerpo, cara, manos, pelo, piezas) sobre los del estilo. M70b: son de
+## cada personaje, en una meta del material de su cuerpo (viaja con las copias del material); preset.gd los guarda en
+## «contorno» y los pone al abrir. Tras cambiarlos, BodyView.sync_line_colors.
+const LINE_COLORS_META := "colores_contorno"
+
+
+## M70b: guarda una copia de los colores elegidos en el material de la malla (sin nuestro material, nada).
+static func set_line_colors(mesh: MeshInstance3D, colors: Dictionary) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	if material != null:
+		material.set_meta(LINE_COLORS_META, colors.duplicate())
+
+
+## M70b: los colores elegidos de la malla ({} si no hay; una copia).
+static func line_colors_of(mesh: MeshInstance3D) -> Dictionary:
+	var material := mesh.material_override as ShaderMaterial
+	return (material.get_meta(LINE_COLORS_META, {}) as Dictionary).duplicate() if material != null else {}
 
 
 ## El color de contorno de una zona de la malla: el elegido o, si no, el del estilo.
 static func line_color(mesh: MeshInstance3D, zone: String) -> Color:
 	var material := mesh.material_override as ShaderMaterial
+	var line_colors := line_colors_of(mesh)
 	if line_colors.has(zone) or material == null or not material.has_meta("zonas_contorno"):
 		return line_colors.get(zone, OUTLINE_DEFAULTS["outline_color"])
 	return material.get_meta("zonas_contorno")[zone]["color"]
@@ -301,6 +318,7 @@ static func get_line_colors(mesh: MeshInstance3D) -> Dictionary:
 	var material := mesh.material_override as ShaderMaterial
 	var zones: Dictionary = material.get_meta("zonas_contorno") if material != null and material.has_meta("zonas_contorno") else {}
 	var out := {}
+	var line_colors := line_colors_of(mesh)
 	for name: String in line_colors:
 		if not zones.has(name) or not line_colors[name].is_equal_approx(zones[name]["color"]):
 			out[name] = line_colors[name]

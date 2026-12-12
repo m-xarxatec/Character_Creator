@@ -1060,7 +1060,7 @@ func set_anime_style(on: bool) -> void:
 ## Devuelve "" o el error (y entonces no cambia nada).
 func set_style_name(style_name: String) -> String:
 	if BodyMaterial.style_id(species.mesh) != style_name:
-		BodyMaterial.line_colors = {}  # M70: otro estilo, otros colores de línea
+		BodyMaterial.set_line_colors(species.mesh, {})  # M70: otro estilo, otros colores de línea
 	var error := StyleLibrary.use(species.mesh, style_name)
 	if error != "":
 		push_warning(error)
@@ -1093,26 +1093,26 @@ func sync_lines() -> void:
 			_copy_brow(mesh)
 		elif String(mesh.name).begins_with("linea_"):
 			_copy_liner(mesh)  # PO.2; M42: también la de abajo (linea_inferior_*), por su grosor
-	if not BodyMaterial.line_colors.is_empty():
-		sync_line_colors()  # M70: sin colores elegidos, las zonas quedan como las puso el estilo
+	sync_line_colors()  # M70b: siempre (sin colores elegidos, los del estilo): no quedan los de otro personaje
 
 
-## M70: los colores de contorno elegidos (BodyMaterial.line_colors), en el cuerpo, las piezas y el pelo.
+## M70: los colores de contorno elegidos (M70b: los del cuerpo del personaje), en el cuerpo, las piezas y el pelo.
 func sync_line_colors() -> void:
-	BodyMaterial.set_line_zone(species.mesh, "cuerpo")
+	var colors := BodyMaterial.line_colors_of(species.mesh)
+	BodyMaterial.set_line_zone(species.mesh, "cuerpo", colors)
 	var meshes: Array = pieces.values()
 	for holder in accessories.values():
 		meshes.append_array(RigidPiece.meshes(holder))
 	for mesh: MeshInstance3D in meshes:
-		BodyMaterial.set_line_zone(mesh, "piezas")
+		BodyMaterial.set_line_zone(mesh, "piezas", colors)
 	for mesh: MeshInstance3D in hair.values():
-		BodyMaterial.set_line_zone(mesh, "pelo")
+		BodyMaterial.set_line_zone(mesh, "pelo", colors)
 
 
 func _copy_band(mesh: MeshInstance3D) -> void:
 	var strength: float = BodyMaterial.get_skin(species.mesh)["hair_band"] if BodyMaterial.is_soft(species.mesh) else 0.0
 	(mesh.material_override as ShaderMaterial).set_shader_parameter("hair_band_strength", strength)
-	BodyMaterial.set_line_zone(mesh, "pelo")  # M9: la línea del pelo, con su zona del estilo
+	BodyMaterial.set_line_zone(mesh, "pelo", BodyMaterial.line_colors_of(species.mesh))  # M9; M70b: colores del personaje
 
 
 ## AC.6c.4a: Altura, Grosor, Tamaño y Color de la ceja, del material del cuerpo a la ceja (EyeTexture los lee de ella).

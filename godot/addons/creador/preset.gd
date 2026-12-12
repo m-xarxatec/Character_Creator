@@ -185,7 +185,7 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 		for key: String in skin:
 			BodyMaterial.set_skin(mesh, key, skin[key])
 	BodyMaterial.set_tattoos(mesh, loaded.get("tatuajes", []))  # PO.3a: se ven solo en anime (D77)
-	BodyMaterial.line_colors = loaded.get("contorno", {}).duplicate()  # M70: la vista llama luego a sync_lines
+	BodyMaterial.set_line_colors(mesh, loaded.get("contorno", {}))  # M70, M70b: la vista llama luego a sync_lines
 
 
 ## Un preset viejo pasa a la versión 4: la 1 recibe "acabado" vacío (valores por defecto); la 1 y la 2, estilo

@@ -1090,6 +1090,13 @@ Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (
 - [ ] Exporto el `.glb` y lo abro: el casco se ve igual que en el editor (cristal transparente incluido).
 - [ ] Los cascos y las prendas de siempre se ven igual que antes.
 
+## M70b — Color del contorno de cada personaje
+
+- [ ] En Acabado › Color del contorno elijo un color (por ejemplo, la cara roja): sale en mi personaje como antes.
+- [ ] En el Estudio traigo otro personaje de un proyecto guardado con otro color de contorno: cada uno lleva el suyo.
+- [ ] Traigo un personaje con contorno propio mientras el mío no tiene ninguno elegido: el mío no cambia de color.
+- [ ] Guardo y abro el proyecto: el color del contorno sigue; cambio de estilo: vuelve el del estilo.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).

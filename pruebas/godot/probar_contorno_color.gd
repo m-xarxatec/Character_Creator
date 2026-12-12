@@ -4,7 +4,7 @@ extends SceneTree
 # rechazo de zona o color malos, el color llega al contorno del cuerpo, del pelo y de las piezas y al .tres, y que
 # cambiar de estilo o restablecer lo devuelve al del estilo. Con ventana.
 # Uso: (ulimit -v 8000000; DISPLAY=:1 timeout 300 godot --path pruebas/godot -s probar_contorno_color.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
-# Control negativo: en body_material.gd, set_line_zone, quitar `line_colors.get(name, …)` (dejar zones[name]["color"]): salta el .tres/el cuerpo.
+# Control negativo: en body_material.gd, set_line_zone, quitar `chosen.get(name, …)` (M70b) (dejar zones[name]["color"]): salta el .tres/el cuerpo.
 
 const RED := Color(1.0, 0.0, 0.0)
 const BLUE := Color(0.0, 0.0, 1.0)
@@ -36,7 +36,7 @@ func _run() -> void:
 	for i in 60:
 		await process_frame
 	var mesh: MeshInstance3D = view.species.mesh
-	BodyMaterial.line_colors = {}
+	BodyMaterial.set_line_colors(mesh, {})
 	view.set_style_name("anime")
 	var outline: ShaderMaterial = (mesh.material_override as ShaderMaterial).get_meta("outline")
 	var style_color: Color = outline.get_shader_parameter("outline_color")
@@ -51,7 +51,7 @@ func _run() -> void:
 	_check(serie["error"] == "" and serie["contorno"].is_empty(), "preset de serie abre: " + serie["error"])
 
 	# Elegir colores: llegan a la línea del cuerpo (cara y base), a la del pelo y de las piezas, y al .tres.
-	BodyMaterial.line_colors = {"cara": RED, "cuerpo": BLUE}
+	BodyMaterial.set_line_colors(mesh, {"cara": RED, "cuerpo": BLUE})
 	view.sync_lines()
 	_check((outline.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "cara roja en el contorno")
 	_check((outline.get_shader_parameter("outline_color") as Color).is_equal_approx(BLUE), "cuerpo azul en el contorno")
@@ -59,7 +59,7 @@ func _run() -> void:
 	_check((copied.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "el .tres lleva la cara roja")
 	_check((copied.get_shader_parameter("outline_color") as Color).is_equal_approx(BLUE), "el .tres lleva el cuerpo azul")
 	_check(view.set_piece("makehuman", "short02", true) and not view.hair.is_empty(), "pelo puesto")
-	BodyMaterial.line_colors["pelo"] = RED
+	BodyMaterial.set_line_colors(mesh, BodyMaterial.line_colors_of(mesh).merged({"pelo": RED}, true))  # M70b
 	view.sync_lines()
 	var hair_line: ShaderMaterial = (view.hair.values()[0].material_override as ShaderMaterial).get_meta("outline")
 	_check((hair_line.get_shader_parameter("outline_color") as Color).is_equal_approx(RED), "pelo rojo en su contorno")
@@ -71,13 +71,13 @@ func _run() -> void:
 	var text: String = Preset.to_text(saved)
 	var back: Dictionary = Preset.from_text(text, view.SPECIES, view.species.sliders)
 	_check(back["error"] == "" and (back["contorno"]["cara"] as Color).is_equal_approx(RED), "ida y vuelta del color: " + back["error"])
-	BodyMaterial.line_colors = {}
+	BodyMaterial.set_line_colors(mesh, {})
 	Preset.apply_look(mesh, back)
 	view.sync_lines()
 	_check((outline.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "al abrir, la cara vuelve roja")
 
 	# Un color igual al del estilo no se guarda.
-	BodyMaterial.line_colors = {"cuerpo": style_color}
+	BodyMaterial.set_line_colors(mesh, {"cuerpo": style_color})
 	_check(not PresetFile.to_dict("x", view, {}).has("contorno"), "un color igual al del estilo no se guarda")
 
 	# Datos malos.
@@ -87,9 +87,9 @@ func _run() -> void:
 		_check(Preset.from_dict(broken, view.SPECIES, view.species.sliders)["error"] != "", "se rechaza %s" % str(bad))
 
 	# Otro estilo y Restablecer: vuelven los del estilo.
-	BodyMaterial.line_colors = {"cara": RED}
+	BodyMaterial.set_line_colors(mesh, {"cara": RED})
 	view.set_style_name("clasico")
-	_check(BodyMaterial.line_colors.is_empty(), "al cambiar de estilo se borran")
+	_check(BodyMaterial.line_colors_of(mesh).is_empty(), "al cambiar de estilo se borran")
 	var classic: ShaderMaterial = (mesh.material_override as ShaderMaterial).get_meta("outline")
 	_check(not (classic.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "clásico: la cara no es roja")
 	print("RESULTADO: TODO BIEN" if failures == 0 else "RESULTADO: %d FALLOS" % failures)
