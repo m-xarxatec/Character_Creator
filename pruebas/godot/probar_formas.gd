@@ -3,16 +3,16 @@ extends SceneTree
 # Antes: blender -b -P pruebas/fase_2/referencia_reajuste.py  (escribe pruebas/fase_2/salida/referencia_reajuste.json)
 # Uso: godot --headless --path pruebas/godot -s probar_formas.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR'
 # Los pesos de referencia salen de shape_weights() de blender/exportar_datos.py, la regla comparada con MPFB en el 2.3.
+# F107 (ruta/pasos/F107_cuentas_de_los_datos.md): las cuentas se leen de deslizadores.csv y de la referencia, no a mano.
 
 const MAX_WEIGHT_ERROR := 1e-6
 const MAX_MM := 0.1
-const CORRECTIONS := 303  # 81 de macros + 115 de alisado (pasos 6.2 y PL.0b); M5 +50, F62 +9, F81 +48 (parpadeo)
-const MACRO_CORRECTIONS := 81  # las de alisado no salen en la referencia: MPFB no tiene las formas propias
 
 var failures := 0
 var shapes: GDScript
 var names: PackedStringArray
 var neutrals: Dictionary
+var rows: Array[Dictionary] = []  # F107: deslizadores.csv leído aquí (no con species_data.gd)
 
 
 func _init() -> void:
@@ -23,6 +23,7 @@ func _init() -> void:
 		print("ERROR: ", species.error)
 		quit(1)
 		return
+	rows = _read_csv(root.path_join("godot/datos/humana/deslizadores.csv"))
 	names = shapes.shape_names(species.mesh.mesh)
 	neutrals = shapes.neutral_values(species.sliders)
 	var reference: Dictionary = JSON.parse_string(
@@ -45,9 +46,35 @@ func check(label: String, ok: bool, detail := "") -> void:
 		failures += 1
 
 
+## F107: las filas del CSV como diccionarios (cabecera → valor).
+func _read_csv(path: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return found
+	var header := file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() == header.size():
+			var row := {}
+			for k in header.size():
+				row[header[k]] = line[k]
+			found.append(row)
+	return found
+
+
 func _check_weights(reference: Dictionary) -> void:
-	var corrections := Array(names).filter(func(n: String) -> bool: return "*" in n).size()
-	check("hay %d correcciones" % CORRECTIONS, corrections == CORRECTIONS, str(corrections))
+	var is_correction := func(n: String) -> bool: return "*" in n
+	var corrections := Array(names).filter(is_correction).size()
+	var expected: int = Array(reference["shapes"]).filter(is_correction).size()
+	check("hay %d correcciones, las de la referencia" % expected, corrections == expected and expected > 0, str(corrections))
+	var macro_shapes := {}  # F107: las formas de macro, de las filas con decr «macro:…»
+	for row: Dictionary in rows:
+		if row["decr"].begins_with("macro:"):
+			macro_shapes[row["id"] + "_decr"] = true
+			macro_shapes[row["id"] + "_incr"] = true
+	var macro_corrections := Array(names).filter(func(n: String) -> bool:
+		return "*" in n and Array(n.split("*")).all(func(part: String) -> bool: return macro_shapes.has(part))).size()
 	var cases := []
 	for body: Dictionary in reference["bodies"]:
 		cases.append([body["name"], body["values"], body["weights"]])
@@ -76,13 +103,17 @@ func _check_weights(reference: Dictionary) -> void:
 		"máximo %.9f (%s)" % [worst, where])
 	check("cada caso da un peso a las %d formas" % names.size(), complete)
 	var corrections_used := used.keys().filter(func(n: String) -> bool: return "*" in n and not n.begins_with("alisado")).size()
-	check("las %d correcciones de macros entran en algún caso" % MACRO_CORRECTIONS, corrections_used == MACRO_CORRECTIONS,
-		str(corrections_used))
+	check("las %d correcciones de macros entran en algún caso" % macro_corrections,
+		corrections_used == macro_corrections and macro_corrections > 0, str(corrections_used))
 
 
 func _check_values(sliders: Array) -> void:
 	var values: Dictionary = shapes.neutral_values(sliders)
-	check("76 valores", values.size() == 76, str(values.size()))
+	var expected := 0  # F107: filas «Forma» del CSV (2 si tienen dos lados)
+	for row: Dictionary in rows:
+		if row["tipo"] == "Forma":
+			expected += 2 if row["lados"] == "2" else 1
+	check("%d valores, los de deslizadores.csv" % expected, values.size() == expected and expected > 0, str(values.size()))
 	shapes.set_value(values, "arm_muscle_l", 0.8, true)
 	check("con simetría, el izquierdo mueve el derecho", values["arm_muscle_r"] == 0.8)
 	shapes.set_value(values, "arm_muscle_l", 0.3, false)

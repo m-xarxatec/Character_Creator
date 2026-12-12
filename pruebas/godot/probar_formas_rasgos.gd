@@ -1,10 +1,10 @@
 extends SceneTree
-# Paso 9.2a: las 46 formas de cara existen, son simétricas y solo mueven cabeza y cuello.
+# Paso 9.2a: las formas de cara existen, son simétricas y solo mueven cabeza y cuello.
+# F107 (ruta/pasos/F107_cuentas_de_los_datos.md): filas y formas de cara se cuentan en deslizadores.csv, no a mano.
 # Uso: godot --headless --path pruebas/godot -s probar_formas_rasgos.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR'
 # Sobre una copia de los datos: ... -s probar_formas_rasgos.gd -- <carpeta de la especie>
 
 const FACE_ZONES := ["Ojos", "Nariz", "Boca", "Mandíbula", "Orejas"]
-const FACE_ROWS := 23
 const MAX_ASYMMETRY_MM := 0.5  # PROVISIONAL (medido 0,30 mm)
 const MAX_OUTSIDE_MM := 0.5  # PROVISIONAL (medido 0,30 mm)
 
@@ -24,6 +24,21 @@ func _init() -> void:
 	quit(1 if failures else 0)
 
 
+## F107: [filas de cara, formas de cara (decr e incr no vacíos)] del deslizadores.csv de la carpeta, leído aquí.
+func _face_counts(folder: String) -> Array:
+	var counts := [0, 0]
+	var file := FileAccess.open(folder.path_join("deslizadores.csv"), FileAccess.READ)
+	if file == null:
+		return counts
+	var header := file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() == header.size() and line[header.find("zona")] in FACE_ZONES:
+			counts[0] += 1
+			counts[1] += int(line[header.find("decr")] != "") + int(line[header.find("incr")] != "")
+	return counts
+
+
 func _species_folder(root: String) -> String:
 	for arg in OS.get_cmdline_user_args():
 		if FileAccess.file_exists(arg.path_join("manifiesto.json")):
@@ -40,7 +55,9 @@ func check(label: String, ok: bool, detail := "") -> void:
 
 func _check_face(species) -> void:
 	var rows: Array = species.sliders.filter(func(row: Dictionary) -> bool: return row["zona"] in FACE_ZONES)
-	check("%d filas de cara" % FACE_ROWS, rows.size() == FACE_ROWS, "" if rows.size() == FACE_ROWS else str(rows.size()))
+	var expected := _face_counts(species.folder)
+	check("%d filas de cara, las de deslizadores.csv" % expected[0], rows.size() == expected[0] and expected[0] > 0,
+		"" if rows.size() == expected[0] else str(rows.size()))
 	var mesh: ArrayMesh = species.mesh.mesh
 	var base: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var mirror := _mirror_map(base)
@@ -61,7 +78,7 @@ func _check_face(species) -> void:
 			if indices.has(shape_name):
 				found += 1
 				_check_shape(shape_name, arrays[indices[shape_name]][Mesh.ARRAY_VERTEX], base, mirror, region, worst)
-	check("las 46 formas", found == 46, "" if found == 46 else str(found))
+	check("las %d formas" % expected[1], found == expected[1], "" if found == expected[1] else str(found))
 	print("MEDIDA asimetría máxima: %.3f mm" % worst[0])
 	print("MEDIDA fuera de cabeza y cuello: %.3f mm" % worst[1])
 
