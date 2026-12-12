@@ -37,7 +37,7 @@ Exportar .glb,Guarda el personaje como archivo .glb para usarlo en un juego
 Exportar,Guarda esta pieza como archivo para usarla en un juego
 Probar huesos,Mueve los huesos para ver si el personaje se dobla bien
 casilla:Prenda base,Muestra u oculta la ropa básica pintada sobre el cuerpo
-casilla:Dobladillo,Al acortar la prenda se ve la tela por dentro del borde (no el brazo ni la pierna)
+casilla:Dobladillo,Al acortar la prenda se ve la tela por dentro del borde (no el brazo ni la pierna); al alargarla no hay dobladillo
 casilla:Mostrar al arrancar,Marca si esta ventana debe salir al abrir el programa
 Abrir…,Busca un archivo en tu ordenador
 Elegir…,Elige una carpeta de tu ordenador

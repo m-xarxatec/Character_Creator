@@ -16,6 +16,8 @@ extends RefCounted
 # materiales propios que usan («materiales»): al abrirlo en otro ordenador, los que falten se añaden a su biblioteca.
 # M15: los largos de una prenda (manga, pernera, falda; 0–1) van en "parametros": {"largos": {…}}, solo los < 1
 # (sin ninguno, "parametros": {} como antes). Sin formato nuevo: "parametros" ya era un objeto libre.
+# M71b: de 0 a 2 (más de 1 = más larga que la prenda); se guardan los distintos de 1. Un programa anterior los
+# recorta a 1 y abre la prenda sin alargar.
 # M17: el tamaño y la posición de una pieza (PieceAdjust) van en "parametros": {"ajuste": {…}}, solo los no neutros.
 # M22: los colores de un peinado (HairColors) van en "parametros": {"pelo_colores": {modo, color, donde, suavidad}},
 # solo si no son los de partida.
@@ -32,6 +34,7 @@ const PackLibrary := preload("../addons/creador/pack_library.gd")
 const RigidPiece := preload("../addons/creador/rigid_piece.gd")
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
+const GarmentLength := preload("../addons/creador/garment_length.gd")  # M71b: MAX_VALUE
 const ProjectBundle := preload("../addons/creador/project_bundle.gd")  # M59
 const Platform := preload("platform.gd")  # M59: packs del usuario, solo donde los hay
 const EXTENSION := "gmolde"
@@ -163,13 +166,13 @@ static func worn_pieces(view: SubViewportContainer) -> Array:
 	return worn
 
 
-## M15: {"largos": {largo: valor}} con los largos acortados de la pieza ({} si no tiene ninguno) y, si lo lleva,
-## "dobladillo": true (M71a).
+## M15: {"largos": {largo: valor}} con los largos cambiados de la pieza (acortados o, M71b, alargados; {} si no tiene
+## ninguno) y, si lo lleva, "dobladillo": true (M71a).
 static func _worn_lengths(view: SubViewportContainer, key: String) -> Dictionary:
 	var short := {}
 	var lengths: Dictionary = view.lengths_of(key)
 	for kind: String in lengths:
-		if lengths[kind] < 1.0:
+		if lengths[kind] != 1.0:
 			short[kind] = lengths[kind]
 	var params := {} if short.is_empty() else {"largos": short}
 	if view.hem_of(key):
@@ -356,13 +359,15 @@ static func _wear_zones(view: SubViewportContainer, key: String, zones: Array) -
 	return warnings
 
 
-## M15: pone los largos del proyecto a una pieza puesta. Uno que la pieza no admite o que no es un número, con aviso.
+## M15: pone los largos del proyecto a una pieza puesta. Uno que la pieza no admite, que no es un número o (M71b)
+## que no va de 0 a 2, con aviso.
 static func _wear_lengths(view: SubViewportContainer, key: String, lengths: Variant) -> Array[String]:
 	var warnings: Array[String] = []
 	if typeof(lengths) != TYPE_DICTIONARY:
 		return ["la pieza %s: 'largos' no es válido (se ignora)" % key.get_file()]
 	for kind: Variant in lengths:
-		if not (lengths[kind] is float or lengths[kind] is int) or not view.set_piece_length(key, str(kind), lengths[kind]):
+		if not (lengths[kind] is float or lengths[kind] is int) or lengths[kind] < 0.0 \
+				or lengths[kind] > GarmentLength.MAX_VALUE or not view.set_piece_length(key, str(kind), lengths[kind]):
 			warnings.append("la pieza %s no admite el largo «%s» (se ignora)" % [key.get_file(), kind])
 	return warnings
 

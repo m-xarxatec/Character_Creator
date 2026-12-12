@@ -8,6 +8,7 @@ extends ScrollContainer
 # abre debajo una fila por zona con su color, su material (de serie o propio, «·») y «Editar» (edit_material).
 # M15 (ruta/pasos/M15_largo_prendas.md): las prendas con «largos» llevan «Largo ▸» (solo puestas): abre debajo un
 # deslizador por largo (manga, pernera o falda; 1 = el de la prenda). Se recorta al soltarlo (o con el teclado).
+# M71b (ruta/pasos/M71b_alargar_prenda.md): el deslizador llega a 2: más larga que la prenda (hasta muñeca o tobillo).
 # M71a: y la casilla «Dobladillo» (la cara de dentro de la tela junto al borde cortado).
 # M17 (ruta/pasos/M17_assets_deslizadores.md): las piezas con «categoria» que da ajustes (categorias.json) llevan
 # «Ajustar ▸» (solo puestas): tamaño, altura y delante/detrás, como «Largo ▸». Cada cambio entra en Deshacer.
@@ -327,11 +328,12 @@ func _length_row(key: String, kind: String, value: float) -> Control:
 	row.add_child(label)
 	var slider := HSlider.new()
 	slider.min_value = 0.0
-	slider.max_value = 1.0
+	slider.max_value = GarmentLength.MAX_VALUE  # M71b: de 1 a 2, más larga que la prenda
 	slider.step = 0.01
 	slider.value = value
 	slider.size_flags_horizontal = SIZE_EXPAND_FILL
-	slider.tooltip_text = "Más corto a la izquierda; a la derecha, el largo de la prenda"
+	slider.tooltip_text = "Más corto a la izquierda; en el centro, el largo de la prenda; a la derecha, más largo " \
+		+ "(hasta la muñeca o el tobillo)"
 	slider.drag_started.connect(func() -> void: slider.set_meta("arrastrando", true))
 	slider.drag_ended.connect(func(_changed: bool) -> void:
 		slider.remove_meta("arrastrando")

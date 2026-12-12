@@ -4,10 +4,16 @@ extends SceneTree
 # 1, las mismas formas y sin vértices sueltos. Con base/tights corta: la piel que deja de tapar se ve (máscara) y M14
 # no la borra; el .glb lleva la prenda recortada; guardar → abrir conserva el largo y un proyecto viejo abre igual.
 # M71a (ruta/pasos/M71a_dobladillo.md): con dobladillo, la cara de dentro de la tela junto al corte (_check_hem).
-# Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_largo_prendas.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
-# Escribe pruebas/fase_3/salida/largo_prendas/corta.glb.
+# M71b (ruta/pasos/M71b_alargar_prenda.md): de 1 a 2, más larga que la prenda (_check_longer): llega al destino, no
+# atraviesa la piel (tampoco con Peso a 1), manga y pernera siguen al miembro, pesos y formas; si ya llega, la misma
+# malla; guardar → abrir, Deshacer y el .glb.
+# Uso: (ulimit -v 4000000; timeout 600 godot --headless --path pruebas/godot -s probar_largo_prendas.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
+# Escribe pruebas/fase_3/salida/largo_prendas/corta.glb y larga.glb.
 # Que detecta el fallo: en GarmentLength._mix_weights, sin dividir por la suma -> «pesos» (3 vértices del vestido); en GarmentLength.trim_mask, devolver la imagen sin tocar -> «piel»; en ProjectIO.worn_pieces,
-# "parametros": {} -> «guardar → abrir»; en GarmentLength._append_flipped, sin invertir las normales -> «normales al revés».
+# "parametros": {} -> «guardar → abrir»; en GarmentLength._append_flipped, sin invertir las normales -> «normales al revés»;
+# en GarmentLength._place, sin colocar sobre la piel (solo bajar por el eje) -> «no atraviesa la piel» y «sigue al
+# miembro»; en GarmentLength._over, max(región, fuera) como antes de M71b -> «base/tights cortada… pernera: llega al destino».
+# (El de M15 «pesos» es ahora en GarmentLength._top_weights.)
 
 const GarmentLength := preload("res://../../godot/addons/creador/garment_length.gd")
 const PackLibrary := preload("res://../../godot/addons/creador/pack_library.gd")
@@ -16,11 +22,16 @@ const BodyMaterial := preload("res://../../godot/addons/creador/body_material.gd
 const SkinHide := preload("res://../../godot/addons/creador/skin_hide.gd")
 const ProjectFile := preload("res://../../godot/addons/creador/project_file.gd")
 const ProjectIO := preload("res://../../godot/app/project_io.gd")
+const MeshBaker := preload("res://../../godot/addons/creador/mesh_baker.gd")
 const PIECES := {"base/tights": ["manga", "pernera"], "claude_vestido_mangas/vestido_mangas": ["manga", "falda"],
 	"claude_cargo/cargo_futurista": ["pernera"]}
 const STEPS := [0.75, 0.5, 0.0]
 const EDGE_TOL := 0.0001  # metros: el borde está en el corte
 const SNAP := 100000.0  # posiciones a 0,01 mm para unir los vértices repetidos de las costuras de UV
+const LONGER := {"claude_vestido_mangas_2/vestido_mangas_2": "falda", "claude_cargo/cargo_futurista": "pernera"}  # M71b
+const REACHED := {"base/tights": ["manga", "pernera"], "claude_vestido_mangas/vestido_mangas": ["manga"]}  # ya llegan
+const FOLLOW_TOL := 0.01  # PROVISIONAL (M71b): metros de holgura de más sobre la piel que la del final de la prenda
+const SHAPE := "weight_incr"  # M71b: la forma del cuerpo (Peso) con la que se mira la piel
 
 var failures := 0
 var out_dir := ProjectSettings.globalize_path("res://").path_join("../fase_3/salida/largo_prendas").simplify_path()
@@ -37,6 +48,7 @@ func _initialize() -> void:
 		_check_piece(view, key)
 	for key: String in ["base/tights", "claude_vestido_mangas/vestido_mangas"]:
 		_check_hem(view, key)
+	_check_longer(view)
 	_check_skin(view)
 	_check_project(view)
 	_check_panel(main, view)
@@ -231,6 +243,152 @@ func _check_hem(view, key: String) -> void:
 	view.set_piece(key.get_base_dir(), key.get_file(), false)
 
 
+## M71b: más largo que la prenda. Las que ya llegan, la misma malla a 2; las de LONGER a 2 y la de prueba del núcleo
+## (base/tights cortada a 0,3 y alargada: manga y pernera a la vez), con _check_extended; guardar → abrir, Deshacer y .glb.
+func _check_longer(view) -> void:
+	for key: String in REACHED:
+		view.set_piece(key.get_base_dir(), key.get_file(), true)
+		var full: ArrayMesh = view.pieces[key].mesh
+		for kind: String in REACHED[key]:
+			view.set_piece_length(key, kind, 2.0)
+		check("%s %s a 2: ya llega, la misma malla" % [key, REACHED[key]], view.pieces[key].mesh == full)
+		view.set_piece(key.get_base_dir(), key.get_file(), false)
+	for key: String in LONGER:
+		view.set_piece(key.get_base_dir(), key.get_file(), true)
+		var mesh: MeshInstance3D = view.pieces[key]
+		var full: ArrayMesh = mesh.mesh
+		var begin := Time.get_ticks_msec()
+		view.set_piece_length(key, LONGER[key], 2.0)
+		print("  MEDIDA %s %s a 2: %d ms al soltar" % [key, LONGER[key], Time.get_ticks_msec() - begin])
+		_check_extended(view, "%s %s a 2" % [key, LONGER[key]], [LONGER[key]], full, mesh.mesh, mesh.skin)
+		view.set_piece_length(key, LONGER[key], 1.0)
+		check("%s: a 1, la misma malla" % key, mesh.mesh == full)
+		view.set_piece(key.get_base_dir(), key.get_file(), false)
+	view.set_piece("base", "tights", true)
+	var tights: MeshInstance3D = view.pieces["base/tights"]
+	var fields := _fields(view, tights, tights.mesh)
+	var short := GarmentLength.trim(tights.mesh, fields, GarmentLength.cuts(fields, {"manga": 0.3, "pernera": 0.3}))
+	var short_fields := _fields(view, tights, short)
+	var wanted := GarmentLength.extensions(short_fields, {"manga": 2.0, "pernera": 2.0}, view.species.joints)
+	var body := {"mesh": view.species.mesh.mesh, "skin": view.species.mesh.skin, "skeleton": view.species.skeleton,
+		"joints": view.species.joints}
+	var begin := Time.get_ticks_msec()
+	var longer := GarmentLength.extend(short, tights.skin, short_fields, wanted, body)
+	print("  MEDIDA base/tights cortada a 0,3 y alargada: %d ms" % (Time.get_ticks_msec() - begin))
+	check("base/tights cortada: alarga manga y pernera", wanted.size() == 2, str(wanted))
+	_check_extended(view, "base/tights cortada a 0,3, a 2", ["manga", "pernera"], short, longer, tights.skin)
+	view.set_piece("base", "tights", false)
+	_check_longer_project(view)
+
+
+## M71b: la malla alargada `after` de `before`: más triángulos; llega al destino (± RING_STEP) sin pasarse; pesos que
+## suman 1 y las mismas formas; la parte nueva (medida ≥ largo − HEM_KEEP) no entra en la piel más que el final de la
+## prenda, tampoco con SHAPE a 1; manga y pernera, sin más holgura que él + FOLLOW_TOL (siguen al miembro).
+func _check_extended(view, label: String, kinds: Array, before: ArrayMesh, after: ArrayMesh, skin: Skin) -> void:
+	check("%s: más triángulos" % label, _tris(after) > _tris(before), "%d → %d" % [_tris(before), _tris(after)])
+	var old_fields := GarmentLength.fields(before.surface_get_arrays(0), skin, view.species.skeleton, view.species.joints,
+		["manga", "pernera"])
+	var new_fields := GarmentLength.fields(after.surface_get_arrays(0), skin, view.species.skeleton, view.species.joints,
+		["manga", "pernera"])
+	for kind: String in kinds:
+		var field: String = GarmentLength.FIELD[kind]
+		var longest := GarmentLength._longest(old_fields[field])
+		var target := GarmentLength._farthest(field, view.species.joints)
+		var reached := GarmentLength._longest(new_fields[field])
+		print("  MEDIDA %s %s: %.3f → %.3f m (destino %.3f), triángulos %d → %d" % [label, kind, longest, reached, target,
+			_tris(before), _tris(after)])
+		check("%s %s: llega al destino" % [label, kind], absf(reached - target) <= GarmentLength.RING_STEP,
+			"%.4f (destino %.4f)" % [reached, target])
+		var from := longest - GarmentLength.HEM_KEEP
+		var old_stats := _skin_stats(view, before, old_fields[field], from, "")
+		var new_stats := _skin_stats(view, after, new_fields[field], from, "")
+		print("  MEDIDA %s %s: más hondo bajo la piel %.4f → %.4f m; mayor holgura %.4f → %.4f m" % [label, kind,
+			old_stats[0], new_stats[0], old_stats[1], new_stats[1]])
+		check("%s %s: no atraviesa la piel" % [label, kind], new_stats[0] <= maxf(old_stats[0], 0.0) + EDGE_TOL)
+		if kind != "falda":
+			check("%s %s: sigue al miembro" % [label, kind], new_stats[1] <= old_stats[1] + FOLLOW_TOL)
+		var old_shaped := _skin_stats(view, before, old_fields[field], from, SHAPE)
+		var new_shaped := _skin_stats(view, after, new_fields[field], from, SHAPE)
+		print("  MEDIDA %s %s con %s a 1: más hondo %.4f → %.4f m" % [label, kind, SHAPE, old_shaped[0], new_shaped[0]])
+		check("%s %s: con %s a 1 tampoco atraviesa la piel" % [label, kind, SHAPE], new_shaped[0] <= maxf(old_shaped[0],
+			0.0) + EDGE_TOL)
+	var arrays := after.surface_get_arrays(0)
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var bad := 0
+	for v in arrays[Mesh.ARRAY_VERTEX].size():
+		bad += 1 if absf(weights[v * 4] + weights[v * 4 + 1] + weights[v * 4 + 2] + weights[v * 4 + 3] - 1.0) > 0.001 else 0
+	check("%s: pesos (4 que suman 1)" % label, weights.size() == arrays[Mesh.ARRAY_VERTEX].size() * 4 and bad == 0,
+		"%d mal" % bad)
+	var same := after.get_blend_shape_count() == before.get_blend_shape_count()
+	for s in mini(after.get_blend_shape_count(), before.get_blend_shape_count()):
+		same = same and after.get_blend_shape_name(s) == before.get_blend_shape_name(s)
+	check("%s: las mismas formas" % label, same, "%d" % after.get_blend_shape_count())
+
+
+## M71b: [lo más hondo bajo la piel, la mayor holgura] (metros) de los vértices de `mesh` con medida ≥ from: distancia
+## al plano del vértice de piel más cercano (de todo el cuerpo), en reposo o con la forma `shape` a 1 (prenda y cuerpo).
+func _skin_stats(view, mesh: ArrayMesh, values: PackedFloat32Array, from: float, shape: String) -> Array:
+	var body: ArrayMesh = view.species.mesh.mesh
+	var body_arrays := body.surface_get_arrays(0)
+	var skin: PackedVector3Array = body_arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = body_arrays[Mesh.ARRAY_NORMAL]
+	var points: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	if shape != "":
+		for s in body.get_blend_shape_count():
+			if body.get_blend_shape_name(s) == StringName(shape):
+				var dense := MeshBaker.dense_shape(MeshBaker.kept_shapes(body), s)
+				skin = dense[0]
+				normals = dense[1]
+		for s in mesh.get_blend_shape_count():
+			if mesh.get_blend_shape_name(s) == StringName(shape):
+				points = mesh.surface_get_blend_shape_arrays(0)[s][Mesh.ARRAY_VERTEX]
+	var finder := AStar3D.new()
+	finder.reserve_space(skin.size())
+	for v in skin.size():
+		finder.add_point(v, skin[v])
+	var stats := [0.0, 0.0]
+	for i in points.size():
+		if values[i] == GarmentLength.NO_CUT or values[i] < from:
+			continue
+		var nearest := finder.get_closest_point(points[i])
+		var height := (points[i] - skin[nearest]).dot(normals[nearest])
+		stats[0] = maxf(stats[0], -height)
+		stats[1] = maxf(stats[1], height)
+	return stats
+
+
+## M71b: guardar → abrir conserva 1,5; Deshacer lo pone y lo quita; un largo de más de 2, aviso; el .glb la lleva larga.
+func _check_longer_project(view) -> void:
+	var key := "claude_vestido_mangas_2/vestido_mangas_2"
+	view.set_piece(key.get_base_dir(), key.get_file(), true)
+	view.set_piece_length(key, "falda", 1.5)
+	var tris := _tris(view.pieces[key].mesh)
+	var project := ProjectFile.new_project("larga", {"version": 1, "especie": "humana"})
+	project["personajes"][0]["piezas"] = ProjectIO.worn_pieces(view)
+	var pieces: Array = ProjectFile.from_text(ProjectFile.to_text(project))["proyecto"]["personajes"][0]["piezas"]
+	var warnings := ProjectIO.wear_pieces(view, pieces)
+	check("larga: guardar → abrir conserva 1,5", view.lengths_of(key).get("falda") == 1.5 and _tris(view.pieces[key].mesh)
+		== tris and tris > _tris(view.piece_lengths[key]["entera"]) and warnings.is_empty(), "%s %s" % [pieces[0][
+		"parametros"], warnings])
+	var state := ProjectIO.undo_state(view)
+	view.set_piece_length(key, "falda", 1.0)
+	check("larga: a 1, la malla entera", view.pieces[key].mesh == view.piece_lengths[key]["entera"])
+	ProjectIO.wear_state(view, state)
+	check("larga: Deshacer la vuelve a alargar", view.lengths_of(key).get("falda") == 1.5
+		and _tris(view.pieces[key].mesh) == tris)
+	var job: Dictionary = view.start_export(false, false, true)
+	GlbExporter.compute_bake(job)
+	GlbExporter.after_bake(job)
+	GlbExporter.compute(job)
+	var exported := _glb_tris(job, view.pieces[key].name, "larga.glb")
+	check(".glb: la prenda alargada, con los triángulos del editor", exported == tris, "%d (editor %d)" % [exported, tris])
+	pieces[0]["parametros"]["largos"] = {"falda": 3.0}
+	warnings = ProjectIO.wear_pieces(view, pieces)
+	check("larga: un largo de más de 2, aviso y sin alargar", warnings.size() == 1 and view.lengths_of(key).get("falda")
+		== 1.0, str(warnings))
+	view.set_piece(key.get_base_dir(), key.get_file(), false)
+
+
 ## Cuántos de los puntos `which` no están (±EDGE_TOL) en una arista de la malla base.
 func _off_cloth(base: Array, points: PackedVector3Array, which: PackedInt32Array) -> int:
 	var vertices: PackedVector3Array = base[Mesh.ARRAY_VERTEX]
@@ -378,22 +536,27 @@ func _check_skin(view) -> void:
 				wrong += 1
 	print("  MEDIDA M14 con la prenda corta: %d vértices de piel borrados" % gone)
 	check("M14: no borra piel que la prenda corta deja a la vista", wrong == 0 and gone > 0, "%d mal" % wrong)
+	var tris := _glb_tris(job, view.pieces[key].name, "corta.glb")
+	check(".glb: la prenda con los triángulos del editor", tris == _tris(view.pieces[key].mesh)
+		and tris < _tris(view.piece_lengths[key]["entera"]), "%d (editor %d)" % [tris, _tris(view.pieces[key].mesh)])
+
+
+## Triángulos de la malla `mesh_name` en el .glb del trabajo de exportar `job` (ya calculado), escrito como `file`.
+func _glb_tris(job: Dictionary, mesh_name: String, file: String) -> int:
 	var character := GlbExporter.finish(job)
-	var path := out_dir.path_join("corta.glb")
-	check("exportar corta.glb", GlbExporter.write(character, null, path) == OK)
+	var path := out_dir.path_join(file)
+	check("exportar " + file, GlbExporter.write(character, null, path) == OK)
 	var state := GLTFState.new()
-	var read := GLTFDocument.new().append_from_file(path, state)
 	var tris := -1
-	if read == OK:
+	if GLTFDocument.new().append_from_file(path, state) == OK:
 		var scene := GLTFDocument.new().generate_scene(state)
 		for mesh: ImporterMeshInstance3D in scene.find_children("*", "ImporterMeshInstance3D", true, false):
-			if mesh.name == view.pieces[key].name:
+			if mesh.name == mesh_name:
 				tris = 0
 				for s in mesh.mesh.get_surface_count():
 					tris += mesh.mesh.get_surface_arrays(s)[Mesh.ARRAY_INDEX].size() / 3
 		scene.free()
-	check(".glb: la prenda con los triángulos del editor", tris == _tris(view.pieces[key].mesh)
-		and tris < _tris(view.piece_lengths[key]["entera"]), "%d (editor %d)" % [tris, _tris(view.pieces[key].mesh)])
+	return tris
 
 
 func _sum(values: PackedByteArray) -> int:
@@ -442,6 +605,8 @@ func _check_panel(main: Control, view) -> void:
 	panel.show_lengths("base/tights", true)
 	var box: Node = panel.length_boxes.get("base/tights")
 	check("abierto: un deslizador por largo", box != null and box.find_children("*", "HSlider", true, false).size() == 2)
+	check("el deslizador llega a 2 (M71b)", box != null and box.find_children("*", "HSlider", true, false).all(
+		func(slider: HSlider) -> bool: return slider.max_value == GarmentLength.MAX_VALUE and GarmentLength.MAX_VALUE == 2.0))
 	check("abierto: la casilla «Dobladillo» (M71a)", box != null and box.find_children("*", "CheckBox", true, false).any(
 		func(c: CheckBox) -> bool: return c.text == "Dobladillo"))
 	view.set_piece("base", "tights", false)

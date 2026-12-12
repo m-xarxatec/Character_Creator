@@ -180,7 +180,7 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M70b | Color del contorno por personaje en el Estudio (listo, falta revisión visual; ficha `ruta/pasos/M70b_contorno_por_personaje.md`) | Visto en M70: `BodyMaterial.line_colors` es global (como `soft_enabled`); con varios personajes en el Estudio (`studio_cast`) todos comparten los colores del contorno. Pasarlo a cada material. |
 | M71 | Dobladillo y prendas más largas (partida en M71a y M71b) | Visto en M15: hoy el largo solo acorta con un borde recto. Añadir dobladillo opcional y poder alargar más que la prenda original. |
 | M71a | Dobladillo opcional al acortar (listo, falta revisión visual; ficha `ruta/pasos/M71a_dobladillo.md`) | Casilla «Dobladillo» en «Largo ▾»: la cara de dentro de la tela junto al borde cortado. Sin cambio de formato (`parametros.dobladillo`). |
-| M71b | Alargar más que la prenda | Deslizador de largo por encima de 1: la tela sigue bajando por el brazo o la pierna, sigue al cuerpo y no atraviesa la piel (medido). Cambia la malla de la prenda (no el formato: el valor va en `parametros.largos`). |
+| M71b | Alargar más que la prenda (listo, falta revisión visual; ficha `ruta/pasos/M71b_alargar_prenda.md`) | Deslizador de largo por encima de 1: la tela sigue bajando por el brazo o la pierna, sigue al cuerpo y no atraviesa la piel (medido). Cambia la malla de la prenda (no el formato: el valor va en `parametros.largos`). |
 
 ## Difíciles
 

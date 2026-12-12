@@ -112,7 +112,7 @@ var pieces := {}  # paso AB.4: "pack/pieza" → MeshInstance3D puesta
 var accessories := {}  # paso AB.11: "pack/pieza" → BoneAttachment3D de un accesorio rígido
 var materials  # MZ.2: MaterialLibrary (los de serie y los propios)
 var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–31 (M61b3): {"nombre", "material", "color"}}
-var piece_lengths := {}  # M15: "pack/pieza" → {"valores": {largo: 0–1}, "entera", "medidas", "cortes", "mascara"}
+var piece_lengths := {}  # M15: "pack/pieza" → {"valores": {largo: 0–2}, "entera", "medidas", "cortes", "mascara", "alargada"}
 var piece_adjusts := {}  # M17: "pack/pieza" → {"valores": {ajuste: valor}, "entera", "raiz"}
 var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
@@ -894,7 +894,7 @@ func _hide_image(key: String) -> Image:
 	return entry["mascara"]
 
 
-## M15: los largos que admite la pieza puesta, con su valor (0–1; 1 = el de la prenda). {} si no admite ninguno.
+## M15: los largos que admite la pieza puesta, con su valor (0–2, M71b; 1 = el de la prenda). {} si no admite ninguno.
 func lengths_of(key: String) -> Dictionary:
 	var found := {}
 	if not pieces.has(key):
@@ -905,11 +905,12 @@ func lengths_of(key: String) -> Dictionary:
 	return found
 
 
-## M15: cambia un largo de la pieza puesta (recorta su malla y su máscara de piel). false si no lo admite.
+## M15: cambia un largo de la pieza puesta (recorta su malla y su máscara de piel; M71b: de 1 a 2, la alarga). false
+## si no lo admite.
 func set_piece_length(key: String, kind: String, value: float) -> bool:
 	if not lengths_of(key).has(kind) or not is_finite(value):
 		return false
-	_length_entry(key)["valores"][kind] = clampf(value, 0.0, 1.0)
+	_length_entry(key)["valores"][kind] = clampf(value, 0.0, GarmentLength.MAX_VALUE)
 	_retrim(key)
 	return true
 
@@ -938,18 +939,35 @@ func _length_entry(key: String) -> Dictionary:
 	return entry
 
 
-## M15: recorta la malla y la máscara de piel de la pieza puesta con sus largos (y su dobladillo, M71a).
+## M15: recorta la malla y la máscara de piel de la pieza puesta con sus largos (y su dobladillo, M71a). M71b: antes
+## la alarga con los largos de más de 1 (un mismo largo nunca alarga y recorta a la vez).
 func _retrim(key: String) -> void:
 	var mesh: MeshInstance3D = pieces[key]
 	var entry: Dictionary = piece_lengths[key]
 	entry["cortes"] = GarmentLength.cuts(entry["medidas"], entry["valores"])
 	entry.erase("mascara")
-	var trimmed: ArrayMesh = GarmentLength.trim(entry["entera"], entry["medidas"], entry["cortes"],
-		entry.get("dobladillo", false))
+	var longer := _longer(key)
+	var trimmed: ArrayMesh = GarmentLength.trim(longer[0], longer[1], entry["cortes"], entry.get("dobladillo", false))
 	if trimmed != mesh.mesh:
 		mesh.mesh = trimmed
 		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
 	_update_hide()
+
+
+## M71b: [malla entera alargada con los largos de más de 1, sus medidas] (la entera si no hay; guardada mientras no
+## cambien esos largos: mover otro largo o el dobladillo no la rehace).
+func _longer(key: String) -> Array:
+	var mesh: MeshInstance3D = pieces[key]
+	var entry: Dictionary = piece_lengths[key]
+	var wanted := GarmentLength.extensions(entry["medidas"], entry["valores"], species.joints)
+	if not entry.has("alargada") or entry["alargada"][0] != wanted:
+		var body := {"mesh": species.mesh.mesh, "skin": species.mesh.skin, "skeleton": species.skeleton,
+			"joints": species.joints}
+		var longer := GarmentLength.extend(entry["entera"], mesh.skin, entry["medidas"], wanted, body)
+		var fields: Dictionary = entry["medidas"] if longer == entry["entera"] else GarmentLength.fields(
+			longer.surface_get_arrays(0), mesh.skin, species.skeleton, species.joints, lengths_of(key).keys())
+		entry["alargada"] = [wanted, longer, fields]
+	return entry["alargada"].slice(1)
 
 
 ## M17: los ajustes que da la categoría de la pieza puesta, con su valor ({} si no tiene ninguno).

@@ -1097,6 +1097,23 @@ Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (
 - [ ] Traigo un personaje con contorno propio mientras el mío no tiene ninguno elegido: el mío no cambia de color.
 - [ ] Guardo y abro el proyecto: el color del contorno sigue; cambio de estilo: vuelve el del estilo.
 
+## M71b — Alargar más que la prenda
+
+Largo de 0 a 2 en «Largo ▾» (a 2: tobillo o muñeca). Ninguna manga de hoy se alarga: ya llegan a la muñeca (lo previsto).
+
+- [ ] `vestido_mangas_2` y `vestido_mangas_4`: falda a 1,5 y a 2 (cae recta hasta el tobillo; bajo con su grosor)
+- [ ] `cargo_futurista` y `cargo_tactico`: pernera a 2 (sigue a la pierna hasta el tobillo)
+- [ ] `mallas_franja`, `mallas_tecno` y `mono_rosa`: pernera a 2
+- [ ] `traje_futurista` y `traje_plumas`: pernera a 2
+- [ ] `female_casualsuit01` y `female_sportsuit01`: pernera a 2
+- [ ] `vestido_mangas`: falda a 2 (solo 2 cm)
+- [ ] Unión entre la tela original y la parte nueva: salto de sombra o de color; textura estirada en la parte nueva
+- [ ] Con varios cuerpos (Peso, Altura, niño, adulto): la parte nueva sigue al cuerpo y no lo atraviesa
+- [ ] Animando o en pose: la falda larga se parte entre las piernas (lleva pesos de pierna)
+- [ ] Manga a 2 en cualquier prenda: no cambia nada
+- [ ] Combinado: falda a 2 y manga a 0,5, con y sin dobladillo
+- [ ] El `.glb` exportado lleva la prenda alargada
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1139,3 +1156,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M60a — `VIEW_PIXEL_MIN` 0,9 y `VIEW_PIXEL_MAX` 0,1 (medido: 1,0 y 0,0) y `UV_BAKED_MAX` 1e-4 (medido 2,3e-5: Godot guarda en 16 bits las UV fuera de 0..1) de `probar_textura_pieza.gd`.
 - [ ] M54g — Giro animado: `GIRO_FRAMES` 12 vistas y `GIRO_DELAY_MS` 150 ms (medido: 12 vistas de 811 × 456 en 16:9 a 1× = APNG de 220 KB).
 - [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
+- [ ] M71b — Alargar prendas: `HEM_KEEP` 0,03 m, `RING_STEP` 0,02 m, `MIN_GAP` 0,002 m y `FOLLOW_TOL` 0,01 m (`garment_length.gd` y `probar_largo_prendas.gd`; medido: 0 m bajo la piel).
