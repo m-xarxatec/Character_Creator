@@ -4,6 +4,8 @@ extends SceneTree
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_exportar.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Escribe pruebas/fase_3/salida/t/ y a/ (pose T y pose A): neutro.glb y al_azar.glb (este, con escalas de Proporción).
 # Paso F41: y b/ (pose T, perfil Blender: huesos sin los ejes del perfil, solo el .glb, sin .tres).
+# F109: cada hueso del .glb cuelga del padre del perfil humanoide (no solo igual que en memoria). Que detecta el fallo:
+# colgar LeftHand de LeftUpperArm en CharacterBaker._skeleton -> falla «con el padre del perfil humanoide».
 # Después, sobre esos archivos:
 #   godot --headless --path pruebas/godot -s probar_glb.gd -- ../fase_3/salida/t
 #   godot --headless --path pruebas/godot -s probar_glb.gd -- ../fase_3/salida/a --pose-a
@@ -24,6 +26,7 @@ var failures := 0
 var species
 var base: Dictionary
 var exporter: GDScript
+var checks: GDScript  # F109
 var refit: GDScript
 var shapes: GDScript
 var proportions: GDScript
@@ -37,6 +40,7 @@ func _initialize() -> void:
 	var addon := root_dir.path_join("godot/addons/creador")
 	out = root_dir.path_join("pruebas/fase_3/salida")
 	exporter = load(addon.path_join("glb_exporter.gd"))
+	checks = load(addon.path_join("character_checks.gd"))
 	refit = load(addon.path_join("skeleton_refit.gd"))
 	shapes = load(addon.path_join("shape_weights.gd"))
 	proportions = load(addon.path_join("proportions.gd"))
@@ -119,6 +123,8 @@ func _compare(label: String, skeleton: Skeleton3D, mesh: MeshInstance3D, memory_
 	var deg: float = Compare.stats(bones["deg"]).x
 	check(label + "56 huesos iguales que en memoria (< %s mm) y con escala 1" % SAME_MM,
 		bones["count"] == 56 and mm < SAME_MM and bones["unit"], "máximo %.5f mm, %.4f°" % [mm, deg])
+	var parents: Dictionary = checks._profile_bones(skeleton)  # F109: contra el perfil, no contra la memoria
+	check(label + "cada hueso con el padre del perfil humanoide", parents["nivel"] == "bien", str(parents["huesos"]))
 
 	# Anclajes.
 	var sockets: Dictionary = Compare.socket_errors(skeleton, memory_skeleton, socket_names)
