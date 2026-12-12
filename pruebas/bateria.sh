@@ -14,6 +14,7 @@
 # Pasa si acaba con código 0 y no sale «FALLO» ni «SCRIPT ERROR» («RESULTADO: 0 FALLOS» sí pasa).
 # Repaso 2026-12-11: de las 47 que no pasaban por cómo se lanzaban, 46 pasan así; probar_luces también, tras arreglar la prueba (capturaba antes de que la vista se colocara).
 # Medidas (2026-12-10): probar_formas_propias 246 s (OK); probar_exportar_datos 1086 s (límite propio de 1500 s).
+# F111 (2026-12-12): aquí probar_exportar_datos va con --rapida: 387 s; la larga (sin argumento) se pasa a mano.
 raiz=$(cd "$(dirname "$0")/.." && pwd)
 logs=${1:?uso: pruebas/bateria.sh <carpeta de logs> [filtro]}
 filtro=${2:-}
@@ -42,6 +43,8 @@ CON_VENTANA=" probar_base_ojo probar_brillo_translucidez probar_capas_estudio pr
 # Tiempo de una prueba de Godot: el «timeout N» de su cabecera (Uso), o 120 s (300 s con ventana)
 tiempo_godot() { local t; t=$(sed -n '1,25{/^#/p}' "$1" | grep -oE 'timeout [0-9]+' | head -1 | cut -d' ' -f2); echo "${t:-$2}"; }
 limite_blender() { case "$1" in */probar_exportar_datos.py) echo 1500 ;; *) echo 600 ;; esac; }
+# F111: probar_exportar_datos, la versión rápida (la larga se pasa a mano)
+args_blender() { case "$1" in */probar_exportar_datos.py) echo "-- --rapida" ;; esac; }
 
 # La maqueta cara_anime.json la leen probar_formas_cara.py y probar_cara_anime.gd: se genera antes (6 s)
 if [ ! -f pruebas/fase_3/salida/cara_anime/cara_anime.json ]; then
@@ -66,7 +69,8 @@ correr() {  # nombre tiempo comando...
 
 for f in pruebas/fase_*/probar_*.py; do
   [[ -n $filtro && $f != *$filtro* ]] && continue
-  correr "blender_$(basename "$(dirname "$f")")_$(basename "$f" .py)" "$(limite_blender "$f")" blender -b -P "$f"
+  # shellcheck disable=SC2046
+  correr "blender_$(basename "$(dirname "$f")")_$(basename "$f" .py)" "$(limite_blender "$f")" blender -b -P "$f" $(args_blender "$f")
 done
 for f in pruebas/godot/probar_*.gd; do
   [[ -n $filtro && $f != *$filtro* ]] && continue

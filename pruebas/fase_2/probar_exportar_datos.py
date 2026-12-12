@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Pruebas del paso 2.3: los datos generados cumplen datos/FORMATO.md y reproducen a MPFB.
 
-Uso: blender -b -P pruebas/fase_2/probar_exportar_datos.py
+Uso: blender -b -P pruebas/fase_2/probar_exportar_datos.py [-- --rapida]
+F111: con --rapida (la batería), menos cuerpos de MPFB (esquinas solo a 0 o 1 y 27 al azar) y genera una sola vez. La larga, al tocar
+exportar_datos.py, deslizadores.csv o los cálculos de macros.
 Genera los datos dos veces en pruebas/fase_2/salida/ (a y b) y compara con cuerpos creados por MPFB.
 Alcance «@» de deslizadores.csv: orejas al 50 % = MPFB con sus targets a 0,5 × alcance. Rotura: _scale sin escalar.
 """
@@ -27,7 +29,9 @@ SOCKET_PARENTS = {"socket_hand_r": "RightHand", "socket_hand_l": "LeftHand",
                   "socket_back": "UpperChest", "socket_hip": "Hips"}
 EXACT_MM = 0.1  # mezclar formas sueltas o una macro sola debe dar lo mismo que MPFB
 COMBINED_MM = 1.0  # macros combinadas, con sus correcciones
-RANDOM_BODIES = 243
+QUICK = "--rapida" in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])  # F111
+RANDOM_BODIES = 27 if QUICK else 243
+CORNER_VALUES = (0.0, 1.0) if QUICK else (0.0, 0.5, 1.0)
 BONE_MM, BONE_DEG = 1.0, 1.0
 REFERENCE = Vector((0.0, 1.0, 0.0))  # +Y de Blender = -Z de Godot
 # Pasos 9.7 y 9.8: las formas expr_* de cuerpo.glb, al final y en este orden: las de blender/expresiones.json.
@@ -123,8 +127,9 @@ def predict_bone(bone, weights):
 
 # --- Generar dos veces: mismo resultado ---
 folder, manifest = generate("a")
-_, manifest_b = generate("b")
-check("generar dos veces da los mismos sha256", manifest["files"] == manifest_b["files"])
+if not QUICK:  # F111: generar dos veces es la mitad del tiempo; solo en la larga
+    _, manifest_b = generate("b")
+    check("generar dos veces da los mismos sha256", manifest["files"] == manifest_b["files"])
 with open(os.path.join(folder, "articulaciones.json"), encoding="utf-8") as file:
     joints = json.load(file)["bones"]
 
@@ -262,8 +267,8 @@ compare("macros combinadas (a): músculo 100 % + peso 100 %", COMBINED_MM, macro
 compare("macros combinadas (b): sexo 0 % + músculo 0 % + peso 100 %", COMBINED_MM,
         macros={"gender": 0.0, "muscle": 0.0, "weight": 1.0})
 compare("macros combinadas (c): peso 100 % + pecho 100 %", COMBINED_MM, macros={"weight": 1.0, "breast_volume": 1.0})
-statistics("esquinas (cada macro a 0, 0,5 o 1)",
-           [dict(zip(MACRO_KEYS, values)) for values in itertools.product((0.0, 0.5, 1.0), repeat=len(MACRO_KEYS))])
+statistics("esquinas (cada macro a %s)" % " o ".join(f"{v:g}" for v in CORNER_VALUES),
+           [dict(zip(MACRO_KEYS, values)) for values in itertools.product(CORNER_VALUES, repeat=len(MACRO_KEYS))])
 rng = np.random.default_rng(0)
 statistics("macros al azar", [{i: float(rng.random()) for i in MACRO_KEYS} for _ in range(RANDOM_BODIES)])
 
