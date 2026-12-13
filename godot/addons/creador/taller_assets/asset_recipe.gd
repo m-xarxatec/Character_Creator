@@ -26,8 +26,6 @@ const DEFAULTS := {
 		"colores": {"hoja": "#B9C0C8", "guarda": "#77747A", "mango": "#514336"}},
 	"extrusion_imagen": {
 		"parametros": {"altura_m": 1.0, "grosor_m": 0.02}, "colores": {"principal": "#FFFFFF"}},
-	"camiseta_basica": {
-		"parametros": {"holgura_m": 0.0}, "colores": {"principal": "#FFFFFF"}},
 }
 
 

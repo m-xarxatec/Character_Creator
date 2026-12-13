@@ -148,6 +148,8 @@ Para el modo imagen se incluiría una **copia local de la imagen fuente** dentro
 
 ### 5.3 Camiseta básica independiente (prioridad 3)
 
+> **Descartada el 2026-12-13 (D80):** el Taller solo hace armas; la ropa, en la v3.
+
 La camiseta **no** debe hacerse con la extrusión de una silueta frontal. Debe usar la geometría del personaje y su esqueleto.
 
 **Ruta preferida, alineada con AB.3–AB.7 de la expansión:**

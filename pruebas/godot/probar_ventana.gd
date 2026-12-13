@@ -119,7 +119,7 @@ func _check_workshop(main: Control) -> void:
 		and not actions.has_changes() and editor.can_redo())
 	bar.current_tab = 5
 	bar.current_tab = 6
-	check("el Taller conserva Camiseta al regresar", main.workshop_page.title.text == "Camiseta")
+	check("el Taller conserva Desde imagen al regresar", main.workshop_page.title.text == "Desde imagen")
 	await _shortcut(KEY_Y)
 	bar.current_tab = 5
 	check("Estilo recupera el acabado y conserva Rehacer", main.finish_panel.is_visible_in_tree()
@@ -135,14 +135,18 @@ func _check_workspace(main: Control) -> void:
 	var page = main.workshop_page
 	check("el Taller abre en Espada", page.title.text == "Espada")
 	_check_sword_mesh(page, "al abrir, la malla real con sus cuatro piezas", SWORD_PARAMS, SWORD_COLORS)
-	var expected := {"Espada": "hoja", "Desde imagen": "extrusión", "Camiseta": "mangas"}
+	var expected := {"Espada": "hoja", "Desde imagen": "extrusión"}
+	var mode_names := []
+	for button: Button in page.modes.get_buttons():
+		mode_names.append(button.text)
+	check("el Taller solo tiene Espada y Desde imagen", mode_names == ["Espada", "Desde imagen"])
 	for button: Button in page.modes.get_buttons():
 		button.pressed.emit()
 		var selected := 0
 		for option: Button in page.modes.get_buttons():
 			selected += int(option.button_pressed)
 		check("propiedades de " + button.text, page.title.text == button.text
-			and page.properties.text.contains(expected[button.text]) and button.button_pressed and selected == 1)
+			and page.properties.text.contains(expected.get(button.text, "?")) and button.button_pressed and selected == 1)
 	var names := []
 	for button: Button in page.actions.get_children():
 		if button.disabled:
@@ -273,7 +277,7 @@ func _check_sword_colors(page, panel, params: Dictionary, colors: Dictionary) ->
 ## La edición sigue al volver de otro modo y de Cuerpo; los otros modos recuperan su muestra y sus acciones.
 func _check_sword_return(main: Control, page, params: Dictionary, colors: Dictionary) -> void:
 	var bar: TabBar = main.top_bar.tab_bar
-	for index: int in [1, 2]:
+	for index: int in [1]:
 		page.modes.get_buttons()[index].pressed.emit()
 		check("%s recupera su panel y su muestra" % page.MODES[index], page.sample.mesh is BoxMesh
 			and page.properties.visible and page.properties.text == page.PROPERTIES[index]
@@ -453,8 +457,6 @@ func _check_image_modes(page, image: Image) -> void:
 	page.modes.get_buttons()[0].pressed.emit()
 	_check_sword_mesh(page, "Espada sigue igual tras usar la imagen", SWORD_PARAMS, SWORD_COLORS)
 	check("en Espada no se ve el panel de imagen", not page.image_panel.visible)
-	page.modes.get_buttons()[2].pressed.emit()
-	check("Camiseta enseña su muestra", page.sample.mesh is BoxMesh and page.planned.visible and not page.info.visible)
 	page.modes.get_buttons()[1].pressed.emit()
 	check("al volver sigue la misma pieza", page.sample.mesh == shown and page.image_panel.visible and page.info.visible)
 	_check_image_mesh(page, "y coincide con su contorno", image, {}, {"altura_m": 1.0, "grosor_m": 0.02}, "#FFFFFF")
@@ -525,8 +527,6 @@ func _check_library(main: Control, root_dir: String) -> void:
 	page.sword_panel.reset_button.pressed.emit()
 	page.refresh_library()
 	check("biblioteca vacía: lo dice", page.library_panel.empty_label.visible and not page.library_panel.list.visible)
-	page.modes.get_buttons()[2].pressed.emit()
-	check("Camiseta todavía no se guarda", page.save_button.disabled)
 	page.modes.get_buttons()[0].pressed.emit()
 	await _check_save_dialog(page)
 	await _check_reopen_sword(page)
@@ -710,8 +710,6 @@ func _check_open_unsaved(page, id: String) -> void:
 
 ## TA.5c: exportar y releer el .glb; la biblioteca no cambia.
 func _check_export(page, folder: String) -> void:
-	page.modes.get_buttons()[2].pressed.emit()
-	check("Camiseta no se exporta", page.export_button.disabled)
 	page.modes.get_buttons()[0].pressed.emit()
 	var packs: String = page.store.packs_folder
 	var before := _tree_hashes(packs)

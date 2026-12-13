@@ -13,11 +13,9 @@ func _initialize() -> void:
 	var image := _recipe("extrusion_imagen")
 	image.licencia = "CC0-1.0"
 	image.fuente = {"archivo": "fuentes/dibujo.png", "sha256": "a1".repeat(32)}
-	var shirt := _recipe("camiseta_basica")
 	_round_trip(sword, {"longitud_m": 1.0, "ancho_hoja_m": 0.09, "grosor_m": 0.018},
 		{"hoja": "#B9C0C8", "guarda": "#77747A", "mango": "#514336"}, "longitud_m", "hoja", 0.75)
 	_round_trip(image, {"altura_m": 1.0, "grosor_m": 0.02}, {"principal": "#FFFFFF"}, "altura_m", "principal")
-	_round_trip(shirt, {"holgura_m": 0.0}, {"principal": "#FFFFFF"}, "holgura_m", "principal")
 
 	var future := sword.merged({"version": 4, "nuevo": {"etiquetas": ["demo"]}}, true)
 	var saved := future.duplicate(true)
@@ -35,10 +33,10 @@ func _initialize() -> void:
 	for value: Variant in [NAN, INF, -1, 0, true, "1"]:
 		_reject("dimensión inválida " + str(value), sword.merged({"parametros": {"longitud_m": value}}), "longitud_m")
 	for color: Variant in ["#fff", "112233", "#-12345", "#FF00xx", 123]:
-		_reject("color inválido " + str(color), shirt.merged({"colores": {"principal": color}}), "principal")
+		_reject("color inválido " + str(color), image.merged({"colores": {"principal": color}}), "principal")
 	_check_sword_limits(sword, image)
-	_reject("dimensión de otro modo", shirt.merged({"parametros": {"altura_m": 2}}), "altura_m")
-	_reject("color de otra región", shirt.merged({"colores": {"hoja": "#123456"}}), "hoja")
+	_reject("dimensión de otro modo", sword.merged({"parametros": {"altura_m": 2}}), "altura_m")
+	_reject("color de otra región", image.merged({"colores": {"hoja": "#123456"}}), "hoja")
 	_reject("requiere imagen", _recipe("extrusion_imagen"), "fuente")
 	for key in image.fuente:
 		var incomplete := image.duplicate(true)

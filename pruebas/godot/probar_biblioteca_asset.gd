@@ -154,7 +154,7 @@ func _check_invalid() -> void:
 	_check("rechaza una malla que no es la de la receta", store.save(good.merged({"malla": other.malla}, true)).error.contains("no coincide"))
 	_check("rechaza una entrada sin malla", store.save(good.merged({"malla": null}, true)).error != "")
 	_check("rechaza una receta inválida", store.save(good.merged({"receta": {"modo": "x"}}, true)).error != "")
-	_check("rechaza otro modo todavía sin guardar", store.save(good.merged({"receta": _base_recipe("camiseta_basica")}, true)).error.contains("aún no"))
+	_check("rechaza un modo desconocido", store.save(good.merged({"receta": _base_recipe("no_existe")}, true)).error.contains("modo"))
 	var image := _image_entry("Imagen")
 	_check("rechaza una imagen que no es la de la receta",
 		store.save(image.merged({"fuente_bytes": "otra".to_utf8_buffer()}, true)).error.contains("no coincide"))

@@ -36,13 +36,12 @@ const SaveAssetDialog := preload("save_asset_dialog.gd")
 const AssetThumbnail := preload("asset_thumbnail.gd")
 const ObjExport := preload("../../addons/creador/taller_assets/obj_export.gd")  # M57a
 const Platform := preload("../platform.gd")  # M50: sin exportar_glb no hay «Exportar» ni su diálogo
-const MODES := ["Espada", "Desde imagen", "Camiseta"]
+const MODES := ["Espada", "Desde imagen"]
 const SWORD := 0
 const IMAGE := 1
 const CONTOUR_DELAY := 0.15  # segundos desde el último cambio de un ajuste del contorno
-const PROPERTIES := ["Largo, ancho y grosor de la hoja", "Imagen de origen y espesor de extrusión", "Largo de la camiseta y de las mangas"]
+const PROPERTIES := ["Largo, ancho y grosor de la hoja", "Imagen de origen y espesor de extrusión"]
 const VIEWS := {"Frente": Vector2(0, 0), "Perfil": Vector2(90, 0), "¾": Vector2(45, 10)}  # giro e inclinación, en grados
-const PENDING := "Estas acciones estarán disponibles al incorporar los generadores y la biblioteca."
 const PENDING_SWORD := "Equipar llegará en un próximo paso."
 const PENDING_IMAGE := "La pieza se actualiza sola. Equipar llegará en un próximo paso."
 const AUTOSAVE_FAILED := "No se pudo escribir la copia automática de las piezas del Taller. Guarda las piezas a mano."
@@ -53,7 +52,6 @@ const OVERLAY_ALPHA := 0.45  # M57b
 var modes := ButtonGroup.new()
 var title := Label.new()
 var view_title := Label.new()
-var planned := Label.new()
 var properties := Label.new()
 var pending := Label.new()
 var info := Label.new()
@@ -128,7 +126,6 @@ func select_mode(index: int) -> void:
 	var is_image := index == IMAGE
 	title.text = MODES[index]
 	properties.text = PROPERTIES[index]
-	planned.visible = not is_sword and not is_image
 	properties.visible = not is_sword
 	sword_panel.visible = is_sword
 	image_panel.visible = is_image
@@ -681,8 +678,6 @@ func _refresh_piece() -> void:
 func _pending_text() -> String:
 	if current_mode == SWORD:
 		return PENDING_SWORD
-	if current_mode != IMAGE:
-		return PENDING
 	return PENDING_NO_SOURCE if image_mesh != null and not _can_save() else PENDING_IMAGE
 
 
@@ -797,9 +792,6 @@ func _build_details() -> void:
 	var details := _column(Tokens.PANEL_DERECHO)
 	title.theme_type_variation = "TituloZona"
 	details.add_child(title)
-	planned.text = "Propiedades previstas"
-	planned.theme_type_variation = "Pista"
-	details.add_child(planned)
 	properties.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(properties)
 	details.add_child(sword_panel)

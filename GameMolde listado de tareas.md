@@ -75,6 +75,7 @@ Cada una cabe en un paso corto. Hay 57.
 | F111 | Idea: versión rápida de probar_exportar_datos (listo; ficha `ruta/pasos/F111_exportar_datos_rapida.md`) | Visto en F105: tarda ~18 min por los 243 cuerpos aleatorios comparados con MPFB. Una versión corta para la batería (menos cuerpos) y la larga para pasarla de vez en cuando. |
 | F112 | `probar_textura_pieza` da 3 fallos (listo) | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
 | F113 | Idea: UV de una pieza con mapa de zonas al recortarla (listo; ficha `ruta/pasos/F113_uv_al_recortar.md`) | Visto en M61b3 (2026-12-12): los largos (`GarmentLength`) y las cadenas del pelo (`HairChains`) rehacen la malla; comprobar con una prueba que conservan las UV, para que el mapa de zonas no se descoloque (hoy ninguna prenda con largos lleva mapa). |
+| F114 (listo) | Quitar la ropa del Taller (ficha `ruta/pasos/F114_taller_sin_ropa.md`) | Decisión del usuario (2026-12-13, D80): el Taller solo hace armas; la edición de ropa vendrá en la v3. Quitar el modo «Camiseta» vacío (`workshop_page.gd`), el modo `camiseta_basica` de la receta y sus comprobaciones en las pruebas. |
 
 ## Medias
 
@@ -184,7 +185,7 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 
 ## Difíciles
 
-Cada una es una fase entera. Hay 29. D1 y D2 son de la Fase PO.
+Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -199,7 +200,6 @@ Cada una es una fase entera. Hay 29. D1 y D2 son de la Fase PO.
 | D4 | TA.6 Equipar la espada del Taller (listo, falta revisión visual; ficha `ruta/pasos/D4_equipar_taller.md`) | Ponerla en la mano y exportarla con el personaje. |
 | D4b | Idea: el `.gmolde` lleva dentro las piezas del Taller | Visto en la ficha D4: M59 solo mete las importadas (`propia_*`); al abrir el personaje en otro equipo faltaría la pieza del Taller. |
 | D4c | Nombres distintos para las piezas del Taller en el `.glb` (listo; ficha `ruta/pasos/D4c_nombres_taller.md`) | Visto en D4: todas tienen el id interno «pieza»; con dos puestas a la vez, sus mallas salen en el `.glb` con el mismo nombre (`pieza_m0`). |
-| D5 | TA.7 a TA.9 Camiseta del Taller | Que siga al cuerpo y se exporte junto con la espada. |
 | D6 | Física en lo que cuelga | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |
 | D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. Hacerlo con física cuando entren los cascos y demás assets: que aplasten el pelo e interactúen con él (hoy la gorra no oculta ni aplasta el pelo, visto en F15). |
 | D8 | Contorno en el borde de la ropa pegada | Hoy sale dentado o se cuela el color de la piel. |
@@ -221,7 +221,6 @@ Cada una es una fase entera. Hay 29. D1 y D2 son de la Fase PO.
 | D26 | Ojos extra y cuatro brazos | Ojos y extremidades extra, con física. |
 | D27 | Genitales | Aprobado | seleccionador (no solo por el genenero del personaje | deslizador par tamaño: pieza aparte, apagada por defecto
 | D28 | Taller: más familias | Piezas por revolución (jarrones, botellas, copas), vóxeles desde pixel art, piezas por capas de PNG, y cofres y cajas. |
-| D29 | Taller: más ropa | Mangas y cuello como ajustes de la camiseta, y después guantes, calcetines, botas, pantalón y falda. |
 
 ## Muy difíciles
 

@@ -22,7 +22,7 @@ func _initialize() -> void:
 	_check_mesh(edited, Vector3(0.12, 0.7, 0.024), ["#4968AA", "#BB8844", "#224422", "#BB8844"])
 	_check_scales(edited, load(folder.path_join("asset_recipe.gd")))
 	_check_touching_rings(recipe)
-	for invalid: Dictionary in [recipe.merged({"modo": "camiseta_basica"}, true),
+	for invalid: Dictionary in [recipe.merged({"modo": "no_existe"}, true),
 			recipe.merged({"parametros": {"longitud_m": -1}}),
 			recipe.merged({"parametros": {"longitud_m": 1e100}})]:
 		var result: Dictionary = generator.generate(invalid)
@@ -96,7 +96,7 @@ func _check_scales(recipe: Dictionary, contract: GDScript) -> void:
 		for invalid: Variant in [0.49, 1.51, INF, NAN, "1", true]:
 			var bad := recipe.merged({"parametros": {key: invalid}}, true)
 			_check("rechaza escala inválida en " + key, contract.normalize(bad).error.contains(key))
-		for mode: String in ["camiseta_basica", "extrusion_imagen"]:
+		for mode: String in ["extrusion_imagen"]:
 			var other := recipe.merged({"modo": mode, "parametros": {key: 1}, "colores": {}}, true)
 			if mode == "extrusion_imagen":
 				other.fuente = {"archivo": "fuentes/demo.png", "sha256": "ab".repeat(32)}
