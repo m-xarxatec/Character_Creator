@@ -17,6 +17,9 @@ extends ScrollContainer
 # M16: con editor (BodyEditor), poner, quitar y cada largo son un cambio de Deshacer (las piezas las vigila main.gd).
 # M78: la pestaña Accesorios lleva «Importar pieza…» (PieceImport del núcleo): elige un .glb, lo guarda como pack propio,
 # relee los packs y rehace las filas. Un archivo que no vale avisa con el motivo y no cambia nada.
+# D4 (ruta/pasos/D4_equipar_taller.md): al final de Accesorios, el apartado «Taller» con las piezas guardadas en el
+# Taller (por su carpeta, PackLibrary.is_workshop), por nombre; no salen en la lista general. reload_packs() lo rehace
+# al guardar o borrar en el Taller: las puestas vuelven a ponerse con su malla nueva, en su hueso y sitio.
 # Uso: panel.setup(body_view, "pelo", editor)
 
 ## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
@@ -33,6 +36,8 @@ const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delan
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 const PieceImport := preload("../addons/creador/piece_import.gd")  # M78
 const Platform := preload("platform.gd")
+const AssetStore := preload("../addons/creador/taller_assets/asset_store.gd")  # D4
+const WORKSHOP_HINT := "Guarda una pieza en el Taller para verla aquí"
 const IMPORT_SIZE := 0.9  # M78: el lado mayor de la pieza importada mide 0,9 m (Colocar y Ajustar la afinan)
 const IMPORT_BONE := "socket_hand_r"  # M78: se engancha a la mano derecha; «Colocar» la mueve
 const HAIR_MODE_NAMES := ["Un color", "Puntas", "Degradado", "Mechas"]  # en el orden de HairColors.MODES
@@ -71,6 +76,8 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 	piece_type = type
 	if view.library == null:
 		return
+	if type_has_workshop() and AssetStore.new().upgrade_old() > 0:  # D4 (P1): las de antes de TA.6, una vez
+		view.rescan_packs()
 	_fill()
 	view.pieces_changed.connect(refresh)
 
@@ -83,14 +90,41 @@ func _fill() -> void:
 		import_button.tooltip_text = "Trae un objeto .glb propio como accesorio"
 		import_button.pressed.connect(_ask_import)
 		list.add_child(import_button)
+	var workshop: Array[Dictionary] = []
 	for card: Dictionary in view.library.pieces(piece_type, view.SPECIES):
-		if card["sigue_al_cuerpo"] or RigidPiece.is_rigid(card):  # pasos AB.11 y F73: también los accesorios rígidos con archivo
+		if view.library.is_workshop(card["pack"]):  # D4: van en su apartado
+			workshop.append(card)
+		elif card["sigue_al_cuerpo"] or RigidPiece.is_rigid(card):  # pasos AB.11 y F73: también los accesorios rígidos con archivo
 			_add_row(card)
 	if buttons.is_empty():
-		var none := Label.new()
-		none.text = "Todavía no hay piezas de este tipo."
-		none.theme_type_variation = "Pista"
-		list.add_child(none)
+		list.add_child(_hint("Todavía no hay piezas de este tipo."))
+	if type_has_workshop():
+		_fill_workshop(workshop)
+
+
+func type_has_workshop() -> bool:
+	return piece_type == "accesorio" and Platform.can("packs_usuario")
+
+
+## D4: el título «Taller» (siempre) y sus piezas por nombre, o la pista si no hay ninguna.
+func _fill_workshop(cards: Array[Dictionary]) -> void:
+	var title := Label.new()
+	title.name = "Taller"
+	title.text = "Taller"
+	title.theme_type_variation = "TituloZona"
+	list.add_child(title)
+	cards.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["nombre"].naturalnocasecmp_to(b["nombre"]) < 0)
+	for card: Dictionary in cards:
+		_add_row(card)
+	if cards.is_empty():
+		list.add_child(_hint(WORKSHOP_HINT))
+
+
+func _hint(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = "Pista"
+	return label
 
 
 func type_has_import() -> bool:
@@ -122,19 +156,34 @@ func import_piece(path: String) -> String:
 	var saved := PieceImport.save(parts, meta, view.library.USER_ROOT)
 	if saved["error"] != "":
 		return _import_told("No se pudo importar", "No se pudo guardar: %s." % saved["error"], saved["error"])
-	view.rescan_packs()
+	reload_packs()
+	var text := "Se añadió «%s» a Accesorios. Actívala y usa «Colocar» para moverla." % meta["nombre"]
+	if not read["avisos"].is_empty():
+		text += "\n\nAvisos: " + "; ".join(read["avisos"])
+	_import_told("Pieza importada", text, "")
+	return ""
+
+
+## M78 y D4: relee los packs y rehace las filas. Las piezas del Taller puestas se vuelven a poner (su malla puede haber
+## cambiado) en su hueso y sitio; las que ya no están se quitan.
+func reload_packs() -> void:
 	_close_place()
+	var held := {}
+	for key: String in view.accessories.keys():
+		if view.library.is_workshop(key.get_base_dir()):
+			held[key] = [String(view.accessories[key].bone_name), RigidPiece.get_place(view.accessories[key])]
+			view.set_piece(key.get_base_dir(), key.get_file(), false)
+	view.rescan_packs()
+	for key: String in held:
+		if view.set_piece(key.get_base_dir(), key.get_file(), true):
+			RigidPiece.set_place(view.accessories[key], held[key][0], held[key][1])
 	for child in list.get_children():
 		child.free()
 	for dict: Dictionary in [buttons, pickers, place_buttons, zone_buttons, zone_boxes, length_buttons, length_boxes,
 			adjust_buttons, adjust_boxes, color_buttons, color_boxes]:
 		dict.clear()
 	_fill()
-	var text := "Se añadió «%s» a Accesorios. Actívala y usa «Colocar» para moverla." % meta["nombre"]
-	if not read["avisos"].is_empty():
-		text += "\n\nAvisos: " + "; ".join(read["avisos"])
-	_import_told("Pieza importada", text, "")
-	return ""
+	refresh()
 
 
 func _import_told(title: String, text: String, error: String) -> String:

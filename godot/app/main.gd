@@ -144,6 +144,9 @@ func _ready() -> void:
 	workshop_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	workshop_page.hide()
 	column.add_child(workshop_page)
+	workshop_page.pieces_saved.connect(func() -> void:  # D4: el apartado «Taller» de Accesorios, al día
+		if body_view.library != null and piece_panels.has("Accesorios"):
+			piece_panels["Accesorios"].reload_packs())
 	body_actions = BodyActions.new()
 	body_actions.name = "Acciones"
 	_add_pose_bar()

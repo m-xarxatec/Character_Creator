@@ -20,6 +20,8 @@ extends RefCounted
 ## - M61b3 (ruta/pasos/M61b_mas_zonas.md §M61b3): hasta 32 «zonas»; «codigo» [r, g, b] (0–7) o un entero 0–31 (8–31 solo
 ##   con mapa). «mapa_zonas»: {"archivo", "sha256"} (opcional, con «zonas»; no con «corte», «derivada» ni «generador»): PNG
 ##   en las UV de la pieza, id = rojo (o gris); lo da zone_map, ya comprobado, al ponerla (scan no abre el PNG).
+## - D4 (TA.6): «especies»: ["*"] = cualquier especie (las piezas del Taller). Un pack del Taller (user://packs/taller_*)
+##   se reconoce con is_workshop.
 ## Uso:
 ##   var library := PackLibrary.new()
 ##   var warnings := library.scan(PackedStringArray(["res://packs", "user://packs"]))
@@ -35,6 +37,8 @@ const SLOTS := ["pelo", "cejas", "ojos", "ropa_interior", "ropa_torso", "ropa_pi
 const MULTI_SLOT := "accesorio"  # la única ranura que admite varias piezas a la vez
 const USER_ROOT := "user://packs"  # los del usuario
 const OWN_PREFIX := "propia_"  # carpeta de una pieza importada (PieceImport): la única que se borra
+const WORKSHOP_PREFIX := "taller_"  # D4: carpeta de una pieza del Taller (AssetStore)
+const ANY_SPECIES := "*"  # D4: en «especies», vale para cualquiera
 const ZONE_MAP_MAX := 2048  # PROVISIONAL (M61b3): lado máximo del mapa de zonas (y del horneado sin textura, M61b2)
 const PNG_SIGNATURE := "89504e470d0a1a0a"  # M61b3: la firma de un PNG; sin ella no se intenta leer
 const PieceShader := preload("piece_shader.gd")  # M61b3: ZONES, las zonas que admite una pieza
@@ -65,7 +69,8 @@ func pieces(type := "", species := "") -> Array[Dictionary]:
 	for pack_id: String in packs:
 		var data: Dictionary = packs[pack_id]["datos"]
 		for piece: Dictionary in data["piezas"]:
-			if (type == "" or piece["tipo"] == type) and (species == "" or species in piece["especies"]) \
+			if (type == "" or piece["tipo"] == type) and (species == "" or species in piece["especies"]
+					or ANY_SPECIES in piece["especies"]) \
 					and not is_hidden(pack_id, piece["id"]):
 				var card := piece.duplicate(true)
 				card["pack"] = pack_id
@@ -95,6 +100,14 @@ func is_own(pack_id: String) -> bool:
 		return false
 	var folder: String = packs[pack_id]["carpeta"]
 	return folder.get_base_dir() == USER_ROOT and folder.get_file().begins_with(OWN_PREFIX)
+
+
+## D4: ¿es una pieza del Taller? Su carpeta es user://packs/taller_* (por la carpeta, nunca por el nombre).
+func is_workshop(pack_id: String) -> bool:
+	if not packs.has(pack_id):
+		return false
+	var folder: String = packs[pack_id]["carpeta"]
+	return folder.get_base_dir() == USER_ROOT and folder.get_file().begins_with(WORKSHOP_PREFIX)
 
 
 ## Borra de verdad la carpeta de un pack propio y lo saca de la biblioteca. Con otro pack, ERR_UNAUTHORIZED y nada.

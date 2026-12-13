@@ -87,7 +87,8 @@ func _check_as_pack(ids: Array) -> void:
 	var library = library_script.new()
 	var warnings: Array = library.scan(PackedStringArray([packs]))
 	_check("PackLibrary acepta las tres", warnings.is_empty() and library.packs.size() == 3, str(warnings))
-	_check("no salen en Accesorios hasta TA.6", library.pieces("accesorio", "humana").is_empty())
+	_check("TA.6 (D4): salen en Accesorios, para cualquier especie", library.pieces("accesorio", "humana").size() == 3
+		and library.pieces("accesorio", "otra").size() == 3)
 	var scene: Node3D = library.load_piece(ids[0], "pieza")
 	var names := []
 	if scene != null:

@@ -1131,6 +1131,17 @@ Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
 - [ ] Exporto el `.glb` y lo abro en otro programa: los piercings salen y se mueven con el personaje.
 - [ ] Todo lo anterior, en tema claro y en tema oscuro.
 
+## D4 — Piezas del Taller en Accesorios (TA.6)
+
+- [ ] En **Accesorios**, al final, hay un apartado **«Taller»** con las piezas que guardé en el Taller, cada una con su nombre. Sin ninguna, sale «Guarda una pieza en el Taller para verla aquí». ¿Se ve bien y se entiende?
+- [ ] Le pongo a una pieza del Taller un nombre igual al de una pieza de serie: sigue saliendo en «Taller».
+- [ ] Pongo la espada: aparece en la mano derecha, cogida por el mango y con los dedos cerrados. ¿Se ve natural?
+- [ ] Con «Colocar» la paso a la mano izquierda, a la espalda y a la cadera.
+- [ ] Cambio la espada en el Taller y la guardo: en Accesorios se ve el cambio sin reiniciar, y si estaba puesta, sigue en su sitio.
+- [ ] Las piezas que guardé antes de este cambio también se pueden poner.
+- [ ] Exporto el `.glb` y lo abro en otro programa: la espada sale en la mano y se mueve con ella.
+- [ ] Todo lo anterior, en tema claro y en tema oscuro.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1175,3 +1186,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
 - [ ] M71b — Alargar prendas: `HEM_KEEP` 0,03 m, `RING_STEP` 0,02 m, `MIN_GAP` 0,002 m y `FOLLOW_TOL` 0,01 m (`garment_length.gd` y `probar_largo_prendas.gd`; medido: 0 m bajo la piel).
 - [ ] D2 — Piercings: espejos a < 2 mm (medido 0,000), seguir a la piel < 0,5 mm (medido 0,064), bolita hundida ≥ −0,5 mm (medido −0,056), ≤ 600 triángulos por pieza (medido 552), máx. 12 piercings, tamaño 3–30 mm, grosor 0,5–4 mm, expresión añadida si mueve el punto ≥ 0,1 mm (`probar_piercings.gd`, `piercing_piece.gd`).
+- [ ] D4 — Piezas del Taller: `GRIP_MAX` 1 mm, el mango en el origen del agarre (medido 0,000 mm; `probar_equipar_taller.gd`).

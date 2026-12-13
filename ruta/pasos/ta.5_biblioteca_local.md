@@ -57,6 +57,8 @@ user://packs/taller_<id>/
 
 La ficha de `pack.json` usa `"tipo": "accesorio"`, `"ranura": "accesorio"` y `"especies": []`: así no aparece en Accesorios hasta que TA.6 sepa equiparla. Añade `"edicion_sha256"`.
 
+> TA.6 (D4, 2026-12-13): `especies` ya no es `[]` (ahora `["*"]`, cualquier especie) y la ficha lleva `anclaje` en `socket_hand_r`; ver `D4_equipar_taller.md`.
+
 `edicion.json` contiene `{"formato": "gamemolde-asset-edicion", "version": 1, "receta": {...}, "contorno": [[x, y], ...], "ajustes": {...}}`. Contorno y ajustes solo existen en piezas desde imagen. La receta v1 no cambia.
 
 ### 5.2. Servicio `AssetStore`

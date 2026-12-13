@@ -5,6 +5,7 @@ extends HBoxContainer
 # TA.5b: guarda la pieza en la biblioteca local y la reabre para seguir editándola.
 # TA.5c: elimina piezas, exporta un .glb suelto y pide confirmación antes de perder cambios sin guardar.
 # M57a: «Exportar» también escribe .obj (con .mtl y el dibujo en .png) si se elige ese tipo o extensión.
+# D4: avisa (pieces_saved) al guardar, borrar o duplicar una pieza, para que Accesorios relea el apartado «Taller».
 # Uso: la ventana principal monta la página una vez y alterna su visibilidad.
 
 ## Una regeneración correcta de la espada.
@@ -13,6 +14,8 @@ signal sword_generated
 signal image_generated
 ## Se ha recalculado el contorno de la imagen.
 signal image_analyzed
+## D4: la biblioteca del Taller cambió (guardar, borrar o duplicar).
+signal pieces_saved
 
 const OrbitCamera := preload("../orbit_camera.gd")
 const Tokens := preload("../tema/tokens.gd")
@@ -362,6 +365,7 @@ func delete_piece(id: String) -> String:
 			open_pieces[mode] = {}
 	refresh_library()
 	_refresh_piece()
+	pieces_saved.emit()
 	return ""
 
 
@@ -372,6 +376,7 @@ func duplicate_piece(id: String) -> Dictionary:
 		library_panel.show_notes(PackedStringArray([result.error]))
 		return result
 	refresh_library()
+	pieces_saved.emit()
 	library_panel.select_piece(result.id)
 	library_panel.show_notes(PackedStringArray(["Copia guardada: «%s»." % result.nombre]))
 	return result
@@ -604,6 +609,7 @@ func _after_save(mode: int, id: String, entry: Dictionary) -> void:
 			image_source.ruta = image_origin_path
 	refresh_library()
 	_refresh_piece()
+	pieces_saved.emit()
 
 
 func _on_save_requested(piece_name: String, author: String, license: String, as_new: bool) -> void:

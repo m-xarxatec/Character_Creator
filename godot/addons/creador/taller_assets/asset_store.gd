@@ -8,6 +8,8 @@ extends RefCounted
 ##   store.open("taller_espada")  # {error, id, nombre, receta, malla, contorno, ajustes, imagen, avisos} o {error}
 ## F42: store.duplicate_piece("taller_espada") guarda «Espada (copia)» y devuelve {error, id, nombre}.
 ## TA.5c: store.remove("taller_espada") y store.export_glb(malla, "/ruta/espada.glb") devuelven "" o el motivo.
+## D4 (TA.6): la ficha lleva «anclaje» en la mano derecha y vale para cualquier especie; store.upgrade_old() (también
+## al listar) pone al día, una vez y con el guardado seguro, las guardadas antes sin anclaje. Devuelve cuántas.
 
 const Library := preload("../pack_library.gd")
 const Recipe := preload("asset_recipe.gd")
@@ -16,7 +18,7 @@ const ImageSource := preload("image_source.gd")
 const SwordGenerator := preload("sword_generator.gd")
 const SilhouetteMesh := preload("silhouette_mesh.gd")
 
-const PREFIX := "taller_"
+const PREFIX := Library.WORKSHOP_PREFIX
 const ID_ALPHABET := "abcdefghijklmnopqrstuvwxyz0123456789_"
 const PIECE_ID := "pieza"
 const PACK_FILE := "pack.json"
@@ -26,6 +28,8 @@ const EDIT_FILE := "edicion.json"
 const EDIT_FORMAT := "gamemolde-asset-edicion"
 const SWORD_MODE := "espada_parametrica"
 const IMAGE_MODE := "extrusion_imagen"
+const HAND_BONE := "socket_hand_r"  # D4: como PieceImport; el origen de la espada es el centro del mango (M57c)
+const ANCHOR_PLACE := [0, 0, 0, 0, 0, 0, 1, 1]  # D4: identidad: RigidPiece la coge con el agarre de la mano
 const MAX_NAME := 40  # aprobado en TA.5
 const MAX_EDIT_BYTES := 1024 * 1024  # aprobado en TA.5: un contorno de 1000 puntos ocupa unos 15 KB
 
@@ -41,6 +45,7 @@ func _init(packs := "user://packs", temp := "user://taller_temporal") -> void:
 ## Las piezas legibles, por nombre, y un aviso por cada una dañada. Las demás no se ven afectadas.
 func list() -> Dictionary:
 	_recover()
+	upgrade_old()
 	var cards: Array[Dictionary] = []
 	var notes := PackedStringArray()
 	for id: String in _own_ids():
@@ -53,6 +58,56 @@ func list() -> Dictionary:
 		cards.append(_card(id, read))
 	cards.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.nombre.naturalnocasecmp_to(b.nombre) < 0)
 	return {"piezas": cards, "avisos": notes}
+
+
+## D4 (P1): pone al día las piezas guardadas antes de TA.6 (sin anclaje): solo si pack.json es justo el de entonces.
+## Copia la carpeta, escribe la ficha nueva, la relee y sustituye (como save). Devuelve cuántas se pusieron al día.
+func upgrade_old() -> int:
+	var count := 0
+	for id: String in _own_ids():
+		var folder := packs_folder.path_join(id)
+		if not _is_old(folder, id):
+			continue
+		var work := temp_folder.path_join("nuevas").path_join(id)
+		_remove_temp(work)
+		var pack: Dictionary = _read_json(folder.path_join(PACK_FILE))
+		pack.piezas[0].especies = [Library.ANY_SPECIES]
+		pack.piezas[0].anclaje = {"hueso": HAND_BONE, "transform": ANCHOR_PLACE}
+		var ok: bool = _copy_folder(folder, work) \
+			and _store(work.path_join(PACK_FILE), JSON.stringify(pack, "\t", false).to_utf8_buffer()) \
+			and _read_piece(work, id).error == "" and _swap(work, id) == ""
+		_remove_temp(work)
+		count += 1 if ok else 0
+	return count
+
+
+## ¿Es una ficha de antes de TA.6, sana (coincide con sus datos de edición)?
+func _is_old(folder: String, id: String) -> bool:
+	var pack: Variant = _read_json(folder.path_join(PACK_FILE))
+	if not pack is Dictionary or _pack_card(pack, id).is_empty() or pack.piezas[0].has("anclaje"):
+		return false
+	var card: Dictionary = pack.piezas[0]
+	var edit_path := folder.path_join(EDIT_FILE)
+	if not FileAccess.file_exists(edit_path) or FileAccess.get_sha256(edit_path) != card.edicion_sha256:
+		return false
+	var edition := _parse_edition(_read_json(edit_path), id)
+	if edition.has("error"):
+		return false
+	var old := _pack_data(id, edition.nombre, edition.receta, edition.glb_sha256, card.miniatura, card.edicion_sha256, true)
+	return JSON.parse_string(JSON.stringify(old)) == pack
+
+
+## Copia una carpeta (con sus subcarpetas) a una de trabajo dentro de la temporal.
+func _copy_folder(from: String, to: String) -> bool:
+	if not to.begins_with(temp_folder + "/") or DirAccess.make_dir_recursive_absolute(to) != OK:
+		return false
+	for file: String in DirAccess.get_files_at(from):
+		if DirAccess.copy_absolute(from.path_join(file), to.path_join(file)) != OK:
+			return false
+	for folder: String in DirAccess.get_directories_at(from):
+		if not _copy_folder(from.path_join(folder), to.path_join(folder)):
+			return false
+	return true
 
 
 ## Guarda una pieza nueva o, con "reemplaza", actualiza esa. Si algo falla, lo que había sigue intacto.
@@ -369,13 +424,17 @@ static func _edition_data(data: Dictionary, glb_sha: String) -> Dictionary:
 	return edition
 
 
-## Formato de ruta/ARQUITECTURA.md §6. Sin especies: no sale en Accesorios hasta que TA.6 sepa equiparla.
+## Formato de ruta/ARQUITECTURA.md §6. D4: en la mano derecha y para cualquier especie; legacy, la ficha de antes
+## de TA.6 (sin anclaje ni especies), solo para reconocerla y ponerla al día.
 static func _pack_data(id: String, title: String, recipe: Dictionary, glb_sha: String, thumb: String,
-		edit_sha: String) -> Dictionary:
+		edit_sha: String, legacy := false) -> Dictionary:
+	var card := {"id": PIECE_ID, "nombre": title, "tipo": "accesorio", "ranura": "accesorio",
+		"especies": [] if legacy else [Library.ANY_SPECIES],
+		"archivo": GLB_FILE, "sha256": glb_sha, "miniatura": thumb, "edicion_sha256": edit_sha}
+	if not legacy:
+		card.anclaje = {"hueso": HAND_BONE, "transform": ANCHOR_PLACE}
 	return {"formato": Library.FORMAT, "version": Library.VERSION, "id": id, "nombre": title,
-		"autor": recipe.autor, "licencia": recipe.licencia, "origen": "",
-		"piezas": [{"id": PIECE_ID, "nombre": title, "tipo": "accesorio", "ranura": "accesorio", "especies": [],
-			"archivo": GLB_FILE, "sha256": glb_sha, "miniatura": thumb, "edicion_sha256": edit_sha}]}
+		"autor": recipe.autor, "licencia": recipe.licencia, "origen": "", "piezas": [card]}
 
 
 ## El .glb solo conserva el nombre de la región en su material.
