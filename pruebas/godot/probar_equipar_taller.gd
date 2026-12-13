@@ -49,7 +49,8 @@ func _initialize() -> void:
 	panel.setup(view, "accesorio")
 	_check_section(panel, {id.path_join("pieza"): "Espada D4", twin.path_join("pieza"): namesake}, namesake)
 	_check_wear(view, panel, id)
-	_check_export(view, id)
+	view.set_piece(twin, "pieza", true)  # D4c: dos piezas del Taller puestas a la vez
+	_check_export(view, id, twin)
 	view.set_piece(twin, "pieza", false)
 	_check_old(view, store)
 	_check_resave(view, panel, store, id)
@@ -116,7 +117,7 @@ func _check_wear(view, panel, id: String) -> void:
 
 
 ## En el .glb, su malla con piel al 100 % de la mano derecha.
-func _check_export(view, _id: String) -> void:
+func _check_export(view, id: String, twin: String) -> void:
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
 	if view.export_glb(ProjectSettings.globalize_path(GLB)) != OK or document.append_from_file(GLB, state) != OK:
@@ -124,7 +125,12 @@ func _check_export(view, _id: String) -> void:
 		return
 	var scene := document.generate_scene(state)
 	var skeleton: Skeleton3D = scene.find_children("*", "Skeleton3D", true, false)[0]
-	var part := scene.find_child("pieza_m0", true, false) as MeshInstance3D
+	var part := scene.find_child(id + "_m0", true, false) as MeshInstance3D
+	var names := {}
+	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		names[mesh.name] = names.get(mesh.name, 0) + 1
+	check("D4c: cada pieza del Taller con su nombre en el .glb", names.has(id + "_m0") and names.has(twin + "_m0")
+		and names.values().max() == 1, str(names.keys()))
 	var skinned := part != null and part.skin != null and part.skin.get_bind_count() > 0
 	check("el .glb trae la espada con piel", skinned)
 	if skinned:

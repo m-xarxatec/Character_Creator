@@ -1072,7 +1072,7 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 	if accessories.has(key):
 		return true
 	var parts := [] if card.get("generador") != null else _imported_parts(key, card.has("zonas"))  # 13.3d; M20a
-	var holder: BoneAttachment3D = RigidPiece.build(card, species.skeleton, parts)
+	var holder: BoneAttachment3D = RigidPiece.build(card.merged({"pack": key.get_base_dir()}), species.skeleton, parts)  # D4c
 	if holder == null:
 		return false
 	var meshes := RigidPiece.meshes(holder)

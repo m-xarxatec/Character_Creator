@@ -198,7 +198,7 @@ Cada una es una fase entera. Hay 29. D1 y D2 son de la Fase PO.
 | D2c | Idea: piercings en el Estudio | Visto en PO.4a: `studio_cast.gd` no pone los piercings a los personajes del reparto. |
 | D4 | TA.6 Equipar la espada del Taller (listo, falta revisión visual; ficha `ruta/pasos/D4_equipar_taller.md`) | Ponerla en la mano y exportarla con el personaje. |
 | D4b | Idea: el `.gmolde` lleva dentro las piezas del Taller | Visto en la ficha D4: M59 solo mete las importadas (`propia_*`); al abrir el personaje en otro equipo faltaría la pieza del Taller. |
-| D4c | Idea: nombres distintos para las piezas del Taller en el `.glb` | Visto en D4: todas tienen el id interno «pieza»; con dos puestas a la vez, sus mallas salen en el `.glb` con el mismo nombre (`pieza_m0`). |
+| D4c | Nombres distintos para las piezas del Taller en el `.glb` (listo; ficha `ruta/pasos/D4c_nombres_taller.md`) | Visto en D4: todas tienen el id interno «pieza»; con dos puestas a la vez, sus mallas salen en el `.glb` con el mismo nombre (`pieza_m0`). |
 | D5 | TA.7 a TA.9 Camiseta del Taller | Que siga al cuerpo y se exporte junto con la espada. |
 | D6 | Física en lo que cuelga | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |
 | D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. Hacerlo con física cuando entren los cascos y demás assets: que aplasten el pelo e interactúen con él (hoy la gorra no oculta ni aplasta el pelo, visto en F15). |

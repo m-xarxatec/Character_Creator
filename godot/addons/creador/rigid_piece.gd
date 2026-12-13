@@ -18,6 +18,7 @@ const RingGenerator := preload("ring_generator.gd")
 const GENERATORS := {"cuernos": HornGenerator, "aro": RingGenerator}
 const GRIPS := preload("agarres.json")  # F72: giro y posición de partida por punto de agarre
 const HandGrip := preload("hand_grip.gd")  # M38b: en la mano, el giro de su postura
+const WORKSHOP_PREFIX := preload("pack_library.gd").WORKSHOP_PREFIX  # D4c
 
 
 ## Paso 13.3d: ¿es un accesorio rígido? Con generador, o accesorio con archivo que no sigue al cuerpo (pieza importada).
@@ -26,14 +27,21 @@ static func is_rigid(card: Dictionary) -> bool:
 		and card.get("archivo", "") != "")
 
 
+## D4c: nombre del nodo y de sus mallas en el .glb. Las piezas del Taller se llaman todas «pieza»: usan el id de su
+## pack, que es único. Las demás, el de la pieza, como siempre.
+static func node_name(card: Dictionary) -> String:
+	var pack: String = card.get("pack", "") if card.get("pack") is String else ""
+	return pack if pack.begins_with(WORKSHOP_PREFIX) else card["id"]
+
+
 ## parts (paso 13.3d): las de PieceImport.read, para una pieza sin generador. null si no hay mallas o falta el hueso.
 static func build(card: Dictionary, skeleton: Skeleton3D, parts := []) -> BoneAttachment3D:
-	var made := _generated(card) if card.get("generador") != null else _imported(card["id"], parts)
+	var made := _generated(card) if card.get("generador") != null else _imported(node_name(card), parts)
 	var bone: String = card["anclaje"]["hueso"]
 	if made.is_empty() or skeleton.find_bone(bone) < 0:
 		return null
 	var holder := BoneAttachment3D.new()
-	holder.name = card["id"]
+	holder.name = node_name(card)
 	skeleton.add_child(holder)
 	for mesh_name: String in made:
 		var instance := MeshInstance3D.new()
