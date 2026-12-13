@@ -1,0 +1,16 @@
+{
+	"_nota": "PO.4a: puntos de piercing de la humana. Lo escribe scripts/elegir_puntos_piercing.gd (no editar a mano).",
+	"puntos": [
+		{"id":"lobulo_l","nombre":"Lóbulo izquierdo","vertices":[13038,13068,13046],"baricentricas":[0.069056,0.458432,0.472512],"giro":[0.0,-43.0,0.0],"espejo":"lobulo_r"},
+		{"id":"helix_l","nombre":"Hélix izquierdo","vertices":[13053,13031,13034],"baricentricas":[0.270046,0.616946,0.113008],"giro":[0.0,94.89,0.0],"espejo":"helix_r"},
+		{"id":"lobulo_r","nombre":"Lóbulo derecho","vertices":[5909,5917,5939],"baricentricas":[0.069056,0.472512,0.458432],"giro":[0.0,149.33,0.0],"espejo":"lobulo_l"},
+		{"id":"helix_r","nombre":"Hélix derecho","vertices":[5924,5905,5902],"baricentricas":[0.270046,0.113008,0.616946],"giro":[0.0,34.76,0.0],"espejo":"helix_l"},
+		{"id":"ceja_l","nombre":"Ceja izquierda","vertices":[7613,7606,7612],"baricentricas":[0.469908,0.173889,0.356203],"giro":[0.0,-6.14,0.0],"espejo":"ceja_r"},
+		{"id":"ceja_r","nombre":"Ceja derecha","vertices":[232,231,224],"baricentricas":[0.469908,0.356203,0.173889],"giro":[0.0,158.33,0.0],"espejo":"ceja_l"},
+		{"id":"nariz_l","nombre":"Aleta izquierda de la nariz","vertices":[7684,7700,7701],"baricentricas":[0.229639,0.755748,0.014613],"giro":[0.0,-139.29,0.0],"espejo":"nariz_r"},
+		{"id":"nariz_r","nombre":"Aleta derecha de la nariz","vertices":[313,331,330],"baricentricas":[0.229644,0.014608,0.755748],"giro":[0.0,-104.4,0.0],"espejo":"nariz_l"},
+		{"id":"septum","nombre":"Septum","vertices":[312,306,307],"baricentricas":[0.64494,0.0,0.35506],"giro":[-59.38,-108.53,-95.01],"espejo":""},
+		{"id":"labio","nombre":"Labio inferior","vertices":[492,490,496],"baricentricas":[0.010066,0.0,0.989934],"giro":[0.0,32.55,0.0],"espejo":""},
+		{"id":"ombligo","nombre":"Ombligo","vertices":[4503,4507,4508],"baricentricas":[0.0,1.0,0.0],"giro":[0.0,22.86,0.0],"espejo":""}
+	]
+}

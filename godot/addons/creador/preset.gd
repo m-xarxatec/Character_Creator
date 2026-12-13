@@ -16,6 +16,7 @@ class_name Preset
 ## M70: "contorno" (opcional): {zona: [r, g, b]} con los colores de línea elegidos (zonas de BodyMaterial.LINE_ZONES); solo se
 ## escribe si hay alguno; al leer, {} si falta (los del estilo). Sin subir VERSION.
 ## PO.3a (D77): "tatuajes" (opcional): lista de TattooLibrary; se escribe solo si hay alguno; al leer, [] si falta.
+## PO.4a (D78): "piercings" (opcional): lista de PiercingPiece; igual que "tatuajes".
 ##
 ## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
 ##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
@@ -41,6 +42,7 @@ const BodyMaterial := preload("body_material.gd")
 const EyeStyle := preload("eye_style.gd")
 const StyleLibrary := preload("style_library.gd")  # M8
 const TattooLibrary := preload("tattoo_library.gd")  # PO.3a
+const PiercingPiece := preload("piercing_piece.gd")  # PO.4a
 const Proportions := preload("proportions.gd")
 const ShapeWeights := preload("shape_weights.gd")
 
@@ -48,7 +50,7 @@ const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
 ## PO.3a (D77): campos opcionales, sin subir VERSION: si faltan, su valor por defecto; se escriben solo si no lo son.
 ## Para que uno deje de ser opcional: pasarlo a FIELDS y escribirlo siempre (los presets viejos, con _migrate).
-const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}}  # M70: colores del contorno por zona que cambian los del estilo
+const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": []}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -61,7 +63,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := []) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -91,6 +93,9 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 			var c: Color = line[zone]
 			rgb_line[zone] = [snappedf(c.r, DECIMALS), snappedf(c.g, DECIMALS), snappedf(c.b, DECIMALS)]
 		out["contorno"] = rgb_line
+	var clean_piercings := PiercingPiece.clean(piercings)  # PO.4a: opcional
+	if not clean_piercings.is_empty():
+		out["piercings"] = clean_piercings
 	return out
 
 
@@ -164,7 +169,8 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		"colores": colors["colores"], "prenda_visible": data["prenda_visible"], "acabado": finish["acabado"],
 		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"],
 		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"])),  # PO.3a: lectura tolerante
-		"contorno": line["contorno"]}
+		"contorno": line["contorno"],
+		"piercings": PiercingPiece.clean(data.get("piercings", OPTIONAL_FIELDS["piercings"]))}  # PO.4a: lectura tolerante
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo

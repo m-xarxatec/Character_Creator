@@ -20,6 +20,7 @@ extends VBoxContainer
 # M25: sección «Piel mojada» (Mojado y Tipo: sudor o mojada, con su nombre al lado).
 # M26: sección «Material de piel» (Material: «Piel normal» o uno de serie de materiales.json, con su nombre al lado).
 # PO.3b: tras «Pintura facial», la sección «Tatuajes» (tattoo_panel.gd), con Deshacer si se le da el editor.
+# PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view, editor)
 
 const BodyMaterial := preload("../addons/creador/body_material.gd")
@@ -27,6 +28,7 @@ const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const FacePaint := preload("../addons/creador/face_paint.gd")  # M24a
 const FaceMakeup := preload("../addons/creador/face_makeup.gd")  # M24b
 const TattooPanel := preload("tattoo_panel.gd")  # PO.3b
+const PiercingPanel := preload("piercing_panel.gd")  # PO.4b
 const LINE_TITLES := {"cuerpo": ["Cuerpo", "Color de la línea del cuerpo"], "cara": ["Cara", "Color de la línea de la cara"],
 	"manos": ["Manos", "Color de la línea de las manos"], "pelo": ["Pelo", "Color de la línea del pelo"],
 	"piezas": ["Ropa y piezas", "Color de la línea de la ropa y los accesorios"]}  # M70
@@ -124,6 +126,7 @@ var advanced_button: Button  # F26: abre o pliega advanced_box
 var advanced_box: VBoxContainer
 var named_labels := {}  # M24a: clave de NAMED → Label con el nombre de su valor
 var tattoos: VBoxContainer  # PO.3b
+var piercings: VBoxContainer  # PO.4b
 var editor  # F75: BodyEditor (o null): cada gesto del panel es un paso de Deshacer
 
 
@@ -187,6 +190,9 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 			tattoos = TattooPanel.new()
 			skin_box.add_child(tattoos)
 			tattoos.setup(view, editor)
+			piercings = PiercingPanel.new()  # PO.4b
+			skin_box.add_child(piercings)
+			piercings.setup(view, editor)
 	_add_advanced()
 	_add_line_colors()  # M70
 	if editor != null:
@@ -217,6 +223,7 @@ func refresh() -> void:
 			style_button.select(index)
 	skin_box.visible = anime
 	tattoos.refresh()  # PO.3b
+	piercings.refresh()  # PO.4b
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
 	for key: String in skin_sliders:
 		skin_sliders[key].set_value_no_signal(skin[key])

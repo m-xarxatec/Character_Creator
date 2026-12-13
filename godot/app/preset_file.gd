@@ -36,7 +36,7 @@ static func to_dict(preset_name: String, view: SubViewportContainer, values: Dic
 		colors[key] = BodyMaterial.get_color(mesh, key)
 	return Preset.to_dict(preset_name, view.SPECIES, values, colors, BodyMaterial.is_garment_visible(mesh),
 		BodyMaterial.get_finish(mesh), BodyMaterial.style_id(mesh), BodyMaterial.get_skin(mesh),
-		EyeStyle.style(view.eyes), BodyMaterial.get_tattoos(mesh), BodyMaterial.get_line_colors(mesh))  # PO.3a; M70
+		EyeStyle.style(view.eyes), BodyMaterial.get_tattoos(mesh), BodyMaterial.get_line_colors(mesh), view.piercings)  # PO.3a; M70; PO.4a
 
 
 static func read(path: String, view: SubViewportContainer) -> Dictionary:
@@ -50,6 +50,7 @@ static func apply(loaded: Dictionary, view: SubViewportContainer, editor) -> voi
 	view.set_style_name(loaded.get("estilo", "clasico"))  # SH.7a: también las piezas; M8: por nombre
 	Preset.apply_look(view.species.mesh, loaded)
 	EyeStyle.apply_style(view.eyes, loaded.get("ojos", {}))  # F63
+	view.set_piercings(loaded.get("piercings", []))  # PO.4a: antes de load_values, que los recoloca
 	view.sync_lines()
 	view.sync_line_colors()  # M70: también para volver a los del estilo
 	editor.load_values(loaded["valores"])

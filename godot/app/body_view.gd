@@ -26,6 +26,8 @@ extends SubViewportContainer
 # Paso PE.4b: un peinado que cuelga lleva cadenas de huesos (HairChains) y su simulador (HairPhysics); al quitarlo se
 #   quitan. Las colisiones se miden otra vez al dejar quietos los deslizadores (frame_timer).
 # M22: un peinado puesto lleva coordenadas raíz → punta (HairColors, UV2); hair_colors_of y set_hair_colors.
+# PO.4a: set_piercings() pone la lista de piercings (PiercingPiece): mallas con piel que se recolocan al cambiar las
+#   formas (set_values) y se exportan como piezas. Sin piercings, el árbol de nodos es el de antes.
 
 ## Paso IU.7a: clic sin arrastrar en el cuerpo, con touch_zones encendido.
 signal zone_touched(zone: String)
@@ -81,6 +83,8 @@ const SkinCull := preload("../addons/creador/skin_cull.gd")  # F70
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
+const PiercingPiece := preload("../addons/creador/piercing_piece.gd")  # PO.4a
+const PiercingPoints := preload("../addons/creador/piercing_points.gd")  # PO.4a
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
 	"cabeza": 3, "accesorio": 4}
@@ -118,6 +122,9 @@ var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
+var piercings := []  # PO.4a: la lista del personaje (PiercingPiece.clean), la que guarda el preset
+var piercing_meshes: Array[MeshInstance3D] = []  # PO.4a: sus mallas puestas (con espejo, dos)
+var piercing_points := []  # PO.4a: PiercingPoints.read de la especie ([] si no tiene piercings.json)
 var life_on := true  # M34: parpadeo y micro-movimientos de ojos solos (preferencia del editor)
 var life := EyeLife.new()
 var light_time := 0.0  # M39: reloj del parpadeo de las luces de las piezas
@@ -206,6 +213,8 @@ func set_values(new_values: Dictionary) -> Array[String]:
 	values = new_values
 	var faces := {expression: expression_weight} if expression != "" else {}  # paso 9.7.2: la expresión que se prueba
 	var rejected: Array[String] = updater.update(values, pose_t or clip != "", faces)  # la animación parte de la pose T
+	if not piercing_meshes.is_empty():  # PO.4a: sobre las formas nuevas
+		_place_piercings()
 	if clip == ROM_ID:
 		_save_t_pose()
 	if not pose_turns.is_empty():
@@ -393,8 +402,8 @@ func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
 ## M40: game = optimizado para juego (una malla, un material y un atlas: GameMerge); solo el .glb.
 func start_export(use_cache := true, for_blender := false, cull := false, damage := false, game := false) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
-	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true, pieces.values(),
-		accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos
+	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true,
+		pieces.values() + piercing_meshes, accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos; PO.4a
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
 	if game:  # M40
 		job["game"] = true
@@ -719,6 +728,7 @@ func _load_character() -> String:
 		return loaded["error"]
 	viewport.add_child(species.scene)
 	updater = CharacterUpdater.new(species)
+	piercing_points = PiercingPoints.read(species.piercing_points, species.mesh.mesh.surface_get_array_len(0))  # PO.4a
 	library = PackLibrary.new()  # paso AB.4
 	materials = MaterialLibrary.new()  # MZ.2
 	for warning: String in materials.load_all():
@@ -866,6 +876,34 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	_update_hide()
 	pieces_changed.emit()
 	return true
+
+
+## PO.4a: pone la lista de piercings (PiercingPiece.clean; tipo o punto desconocidos se guardan pero no se pintan):
+## quita las mallas de antes y cuelga las nuevas con el estilo, el acabado y la línea de las piezas.
+func set_piercings(list: Array) -> void:
+	for mesh in piercing_meshes:
+		updater.pieces.erase(mesh)
+		BodyPiece.detach(mesh)
+	piercing_meshes.clear()
+	piercings = PiercingPiece.clean(list)
+	var finish: Dictionary = BodyMaterial.get_finish(species.mesh)
+	for mesh in PiercingPiece.build_all(piercings, species.mesh, species.skeleton, piercing_points,
+			BodyMaterial.is_soft(species.mesh)):
+		StyleLibrary.use(mesh, BodyMaterial.style_id(species.mesh), true)
+		for name: String in finish:
+			BodyMaterial.set_finish(mesh, name, finish[name])
+		_copy_line(mesh)
+		BodyMaterial.set_line_zone(mesh, "piezas", BodyMaterial.line_colors_of(species.mesh))
+		updater.pieces.append(mesh)
+		BodyPiece.follow(mesh, species.mesh)
+		piercing_meshes.append(mesh)
+
+
+## PO.4a: los piercings, sobre las formas de ahora (sus expresiones, con los pesos del cuerpo).
+func _place_piercings() -> void:
+	PiercingPiece.place_all(piercing_meshes, species.mesh)
+	for mesh in piercing_meshes:
+		BodyPiece.follow(mesh, species.mesh)
 
 
 ## Paso 12.1b: la piel que tapan las piezas puestas no se dibuja (máscaras unidas en el material del cuerpo).
@@ -1084,7 +1122,7 @@ func set_style_name(style_name: String) -> String:
 		push_warning(error)
 		return error
 	var finish: Dictionary = BodyMaterial.get_finish(species.mesh)
-	var meshes: Array = pieces.values()
+	var meshes: Array = pieces.values() + piercing_meshes  # PO.4a
 	for holder in accessories.values():
 		meshes.append_array(RigidPiece.meshes(holder))
 	for mesh: MeshInstance3D in meshes:
@@ -1099,7 +1137,7 @@ func set_style_name(style_name: String) -> String:
 ## SH.4b: las piezas y los accesorios llevan la línea teñida como el cuerpo (cada una, del color de la pieza).
 ## SH.6b: y las de pelo, la banda de brillo (la fuerza de la piel del cuerpo, hair_band). AC.6c.4a: y las cejas.
 func sync_lines() -> void:
-	var meshes: Array = pieces.values()
+	var meshes: Array = pieces.values() + piercing_meshes  # PO.4a
 	for holder in accessories.values():
 		meshes.append_array(RigidPiece.meshes(holder))
 	for mesh: MeshInstance3D in meshes:
@@ -1118,7 +1156,7 @@ func sync_lines() -> void:
 func sync_line_colors() -> void:
 	var colors := BodyMaterial.line_colors_of(species.mesh)
 	BodyMaterial.set_line_zone(species.mesh, "cuerpo", colors)
-	var meshes: Array = pieces.values()
+	var meshes: Array = pieces.values() + piercing_meshes  # PO.4a
 	for holder in accessories.values():
 		meshes.append_array(RigidPiece.meshes(holder))
 	for mesh: MeshInstance3D in meshes:

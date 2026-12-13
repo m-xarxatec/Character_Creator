@@ -192,7 +192,10 @@ Cada una es una fase entera. Hay 29. D1 y D2 son de la Fase PO.
 | D1a | PO.3a Tatuajes: núcleo, biblioteca de serie, shader, `.glb`, `.tres` y guardado (listo, falta revisión visual) | 8 diseños propios, 30 zonas, proyección sobre la piel; se guardan en el preset (`"tatuajes"`, opcional). Sin interfaz todavía. |
 | D1b | PO.3b Tatuajes: interfaz, Deshacer y bibliotecas del usuario (listo, falta revisión visual) | Sección «Tatuajes» en Acabado (sencilla: se rediseñará), Deshacer (un arrastre = un paso) y PNG propios en `user://tatuajes/`. Mover uno de 10 cm tarda ~0,12 s (meta 0,1 s, PROVISIONAL). |
 | D1c | Idea: colocar un tatuaje con un clic en el cuerpo | Después de PO.3b. |
-| D2 | PO.4 Piercings | Piezas que siguen un punto de la piel (oreja, nariz, labio, ombligo). |
+| D2 | PO.4 Piercings (listo, falta revisión visual) | Piezas que siguen un punto de la piel (oreja, nariz, labio, ombligo). |
+| D2a | PO.4a Piercings: núcleo, puntos de serie, .glb y guardado (listo, falta revisión visual) | 4 tipos por código (aro, bolita, barra, aro con bolita) en 11 puntos de la humana; siguen a poses, formas y expresiones, salen en el `.glb` como piezas de metal y se guardan en el preset (`"piercings"`, opcional). Sin interfaz todavía (PO.4b). |
+| D2b | PO.4b Piercings: interfaz y Deshacer (listo, falta revisión visual) | Sección «Piercings» en Acabado, tras «Tatuajes»: lista de hasta 12 con Añadir y Quitar, tipo, punto, tamaño, grosor, giro, color y espejo; cada cambio es un paso de Deshacer. |
+| D2c | Idea: piercings en el Estudio | Visto en PO.4a: `studio_cast.gd` no pone los piercings a los personajes del reparto. |
 | D4 | TA.6 Equipar la espada del Taller | Ponerla en la mano y exportarla con el personaje. |
 | D5 | TA.7 a TA.9 Camiseta del Taller | Que siga al cuerpo y se exporte junto con la espada. |
 | D6 | Física en lo que cuelga | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |

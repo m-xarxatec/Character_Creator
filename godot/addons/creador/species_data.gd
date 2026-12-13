@@ -17,6 +17,7 @@ const SKIN_FILE := "piel.png"  # opcional (SH.8): zonas de rubor, labios y pecas
 const REGIONS_FILE := "regiones.png"  # opcional (PO.2): región del cuerpo, para las pecas por zona
 const MAKEUP_FILE := "maquillaje.png"  # opcional (PO.2): máscaras del maquillaje de ojos; SL.3: y brillos de cara (A)
 const THICKNESS_FILE := "grosor.png"  # opcional (SL.3): finura de la piel, para la translucidez
+const PIERCINGS_FILE := "piercings.json"  # opcional (PO.4a): puntos de piercing; sin él, la especie no tiene
 const MeshBaker := preload("mesh_baker.gd")  # M21
 
 var error := ""
@@ -32,6 +33,7 @@ var skin_zones: ImageTexture  ## piel.png (null si la especie no lo tiene)
 var skin_regions: ImageTexture  ## regiones.png (PO.2; null si no lo tiene)
 var skin_makeup: ImageTexture  ## maquillaje.png (PO.2; null si no lo tiene)
 var skin_thickness: ImageTexture  ## grosor.png (SL.3; null si no lo tiene)
+var piercing_points: Dictionary  ## piercings.json (PO.4a; vacío si no lo tiene; PiercingPoints.read lo comprueba)
 
 
 ## Devuelve el error ("" si todo va bien); también queda en error.
@@ -56,6 +58,7 @@ func _load() -> String:
 	joints = _read_json(folder.path_join("articulaciones.json")).get("bones", {})
 	sliders = _read_csv(folder.path_join("deslizadores.csv"))
 	eyes = _read_json(folder.path_join(EYES_FILE)) if FileAccess.file_exists(folder.path_join(EYES_FILE)) else {}
+	piercing_points = _read_json(folder.path_join(PIERCINGS_FILE)) if FileAccess.file_exists(folder.path_join(PIERCINGS_FILE)) else {}
 	skin_zones = _read_png(folder.path_join(SKIN_FILE)) if FileAccess.file_exists(folder.path_join(SKIN_FILE)) else null
 	skin_regions = _read_png(folder.path_join(REGIONS_FILE)) if FileAccess.file_exists(folder.path_join(REGIONS_FILE)) else null
 	skin_makeup = _read_png(folder.path_join(MAKEUP_FILE)) if FileAccess.file_exists(folder.path_join(MAKEUP_FILE)) else null
