@@ -46,7 +46,6 @@ const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const ShapeWeights := preload("../addons/creador/shape_weights.gd")  # paso 9.7.2
 const AnimationSet := preload("../addons/creador/animation_set.gd")
-const HairGuard := preload("../addons/creador/hair_guard.gd")  # F49b
 const PoseRetarget := preload("../addons/creador/pose_retarget.gd")
 const StaticPose := preload("../addons/creador/static_pose.gd")
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
@@ -886,13 +885,10 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	updater.pieces.append(mesh)
 	BodyPiece.follow(mesh, species.mesh)
 	if card["ranura"] == HAIR_SLOT:  # paso PE.4b: cadenas y simulador (con el cuerpo de ahora)
-		var chains := HairChains.build(mesh, species.skeleton)
-		var simulator := HairPhysics.attach(species.skeleton, chains, species.mesh,
+		var simulator := HairPhysics.attach(species.skeleton, HairChains.build(mesh, species.skeleton), species.mesh,
 			HairPhysics.settings_of(card))  # F12: los valores del peinado
 		if simulator != null:
 			hair_physics[key] = simulator
-			if HairGuard.wanted(card):  # F49b: el pelo no entra en la piel (por ahora, solo long01)
-				HairGuard.new().attach_to(simulator, chains, species.mesh, species.eyes)
 	elif not PieceChains.entries_of(card).is_empty():  # D6a
 		piece_physics[key] = {"simulador": null, "malla": mesh.mesh, "binds": mesh.skin.get_bind_count()}
 		_hang_chains(key)

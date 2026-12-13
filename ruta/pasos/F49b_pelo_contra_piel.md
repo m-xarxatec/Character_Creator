@@ -1,7 +1,7 @@
 # F49b — El pelo choca contra la piel de verdad (corrección tras el simulador)
 
 > Ficha del 2026-12-13 (nivel: fuerte). Sale de F49 (§6: «no baja claramente») y de una investigación con prototipo
-> fuera del repo (`hair_guard.gd` y `probar_guard.gd`, adjuntos). Aprobada el 2026-12-13 con los cambios de §0b.
+> fuera del repo (`hair_guard.gd` y `probar_guard.gd`, adjuntos). **Pendiente del visto bueno del responsable.**
 > Límites marcados PROVISIONAL hasta medirlos en el proyecto.
 
 ## 0. Qué se encontró (por qué entra el pelo)
@@ -25,36 +25,15 @@
   La corrección no añade saltos (el mayor salto de una articulación entre fotogramas es el mismo con y sin ella).
   Preparar la piel: ~150 ms, una vez. Medido en una máquina en la nube; el PC del responsable puede variar.
 
-## 0b. Medida en el proyecto y decisión (2026-12-13)
-
-Medido con una copia de `probar_pelo_al_atacar` (9 puntos por tramo) y el prototipo tal cual:
-- Sin corrección (tramos): long01 Atacar 25,1, Caminar 11,2, rango 19,6 mm; trenza 49,4, 27,4, 49,4 mm.
-- Con el prototipo: long01 10,8 / 0,0 / 15,0 mm (en el rango, la **mano** atraviesa el pelo); trenza 47,7 / 11,1 /
-  15,9 mm: entra más de `skin_reach` (5 cm) y no se ve; con 12 cm, 15,6 mm en Atacar.
-- La piel rígida por hueso se separa de la real hasta 54 mm en hombros y 50 mm en pecho/espalda (cabeza ±11).
-- Quieto: 0,000 mm. Coste: 0,4–2 ms por fotograma (varía ×4 entre ejecuciones).
-
-Decisión del responsable: primero **solo long01** (el más difícil); cuando funcione, el mismo método para todos.
-Piel de **todo lo que el pelo toca** (también brazos y manos). El coste no manda (se prueba con muestras completas y
-con solo la punta); se puede subir la rigidez o la gravedad del peinado. El pelo no debe entrar en la piel.
-
-**F49b.1 (2026-12-13), `hair_guard.gd` en el núcleo, aún sin enganchar en `hair_physics.gd`; medido solo con long01:**
-Atacar 25,1 → 0,0 mm, Caminar 11,2 → 0,0 mm, rango de movimiento 19,6 → 0,0 mm (articulaciones y 9 puntos por tramo);
-quieto 0,000 mm; preparar la piel 220 ms (3698 puntos, 52 huesos); coste 3,3–7,2 ms por fotograma en GDScript. Hizo
-falta, además de §5: (a) quitar de la piel el interior de la boca y las **bolsas de los ojos** (normales hacia dentro:
-empujaban el pelo dentro, 12 mm); (b) 8 muestras por tramo (con 4 el pulgar se colaba, 8,9 mm; con solo la punta, 13,6);
-(c) dentro del grupo de 2 cm, el vértice exacto más cercano (cerca del ojo, 2 cm es mucho); (d) la muestra se saca
-girando el tramo sobre su raíz. Sin tocar rigidez ni gravedad.
-
 ## 1. Objetivo y «Hecho cuando»
 
 Que el pelo no entre en la piel en ninguna animación (también «Atacar»), sin que el pelo quieto se mueva.
 
-1. `probar_pelo_al_atacar`: long01 entra ≤ 5 mm (PROVISIONAL) en Atacar, Caminar y el rango de movimiento, midiendo
-   también puntos de los tramos. La trenza y los demás, después, con el mismo método.
+1. `probar_pelo_al_atacar`: long01 y trenza entran ≤ 5 mm (PROVISIONAL; hoy 27,1 y 46,4 mm), midiendo también
+   puntos de los tramos, no solo las articulaciones.
 2. Quieto 2 s: cada articulación a ≤ 2 mm de su reposo (como PE.4).
 3. «Caminar»: no entra más que hoy (10,8 y 27,9 mm) y, si baja, se anota.
-4. Coste de la corrección anotado (`MEDIDA`), con muestras completas y con solo la punta; no es límite por ahora.
+4. Coste de la corrección ≤ 1 ms por fotograma con long01 (`MEDIDA`; si pasa, avisar antes de seguir).
 5. Igual con Altura 0,65 y Cabeza ×2,5. La `.tscn` exportada hace lo mismo (F33/F40).
 6. Juicio del responsable en el programa.
 
@@ -94,17 +73,17 @@ func setup(skeleton, chain_names: Array, shapes: Array[Dictionary]) -> void   # 
 func set_skin(skeleton, points, normals, bones) -> void                        # en reposo
 ```
 
-1. **Piel:** todos los vértices del cuerpo (`MeshBaker.bake`, con las formas), uno por celda de `voxel` y hueso
-   principal (`HairPhysics._owners`). Cada punto guarda su vértice: su posición de verdad se calcula con sus 4 pesos
-   (como la deforma Godot), no rígida con su hueso.
-2. **Tabla por hueso** (una vez, en `set_skin`, en la pose de ese momento, la de reposo): cada celda de `voxel` a menos
-   de `skin_reach` (12 cm) guarda su punto más cercano. Por fotograma: una esfera por hueso descarta los lejanos; en
-   los cercanos se lee la celda, se calcula la posición real de su punto (pesos) y se usa el más cercano.
+1. **Piel:** de `MeshBaker.bake(body, skeleton)` (posiciones y normales con las formas), los vértices cuyo hueso
+   principal (`HairPhysics._owners`) es `Head`, `Neck`, `UpperChest`, `Chest`, `Spine`, `LeftShoulder`,
+   `RightShoulder`, `LeftUpperArm` o `RightUpperArm`. Cada punto queda fijo en el marco de su hueso.
+2. **Tabla por hueso** (una vez, en `set_skin`): cada celda de `voxel` a menos de `skin_reach` de la piel guarda su
+   punto de piel más cercano. Por fotograma no se recoloca la piel: se pasa la muestra al marco del hueso y se lee una
+   celda.
 3. **Por fotograma**, en cada cadena de la raíz a la punta (Follow The Leader): para cada tramo, sus muestras; si una
    entra bajo el plano de su punto de piel (normal del punto) más que en el primer fotograma tras `set_skin`
    (calibración en reposo), se mueve la punta del tramo lo que falta ÷ la posición de la muestra; se conserva el largo;
    al final se giran los huesos (`set_bone_global_pose`) para que apunten a las posiciones nuevas.
-4. **`HairPhysics.attach`** (cuando long01 funcione; hasta entonces solo en la prueba): crea el `HairGuard` justo después del simulador. **`refit`**: le pasa la piel nueva
+4. **`HairPhysics.attach`**: crea el `HairGuard` justo después del simulador. **`refit`**: le pasa la piel nueva
    (tras cambiar el cuerpo) y así se recalibra. Los choques de Godot siguen como están (el pelo quieto no cambia).
 5. **Exportado:** el modificador es un script, como `HairScene.MOUNT`: va incrustado en la `.tscn` y prepara su piel
    al cargar desde la malla del `.glb` (~150 ms) o desde un recurso guardado al lado (decidir midiendo).

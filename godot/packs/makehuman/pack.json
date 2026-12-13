@@ -102,7 +102,7 @@
    "especies": [
     "humana"
    ],
-   "fisica": [{"guarda": true}],
+   "fisica": [],
    "id": "long01",
    "miniatura": "",
    "nombre": "Pelo largo",

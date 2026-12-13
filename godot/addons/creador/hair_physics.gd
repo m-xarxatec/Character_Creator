@@ -156,8 +156,6 @@ static func refit(simulator: SpringBoneSimulator3D, body: MeshInstance3D) -> voi
 	_retreat(simulator, skeleton, globals, base + HOLGURA["margen"])
 	_joint_radii(simulator, skeleton, globals, base)
 	simulator.reset()
-	if simulator.has_meta("guarda"):  # F49b: la piel nueva para la guarda (HairGuard), que se recalibra
-		simulator.get_meta("guarda").set_skin(skeleton, body)
 
 
 ## F52: gira cada hueso en el mundo con su giro de «turns» (de padre a hijo; el hijo sigue al padre) desde las poses
