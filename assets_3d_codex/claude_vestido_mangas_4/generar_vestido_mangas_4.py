@@ -7,6 +7,7 @@ cuerpo; las formas del pecho, propias. Usa las herramientas de ../claude_vestido
 - Fajín sobre la envolvente; dos paneles en punta (delante y detrás) con ribete; lazo con nudo, aletas y colas.
 - Mangas sueltas: goma, cresta, dos lengüetas, globo, puño ancho y dos volantes.
 Zonas (COLOR_0): (0,0,0) menta, r mangas, g puños, b pechera, r+g ribetes, r+b fajín y lazo, g+b gasa.
+D6b: «fisica», un anillo de cadenas bajo la cadera (como el vestido 2): solo lleva los paneles, por donde hay tela.
 """
 import math, sys
 from pathlib import Path
@@ -420,4 +421,4 @@ def build():
 
 
 if __name__ == "__main__":
-    v2.write(*build(), OUT, PID, "claude_vestido_mangas_4", "Vestido menta y negro (pruebas)", NAME, [0.64, 0.78, 0.75], ZONES)
+    v2.write(*build(), OUT, PID, "claude_vestido_mangas_4", "Vestido menta y negro (pruebas)", NAME, [0.64, 0.78, 0.75], ZONES, v2.RING)

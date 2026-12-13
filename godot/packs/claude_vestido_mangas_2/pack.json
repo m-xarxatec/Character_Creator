@@ -30,7 +30,26 @@
     0.91
    ],
    "sigue_al_cuerpo": true,
-   "fisica": [],
+   "fisica": [
+    {
+     "raiz": "Hips",
+     "anillo": {
+      "centro": [
+       0.0,
+       0.93,
+       0.0181
+      ],
+      "radio": 0.2363,
+      "alto": 0.3809,
+      "cadenas": 24
+     },
+     "segmentos": 6,
+     "radio": 0.05,
+     "rigidez": 1.0,
+     "arrastre": 0.4,
+     "gravedad": 0.0
+    }
+   ],
    "miniatura": "",
    "anclaje": {
     "hueso": "",

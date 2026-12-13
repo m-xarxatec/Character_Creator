@@ -3,7 +3,8 @@ extends RefCounted
 ## Paso F40 (ficha `ruta/pasos/F40_escena_godot.md`): junto a heroe.glb y heroe.tres sale siempre heroe.tscn, lista
 ## para «play» en un proyecto vacío: hereda del .glb (ruta relativa), pone el .tres al cuerpo y lleva el
 ## AnimationPlayer «Animacion» con el primer clip del juego de animaciones (Reposo en la humana) horneado y en autoplay.
-## Con peinado con cadenas, también el simulador del pelo (HairScene, F33b). El .glb no cambia.
+## Con peinado con cadenas, también el simulador del pelo (HairScene, F33b); D6a: y los de las piezas con cadenas
+## («more», también de HairScene). El .glb no cambia.
 ## Uso (body_view.gd):
 ##   var scene := ExportScene.read(character, animations, limits)   # tras GlbExporter.finish (y HairScene.measure),
 ##                                                                   # antes de write; animations: AnimationSet o null
@@ -86,12 +87,13 @@ static func _bake(skeleton: Skeleton3D, animations, limits: Dictionary) -> Anima
 
 ## Escribe <glb sin extensión>.tscn: hereda del .glb y lleva, en la raíz, el simulador del pelo (si hay) y, si scene
 ## no está vacío, «Animacion» con el .tres y el clip. Rutas relativas, sin «\» ni unique_id.
-static func save(glb_path: String, scene: Dictionary, hair: SpringBoneSimulator3D) -> Error:
+static func save(glb_path: String, scene: Dictionary, hair: SpringBoneSimulator3D, more: Array = []) -> Error:
 	var name := glb_path.get_file().get_basename()
 	var top := Node3D.new()
 	top.name = name
-	if hair:
-		top.add_child(hair)
+	var simulators := ([hair] if hair else []) + more
+	for simulator: SpringBoneSimulator3D in simulators:
+		top.add_child(simulator)
 	if not scene.is_empty():
 		top.add_child(_player(scene))
 	_own(top, top)
@@ -99,8 +101,8 @@ static func save(glb_path: String, scene: Dictionary, hair: SpringBoneSimulator3
 	var error := packed.pack(top)
 	if error == OK:
 		error = ResourceSaver.save(packed, TEMP)
-	if hair:
-		top.remove_child(hair)
+	for simulator: SpringBoneSimulator3D in simulators:
+		top.remove_child(simulator)
 	top.free()
 	if error != OK:
 		return error

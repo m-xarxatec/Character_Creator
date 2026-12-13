@@ -25,6 +25,8 @@ extends SubViewportContainer
 # Paso 13.3g: remove_piece() borra una pieza propia u oculta cualquier otra (SettingsFile); restore_pieces() las devuelve.
 # Paso PE.4b: un peinado que cuelga lleva cadenas de huesos (HairChains) y su simulador (HairPhysics); al quitarlo se
 #   quitan. Las colisiones se miden otra vez al dejar quietos los deslizadores (frame_timer).
+# D6a: una pieza con cadenas en «fisica» (colas, tentáculos) lleva también las suyas (PieceChains) y su simulador; al
+#   cambiar su ajuste (M17) se rehacen; salen en el .glb y en la .tscn, como el pelo.
 # M22: un peinado puesto lleva coordenadas raíz → punta (HairColors, UV2); hair_colors_of y set_hair_colors.
 # PO.4a: set_piercings() pone la lista de piercings (PiercingPiece): mallas con piel que se recolocan al cambiar las
 #   formas (set_values) y se exportan como piezas. Sin piercings, el árbol de nodos es el de antes.
@@ -44,6 +46,7 @@ const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const ShapeWeights := preload("../addons/creador/shape_weights.gd")  # paso 9.7.2
 const AnimationSet := preload("../addons/creador/animation_set.gd")
+const HairGuard := preload("../addons/creador/hair_guard.gd")  # F49b
 const PoseRetarget := preload("../addons/creador/pose_retarget.gd")
 const StaticPose := preload("../addons/creador/static_pose.gd")
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
@@ -66,6 +69,7 @@ const BodyPiece := preload("../addons/creador/body_piece.gd")
 const BodyFit := preload("../addons/creador/body_fit.gd")  # paso MP.1b
 const HairChains := preload("../addons/creador/hair_chains.gd")  # paso PE.4b
 const HairPhysics := preload("../addons/creador/hair_physics.gd")  # paso PE.4b
+const PieceChains := preload("../addons/creador/piece_chains.gd")  # D6a
 const BodyDerived := preload("../addons/creador/body_derived.gd")  # paso AB.9a
 const EyeMesh := preload("../addons/creador/eye_mesh.gd")  # paso AC.3c
 const EyeGaze := preload("../addons/creador/eye_gaze.gd")  # OV.1
@@ -121,6 +125,7 @@ var piece_adjusts := {}  # M17: "pack/pieza" → {"valores": {ajuste: valor}, "e
 var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
+var piece_physics := {}  # D6a: "pack/pieza" → {"simulador" (o null), "malla" (la de serie), "binds" (los de su Skin)}
 var eyes: Array[MeshInstance3D] = []  # AC.6b: capas y líneas del ojo (EyeMesh), para exportarlas
 var piercings := []  # PO.4a: la lista del personaje (PiercingPiece.clean), la que guarda el preset
 var piercing_meshes: Array[MeshInstance3D] = []  # PO.4a: sus mallas puestas (con espejo, dos)
@@ -405,6 +410,8 @@ func start_export(use_cache := true, for_blender := false, cull := false, damage
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true,
 		pieces.values() + piercing_meshes, accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos; PO.4a
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
+	job["fisica"] = piece_physics.values().filter(func(state: Dictionary) -> bool: return state["simulador"] != null).map(
+		func(state: Dictionary) -> Dictionary: return HairScene.read(state["simulador"]))  # D6a
 	if game:  # M40
 		job["game"] = true
 	return job
@@ -425,10 +432,11 @@ func finish_export(job: Dictionary, path: String) -> Error:
 ## GlbExporter.write_prepare (principal) monta el documento, write_part (hilo) escribe a un temporal; end (principal) lo pone en su sitio y guarda lo demás.
 func finish_export_begin(job: Dictionary) -> Dictionary:
 	var character := GlbExporter.finish(job)
-	var ctx := {"character": character, "hair": null, "scene": {}}
+	var ctx := {"character": character, "hair": null, "scene": {}, "fisica": []}
 	if job["for_blender"] or job.get("game", false) or character == null:  # F41 (D64) y M40: solo el .glb
 		return ctx
 	ctx["hair"] = HairScene.measure(job["hair"], character) if job["hair"] else null
+	ctx["fisica"] = job.get("fisica", []).map(func(data: Dictionary) -> SpringBoneSimulator3D: return HairScene.measure(data, character))
 	ctx["scene"] = ExportScene.read(character, animations, retarget.limits if retarget else {})
 	return ctx
 
@@ -441,9 +449,12 @@ func finish_export_end(ctx: Dictionary, job: Dictionary, path: String, write_err
 	var error := GlbExporter.write_end(character, null if only_glb else job["toon"], path, write_error)
 	var hair: SpringBoneSimulator3D = ctx["hair"]
 	if error == OK and not only_glb:
-		error = ExportScene.save(path, ctx["scene"], HairScene.prepare(hair) if hair else null)
+		error = ExportScene.save(path, ctx["scene"], HairScene.prepare(hair) if hair else null,
+			ctx["fisica"].map(func(simulator: SpringBoneSimulator3D) -> SpringBoneSimulator3D: return HairScene.prepare(simulator)))
 	if hair:
 		hair.free()
+	for simulator: SpringBoneSimulator3D in ctx["fisica"]:
+		simulator.free()
 	return error
 
 
@@ -808,7 +819,13 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 				hair_physics[key].free()
 				hair_physics.erase(key)
 				BodyPiece.detach(pieces[key])
-				HairChains.remove(species.skeleton)
+				PieceChains.remove(species.skeleton, HairChains.PREFIX)  # D6a: los de otras piezas siguen bien
+			elif piece_physics.has(key):  # D6a: igual
+				if piece_physics[key]["simulador"] != null:
+					piece_physics[key]["simulador"].free()
+				piece_physics.erase(key)
+				BodyPiece.detach(pieces[key])
+				PieceChains.remove(species.skeleton, PieceChains.prefix_of(key))
 			else:
 				BodyPiece.detach(pieces[key])
 			pieces.erase(key)
@@ -869,10 +886,16 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	updater.pieces.append(mesh)
 	BodyPiece.follow(mesh, species.mesh)
 	if card["ranura"] == HAIR_SLOT:  # paso PE.4b: cadenas y simulador (con el cuerpo de ahora)
-		var simulator := HairPhysics.attach(species.skeleton, HairChains.build(mesh, species.skeleton), species.mesh,
+		var chains := HairChains.build(mesh, species.skeleton)
+		var simulator := HairPhysics.attach(species.skeleton, chains, species.mesh,
 			HairPhysics.settings_of(card))  # F12: los valores del peinado
 		if simulator != null:
 			hair_physics[key] = simulator
+			if HairGuard.wanted(card):  # F49b: el pelo no entra en la piel (por ahora, solo long01)
+				HairGuard.new().attach_to(simulator, chains, species.mesh, species.eyes)
+	elif not PieceChains.entries_of(card).is_empty():  # D6a
+		piece_physics[key] = {"simulador": null, "malla": mesh.mesh, "binds": mesh.skin.get_bind_count()}
+		_hang_chains(key)
 	_update_hide()
 	pieces_changed.emit()
 	return true
@@ -986,7 +1009,11 @@ func _retrim(key: String) -> void:
 	entry.erase("mascara")
 	var longer := _longer(key)
 	var trimmed: ArrayMesh = GarmentLength.trim(longer[0], longer[1], entry["cortes"], entry.get("dobladillo", false))
-	if trimmed != mesh.mesh:
+	if piece_physics.has(key):  # D6b: las cadenas, otra vez sobre la malla recortada o alargada
+		if trimmed != mesh.mesh:
+			entry["recortada"] = trimmed
+			_hang_chains(key)
+	elif trimmed != mesh.mesh:
 		mesh.mesh = trimmed
 		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
 	_update_hide()
@@ -1025,10 +1052,14 @@ func set_piece_adjust(key: String, name: String, value: float) -> bool:
 		return false
 	var mesh: MeshInstance3D = pieces[key]
 	var limits: Array = PieceAdjust.sliders_of(library.piece(key.get_base_dir(), key.get_file()))[name]
-	var entry: Dictionary = piece_adjusts.get_or_add(key, {"valores": {}, "entera": mesh.mesh})
+	var entry: Dictionary = piece_adjusts.get_or_add(key, {"valores": {},
+		"entera": piece_physics[key]["malla"] if piece_physics.has(key) else mesh.mesh})  # D6a: la de antes de las cadenas
 	if not entry.has("raiz"):
 		entry["raiz"] = PieceAdjust.root_of(entry["entera"], mesh.skin)
 	entry["valores"][name] = clampf(value, limits[0], limits[1])
+	if piece_physics.has(key):  # D6a: las cadenas, otra vez sobre la malla ajustada
+		_hang_chains(key)
+		return true
 	var adjusted: ArrayMesh = PieceAdjust.apply(entry["entera"], entry["raiz"], entry["valores"])
 	if adjusted != mesh.mesh:
 		mesh.mesh = adjusted
@@ -1057,6 +1088,36 @@ func set_hair_colors(key: String, settings: Dictionary) -> bool:
 func _refit_hair() -> void:
 	for simulator: SpringBoneSimulator3D in hair_physics.values():
 		HairPhysics.refit(simulator, species.mesh)
+	for state: Dictionary in piece_physics.values():  # D6a
+		HairPhysics.refit(state["simulador"], species.mesh)
+
+
+## D6a: cadenas y simulador de una pieza con cadenas en «fisica», sobre su malla de serie con su ajuste (M17). Al
+## cambiar el ajuste se quitan las de antes (simulador, huesos y binds) y se hacen otra vez. D6b: y con su largo (M15).
+func _hang_chains(key: String) -> void:
+	var mesh: MeshInstance3D = pieces[key]
+	var state: Dictionary = piece_physics[key]
+	if state["simulador"] != null:
+		state["simulador"].free()
+		state["simulador"] = null
+	PieceChains.remove(species.skeleton, PieceChains.prefix_of(key))
+	mesh.skin.set_bind_count(state["binds"])
+	var adjust: Dictionary = piece_adjusts.get(key, {})
+	var lengths: Dictionary = piece_lengths.get(key, {})  # D6b: con otro largo (M15), sobre esa malla
+	var whole: ArrayMesh = lengths.get("recortada", state["malla"])
+	var back: bool = lengths.has("entera") and whole == lengths["entera"]  # vuelve a su largo: la malla con cadenas de antes
+	if back:
+		whole = state["malla"]
+	mesh.mesh = PieceAdjust.apply(whole, adjust["raiz"], adjust["valores"]) if adjust.has("raiz") else whole
+	BodyPiece.follow(mesh, species.mesh)
+	var entries := PieceChains.entries_of(library.piece(key.get_base_dir(), key.get_file()))
+	var chains := PieceChains.build(mesh, species.skeleton, entries, PieceChains.prefix_of(key),
+		state["malla"] if whole == state["malla"] else null)
+	if back and not adjust.has("raiz"):  # los mismos huesos que entonces: sus pesos valen
+		mesh.mesh = lengths["entera"]
+		BodyPiece.follow(mesh, species.mesh)
+	state["simulador"] = HairPhysics.attach(species.skeleton, chains, species.mesh,
+		PieceChains.settings_of(entries, species.skeleton, "Fisica_" + key.get_file()))
 
 
 ## Paso AB.11: pone o quita un accesorio rígido (RigidPiece, colgado de su hueso). Varios a la vez (ranura accesorio).

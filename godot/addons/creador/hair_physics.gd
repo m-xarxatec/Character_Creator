@@ -15,6 +15,11 @@ extends RefCounted
 ## Paso PE.5: con el ajuste «escalas» ({hueso: escala}, de HairScene), refit usa esas (en el .glb todas son 1).
 ## Paso F52: con el ajuste «pose_a» ({hueso: giro del mundo de pose T a pose A}, de HairScene), refit mide las tiras con
 ## el cuerpo en esa pose y devuelve el esqueleto a la suya; lo demás, en la pose que tiene.
+## Paso D6a: también cadenas de otras piezas (PieceChains): con el ajuste «cadenas» (una lista: los valores de cada
+## cadena, que pisan los generales; «tope», el radio más grande de sus articulaciones), «piernas» (choques también en
+## muslos y piernas) y «nombre» (el del nodo). Sin ellos, el pelo, igual que antes.
+## Paso D6b: cada muslo y cada pierna, dos cápsulas (mitad de arriba y de abajo, cada una medida con sus puntos): con una
+## sola, recta, sobresalía en la rodilla, la falda quieta la encogía a la mitad y la tela se metía en el muslo.
 
 const MeshBaker := preload("mesh_baker.gd")
 
@@ -35,6 +40,11 @@ const COLLIDERS := [
 	["RightShoulder", "capsula", "hueso"], ["UpperChest", "capsula", "ancho"], ["Chest", "capsula", "ancho"],
 	["LeftUpperArm", "capsula", "hueso"], ["RightUpperArm", "capsula", "hueso"],  # F12
 ]
+const LEGS := [  # D6a: colas y faldas; D6b: el tramo del hueso (fracción de sus puntos, de arriba abajo)
+	["LeftUpperLeg", "capsula", "hueso", [0.0, 0.5]], ["LeftUpperLeg", "capsula", "hueso", [0.5, 1.0]],
+	["RightUpperLeg", "capsula", "hueso", [0.0, 0.5]], ["RightUpperLeg", "capsula", "hueso", [0.5, 1.0]],
+	["LeftLowerLeg", "capsula", "hueso", [0.0, 0.5]], ["LeftLowerLeg", "capsula", "hueso", [0.5, 1.0]],
+	["RightLowerLeg", "capsula", "hueso", [0.0, 0.5]], ["RightLowerLeg", "capsula", "hueso", [0.5, 1.0]]]
 const INFLATE := 0.6  # F12, PROVISIONAL: percentil hasta el que crece cada choque si el pelo quieto lo deja
 const EXTENT := 0.05  # fracción de puntos que se deja fuera en cada extremo del eje
 ## Tiras: hueso, dirección de las franjas, cara que toca la piel y, si no es la de STRIP, su «piel» con la cabeza a ×1
@@ -68,33 +78,41 @@ static func attach(skeleton: Skeleton3D, chains: Array[PackedStringArray], body:
 	var config := DEFAULTS.duplicate()
 	config.merge(settings, true)
 	var simulator := SpringBoneSimulator3D.new()
-	simulator.name = "FisicaPelo"
+	simulator.name = config.get("nombre", "FisicaPelo")  # D6a
 	simulator.set_meta("percentil", config["percentil"])
 	simulator.set_meta("radio", config["radio"])
 	simulator.set_meta("escalas", config.get("escalas", {}))
 	simulator.set_meta("pose_a", config.get("pose_a", {}))  # F52
 	simulator.set_meta("ajustes", settings)  # F12: los del peinado, para HairScene.read
 	skeleton.add_child(simulator)
-	for entry: Array in COLLIDERS:
+	for entry: Array in COLLIDERS + (LEGS if config.get("piernas", false) else []):
 		if skeleton.find_bone(entry[0]) >= 0:
 			var shape: SpringBoneCollision3D = SpringBoneCollisionSphere3D.new() if entry[1] == "esfera" else SpringBoneCollisionCapsule3D.new()
-			shape.name = "Choque" + entry[0]
+			shape.name = "Choque" + entry[0] + ("Bajo" if entry.size() > 3 and entry[3][0] > 0.0 else "")
 			shape.bone_name = entry[0]
 			shape.set_meta("eje", entry[2])
+			if entry.size() > 3:  # D6b
+				shape.set_meta("tramo", entry[3])
 			simulator.add_child(shape)
-	var stiffness := Curve.new()
-	stiffness.add_point(Vector2(0.0, 1.0))
-	stiffness.add_point(Vector2(1.0, config["rigidez_punta"] / config["rigidez"]))
+	var tops := PackedFloat32Array()  # D6a: radio más grande de cada cadena (0: el de HOLGURA)
 	simulator.setting_count = chains.size()
 	for i in chains.size():
+		var own := config.duplicate()
+		if i < config.get("cadenas", []).size():  # D6a: los valores de esta cadena
+			own.merge(config["cadenas"][i], true)
+		tops.append(own.get("tope", 0.0))
+		var stiffness := Curve.new()
+		stiffness.add_point(Vector2(0.0, 1.0))
+		stiffness.add_point(Vector2(1.0, own["rigidez_punta"] / own["rigidez"]))
 		simulator.set_root_bone_name(i, chains[i][0])
 		simulator.set_end_bone_name(i, chains[i][chains[i].size() - 1])  # la punta no lleva peso: hace de cola
-		simulator.set_stiffness(i, config["rigidez"])
+		simulator.set_stiffness(i, own["rigidez"])
 		simulator.set_stiffness_damping_curve(i, stiffness)
-		simulator.set_drag(i, config["freno"])
-		simulator.set_gravity(i, config["gravedad"])
+		simulator.set_drag(i, own["freno"])
+		simulator.set_gravity(i, own["gravedad"])
 		simulator.set_gravity_direction(i, Vector3.DOWN)
 		simulator.set_enable_all_child_collisions(i, true)
+	simulator.set_meta("topes", tops)
 	refit(simulator, body)
 	return simulator
 
@@ -115,6 +133,8 @@ static func refit(simulator: SpringBoneSimulator3D, body: MeshInstance3D) -> voi
 		if shape is SpringBoneCollision3D:
 			var frame := _frame(globals, skeleton.find_bone(shape.bone_name))
 			var mine := _local(points, owners, skeleton.find_bone(shape.bone_name), frame)
+			if shape.has_meta("tramo"):  # D6b
+				mine = _stretch(mine, shape.get_meta("tramo"))
 			if mine.size() >= 4:
 				_fit(shape, mine, frame, simulator.get_meta("percentil"))
 	var grow := _scale(simulator, skeleton, globals, skeleton.find_bone(simulator.get_root_bone_name(0)))  # crece con la cabeza
@@ -136,6 +156,8 @@ static func refit(simulator: SpringBoneSimulator3D, body: MeshInstance3D) -> voi
 	_retreat(simulator, skeleton, globals, base + HOLGURA["margen"])
 	_joint_radii(simulator, skeleton, globals, base)
 	simulator.reset()
+	if simulator.has_meta("guarda"):  # F49b: la piel nueva para la guarda (HairGuard), que se recalibra
+		simulator.get_meta("guarda").set_skin(skeleton, body)
 
 
 ## F52: gira cada hueso en el mundo con su giro de «turns» (de padre a hijo; el hijo sigue al padre) desde las poses
@@ -272,6 +294,9 @@ static func _joint_radii(simulator: SpringBoneSimulator3D, skeleton: Skeleton3D,
 			if j + 1 < n:
 				room = minf(room, _clearance(simulator, skeleton, globals, _tail(simulator, globals, i, j)))
 			var top: float = HOLGURA["tope"] if at.y < neck_y else HOLGURA["tope_cabeza"]
+			var tops: PackedFloat32Array = simulator.get_meta("topes", PackedFloat32Array())
+			if i < tops.size() and tops[i] > 0.0:  # D6a: el de la cadena
+				top = tops[i]
 			simulator.set_joint_radius(i, j, clampf(room - HOLGURA["margen"], base, maxf(top, base)))
 
 
@@ -309,6 +334,21 @@ static func _scale(simulator: SpringBoneSimulator3D, skeleton: Skeleton3D, globa
 ## Marco de un hueso sin la escala.
 static func _frame(globals: Array[Transform3D], bone: int) -> Transform3D:
 	return Transform3D(globals[bone].basis.orthonormalized(), globals[bone].origin)
+
+
+## D6b: los puntos (en el marco del hueso) del tramo [desde, hasta] (fracciones de ellos, por su altura a lo largo del
+## hueso, de arriba abajo: el hueso de la pierna va hacia abajo, +Y del marco).
+static func _stretch(points: PackedVector3Array, span: Array) -> PackedVector3Array:
+	var heights := PackedFloat32Array()
+	for p in points:
+		heights.append(p.y)
+	var low := _percentile(heights, span[0])
+	var high := _percentile(heights, span[1])
+	var out := PackedVector3Array()
+	for p in points:
+		if p.y >= low and p.y <= high:
+			out.append(p)
+	return out
 
 
 ## Los puntos del cuerpo de un hueso, en su marco.

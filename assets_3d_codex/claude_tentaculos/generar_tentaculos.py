@@ -9,6 +9,7 @@ godot/packs/claude_tentaculos/tentaculos_espalda.glb y su pack.json.
 - Un color (las ventosas, en relieve). Ranura «accesorio». 100 % del hueso UpperChest (el de esa zona de la espalda).
 - Formas del cuerpo: cada tentáculo se mueve entero con su raíz (la media de la piel cercana); no se deforma.
 - El tamaño es fijo: cómo hacerlo ajustable está en plan_assets.md.
+- D6a: «fisica», una cadena por tentáculo por su eje (herramientas/fisica_pack.py); los cortos, con menos huesos.
 """
 import hashlib, json, math, struct, sys
 from pathlib import Path
@@ -24,6 +25,7 @@ D = math.radians
 HUESO = "UpperChest"
 RAIZ_X, RAIZ_HUNDIDA = 0.03, 0.02          # raíces a ±3 cm del centro, 2 cm dentro de la piel
 ANILLOS, LADOS = 90, 12                    # resolución del cuerpo del tentáculo
+SEGMENTOS = {"largo": 8, "corto": 5, "corto_hasta": 0.5}   # D6a: huesos por tentáculo (corto: menos de 0,5 m)
 
 # Cada tentáculo. lado: +1 = izquierda del personaje (+x); y: altura de la raíz; largo y radio de la raíz (m);
 # th0: hacia dónde va al salir (0 = de lado, + = arriba); curva: lo que gira poco a poco; onda (amplitud, ondas, fase);
@@ -215,8 +217,9 @@ def write_glb(path, pos, nrm, tris, tg_all, name):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    vs, fs, owner, roots = [], [], [], []
+    vs, fs, owner, roots, axes = [], [], [], [], []
     for t in TENTACULOS:
+        axes.append(centerline(t)[1])
         parts, root = tentacle(t)
         for v, f in parts:
             fs.append(f + sum(len(x) for x in vs))
@@ -243,6 +246,9 @@ def main():
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": [card]}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    import fisica_pack                                                       # D6a
+    card["fisica"] = [fisica_pack.cadena(a, HUESO, SEGMENTOS["largo" if t["largo"] >= SEGMENTOS["corto_hasta"]
+                                         else "corto"], t["radio"]) for a, t in zip(axes, TENTACULOS)]
     zonas_pack.poner(pack, OUT, None)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

@@ -10,6 +10,7 @@ Escribe godot/packs/claude_cola_tiburon/: cola_tiburon, **una sola pieza**, ranu
   de la raíz (decidido).
 - Rígida: 100 % Hips; con las formas del cuerpo se mueve entera con su raíz (como las colas de kitsune). Vida
   (movimiento y deslizadores): pendiente, ver V en plan_assets.md.
+- D6a: «fisica», una cadena por el eje hasta media aleta del final (herramientas/fisica_pack.py).
 Zonas en COLOR_0: (0,0,0) lomo; r = 1 tripa clara; g = 1 branquias.
 """
 import json, math, sys
@@ -49,6 +50,7 @@ FLUKE_LIGHT = 0.72                               # borde de atrás claro (fracci
 GILLS = [0.10, 0.135, 0.17]                      # branquias: s de cada una
 GILL_W, GILL_LIFT = 0.0022, 0.0009
 ROOT_MIN_MOVE = 0.008
+CHAIN = {"segmentos": 7, "radio": 0.05, "aleta": 0.6}            # D6a: el eje sigue esta fracción de FLUKE_LEN
 
 
 def unit(x):
@@ -210,7 +212,7 @@ def build():
     v, f, z = np.concatenate(verts), np.concatenate(faces), np.concatenate(zones)
     check(v, root)
     zc = np.array([ZONES["lomo"], ZONES["tripa"], ZONES["branquias"]], float)[z]
-    return v, f, zc, near
+    return v, f, zc, near, np.vstack([ax.P, ax.P[-1] + ax.t[-1] * FLUKE_LEN * CHAIN["aleta"]])
 
 
 def check(v, root):
@@ -240,12 +242,15 @@ def write(v, f, zc, near):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = write(*build())
+    v, f, zc, near, axis = build()
+    sha = write(v, f, zc, near)
     cards = [tr.card(PID, "Cola de tiburón", sha, [0.27, 0.33, 0.45], "accesorio", "accesorio")]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cola_tiburon", "nombre": "Cola de tiburón (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    import fisica_pack                                                       # D6a
+    cards[0]["fisica"] = [fisica_pack.cadena(axis, BONE, CHAIN["segmentos"], CHAIN["radio"])]
     zonas_pack.poner(pack, OUT, ZONES)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

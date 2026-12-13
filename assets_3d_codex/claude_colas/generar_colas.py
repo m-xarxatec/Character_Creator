@@ -11,6 +11,7 @@ Escribe godot/packs/claude_colas/: colas_kitsune, las nueve en **una sola pieza*
 - Punta roja: zona propia; cada mechón cambia de color a una altura algo distinta (borde en llamas).
 - Rígidas: 100 % Hips; con las formas del cuerpo cada cola se mueve entera con su raíz (solo las formas que mueven la
   raíz ≥ ROOT_MIN_MOVE).
+- D6a: «fisica», una cadena por cola por su camino (herramientas/fisica_pack.py): el programa les pone huesos y muelles.
 Zonas en COLOR_0: (0,0,0) blanco; r = 1 punta roja.
 """
 import json, math, sys
@@ -48,6 +49,7 @@ ROOT_MIN_MOVE = 0.008                                   # formas que mueven la r
 ROW_STEP, LOCK_LEN = 0.09, 0.21                         # entre filas y largo de cada mechón (fracción del largo)
 LOCK_W = 0.026                                          # media anchura de un mechón (m)
 RINGS, SIDES = 5, 4
+CHAIN = {"segmentos": 6, "radio": 0.05, "hasta_s": 1.1}  # D6a: huesos por cola, radio de sus choques, hasta dónde
 
 
 def unit(x):
@@ -165,11 +167,12 @@ def root_point():
 
 def build():
     root, near = root_point()
-    verts, faces, zones = [], [], []
+    verts, faces, zones, axes = [], [], [], []
     for k, (deg, length, curl) in enumerate(TAILS):
         th0 = D(deg)
         r0 = root + ROOT_SPREAD * np.array([math.sin(th0), math.cos(th0), 0])
         tail = Tail(r0, th0, length, 0.06 * (k % 3) / 2, D(curl))
+        axes.append(tail.P[tail.s <= CHAIN["hasta_s"]])
         cv, cf = core(tail)
         cz = np.tile(ZONES["blanco"], (len(cv), 1))
         cz[np.r_[np.repeat(np.linspace(0, 1, 40) >= RED_S + 0.05, 12), False, True]] = ZONES["rojo"]   # + tapas
@@ -179,7 +182,7 @@ def build():
             verts.append(v); zones.append(z)
     v, f = np.concatenate(verts), np.concatenate(faces)
     check(v, root)
-    return v, f, np.concatenate(zones), near
+    return v, f, np.concatenate(zones), near, axes
 
 
 def check(v, root):
@@ -210,12 +213,15 @@ def write(v, f, zc, near):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    sha = write(*build())
+    v, f, zc, near, axes = build()
+    sha = write(v, f, zc, near)
     cards = [tr.card(PID, "Nueve colas de kitsune", sha, [0.96, 0.92, 0.92], "accesorio", "accesorio")]
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_colas", "nombre": "Colas (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
+    import fisica_pack                                                       # D6a
+    cards[0]["fisica"] = [fisica_pack.cadena(a, BONE, CHAIN["segmentos"], CHAIN["radio"]) for a in axes]
     zonas_pack.poner(pack, OUT, ZONES, {"blanco": "peluche", "rojo": "peluche"})
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 

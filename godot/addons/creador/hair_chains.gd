@@ -37,10 +37,11 @@ static func is_chain_bone(bone_name: String) -> bool:
 
 ## Paso PE.3b: quita los huesos de cadena. Skeleton3D no tiene remove_bone (4.7.2): se rehace la lista con los demás,
 ## en el mismo orden (mismos índices), con su padre, reposo y pose. Llamarla después de quitar el peinado.
-static func remove(skeleton: Skeleton3D) -> void:
+## D6a: con prefix, los de esa pieza (PieceChains.remove).
+static func remove(skeleton: Skeleton3D, prefix := PREFIX) -> void:
 	var kept: Array[Dictionary] = []
 	for bone in skeleton.get_bone_count():
-		if not is_chain_bone(skeleton.get_bone_name(bone)):
+		if not skeleton.get_bone_name(bone).begins_with(prefix):
 			var parent := skeleton.get_bone_parent(bone)
 			kept.append({"name": skeleton.get_bone_name(bone), "rest": skeleton.get_bone_rest(bone),
 				"parent": skeleton.get_bone_name(parent) if parent >= 0 else "",

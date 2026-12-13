@@ -10,6 +10,7 @@ Escribe godot/packs/claude_vestido_mangas/: vestido_mangas, una sola pieza (ranu
 - Mangas sueltas: puño fruncido (piel del brazo hinchada, 18 frunces, de t = 0,30 a 0,68) y campana barrida por el
   eje suave del brazo, con radio impuesto (0,058 → 0,140) y 6 ondas en el bajo (t = 2,35), dos caras.
 - Zonas en COLOR_0: (0,0,0) falda, r mangas, g tiras, b corpiño.
+- D6b: «fisica», un anillo de cadenas desde las aberturas (y = Y_SLIT; herramientas/fisica_pack.py).
 """
 import json, math, sys
 from pathlib import Path
@@ -39,6 +40,7 @@ PANEL_X = 0.085
 STRIP_W = (0.055, 0.065)                        # ancho de la tira abajo y en y = 0,80
 STRIP_TIP = (0.165, 0.120)                      # punta de la tira: canto de delante y de detrás
 EDGE_GAP, EDGE_BLEND = 0.003, 0.015
+RING_SEGMENTS = 8                               # D6b: huesos por cadena del anillo
 THICK = 0.002
 PIPE_R = 0.0025
 SEAMS = [((0.075, 1.15, 0.068), (1.05, 0.060), 0.058, True), ((0.070, 1.05, 0.060), None, 0.058, False)]
@@ -454,6 +456,8 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, ZONES)
+    import fisica_pack                                                       # D6b
+    cards[0]["fisica"] = [fisica_pack.anillo(allv, Y_SLIT, RING_SEGMENTS)]  # sin las mangas
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / (PID + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

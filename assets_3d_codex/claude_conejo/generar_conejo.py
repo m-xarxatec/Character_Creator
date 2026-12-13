@@ -8,6 +8,7 @@ Escribe en godot/packs/claude_conejo/ dos piezas (un color cada una) y su pack.j
 - Ranura «accesorio»: conviven con cualquier peinado. 100 % del hueso Head.
 - Largas (OREJA_ALTO), estrechas en la base, anchas a media altura y con la punta redonda y algo hacia delante.
 - Formas del cuerpo: cada oreja se mueve entera con su base, como las de gato.
+- D6c: «fisica», una cadena por oreja (herramientas/fisica_pack.py), la misma en las dos piezas.
 """
 import json, math, sys
 from pathlib import Path
@@ -28,6 +29,7 @@ G.OREJA_HUNDIDA = 0.012
 BASE_MEDIA, ANCHO_MEDIO, S_ANCHO = 0.012, 0.024, 0.42   # semiancho en la base y el máximo, y dónde está
 CUENCO, BORDE, LOMO = 0.010, 0.0045, 0.006
 CURVA = 0.022                  # cuánto se adelanta la punta
+CHAIN = {"segmentos": 4, "radio": 0.02}   # D6c: huesos por oreja y radio de sus choques
 
 
 def half_width(s):
@@ -58,7 +60,8 @@ def ear_section(s, inner):
     return np.array(list(zip(x, zf)) + right + list(zip(x[::-1], zb[::-1])) + left)
 
 
-def ear(side, inner):
+def ear_rings(side, inner):
+    """Anillos de la oreja (secciones a lo largo de su altura) y su base."""
     base, up, f, b = G.ear_frame(side)
     if inner:
         h = np.linspace(0.08, 0.90, 40) * G.OREJA_ALTO
@@ -68,7 +71,20 @@ def ear(side, inner):
     secs = np.stack([ear_section(x, inner) for x in s])
     bend = (CURVA * s ** 2)[:, None, None]                          # la punta se adelanta
     rings = base + up * h[:, None, None] + b * secs[..., 0:1] + f * (secs[..., 1:2] + bend)
+    return rings, base
+
+
+def ear(side, inner):
+    rings, base = ear_rings(side, inner)
     return G.tube(rings), base
+
+
+def chains():
+    """D6c: «fisica», una cadena por oreja por el centro de sus secciones (de la raíz hundida a la punta). La misma en
+    las dos piezas: el interior se mueve igual que la oreja."""
+    import fisica_pack
+    return [fisica_pack.cadena(ear_rings(side, False)[0].mean(1), "Head", CHAIN["segmentos"], CHAIN["radio"])
+            for side in (1, -1)]
 
 
 G.ear_section, G.ear = ear_section, ear
@@ -86,6 +102,8 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, G.OUT, None)
+    for c in cards:
+        c["fisica"] = chains()
     (G.OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA bases de las orejas: x=±%.3f y=%.3f z=%.3f" % (bases[0, 0], bases[0, 1], bases[0, 2]))
     tips = [ear(side, False)[0][0] for side in (1, -1)]

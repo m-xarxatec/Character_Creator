@@ -9,7 +9,9 @@ extends SceneTree
 # --piezas) se exigen las 8, con textura y sin shader, y la bolsa del cuerpo detrás del ojo; y además se comparan los
 # valores de serie y las constantes de eye_texture.gd con el texto de eye_layers.gdshader y eye_line.gdshader.
 #   godot --headless --path pruebas/godot -s probar_glb.gd -- "$PWD/pruebas/godot/salida/glb_piezas" --piezas=4 --rigidas=2 --ojos
+# MZ.5 (ajustado en D6a): una pieza con zonas sale con una superficie por zona, material «<pieza>_zonaN».
 # Paso PE.5: admite huesos de pelo x_pelo_* que cuelgan de Head o de otro x_pelo_*; con --pelo exige al menos uno.
+# D6a: y los x_* de las cadenas de cualquier pieza (colas, tentáculos), colgados de un hueso del perfil o de otro x_*.
 # El autorrelleno del BoneMap solo existe en la ventana del editor; aqui se comprueba lo que necesita
 # para salir todo en verde: cada hueso con el nombre y el padre del SkeletonProfileHumanoid.
 
@@ -115,6 +117,8 @@ func _check_profile(skel: Skeleton3D) -> void:
 		var parent := skel.get_bone_name(skel.get_bone_parent(i)) if skel.get_bone_parent(i) >= 0 else ""
 		if skel.get_bone_name(i).begins_with("x_pelo_") and (parent == "Head" or parent.begins_with("x_pelo_")):
 			hair += 1
+		elif skel.get_bone_name(i).begins_with("x_") and (profile.find_bone(parent) >= 0 or parent.begins_with("x_")):
+			pass  # D6a: cadena de una pieza
 		elif profile.find_bone(skel.get_bone_name(i)) < 0:
 			extra.append(skel.get_bone_name(i))
 	check("estan los 56 huesos del perfil (paso 9.3: con ojos y mandibula)", missing.is_empty() and _body_bones(skel) == 56, ", ".join(missing))
@@ -124,11 +128,11 @@ func _check_profile(skel: Skeleton3D) -> void:
 	check("cada hueso tiene el padre que pide el perfil", wrong_parent.is_empty(), ", ".join(wrong_parent))
 
 
-## Huesos que no son de pelo (paso PE.5).
+## Huesos que no son de pelo ni de cadenas de piezas (pasos PE.5 y D6a).
 func _body_bones(skel: Skeleton3D) -> int:
 	var count := 0
 	for i in skel.get_bone_count():
-		count += int(not skel.get_bone_name(i).begins_with("x_pelo_"))
+		count += int(not skel.get_bone_name(i).begins_with("x_"))
 	return count
 
 
@@ -230,9 +234,26 @@ func _check_piece(piece: MeshInstance3D, skel: Skeleton3D) -> void:
 	check("%s: usa el esqueleto de 56 huesos" % piece.name, piece.get_node_or_null(piece.skeleton) == skel and _body_bones(skel) == 56)
 	_check_binds(piece, skel)
 	var mesh: Mesh = piece.mesh
-	check("%s: una sola superficie y sin formas sueltas (solo expresiones VRM)" % piece.name, mesh.get_surface_count() == 1
-		and _only_expressions(mesh), str(_shape_names(mesh)))
-	var arrays := mesh.surface_get_arrays(0)
+	check("%s: una superficie (o una por zona, MZ.5) y sin formas sueltas (solo expresiones VRM)" % piece.name,
+		_one_or_zones(mesh) and _only_expressions(mesh), "%d superficies, formas %s" % [mesh.get_surface_count(), _shape_names(mesh)])
+	for surface in mesh.get_surface_count():
+		_check_surface(piece, mesh.surface_get_arrays(surface))
+
+
+## MZ.5: una pieza con zonas sale con una superficie por zona y su material «<pieza>_zonaN»; sin zonas, una sola.
+func _one_or_zones(mesh: Mesh) -> bool:
+	if mesh.get_surface_count() == 1:
+		return true
+	var zone := RegEx.create_from_string("_zona\\d+$")
+	for surface in mesh.get_surface_count():
+		var material := mesh.surface_get_material(surface)
+		if material == null or zone.search(material.resource_name) == null:
+			return false
+	return mesh.get_surface_count() > 1
+
+
+## Pesos e índices de una superficie de la pieza.
+func _check_surface(piece: MeshInstance3D, arrays: Array) -> void:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
 	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]

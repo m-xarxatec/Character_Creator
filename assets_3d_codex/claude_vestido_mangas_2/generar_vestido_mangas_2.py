@@ -9,6 +9,7 @@ cuerpo; las formas del pecho, propias (la tela cuelga, como el qipao).
 - Falda de dos paneles sobre la envolvente, abierta a los lados, con cinta, ribetes y cordones cruzados.
 - Mangas sueltas por el eje suave del brazo: puño fruncido, globo, volante negro y volante blanco.
 Zonas (COLOR_0): (0,0,0) falda, r mangas, g volantes, b corpiño, r+g ribetes.
+D6b: «fisica», un anillo de cadenas bajo la cadera (RING; herramientas/fisica_pack.py), también en el vestido 4.
 """
 import json, math, sys
 from pathlib import Path
@@ -49,6 +50,7 @@ X_F = [(1.010, 0.116), (0.970, 0.110), (0.900, 0.112), (0.800, 0.117), (0.540, 0
 X_B = [(1.010, 0.104), (0.970, 0.097), (0.900, 0.102), (0.800, 0.112), (0.540, 0.115)]
 HEM = {1: (0.550, 0.562), -1: (0.566, 0.570)}   # bajo: centro y esquinas, delante (1) y detrás (−1)
 Y_STRAIGHT = 0.80
+RING = (0.93, 6)                                # D6b: anillo de cadenas desde la cadera (y) y huesos por cadena
 RIB_W, RIB_T = 0.011, 0.0012
 LACES = [(1.013, 0.950), (0.950, 0.862), (0.862, 0.785)]
 # volante de hombro (θ en grados, largo)
@@ -591,7 +593,7 @@ def build():
     return body, arms
 
 
-def write(body, arms, out, pid, pack_id, pack_name, name, color, zones):
+def write(body, arms, out, pid, pack_id, pack_name, name, color, zones, ring=None):
     out.mkdir(parents=True, exist_ok=True)
     allv = np.vstack([b[0] for b in body])
     anchors = np.vstack([b[3] for b in body])
@@ -634,9 +636,12 @@ def write(body, arms, out, pid, pack_id, pack_name, name, color, zones):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, out, zones)
+    if ring:                                                                 # D6b: (arriba, segmentos)
+        import fisica_pack
+        card["fisica"] = [fisica_pack.anillo(allv, *ring)]                   # sin las mangas
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / (pid + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 
 
 if __name__ == "__main__":
-    write(*build(), OUT, PID, "claude_vestido_mangas_2", "Vestido blanco y negro (pruebas)", NAME, [0.90, 0.89, 0.91], ZONES)
+    write(*build(), OUT, PID, "claude_vestido_mangas_2", "Vestido blanco y negro (pruebas)", NAME, [0.90, 0.89, 0.91], ZONES, RING)

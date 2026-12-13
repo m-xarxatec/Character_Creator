@@ -42,6 +42,7 @@ const ANY_SPECIES := "*"  # D4: en «especies», vale para cualquiera
 const ZONE_MAP_MAX := 2048  # PROVISIONAL (M61b3): lado máximo del mapa de zonas (y del horneado sin textura, M61b2)
 const PNG_SIGNATURE := "89504e470d0a1a0a"  # M61b3: la firma de un PNG; sin ella no se intenta leer
 const PieceShader := preload("piece_shader.gd")  # M61b3: ZONES, las zonas que admite una pieza
+const PieceChains := preload("piece_chains.gd")  # D6a: entradas de «fisica» con «desde»
 
 var packs := {}  # id → {"carpeta": String, "datos": Dictionary}
 var hidden := {}  # "pack/pieza" → true: piezas ocultas; quien usa la biblioteca la rellena. Un id que no esté se ignora
@@ -285,6 +286,9 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	if typeof(card.get("especies", [])) != TYPE_ARRAY or typeof(card.get("colores", [])) != TYPE_ARRAY \
 			or typeof(card.get("fisica", [])) != TYPE_ARRAY:
 		return "pieza %s: «especies», «colores» o «fisica» no son listas" % id
+	for entry: Dictionary in PieceChains.entries_of(card):  # D6a: cadenas de la pieza
+		if PieceChains.check_entry(entry) != "":
+			return "pieza %s: «fisica»: %s" % [id, PieceChains.check_entry(entry)]
 	var anchor: Variant = card.get("anclaje", {"hueso": "", "transform": [0, 0, 0, 0, 0, 0, 1, 1]})
 	if typeof(anchor) != TYPE_DICTIONARY or typeof(anchor.get("hueso", "")) != TYPE_STRING \
 			or not _is_numbers(anchor.get("transform", [0, 0, 0, 0, 0, 0, 1, 1]), 8):

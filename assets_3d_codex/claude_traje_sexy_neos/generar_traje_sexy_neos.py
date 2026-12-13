@@ -7,7 +7,8 @@ Escribe godot/packs/claude_traje_sexy_neos/: tres piezas, cada una con su mapa d
   leotardo con mangas). Vivos en relieve, triángulo, ribete del bajo, costuras del cuello y de las sisas, cordón en
   las muñecas.
 - Falda (ranura «accesorio»): cinturilla medida sobre la piel y vuelo de capa (dos caras, 12 ondas) con cordón en el
-  bajo; cada columna del vuelo sigue a la piel de la cadera de su ángulo y pesa entre la cadera y los muslos.
+  bajo; cada columna del vuelo sigue a la piel de la cadera de su ángulo y pesa entre la cadera y los muslos. D6b:
+  «fisica», un anillo de cadenas bajo la cinturilla (herramientas/fisica_pack.py).
 - Braguita (ranura «ropa_piernas»): tanga de la piel recortada y separada sin alisar (hilo por el surco), cordón en los cantos.
 Zonas (COLOR_0): top (0,0,0) tela, r vivos, g adorno; falda (0,0,0) vinilo, r cinturilla, g cordón; braguita (0,0,0).
 """
@@ -44,6 +45,7 @@ PH5 = [0, 45, 90, 135, 180]
 WB_TOP, WB_LOW = [0.975, 0.979, 0.985, 0.991, 0.995], [0.940, 0.944, 0.950, 0.956, 0.960]
 HEM_Y, HEM_R = [0.785, 0.780, 0.775, 0.795, 0.820], [0.205, 0.225, 0.255, 0.235, 0.215]   # 3,5 cm más corta que la ficha
 WAVES, NCOL, NROW = 12, 192, 14
+RING_SEGMENTS = 4                                                                    # D6b: huesos por cadena
 # braguita (y, |x|), de abajo arriba
 # tanga (como el body del jersey rosa): delante V estrecha; detrás hilo por el surco que se abre bajo la cintura
 BR_F = [(0.770, 0.007), (0.800, 0.010), (0.825, 0.020), (0.858, 0.046), (0.880, 0.072), (0.915, 0.118), (0.935, 0.150),
@@ -348,7 +350,11 @@ def skirt():
     tv = np.asarray(tube[0])
     k = cKDTree(hem).query(tv)[1]
     parts.append((tv, tube[1], "cordon", (csi[k], csw[k]), False, skirt_weights(tv[:, 0], np.ones(len(tv)))))
-    return write_piece(parts, "falda_neos", "Falda de vinilo lima", [0.69, 0.86, 0.46], ZONES_SKIRT, "accesorio", [])
+    card = write_piece(parts, "falda_neos", "Falda de vinilo lima", [0.69, 0.86, 0.46], ZONES_SKIRT, "accesorio", [])
+    sys.path.insert(0, str(HERE.parent / "herramientas"))
+    import fisica_pack                                                       # D6b: bajo la cinturilla
+    card["fisica"] = [fisica_pack.anillo(np.vstack([p[0] for p in parts]), min(WB_LOW) - 0.01, RING_SEGMENTS)]
+    return card
 
 
 # ---------------- braguita ----------------

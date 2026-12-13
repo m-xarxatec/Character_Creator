@@ -1142,6 +1142,37 @@ Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
 - [ ] Exporto el `.glb` y lo abro en otro programa: la espada sale en la mano y se mueve con ella.
 - [ ] Todo lo anterior, en tema claro y en tema oscuro.
 
+## D6a — Física en colas y tentáculos
+
+Pestaña **Accesorios**: pongo la cola de tiburón, las colas kitsune o los tentáculos, y en la pose elijo una animación (por ejemplo «caminar»).
+
+- [ ] Al andar, la cola y los tentáculos se balancean solos. ¿Me gusta cuánto se mueven? (Los tentáculos llegan a apartarse unos 22 cm.)
+- [ ] El movimiento es suave, sin saltos ni temblores, y la punta se mueve más que la raíz.
+- [ ] No se meten dentro del cuerpo ni de las piernas.
+- [ ] Quietos, en reposo, se ven exactamente igual que antes.
+- [ ] Cambio la altura, las caderas, y Tamaño/Alto/Adelante de la cola: sigue bien puesta y se sigue moviendo bien.
+- [ ] Con pelo largo y una cola a la vez, los dos se mueven; quito el pelo y la cola sigue funcionando.
+- [ ] Exporto: el `.tscn` abierto en Godot mueve la cola al animar, como el pelo.
+
+## D6b — Física en faldas y vestidos
+
+Me pongo la falda plisada, la falda neos o los vestidos 1, 2 y 4, y en la pose elijo una animación (caminar, correr, atacar, sentarse).
+
+- [ ] Al andar, la falda se balancea sola de forma natural, sin saltos ni temblores.
+- [ ] Al correr, atacar y sentarse, ¿se mete mucha tela dentro de los muslos? (Medido: entra entre un 1 y un 6 % de la tela; es un límite de este tipo de física.) ¿Me vale?
+- [ ] Quieta, en reposo, la falda se ve exactamente igual que antes.
+- [ ] Acorto y alargo la falda («Largo ▸»): se sigue moviendo bien, y al volver al largo de serie queda como estaba.
+- [ ] El qipao no se mueve (va ajustado); el vestido 3 y los bodysuits tampoco (no tienen falda). ¿Me parece bien?
+- [ ] Exporto: el `.tscn` abierto en Godot mueve la falda al animar.
+
+## D6c — Física en las orejas de conejo
+
+Pestaña **Accesorios**: me pongo las orejas de conejo y en la pose elijo «caminar».
+
+- [ ] Las orejas se balancean un poco al andar (unos 3 cm la punta), suaves, sin temblores.
+- [ ] La parte de dentro de la oreja se mueve junto con la oreja, sin separarse.
+- [ ] Quietas se ven exactamente igual que antes.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1187,3 +1218,5 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M71b — Alargar prendas: `HEM_KEEP` 0,03 m, `RING_STEP` 0,02 m, `MIN_GAP` 0,002 m y `FOLLOW_TOL` 0,01 m (`garment_length.gd` y `probar_largo_prendas.gd`; medido: 0 m bajo la piel).
 - [ ] D2 — Piercings: espejos a < 2 mm (medido 0,000), seguir a la piel < 0,5 mm (medido 0,064), bolita hundida ≥ −0,5 mm (medido −0,056), ≤ 600 triángulos por pieza (medido 552), máx. 12 piercings, tamaño 3–30 mm, grosor 0,5–4 mm, expresión añadida si mueve el punto ≥ 0,1 mm (`probar_piercings.gd`, `piercing_piece.gd`).
 - [ ] D4 — Piezas del Taller: `GRIP_MAX` 1 mm, el mango en el origen del agarre (medido 0,000 mm; `probar_equipar_taller.gd`).
+- [ ] D6a — Física en piezas: `REST_MM` 0,1 mm en reposo (medido 0,0005), `SWING_MM` 20 mm de balanceo mínimo al andar (medido 105,6 tiburón, 177,4 kitsune, 223,5 tentáculos), `SKIN_MM` 30 mm el del pelo (medido 0,0); valores de serie rigidez 1,0, arrastre 0,4, gravedad 0 (`probar_fisica_piezas.gd`, `fisica_pack.py`).
+- [ ] D6b — Física en faldas: `SKIRT_SHARE` (tela que entra más de 20 mm en las piernas) andar 4 % (medido 3,61), correr 6 % (5,44), atacar 5 % (4,47), sentarse 6,5 % (5,81); `STEP_MM` 30 mm (medido 22,6); 24 cadenas por falda (la ficha decía 8–12: con 12 se metía la tela) (`probar_fisica_faldas.gd`).

@@ -5,7 +5,8 @@ Lee godot/datos/humana/cuerpo.glb (forma del cuerpo) y godot/packs/base/tights.g
 godot/packs/claude_faldas/falda_plisada.glb + pack.json.
 
 - Ranura «accesorio» (en «ropa_piernas» sustituiría a los shorts).
-- 100 % del hueso Hips (pesos de piernas pendientes, ver plan_assets.md).
+- 100 % del hueso Hips; D6b: «fisica», un anillo de cadenas bajo la cinturilla (herramientas/fisica_pack.py): el
+  programa le pone huesos y muelles y pasa la falda a ellos.
 - Adaptable: lleva las formas del cuerpo que mueven la zona de la falda, copiadas de la piel cercana.
 - Un solo color: los pliegues son geometría (zigzag del bajo).
 """
@@ -28,6 +29,7 @@ FOLD = 0.12                                     # parte del periodo que ocupa el
 DEPTH_TOP, DEPTH_HEM = 0.003, 0.016             # profundidad del pliegue arriba y en el bajo
 THICK = 0.002
 BAND_ROWS, SKIRT_ROWS = 4, 18
+RING_SEGMENTS = 4                               # D6b: huesos por cadena del anillo
 
 body, body_buf = glb.read(ROOT / "godot/datos/humana/cuerpo.glb")
 BODY = glb.mesh_data(body, body_buf)
@@ -272,6 +274,8 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, None)
+    import fisica_pack                                                       # D6b
+    pack["piezas"][0]["fisica"] = [fisica_pack.anillo(v, Y_BAND, RING_SEGMENTS)]
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     top = v[np.abs(v[:, 1] - Y_TOP) < 1e-6]
     hem = v[np.abs(v[:, 1] - Y_HEM) < 1e-6]
