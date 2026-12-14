@@ -7,6 +7,8 @@ extends RefCounted
 ##   (M23: layer(mesh, lista, {}, skin): skin = el color de la piel; los diseños con "tono" lo siguen)
 ##   TattooPaint.blend(rgb8_bytes, 2048, layer)                   # SkinPaint, para el .glb (cualquier hilo)
 ## toon_soft mezcla la capa igual que blend(): en lineal, mix(color, capa.rgb, capa.a), solo en la piel.
+## D1c (ruta/pasos/D1c_tatuaje_con_clic.md): dónde cae un clic sobre la piel, en zona y sitio del tatuaje:
+##   var place := TattooPaint.place_at(TattooPaint.base_of(mesh), library["zonas"], vertice)  # {zona, x, y} o {}
 
 const TattooLibrary := preload("tattoo_library.gd")
 const SIZE := 2048  # = GlbExporter.TEXTURE_SIZE (≈ 1270 píxeles por metro de piel, medido en PO.3a)
@@ -15,6 +17,8 @@ const RAY := [0.015, 0.04]  # metros: el rayo que busca el ancla toca la piel a 
 const EDGE_PX := 0.75  # un texel cuenta si su centro está a menos de esto (píxeles) de su triángulo
 const MIN_ALPHA := 0.002
 const MAX_PRINTS := 64  # huellas en caché
+const PLACE_DEPTH := 0.05  # D1c (aprobado 2026-12-14): metros; un clic más hondo o más alto que esto respecto al plano del ancla no es de esa zona
+const PLACE_REACH := 0.2  # D1c: lo que llegan Horizontal y Vertical (TattooLibrary.clean recorta x e y a ±0,2)
 
 static var _bases := {}  # id de la malla → base
 static var _prints := {}  # clave → huella
@@ -130,6 +134,31 @@ static func anchor(base: Dictionary, zones: Dictionary, zone_id: String) -> Dict
 			up = (up - normal * up.dot(normal)).normalized()
 			out = {"c": base["p"][hit], "n": normal, "u": up, "r": up.cross(normal)}
 	base["anchors"][zone_id] = out
+	return out
+
+
+## D1c: la zona y el sitio (x, y en metros sobre su plano) de un vértice de la malla base; {} si ninguna zona lo
+## alcanza. Vale la zona con el punto a ≤ PLACE_REACH en su plano, a ≤ PLACE_DEPTH de él y con la normal a menos de
+## 60° de la suya (FADE[1]); gana la de ancla más cercana. El vértice tiene el mismo índice con pose y formas.
+static func place_at(base: Dictionary, zones: Dictionary, vertex: int) -> Dictionary:
+	if vertex < 0 or vertex >= base["p"].size():
+		return {}
+	var p: Vector3 = base["p"][vertex]
+	var normal: Vector3 = base["n"][vertex]
+	var out := {}
+	var best := INF
+	for zone_id: String in zones:
+		var frame := anchor(base, zones, zone_id)
+		if frame.is_empty():
+			continue
+		var d: Vector3 = p - frame["c"]
+		var x: float = d.dot(frame["r"])
+		var y: float = d.dot(frame["u"])
+		if absf(d.dot(frame["n"])) > PLACE_DEPTH or absf(x) > PLACE_REACH or absf(y) > PLACE_REACH \
+				or normal.dot(frame["n"]) < FADE[1] or d.length() >= best:
+			continue
+		best = d.length()
+		out = {"zona": zone_id, "x": x, "y": y}
 	return out
 
 

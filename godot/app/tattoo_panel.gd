@@ -4,11 +4,16 @@ extends VBoxContainer
 # Pintar la capa tarda (~0,1 s uno de 10 cm, ~1 s uno de 40 cm): las barras pintan al soltar (como «Largo» de M15) y
 # el color al cerrar su selector; con teclado, a cada paso. Cada cambio es un paso de Deshacer (editor.watch).
 # Bibliotecas del usuario: cada carpeta de user://tatuajes con sus PNG es una más (TattooLibrary.add_folders).
+# D1c (ruta/pasos/D1c_tatuaje_con_clic.md): «Colocar con clic»: el siguiente clic en el cuerpo lleva ahí el tatuaje
+# elegido (o uno nuevo si no hay), zona y sitio en un paso de Deshacer, y el modo se apaga (también con Esc, al elegir
+# otro tatuaje o al ocultarse la sección).
 # Uso: var panel := TattooPanel.new(); parent.add_child(panel); panel.setup(body_view, editor)
 
 const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const TattooLibrary := preload("../addons/creador/tattoo_library.gd")
+const TattooPaint := preload("../addons/creador/tattoo_paint.gd")  # D1c
+const NO_ZONE := "Ahí no hay zona de tatuaje"  # D1c
 const USER_DIR := "user://tatuajes"
 ## clave del tatuaje → [nombre, ayuda, paso]
 const SLIDERS := {"x": ["Horizontal", "Mueve el tatuaje a los lados sobre la piel (hasta 20 cm)", 0.001],
@@ -34,6 +39,8 @@ var sliders := {}  ## clave de SLIDERS → HSlider
 var color_button: CasillaColor
 var own_box: CheckBox
 var mirror_box: CheckBox
+var place_button: Button  # D1c
+var place_note: Label  # D1c: el aviso de un clic que no cae en ninguna zona
 var paints := 0  ## veces que se ha pintado la capa (lo mira la prueba)
 var last_seconds := 0.0  ## lo que tardó la última
 
@@ -54,11 +61,28 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 	list_button.tooltip_text = "El tatuaje que se edita abajo"
 	list_button.item_selected.connect(func(index: int) -> void:
 		chosen = index
+		stop_placing()
 		refresh())
 	line.add_child(list_button)
 	add_button = _button("Añadir", "Pone un tatuaje nuevo (hasta %d)" % TattooLibrary.MAX_TATTOOS, line, _add)
 	remove_button = _button("Quitar", "Quita el tatuaje elegido", line, _remove)
 	add_child(line)
+	place_button = Button.new()  # D1c
+	place_button.text = "Colocar con clic"
+	place_button.toggle_mode = true
+	place_button.tooltip_text = "Haz clic en el cuerpo: el tatuaje elegido va ahí (si no hay, se añade uno). Esc cancela"
+	place_button.toggled.connect(func(on: bool) -> void:
+		if on:
+			start_placing()
+		else:
+			stop_placing())
+	add_child(place_button)
+	place_note = Label.new()
+	place_note.visible = false
+	add_child(place_note)
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			stop_placing())
 	edit_box = VBoxContainer.new()
 	add_child(edit_box)
 	library_button = _option("Biblioteca", "De dónde sale el diseño. Tus PNG: una carpeta dentro de %s" % USER_DIR,
@@ -122,6 +146,46 @@ func refresh() -> void:
 	color_button.color = Color(tattoo["color"][0], tattoo["color"][1], tattoo["color"][2])  # dato 3D: color del tatuaje
 	own_box.set_pressed_no_signal(tattoo["a_color"])
 	mirror_box.set_pressed_no_signal(tattoo["espejo"])
+
+
+## D1c: el siguiente clic sobre el cuerpo coloca el tatuaje (on_skin_click).
+func start_placing() -> void:
+	place_note.visible = false
+	place_button.set_pressed_no_signal(true)
+	view.skin_click = on_skin_click
+
+
+func stop_placing() -> void:
+	if place_button != null:
+		place_button.set_pressed_no_signal(false)
+	if view != null and view.skin_click == Callable(self, "on_skin_click"):
+		view.skin_click = Callable()
+
+
+func is_placing() -> bool:
+	return view != null and view.skin_click == Callable(self, "on_skin_click")
+
+
+## D1c: el clic (vértice del cuerpo, −1 si no lo toca): zona y sitio del tatuaje elegido, o uno nuevo, en un paso.
+func on_skin_click(vertex: int) -> void:
+	stop_placing()
+	var place := TattooPaint.place_at(TattooPaint.base_of(mesh), library["zonas"], vertex)
+	place_note.text = NO_ZONE
+	place_note.visible = place.is_empty()
+	if place.is_empty():
+		return
+	var list := BodyMaterial.get_tattoos(mesh)
+	if list.is_empty():
+		list.append(TattooLibrary.DEFAULT.duplicate(true))
+		chosen = 0
+	list[chosen] = list[chosen].merged(place, true)
+	_apply(list)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and is_placing():
+		stop_placing()
+		get_viewport().set_input_as_handled()
 
 
 func _add() -> void:
