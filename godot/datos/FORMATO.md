@@ -14,6 +14,7 @@ Unidades y ejes de Godot: metros, Y arriba, mirando a +Z.
 | `regiones.png`, `maquillaje.png` | Opcionales (PO.2): regiones del cuerpo (pecas por zona) y máscaras del maquillaje de ojos (abajo) |
 | `grosor.png` | Opcional (SL.3): finura de la piel, para la translucidez (abajo) |
 | `relieve.png` | Opcional (M69a, M69e): surcos de los músculos, surcos naturales y oscuridad natural de la piel (abajo) |
+| `cara_sombra.png` | Opcional (D23a): umbrales de la sombra de cara limpia del estilo anime (abajo) |
 | `deslizadores.csv` | La tabla del paso 2.1, con la columna `neutro`, las formas de cara (versión 2) y las propias (versión 3) |
 | `presets/anime.json` | Preset de personaje nuevo (paso 3.15), en el formato de `godot/addons/creador/preset.gd` |
 | `presets/<género>.json` | Presets de género (paso PL.10): `femenino` y `masculino` (el neutro es `anime.json`); mismo formato |
@@ -303,3 +304,17 @@ Opcionales, como `piel.png`: PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0`, del mi
 | `maquillaje.png` | R, G, B | Párpado móvil, bajo el ojo y rabillo: rampa de 1 junto al ojo a 0 lejos (el shader la recorta con el difuminado); 0 dentro del ojo |
 | `maquillaje.png` | A | Brillos de cara (SL.3): manchas en la punta de la nariz, los pómulos y el labio de abajo (0–1) |
 | `grosor.png` | R | Finura (SL.3): 1 − grosor / 2,5 cm (1 = piel muy fina, deja pasar luz; 0 = 2,5 cm o más), media de 7 rayos hacia dentro. G y B = 0, A = 255 |
+
+## `cara_sombra.png` (paso D23a)
+
+Opcional, como `piel.png` (1024 × 1024 RGBA sobre `TEXCOORD_0`, lineal, con filtro, `.import` `keep`); de `blender/generar_cara_sombra.py`, desde la cara neutra. Sin él, la cara se sombrea como hoy.
+
+| Canal | Qué guarda |
+| --- | --- |
+| R | Umbral con la luz desde la **derecha** del personaje: el ángulo horizontal de la luz desde el que el punto queda en sombra, / 90° (0 = de frente, 1 = de lado); 1 = nunca; fuera de la cara, 1 |
+| G | Lo mismo con la luz desde la **izquierda** (dos canales: las UV de la cara no son simétricas) |
+| B, A | B = 0, A = 255 |
+
+- **Sistema de la cabeza**: el del hueso `Head` (el de `hair_head`, `body_view.head_of`): +X = izquierda del personaje, +Y arriba, +Z delante. Con `Lh` = la dirección hacia la luz en ese sistema (sin la altura): ángulo = `atan(abs(Lh.x), Lh.z) / (PI / 2)`; canal R si `Lh.x < 0`, G si `Lh.x > 0`; > 1 = luz por detrás. En sombra si ángulo > umbral.
+- **Cómo sale**: la normal del elipsoide de la cara de `StyleNormals` (misma caja, `FACE_DEPTH` y `temple_blend`; la prueba compara las constantes) con `N · L < 0`, más la sombra real de la nariz (rayos hacia la luz contra sus triángulos), simplificada en cada grado (cierre y suavizado). Sin saltos: un punto en sombra sigue en sombra con los ángulos siguientes. Lo que no se ve de frente (fosas, bolsa de los ojos) no recibe la sombra de la nariz.
+- **En un juego** (ficha D23 §7): el shader necesita `hair_head` (mundo → cabeza) cada fotograma; si nadie lo pone, la sombra se queda fija al girar la cabeza (D29).

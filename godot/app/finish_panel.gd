@@ -45,7 +45,8 @@ const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Br
 	"blush_pick": "Rubor elegido", "lips_amount": "Color de labios", "lips_pick": "Labios elegidos", "lips_gloss": "Brillo de labios",
 	"freckles": "Pecas", "freckle_size": "Tamaño de pecas", "freckle_density": "Cantidad de pecas", "freckle_pick": "Pecas elegidas",
 	"face_shadow_receive": "Sombra en la cara",
-	"face_light": "Luz en la cara", "outline_tint": "Color de la línea", "face_line": "Línea en la cara",
+	"face_light": "Luz en la cara", "face_sdf": "Sombra de cara limpia", "face_sdf_soft": "Borde de la sombra de cara",  # D23c
+	"outline_tint": "Color de la línea", "face_line": "Línea en la cara",
 	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido",
 	"mid_strength": "Tono medio", "mid_gap": "Ancho del tono medio", "face_shine": "Brillos de cara", "translucency": "Translucidez"}  # SL.3
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
@@ -56,7 +57,9 @@ const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, c
 	"freckle_size": "Más pequeñas o más grandes", "freckle_density": "Menos o más pecas en la misma zona",
 	"freckle_pick": "0: color natural, sacado de la piel; 1: el color elegido abajo",
 	"face_shadow_receive": "Sombra que otras partes proyectan en la cara (la de la nariz casi no se ve en anime)",
-	"face_light": "Más luz en la cara que en el cuerpo", "outline_tint": "0: línea negra; 1: del color de cada zona, más oscuro",
+	"face_light": "Más luz en la cara que en el cuerpo",
+	"face_sdf": "0: como siempre; 1: sombra de la cara limpia, sin manchas en la nariz ni en las mejillas",  # D23c
+	"face_sdf_soft": "Lo suave que es el borde de esa sombra", "outline_tint": "0: línea negra; 1: del color de cada zona, más oscuro",
 	"face_line": "Grosor de la línea en la cara, respecto al del cuerpo",
 	"hair_band": "Anillo de brillo en el pelo, solo donde le da la luz",
 	"fill_strength": "Luz rebotada en la sombra: cálida desde abajo, fría desde arriba",
@@ -158,7 +161,8 @@ const PARTS := [
 	["pelo/Brillo/brillo", [["hair_band", "Brillo"]]],
 	["estilo/Sombreado/sombreado", [["style", "Estilo"], ["softness", "Suavidad"], ["mid_strength", "Tono medio"],
 		["mid_gap", "Ancho medio"]]],
-	["estilo/Sombreado/luz", [["fill_strength", "Relleno"], ["face_light", "Luz cara"], ["face_shadow_receive", "Sombra cara"]]],
+	["estilo/Sombreado/luz", [["fill_strength", "Relleno"], ["face_light", "Luz cara"], ["face_shadow_receive", "Sombra cara"],
+		["face_sdf", "Cara limpia"], ["face_sdf_soft", "Borde cara"]]],  # D23c
 	["estilo/Contorno/linea", [["width_px", "Grosor"], ["face_line", "En la cara"], ["outline_tint", "Tinte"]]],
 	["estilo/Contorno/color_zona", [["line_cuerpo", "Cuerpo"], ["line_cara", "Cara"], ["line_manos", "Manos"],
 		["line_pelo", "Pelo"], ["line_piezas", "Ropa"]]],

@@ -219,7 +219,7 @@ func _check_style() -> void:
 ## (y, M69b, las del relieve).
 func _without_brow(data: Dictionary) -> Dictionary:
 	data["colores"].erase("brow_color")
-	for key: String in material.BROW_SKIN + material.RELIEF_ZONES + ["muscle_definition", "fold_amount"]:  # M69b: y las del relieve
+	for key: String in material.BROW_SKIN + material.RELIEF_ZONES + ["muscle_definition", "fold_amount", "face_sdf", "face_sdf_soft"]:  # M69b: y las del relieve; D23c: y la sombra de cara
 		data["piel"].erase(key)
 	data.erase("ojos")  # F63: siguen en la versión 3 (sin ojos); se leen con los de serie
 	data["version"] = 3

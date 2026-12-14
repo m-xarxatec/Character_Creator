@@ -215,13 +215,14 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 | D14 | Huesos largos y gruesos | Brazos o piernas más largos o más gruesos, y un lado distinto del otro. |
 | D15 | Especies sencillas | Elfo, orco, enano y gigante con presets y piezas. Necesita D14. |
 | D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
-| D17 | Grado de realismo | De anime a semirrealista. |
+| D17 | Grado de realismo | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
 | D18 | Taller desde imagen | Varios contornos, bisel, relieve y volumen abombado. |
 | D19 | Manchas, rayas y escamas en la piel | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
 | D20 | Pieles especiales | Piedra, metal, cristal, fantasma, y runas o venas que brillan. |
 | D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
 | D22 | Ropa holgada | Que no copie cada bulto de la piel. |
-| D23 | Sombra de cara limpia | La técnica del anime para la sombra de la nariz y las mejillas. |
+| D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |
+| D29 | Cabeza en el juego (después de D17) | Visto en la ficha D23 (§7): fuera del editor nadie pone `hair_head` cada fotograma, así que la sombra de cara limpia (D23) y el brillo del pelo se quedan fijos al girar la cabeza. Un script pequeño que viaje con el personaje exportado y lo haga. Orden del usuario (2026-12-14): D23, luego D17 (semirrealista Quaternius), luego esta. |
 | D25 | Armaduras por piezas | Placas que siguen al cuerpo, y capas con física. |
 | D26 | Ojos extra y cuatro brazos | Ojos y extremidades extra, con física. |
 | D27 | Genitales | Aprobado | seleccionador (no solo por el genenero del personaje | deslizador par tamaño: pieza aparte, apagada por defecto

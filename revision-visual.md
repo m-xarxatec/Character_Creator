@@ -1190,6 +1190,30 @@ Ya lo aprobé una vez (2026-12-14); esta es la segunda mirada.
 - [ ] Exportar a `.glb` y abrirlo en otro programa: ¿se ve el relieve pintado en la piel (sin luz, más suave)?
 - [ ] Estilo clásico: ¿se nota también?
 
+## D23 — Sombra de cara limpia (rama `trabajo-b`)
+
+Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
+En **Estilo › Sombreado › Luz**: **Cara limpia** (empieza en 0: la cara se ve como siempre) y **Borde cara**. En el
+panel **Acabado**, en Piel: «Sombra de cara limpia» y «Borde de la sombra de cara». Solo en estilo anime.
+
+- [ ] Con «Cara limpia» a 0, ¿la cara se ve exactamente igual que antes?
+- [ ] Súbela a 1 y pon la luz de frente: ¿la cara entera queda con luz, sin manchas en nariz, labios ni mejillas?
+- [ ] Gira la luz hacia un lado: ¿la sombra avanza poco a poco y, de lado, cubre media cara con un borde limpio?
+- [ ] ¿Sale el triángulo de sombra junto a la nariz? ¿Tamaño y sitio bien?
+- [ ] Luz por detrás: toda la cara en sombra. ¿Queda bien o se ve un salto brusco al pasar de lado a detrás?
+- [ ] Gira la cabeza (una pose o una animación): ¿la sombra se mueve con la cabeza y no se queda quieta?
+- [ ] También en el Estudio (y con un personaje traído): ¿la sombra sigue a la cabeza?
+- [ ] Mujer y hombre: ¿bien en los dos?
+- [ ] Nariz grande o cara ancha: el mapa es de la cara neutra. ¿La sombra aún cuadra?
+- [ ] Boca abierta o una expresión: ¿se ve algo raro en los labios?
+- [ ] «Borde cara»: ¿el borde de serie (0,02) está bien, o más suave / más nítido?
+- [ ] ¿La pongo de serie en el estilo anime?
+- [ ] Editor de materiales (vista previa de la esfera) y piezas puestas: ¿se ven bien? Con D23 el shader de las piezas
+  pasó de 32 «varyings» (el máximo de la tarjeta) a 33 y no compilaba; se juntaron los dos de D23 en uno y vuelve a
+  estar en 32, justo en el límite: una función nueva de la piel que añada otro romperá las piezas otra vez.
+
+Aceptado provisionalmente por el usuario el 2026-12-14, a falta de esta revisión.
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1238,3 +1262,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D6a — Física en piezas: `REST_MM` 0,1 mm en reposo (medido 0,0005), `SWING_MM` 20 mm de balanceo mínimo al andar (medido 105,6 tiburón, 177,4 kitsune, 223,5 tentáculos), `SKIN_MM` 30 mm el del pelo (medido 0,0); valores de serie rigidez 1,0, arrastre 0,4, gravedad 0 (`probar_fisica_piezas.gd`, `fisica_pack.py`).
 - [ ] D6b — Física en faldas: `SKIRT_SHARE` (tela que entra más de 20 mm en las piernas) andar 4 % (medido 3,61), correr 6 % (5,44), atacar 5 % (4,47), sentarse 6,5 % (5,81); `STEP_MM` 30 mm (medido 22,6); 24 cadenas por falda (la ficha decía 8–12: con 12 se metía la tela) (`probar_fisica_faldas.gd`).
 - [ ] M69 — Relieve: `DEEP_ABS` 0,02 de `probar_relieve_shader.gd` (hondura media del abdomen con Definición 1 y cuerpo neutro; medido 0,179) y `ABS_DARKER` 0,0015 de `probar_pintar_piel.gd` (cuánto se oscurece el abdomen horneado; medido 0,0028). Aprobados por mí el 2026-12-14. M69e (raja): `MIN_DARK` 200 px (medido 522), `DARK_OUT` 0,1 (medido 0,086) y `CLEFT_DARKER` 0,03 (medido 0,089), en `probar_relieve.py`, `probar_relieve_shader.gd` y `probar_pintar_piel.gd`; fuerza de partida `relief_dark` 0,6.
+- [ ] D23 — Sombra de cara limpia: D23a (`probar_cara_sombra.py`) `MAX_MIRROR` 0,01 (medido 0,0036), `MIN_FRONT` 0,03 (medido 0,067), `MIN_FAR` 0,95 (medido 1,000), `MIN_NOSE` 300 px (medido 594), `MAX_ISLANDS` 1 (medido 1); D23b (`probar_cara_sombra_shader.gd`) `FRONT_LIT` 0,99, `FAR_DARK` 0,95 y `NEAR_LIT` 0,95 (medidos 1,000), `HEIGHT_SAME` 0,001 (medido 0,00008); D23c sin límites; borde de serie `face_sdf_soft` 0,02.

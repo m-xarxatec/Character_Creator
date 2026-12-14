@@ -745,9 +745,14 @@ func follow_head() -> void:
 	follow(hair, skeleton, head_axes)
 
 
-## M53: la banda del pelo de esas mallas, a la cabeza de ese esqueleto.
+## M53: la banda del pelo de esas mallas, a la cabeza de ese esqueleto. D23b: y la sombra de cara limpia de su cuerpo
+## (la primera malla del horneado, como en paint).
 static func follow(hair_meshes: Array[MeshInstance3D], baked: Skeleton3D, axes: Basis) -> void:
 	var head := BodyView.head_of(baked, axes)
+	var root: Node = baked.owner if baked.owner != null else baked
+	var body: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
+	if not body.is_empty() and (body[0] as MeshInstance3D).material_override is ShaderMaterial:
+		((body[0] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("hair_head", head)
 	for mesh: MeshInstance3D in hair_meshes:
 		(mesh.material_override as ShaderMaterial).set_shader_parameter("hair_head", head)
 

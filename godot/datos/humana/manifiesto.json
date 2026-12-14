@@ -69,6 +69,9 @@
   "articulaciones.json": {
    "sha256": "57f2a669483bb945a1d1638f63c3942f1c06cac9fd9d4401806bb0f6ae1c3810"
   },
+  "cara_sombra.png": {
+   "sha256": "343824265af6c4e009d0050403121a178acb0d9a1166923bb70cba1bcafe16dc"
+  },
   "cuerpo.glb": {
    "sha256": "79a0cb0cd5afaa88d4988e49f9d62ae769d08b44808d9eb1043fd70adea862fe"
   },

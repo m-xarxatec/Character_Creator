@@ -78,6 +78,11 @@ const vec3 SHINE_MAIN = vec3(0.40, 0.70, 0.12);
 const vec3 SHINE_DOT = vec3(-0.32, 0.18, 0.06);
 const float CORNEA_R = 0.009;  // OV.1: radio de la córnea del reflejo (m)
 
+// D23b: la sombra de cara limpia de toon_soft (su face_lit); en el ojo, la luz no cambia.
+float face_lit(float lit, vec3 light) {
+	return lit;
+}
+
 // ==== Común (SH.2b): idéntico en toon_soft.gdshader y eye_layers.gdshader; lo vigila probar_base_ojo.gd ====
 const float SHADE_VALUE_LIGHT = 0.78;  // cuánto oscurece un color claro
 const float SHADE_VALUE_DARK = 0.92;   // un color oscuro baja menos, para no acabar casi negro
@@ -143,6 +148,8 @@ const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o 
 
 void light() {
 	float lit = smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT));
+	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
+	lit = face_lit(lit, light_in_world);
 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
 	vec3 full = LIGHT_COLOR / PI;
 	// La direccional no se apaga con la distancia; omni y foco, sí, sin salto al llegar a su alcance.
@@ -155,7 +162,7 @@ void light() {
 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
 	const float MID_LIGHT = 0.55;
-	float lit_high = smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT))
+	float lit_high = face_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)), light_in_world)
 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
 	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
 	base = mix(base, ramp, mid_strength);

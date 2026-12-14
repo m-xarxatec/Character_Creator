@@ -138,6 +138,12 @@ uniform float skin_mat_emission : hint_range(0.0, 1.0) = 0.0;
 uniform float shadow_receive : hint_range(0.0, 1.0) = 1.0;  // SH.4: sombra proyectada que recibe; 0 = ninguna
 uniform float face_shadow_receive : hint_range(0.0, 1.0) = 1.0;
 uniform float face_light : hint_range(0.0, 0.5) = 0.0;
+// D23b: sombra de cara limpia (ruta/pasos/D23_sombra_cara_limpia.md; cara_sombra.png en FORMATO.md). En la cara, la luz
+// sale del mapa de umbrales según el ángulo horizontal de la luz en la cabeza (hair_head). face_sdf 0 o sin mapa (su A
+// es 1; sin textura, 0): como antes.
+uniform sampler2D face_shadow_map : hint_default_transparent, filter_linear_mipmap, repeat_disable;
+uniform float face_sdf : hint_range(0.0, 1.0) = 0.0;  // 0: la cara se sombrea como antes; 1: sigue el mapa
+uniform float face_sdf_soft : hint_range(0.0, 0.2) = 0.02;  // borde de la sombra del mapa
 // SH.6b: banda de brillo del pelo («anillo»). Altura: la de la dirección del centro de la cabeza al punto, en el sistema
 // del hueso de la cabeza (hair_head: mundo → cabeza, con origen en su centro; lo pone la vista cada fotograma). Fuerza 0
 // salvo en piezas de pelo.
@@ -151,6 +157,25 @@ uniform sampler2D detail_tex : source_color, filter_linear_mipmap, repeat_enable
 uniform float detail_amount : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D hide_mask : hint_default_transparent, filter_nearest, repeat_disable;  // 12.1b: piel bajo la ropa
 uniform sampler2D base_tex : source_color, hint_default_white, filter_linear_mipmap, repeat_enable;  // 13.3h: textura de la pieza
+
+// D23b: un solo varying (el límite es 32 y las piezas ya usan casi todos). xy: umbrales del mapa aquí (x: luz desde la
+// derecha del personaje; y: desde la izquierda); z: cuánto sigue la cara el mapa (face_sdf × cara × hay mapa; 0 = como antes).
+varying vec3 face_sdf_data;
+
+// D23b: la luz de la cara (0–1), de la de la normal (lit) a la del mapa según face_sdf_data.z. light: hacia la luz, en el
+// mundo. Ángulo horizontal en la cabeza (sin la altura, D23 §4 3a): 0 de frente, 1 de lado, > 1 por detrás. En sombra
+// pasado el umbral, con un borde de 2 × face_sdf_soft; por detrás, toda en sombra. Fuera del bloque común: el ojo tiene
+// la suya, que no cambia nada.
+float face_lit(float lit, vec3 light) {
+	if (face_sdf_data.z <= 0.0) {
+		return lit;
+	}
+	vec3 head = mat3(hair_head) * light;
+	float angle = atan(abs(head.x), head.z + 0.00001) / (PI / 2.0);
+	float limit = head.x < 0.0 ? face_sdf_data.x : face_sdf_data.y;
+	float soft = max(face_sdf_soft, 0.0001);
+	return mix(lit, smoothstep(angle - soft, angle + soft, limit + soft), face_sdf_data.z);
+}
 
 // ==== Común (SH.2b): idéntico en toon_soft.gdshader y eye_layers.gdshader; lo vigila probar_base_ojo.gd ====
 const float SHADE_VALUE_LIGHT = 0.78;  // cuánto oscurece un color claro
@@ -217,6 +242,8 @@ const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o 
 
 void light() {
 	float lit = smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT));
+	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
+	lit = face_lit(lit, light_in_world);
 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
 	vec3 full = LIGHT_COLOR / PI;
 	// La direccional no se apaga con la distancia; omni y foco, sí, sin salto al llegar a su alcance.
@@ -229,7 +256,7 @@ void light() {
 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
 	const float MID_LIGHT = 0.55;
-	float lit_high = smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT))
+	float lit_high = face_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)), light_in_world)
 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
 	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
 	base = mix(base, ramp, mid_strength);
@@ -470,6 +497,8 @@ void fragment() {
 	vec3 zones = all_zones.rgb;  // SH.8: solo en la piel, nunca en la prenda
 	receive = shadow_receive * mix(face_shadow_receive, 1.0, all_zones.a);  // A: 0 en la cara (sin textura, 1)
 	edge_from = threshold - face_light * (1.0 - all_zones.a);
+	vec4 face_map = texture(face_shadow_map, UV);  // D23b: sombra de cara limpia (face_lit)
+	face_sdf_data = vec3(face_map.rg, face_sdf * (1.0 - all_zones.a) * face_map.a);
 	band_amount = 0.0;
 	if (hair_band_strength > 0.0 && !unlit) {
 		vec3 local = (hair_head * vec4((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, 1.0)).xyz;

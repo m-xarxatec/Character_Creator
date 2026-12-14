@@ -300,8 +300,9 @@ func set_animation(id: String) -> bool:
 
 
 func _process(delta: float) -> void:
-	if not hair.is_empty() and species != null and BodyMaterial.is_soft(species.mesh):  # SH.6b: la banda sigue a la cabeza
+	if species != null and BodyMaterial.is_soft(species.mesh):  # SH.6b: la banda sigue a la cabeza; D23b: y la sombra de cara
 		var head := head_transform()
+		(species.mesh.material_override as ShaderMaterial).set_shader_parameter("hair_head", head)
 		for mesh: MeshInstance3D in hair.values():
 			(mesh.material_override as ShaderMaterial).set_shader_parameter("hair_head", head)
 	# Paso P.8a: con Ctrl, el cursor es una mano (Ctrl + arrastrar desplaza la cámara: orbit_camera.gd).
@@ -798,7 +799,7 @@ func _load_character() -> String:
 	BodyMaterial.apply(species.mesh)
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)
 	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup, species.skin_thickness,
-		species.skin_relief)  # PO.2, SL.3 y M69c: relieve
+		species.skin_relief, species.face_shadow)  # PO.2, SL.3, M69c: relieve; D23b: sombra de cara
 	Preset.apply_look(species.mesh, loaded)
 	_set_shadow(_casts_shadow())  # M8: lo dice el archivo del estilo
 	set_values(loaded["valores"])
