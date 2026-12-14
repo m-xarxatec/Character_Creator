@@ -17,9 +17,12 @@ extends RefCounted
 ##   sus formas al ponerla (ruta/pasos/mp_mapa_cuerpo.md). No vale con «corte», «derivada» ni «generador»; lo da map_file.
 ## - M15: «largos» (opcional): ["manga", "pernera" o "falda"]: deslizadores de largo de la prenda (GarmentLength).
 ## - M17: «categoria» (opcional, texto; "alas", "cola"…): sus ajustes de tamaño y posición, de categorias.json (PieceAdjust).
+## - M66b: «postura» (opcional, texto): la postura de la mano que la lleva (HandGrip), antes que la de su categoría.
 ## - M61b3 (ruta/pasos/M61b_mas_zonas.md §M61b3): hasta 32 «zonas»; «codigo» [r, g, b] (0–7) o un entero 0–31 (8–31 solo
 ##   con mapa). «mapa_zonas»: {"archivo", "sha256"} (opcional, con «zonas»; no con «corte», «derivada» ni «generador»): PNG
 ##   en las UV de la pieza, id = rojo (o gris); lo da zone_map, ya comprobado, al ponerla (scan no abre el PNG).
+## - M63 (ruta/pasos/M63_texturas_pelo_quaternius.md): «textura»: {"archivo", "sha256"} (opcional; no con «corte»,
+##   «derivada» ni «generador»): PNG de color en las UV de la pieza, que tiñe su color; lo da texture (RGB8) al ponerla.
 ## - D4 (TA.6): «especies»: ["*"] = cualquier especie (las piezas del Taller). Un pack del Taller (user://packs/taller_*)
 ##   se reconoce con is_workshop.
 ## Uso:
@@ -188,6 +191,21 @@ static func read_zone_map(png: PackedByteArray, codes: Dictionary) -> Dictionary
 	return {"imagen": image, "error": ""}
 
 
+## M63: la textura de color de la pieza (RGB8, sRGB), o null si no tiene, si falta, si su sha256 no coincide o no es un PNG.
+func texture(pack_id: String, piece_id: String) -> Image:
+	var card := piece(pack_id, piece_id)
+	if card.get("textura") == null:
+		return null
+	var path: String = (packs[pack_id]["carpeta"] as String).path_join(card["textura"]["archivo"])
+	if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != card["textura"]["sha256"]:
+		return null
+	var image := Image.new()
+	if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
+		return null
+	image.convert(Image.FORMAT_RGB8)  # el gris (L8) también: así se lee en sRGB y sale igual en el .glb
+	return image
+
+
 ## Paso 12.1b: la máscara de piel oculta de la pieza (RGBA8), o null si no tiene, si falta o si su sha256 no coincide.
 func hide_image(pack_id: String, piece_id: String) -> Image:
 	var card := piece(pack_id, piece_id)
@@ -302,6 +320,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	var error := _check_map(card, folder, id)
 	if error == "":
 		error = _check_zone_map(card, folder, id)  # M61b3
+	if error == "":
+		error = _check_texture(card, folder, id)  # M63
 	if error != "":
 		return error
 	var lengths: Variant = card.get("largos", [])  # M15: largos que admite (GarmentLength); los desconocidos se ignoran
@@ -310,12 +330,28 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 		return "pieza %s: «largos» no es una lista de textos, o la pieza no sigue al cuerpo" % id
 	if typeof(card.get("categoria", "")) != TYPE_STRING:  # M17
 		return "pieza %s: «categoria» no es un texto" % id
+	if typeof(card.get("postura", "")) != TYPE_STRING:  # M66b
+		return "pieza %s: «postura» no es un texto" % id
 	card["fisica"] = card.get("fisica", [])
 	card["colores"] = card.get("colores", [])
 	if not _is_numbers(card.get("color", [0.8, 0.8, 0.8]), 3):
 		return "pieza %s: «color» no son 3 números" % id
 	card["color"] = card.get("color", [0.8, 0.8, 0.8])  # color de partida (RGB de 0 a 1)
 	return _check_zones(card, id)
+
+
+## M63: «textura» bien escrita, con su archivo, en una pieza con su propio .glb. El PNG no se abre aquí.
+static func _check_texture(card: Dictionary, folder: String, id: Variant) -> String:
+	var texture: Variant = card.get("textura")
+	if texture == null:
+		return ""
+	if typeof(texture) != TYPE_DICTIONARY or typeof(texture.get("archivo")) != TYPE_STRING \
+			or typeof(texture.get("sha256")) != TYPE_STRING or not FileAccess.file_exists(folder.path_join(texture["archivo"])):
+		return "pieza %s: «textura» no es válida o falta su archivo" % id
+	for other: String in ["corte", "derivada", "generador"]:
+		if card.has(other):
+			return "pieza %s: «textura» no vale con «%s»" % [id, other]
+	return ""
 
 
 ## M61b3: «mapa_zonas» bien escrito, con su archivo, en una pieza con «zonas» y su propio .glb. El PNG no se abre aquí.

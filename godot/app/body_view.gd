@@ -922,6 +922,9 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	var color: Color = library.color_of(card)  # el de partida, de pack.json
 	BodyMaterial.set_color(mesh, "skin_color", color)
 	BodyMaterial.set_color(mesh, "garment_color", color)
+	var texture: Image = library.texture(pack_id, piece_id)  # M63: su textura (pack.json), teñida por el color
+	if texture != null:
+		BodyMaterial.set_base_texture(mesh, PieceImport.texture_of(texture))
 	var finish: Dictionary = BodyMaterial.get_finish(species.mesh)
 	for name: String in finish:
 		BodyMaterial.set_finish(mesh, name, finish[name])

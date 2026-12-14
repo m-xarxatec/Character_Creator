@@ -39,6 +39,10 @@
    "ranura": "pelo",
    "sha256": "59dc2a8b9d7c5fd6c79c919e691e61a31d7afa1cf743099dfa7f2eaa1aaee336",
    "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_2.png",
+    "sha256": "b76e0fb4726067c5a225a1778cd86b042af04444f0b60a402299d0b1d62daa02"
+   },
    "tipo": "pelo"
   },
   {
@@ -74,6 +78,10 @@
    "ranura": "pelo",
    "sha256": "4213fe358b29a38af183fe29e23189650554582451ca8827c4912310ba7bcaf3",
    "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_2.png",
+    "sha256": "b76e0fb4726067c5a225a1778cd86b042af04444f0b60a402299d0b1d62daa02"
+   },
    "tipo": "pelo"
   },
   {
@@ -109,6 +117,10 @@
    "ranura": "pelo",
    "sha256": "1b1e63e747d8482a5ffef79dedbfef3c2d498388f53ca2140b6dec4b49e9e25c",
    "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
    "tipo": "pelo"
   },
   {
@@ -144,6 +156,10 @@
    "ranura": "pelo",
    "sha256": "373982e984058e8e49b71b8b8262cc8f05565baa7502b1235c10b53ddc669f0f",
    "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
    "tipo": "pelo"
   },
   {
@@ -179,6 +195,10 @@
    "ranura": "pelo",
    "sha256": "b4d3c1bb6baf5188f8ca30b72814db0bcefd0bfef84ff86570f9da4998f190b8",
    "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
    "tipo": "pelo"
   }
  ],

@@ -1,0 +1,2336 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "quaternius_armas",
+ "nombre": "Armas medievales (Quaternius)",
+ "autor": "Quaternius",
+ "licencia": "CC0-1.0",
+ "origen": "https://quaternius.itch.io/lowpoly-medieval-weapons",
+ "piezas": [
+  {
+   "id": "espada",
+   "nombre": "Espada",
+   "archivo": "espada.glb",
+   "sha256": "171405def23cebe681e4e21b6284ec3fa9b0ed6c2a708b6bfd47fbb8fcaa2094",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "espada",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero oscuro",
+     "material": "metal",
+     "color": [
+      0.499,
+      0.499,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "espada_2",
+   "nombre": "Espada 2",
+   "archivo": "espada_2.glb",
+   "sha256": "09e5ecf0b47efc5e7be365d09713e2e2dba0203f235c2eb1fcede2b4c2299d10",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "espada",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.585,
+    0.603,
+    0.628
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero oscuro",
+     "material": "metal",
+     "color": [
+      0.499,
+      0.499,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "espada_grande",
+   "nombre": "Espada grande",
+   "archivo": "espada_grande.glb",
+   "sha256": "852421507f1f1c6b898c4af15f7fbd706e090382f40482a42e1773ee95b3d268",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "espada",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero oscuro",
+     "material": "metal",
+     "color": [
+      0.499,
+      0.499,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "espada_dorada",
+   "nombre": "Espada dorada",
+   "archivo": "espada_dorada.glb",
+   "sha256": "8d308f28325490f71747e6d771a3ae0a9b5b8d74b669b926197707e77aeb8467",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "espada",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.706,
+    0.645,
+    0.392
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Oro",
+     "material": "metal",
+     "color": [
+      0.706,
+      0.645,
+      0.392
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Oro claro",
+     "material": "metal",
+     "color": [
+      0.815,
+      0.745,
+      0.453
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero oscuro",
+     "material": "metal",
+     "color": [
+      0.499,
+      0.499,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "mandoble",
+   "nombre": "Mandoble",
+   "archivo": "mandoble.glb",
+   "sha256": "d59fe97e5ddb2b907bf28ac86ff594e2229502f3c6566678a71298f97a3031c1",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "espada",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.628,
+    0.202,
+    0.245
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Rojo",
+     "material": "satinado",
+     "color": [
+      0.628,
+      0.202,
+      0.245
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cuero",
+     "material": "cuero",
+     "color": [
+      0.299,
+      0.263,
+      0.252
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero oscuro",
+     "material": "metal",
+     "color": [
+      0.499,
+      0.499,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Rojo claro",
+     "material": "satinado",
+     "color": [
+      0.688,
+      0.356,
+      0.345
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Negro",
+     "material": "cuero",
+     "color": [
+      0.171,
+      0.151,
+      0.144
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "daga",
+   "nombre": "Daga",
+   "archivo": "daga.glb",
+   "sha256": "b171da1e17baebc10115844aba0a157ada017573c30fc2ea3634ec32a0a701ae",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "daga",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero oscuro",
+     "material": "metal",
+     "color": [
+      0.499,
+      0.499,
+      0.46
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ]
+  },
+  {
+   "id": "daga_2",
+   "nombre": "Daga 2",
+   "archivo": "daga_2.glb",
+   "sha256": "bf0d9d454d631bf7cfbb32156f4ccebeebab7146b0dfcdda25b14828cc3a6a19",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "daga",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Oro",
+     "material": "metal",
+     "color": [
+      0.706,
+      0.645,
+      0.392
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "hacha_guerra",
+   "nombre": "Hacha de guerra",
+   "archivo": "hacha_guerra.glb",
+   "sha256": "e5c5bf47a3e77a144602cec0b58594b10567783db77b8ebe3f094361050b46d6",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "hacha",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.585,
+    0.603,
+    0.628
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "hacha_pequena",
+   "nombre": "Hacha pequeña",
+   "archivo": "hacha_pequena.glb",
+   "sha256": "5f4ea0253a99d4e33bd994325b152e9393f9ca633e7973a9304abd4781fe7163",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "hacha",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hacha_doble",
+   "nombre": "Hacha doble",
+   "archivo": "hacha_doble.glb",
+   "sha256": "e6e7d4a76d4f3a07aa2d08b32fdda47d60f531d1c95219838166671adb805385",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "hacha",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.585,
+    0.603,
+    0.628
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    }
+   ]
+  },
+  {
+   "id": "martillo_pequeno",
+   "nombre": "Martillo pequeño",
+   "archivo": "martillo_pequeno.glb",
+   "sha256": "c21fb208162e6eb9b1119d063ba6c986c25fc377f3832e106854a0de0211d985",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "martillo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.585,
+    0.603,
+    0.628
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "martillo_doble",
+   "nombre": "Martillo doble",
+   "archivo": "martillo_doble.glb",
+   "sha256": "60f5cc6c2e25e9693b931d63161e499e907c028f1c97531f18508e5468b4711e",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "martillo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.585,
+    0.603,
+    0.628
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "lanza",
+   "nombre": "Lanza",
+   "archivo": "lanza.glb",
+   "sha256": "0f6e5475ba85de7d46639bcc673d1be19c283b6e50f7a7915008d59a1d4dab38",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "lanza",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "guadana",
+   "nombre": "Guadaña",
+   "archivo": "guadana.glb",
+   "sha256": "484db429a731a17cb08b3e4ee75cb9e137542ba5ea3f341bab56f6b70dbb463d",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "guadana",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "arco_madera",
+   "nombre": "Arco de madera",
+   "archivo": "arco_madera.glb",
+   "sha256": "d8c53567ae3a93f6bfb2dd6a21c5370fbca9b295031253bf60b634b5a4d389c9",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "arco",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.396,
+    0.267,
+    0.187
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuerda",
+     "material": "tela",
+     "color": [
+      0.821,
+      0.821,
+      0.821
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arco_madera_2",
+   "nombre": "Arco de madera 2",
+   "archivo": "arco_madera_2.glb",
+   "sha256": "f62772bcf5a05f03e9c48e21980683986db7116ede4132fa132268c5a2f1e0ee",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "arco",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.396,
+    0.267,
+    0.187
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuerda",
+     "material": "tela",
+     "color": [
+      0.821,
+      0.821,
+      0.821
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "arco_dorado",
+   "nombre": "Arco dorado",
+   "archivo": "arco_dorado.glb",
+   "sha256": "738fee6b27888af4f1015c8ce0eb8ad71bbbd20fed0aaff94e3c4afcfc9b1b8e",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "arco",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.706,
+    0.645,
+    0.392
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Oro",
+     "material": "metal",
+     "color": [
+      0.706,
+      0.645,
+      0.392
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuerda",
+     "material": "tela",
+     "color": [
+      0.821,
+      0.821,
+      0.821
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "arco_maligno",
+   "nombre": "Arco maligno",
+   "archivo": "arco_maligno.glb",
+   "sha256": "aba79864f0100938987b2e0664cfb99cc0be5ddf15d473f6d014484d0ec1a498",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "arco",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.628,
+    0.202,
+    0.245
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Rojo",
+     "material": "satinado",
+     "color": [
+      0.628,
+      0.202,
+      0.245
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Negro",
+     "material": "cuero",
+     "color": [
+      0.171,
+      0.151,
+      0.144
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Cuerda",
+     "material": "tela",
+     "color": [
+      0.821,
+      0.821,
+      0.821
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flecha",
+   "nombre": "Flecha",
+   "archivo": "flecha.glb",
+   "sha256": "8d8befa3fbcbab205074e3cd88b3348f18f619d478e5234963240671e0752ee6",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "flecha",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.706,
+    0.364,
+    0.382
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Rojo",
+     "material": "satinado",
+     "color": [
+      0.706,
+      0.364,
+      0.382
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rodela",
+   "nombre": "Rodela",
+   "archivo": "rodela.glb",
+   "sha256": "e37900ca885f3b421300a1513f242cb6f9c5391b50c9185e52493d8175087c9a",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "escudo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rodela_2",
+   "nombre": "Rodela 2",
+   "archivo": "rodela_2.glb",
+   "sha256": "c406983d3f0a2bb4a82696d71093eaca8fc4c656d285bc6f8fc23818915facd7",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "escudo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.474,
+    0.32,
+    0.224
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cuerda",
+     "material": "tela",
+     "color": [
+      0.821,
+      0.821,
+      0.821
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      0,
+      1
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ]
+  },
+  {
+   "id": "escudo_triangular",
+   "nombre": "Escudo triangular",
+   "archivo": "escudo_triangular.glb",
+   "sha256": "329b004e6da939c6c105eb554fdbde60c8083360f30bab9ef3bf880fc8bd4780",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "escudo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.642,
+    0.66,
+    0.688
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ]
+  },
+  {
+   "id": "escudo_triangular_2",
+   "nombre": "Escudo triangular 2",
+   "archivo": "escudo_triangular_2.glb",
+   "sha256": "c0398f1b98945307379fa9d5cab76d7a9fd97bf773d75755c581d59ada1c7b96",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "escudo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.642,
+    0.66,
+    0.688
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Acero claro",
+     "material": "metal",
+     "color": [
+      0.642,
+      0.66,
+      0.688
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Madera clara",
+     "material": "satinado",
+     "color": [
+      0.474,
+      0.32,
+      0.224
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Acero",
+     "material": "metal",
+     "color": [
+      0.585,
+      0.603,
+      0.628
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.396,
+      0.267,
+      0.187
+     ]
+    }
+   ]
+  },
+  {
+   "id": "escudo_celta",
+   "nombre": "Escudo celta dorado",
+   "archivo": "escudo_celta.glb",
+   "sha256": "736777bcaa7e124d06d56825b405763670b9ef8912c8bde85e38a8e743c4cfd7",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "escudo",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.706,
+    0.645,
+    0.392
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Oro",
+     "material": "metal",
+     "color": [
+      0.706,
+      0.645,
+      0.392
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Oro claro",
+     "material": "metal",
+     "color": [
+      0.815,
+      0.745,
+      0.453
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Verde",
+     "material": "satinado",
+     "color": [
+      0.31,
+      0.706,
+      0.427
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      1,
+      0
+     ],
+     "nombre": "Azul claro",
+     "material": "satinado",
+     "color": [
+      0.513,
+      0.678,
+      0.706
+     ]
+    }
+   ]
+  }
+ ]
+}

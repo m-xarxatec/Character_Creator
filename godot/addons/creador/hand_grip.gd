@@ -6,6 +6,8 @@ extends RefCounted
 ##   HandGrip.apply(skeleton, sides)    # cada frame, tras la animación o la pose: los dedos de esas manos, cerrados
 ##   HandGrip.open(skeleton, "Right")   # al soltar: los dedos de esa mano, a su reposo (abierta)
 ##   HandGrip.posture_of(card)          # M38b: su postura ("" = ninguna); RigidPiece.grip_place la usa para su giro en la mano
+## M66b: una ficha con «postura» (pack.json) usa esa, si existe en la tabla, antes que la de su «categoria» (el puño
+## según el grosor del mango).
 ## Los dedos de una mano que agarra los pone la postura (no se suman a la animación): giro de reposo × curva. La curva
 ## gira cada falange hacia la palma, sobre un eje sacado del reposo (dedo × normal de la palma): vale con cualquier
 ## pose del brazo y con el reposo A de la vista o el T del horneado. No toca reposo, malla ni .glb.
@@ -28,11 +30,14 @@ static func hands(held: Array) -> Dictionary:
 	return sides
 
 
-## La postura de una ficha por su «categoria» (o la de defecto); "" si no hay ninguna en la tabla.
+## La postura de una ficha: su «postura» (M66b) o la de su «categoria» (o la de defecto); "" si no hay en la tabla.
 static func posture_of(card: Dictionary) -> String:
 	var table := _table()
+	var postures: Dictionary = table.get("posturas", {})
+	if postures.has(card.get("postura", "")):
+		return card["postura"]
 	var posture: String = table.get("categorias", {}).get(card.get("categoria", ""), table.get("defecto", ""))
-	return posture if table.get("posturas", {}).has(posture) else ""
+	return posture if postures.has(posture) else ""
 
 
 ## M38b: el sitio de la pieza en esa mano según su postura ({giro, posicion} de agarres.json «giros»), o {}.

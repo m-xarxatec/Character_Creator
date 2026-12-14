@@ -500,9 +500,10 @@ con `python generar_<asset>.py` desde su carpeta.
     pompones. Con G: «Pijama», «Puños», «Franjas», «Cremallera» y «Pompones».
   - Lleva `cubre: ["pelo"]` (la capucha va puesta): quita el peinado mientras se lleva.
 
-## Armas CC0 descargadas (F32, 2026-12-07): pendiente de integrar
+## Armas CC0 descargadas (F32, 2026-12-07): integradas en M66 (2026-12-14, falta revisión visual)
 
 Copia local en `recursos_externos/armas_cc0/` (ignorada por git); licencias en cada `LICENCIA.txt`; descartados en `DESCARTADOS.txt`.
-- Quaternius, LowPoly Medieval Weapons (22 armas, FBX/OBJ/Blend, 3,5 MB): descargado, pendiente de integrar. Ver M66.
-- KayKit (Kay Lousberg), Mini-Game Variety Pack 1.2 (mixto; armas en glb/fbx/obj, 15 MB): descargado, pendiente de integrar solo las armas. Ver M66.
+Conversión: `scripts/exportar_armas_cc0.py` (de los OBJ+MTL, sin Blender; ficha `ruta/pasos/M66_armas_cc0.md`). Rígidas, agarre en el origen, largo por +Y y filo hacia +Z; escudos y arcos en `socket_hand_l`, el resto en `socket_hand_r`. Una zona por material del original (color del MTL en sRGB).
+- Quaternius, LowPoly Medieval Weapons: las 24 armas (la página dice 22; el zip trae 24) en `godot/packs/quaternius_armas/` (escala ×0,2: espada de 1,09 m, lanza de 1,94 m, escudos de 40–86 cm), 224–1918 triángulos, 2,13 MB en total.
+- KayKit (Kay Lousberg), Mini-Game Variety Pack 1.2: sus 6 armas (espada, arco, flecha, blaster, bomba, tirachinas; versión azul, el color de equipo es una zona) en `godot/packs/kaykit_armas/` (escala por arma, de 0,21 a 0,93 m), 166–1748 triángulos, 0,26 MB. Escenario y personajes, no.
 - Micket: no descargado (sin pack de armas verificado).
