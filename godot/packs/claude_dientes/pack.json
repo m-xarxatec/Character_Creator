@@ -1,0 +1,68 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "claude_dientes",
+ "nombre": "Dientes",
+ "autor": "GameMolde",
+ "licencia": "CC0-1.0",
+ "origen": "",
+ "piezas": [
+  {
+   "id": "dientes",
+   "nombre": "Dientes",
+   "archivo": "dientes.glb",
+   "sha256": "2bd12e54c0ae190b82a0f8df243dd8b4fec74dfb3873e6200630061e7f3b4e5d",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.95,
+    0.94,
+    0.9
+   ],
+   "sigue_al_cuerpo": true,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Dientes",
+     "material": "porcelana",
+     "color": [
+      0.95,
+      0.94,
+      0.9
+     ]
+    }
+   ],
+   "por_estilo": {
+    "anime": {
+     "archivo": "dientes_anime.glb",
+     "sha256": "103c1ad92d58c37d9ea45611d1a02a8d72f0122edfca18bac0901951cbe5dbcd"
+    }
+   }
+  }
+ ]
+}

@@ -78,6 +78,7 @@ const CLAUDE_MAX_BYTES := {
 	"claude_leotardo_mangas": 4909784,
 	"claude_leotardos": 1852308,
 	"claude_luces": 64496,  # M39: medida real 2026-12-09 (antorcha, linterna y orbe)
+	"claude_dientes": 4304328,  # M68: medida real 2026-12-14 (dientes y dientes_anime)
 	"claude_medias_danza": 4583336,
 	"claude_mono": 8803092,
 	"claude_objetos": 90980,  # M20c: medida real 2026-12-08 (bastón, hacha y maza)

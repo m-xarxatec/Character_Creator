@@ -23,6 +23,8 @@ extends RefCounted
 ##   en las UV de la pieza, id = rojo (o gris); lo da zone_map, ya comprobado, al ponerla (scan no abre el PNG).
 ## - M63 (ruta/pasos/M63_texturas_pelo_quaternius.md): «textura»: {"archivo", "sha256"} (opcional; no con «corte»,
 ##   «derivada» ni «generador»): PNG de color en las UV de la pieza, que tiñe su color; lo da texture (RGB8) al ponerla.
+## - M68 (ruta/pasos/M68_dientes_colmillos.md): «por_estilo» (opcional): {estilo: {"archivo", "sha256"}}: el .glb de la pieza con
+##   ese estilo (los que no están, su «archivo»); lo dan piece_file y load_piece con el estilo.
 ## - D4 (TA.6): «especies»: ["*"] = cualquier especie (las piezas del Taller). Un pack del Taller (user://packs/taller_*)
 ##   se reconoce con is_workshop.
 ## Uso:
@@ -125,8 +127,9 @@ func delete_own(pack_id: String) -> Error:
 
 
 ## La escena de la pieza, o null si falta, si no se puede abrir o si su sha256 no coincide con la ficha.
-func load_piece(pack_id: String, piece_id: String) -> Node3D:
-	var path := piece_file(pack_id, piece_id)
+## style (M68): con «por_estilo», el archivo de ese estilo.
+func load_piece(pack_id: String, piece_id: String, style := "") -> Node3D:
+	var path := piece_file(pack_id, piece_id, style)
 	if path == "":
 		return null
 	var document := GLTFDocument.new()
@@ -137,12 +140,14 @@ func load_piece(pack_id: String, piece_id: String) -> Node3D:
 
 
 ## La ruta del archivo de la pieza, o "" si no tiene, si falta o si su sha256 no coincide con la ficha.
-func piece_file(pack_id: String, piece_id: String) -> String:
+## style (M68): si la ficha trae ese estilo en «por_estilo», su archivo.
+func piece_file(pack_id: String, piece_id: String, style := "") -> String:
 	var card := piece(pack_id, piece_id)
 	if card.is_empty() or card["archivo"] == "":
 		return ""
-	var path: String = (packs[pack_id]["carpeta"] as String).path_join(card["archivo"])
-	if not FileAccess.file_exists(path) or (card["sha256"] != "" and FileAccess.get_sha256(path) != card["sha256"]):
+	var file: Dictionary = card.get("por_estilo", {}).get(style, {"archivo": card["archivo"], "sha256": card["sha256"]})
+	var path: String = (packs[pack_id]["carpeta"] as String).path_join(file["archivo"])
+	if not FileAccess.file_exists(path) or (file["sha256"] != "" and FileAccess.get_sha256(path) != file["sha256"]):
 		return ""
 	return path
 
@@ -322,6 +327,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 		error = _check_zone_map(card, folder, id)  # M61b3
 	if error == "":
 		error = _check_texture(card, folder, id)  # M63
+	if error == "":
+		error = _check_styles(card, folder, id)  # M68
 	if error != "":
 		return error
 	var lengths: Variant = card.get("largos", [])  # M15: largos que admite (GarmentLength); los desconocidos se ignoran
@@ -351,6 +358,24 @@ static func _check_texture(card: Dictionary, folder: String, id: Variant) -> Str
 	for other: String in ["corte", "derivada", "generador"]:
 		if card.has(other):
 			return "pieza %s: «textura» no vale con «%s»" % [id, other]
+	return ""
+
+
+## M68: «por_estilo» bien escrito ({estilo: {"archivo", "sha256"}}), con sus archivos, en una pieza con su propio .glb.
+static func _check_styles(card: Dictionary, folder: String, id: Variant) -> String:
+	var styles: Variant = card.get("por_estilo")
+	if styles == null:
+		return ""
+	if typeof(styles) != TYPE_DICTIONARY or card["archivo"] == "":
+		return "pieza %s: «por_estilo» no es válido" % id
+	for style: Variant in styles:
+		var file: Variant = styles[style]
+		if typeof(style) != TYPE_STRING or typeof(file) != TYPE_DICTIONARY or typeof(file.get("archivo")) != TYPE_STRING \
+				or typeof(file.get("sha256")) != TYPE_STRING or not FileAccess.file_exists(folder.path_join(file["archivo"])):
+			return "pieza %s: «por_estilo» no es válido o falta su archivo" % id
+	for other: String in ["corte", "derivada", "generador", "mapa"]:
+		if card.has(other):
+			return "pieza %s: «por_estilo» no vale con «%s»" % [id, other]
 	return ""
 
 

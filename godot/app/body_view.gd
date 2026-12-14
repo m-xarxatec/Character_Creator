@@ -902,7 +902,9 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 			mesh.name = piece_id.capitalize()
 			BodyPiece.hang(mesh, species.skeleton)
 	else:
-		mesh = BodyPiece.attach(library.load_piece(pack_id, piece_id), species.skeleton)
+		mesh = BodyPiece.attach(library.load_piece(pack_id, piece_id, BodyMaterial.style_id(species.mesh)), species.skeleton)  # M68
+		if mesh != null and card.has("por_estilo"):
+			mesh.set_meta("archivo", library.piece_file(pack_id, piece_id, BodyMaterial.style_id(species.mesh)))
 		if mesh != null and card.has("mapa"):  # paso MP.1b: formas calculadas desde el mapa
 			var error := BodyFit.fit_file(mesh, species.mesh, library.map_file(pack_id, piece_id), species.folder)
 			if error != "":
@@ -1233,6 +1235,7 @@ func set_style_name(style_name: String) -> String:
 	if error != "":
 		push_warning(error)
 		return error
+	_restyle_pieces(style_name)  # M68
 	var finish: Dictionary = BodyMaterial.get_finish(species.mesh)
 	var meshes: Array = pieces.values() + piercing_meshes  # PO.4a
 	for holder in accessories.values():
@@ -1244,6 +1247,33 @@ func set_style_name(style_name: String) -> String:
 	sync_lines()
 	_set_shadow(_casts_shadow())
 	return ""
+
+
+## M68: las piezas puestas con «por_estilo» pasan a la malla de ese estilo; la misma MeshInstance3D (su material: color,
+## zonas y acabado) y sus ajustes (M17), rehechos sobre la malla nueva.
+func _restyle_pieces(style_name: String) -> void:
+	for key: String in pieces:
+		var card: Dictionary = library.piece(key.get_base_dir(), key.get_file())
+		if not card.has("por_estilo") or piece_physics.has(key):
+			continue
+		var path: String = library.piece_file(key.get_base_dir(), key.get_file(), style_name)
+		if pieces[key].get_meta("archivo", "") == path:
+			continue
+		var fresh: MeshInstance3D = BodyPiece.attach(library.load_piece(key.get_base_dir(), key.get_file(), style_name),
+			species.skeleton)
+		if fresh == null:
+			continue
+		var mesh: MeshInstance3D = pieces[key]
+		mesh.set_meta("archivo", path)
+		mesh.skin = fresh.skin
+		mesh.mesh = fresh.mesh
+		BodyPiece.detach(fresh)
+		var entry: Dictionary = piece_adjusts.get(key, {})
+		if not entry.is_empty():
+			entry["entera"] = mesh.mesh
+			entry["raiz"] = PieceAdjust.root_of(mesh.mesh, mesh.skin)
+			mesh.mesh = PieceAdjust.apply(mesh.mesh, entry["raiz"], entry["valores"])
+		BodyPiece.follow(mesh, species.mesh)
 
 
 ## SH.4b: las piezas y los accesorios llevan la línea teñida como el cuerpo (cada una, del color de la pieza).

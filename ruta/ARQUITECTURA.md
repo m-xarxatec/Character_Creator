@@ -259,6 +259,7 @@ packs/base/
 - `sha256` por pieza: el proyecto lo copia. Si al abrir no coincide, sale un aviso.
 - **Ropa** (`"sigue_al_cuerpo": true`): el `.glb` trae formas con **los mismos nombres** que el cuerpo **o** un mapa (`mapa` en la ficha, paso MP) con el que el núcleo las calcula al ponerla (`BodyFit`). Si trae las dos, la del `.glb` manda por nombre. En ejecución basta `ShapeWeights.apply(prenda, pesos)`. Esas formas las calcula una herramienta al crear el pack (12.1), no el editor. Las formas que no afectan a la prenda no se guardan; `ShapeWeights.apply` ya ignora las que faltan (`shape_weights.gd:61-71`).
 - **Piezas sin archivo** (2026-11-21, pasos AB.5, AB.9a y AB.11): `derivada` {mascara, separacion} (caras de la piel, `BodyDerived`), `corte` {de, brazos, piernas, torso, quitar} (recorte de otra pieza del pack, `GarmentCut`) y `generador` {tipo, parametros, simetria} (accesorio rígido, `RigidPiece`). Ver `godot/packs/base/LEEME.md`.
+- **Campo opcional de M68** (`claude_dientes`): `por_estilo` {estilo: {archivo, sha256}}: otro `.glb` para ese estilo (`PackLibrary.piece_file/load_piece(pack, pieza, estilo)`); `body_view` lo cambia al cambiar de estilo y conserva color, zonas y ajustes. No se combina con `corte`, `derivada`, `generador` ni `mapa`.
 - **Carga en caliente:** `PackLibrary.scan()` vuelve a leer las dos carpetas. Se llama al arrancar, con un botón «Actualizar» y cuando la ventana recupera el foco (`NOTIFICATION_APPLICATION_FOCUS_IN`). Las piezas se abren con `GLTFDocument`, como `cuerpo.glb`.
 
 ```gdscript
