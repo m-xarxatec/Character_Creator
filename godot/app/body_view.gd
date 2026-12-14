@@ -14,6 +14,7 @@ extends SubViewportContainer
 # Paso IU.3: fondo degradado del tema detrás (set_dark), sombra de suelo y rejilla (floor_shadow.gd) y luz de vista
 # previa (SL.6: set_preview_light, preview_light.gd; no va al personaje ni se exporta).
 # Paso IU.7a: con touch_zones, un clic sin arrastrar en el cuerpo emite zone_touched (zone_ray.gd).
+# D1c: con skin_click puesto, ese clic va a skin_click (el vértice) y no a zone_touched.
 # Paso IU.7b: con touch_zones, al dejar quieto el ratón HOVER_WAIT s sobre el cuerpo, su zona se tiñe (tema/zona.gdshader,
 # material_overlay: no va al .glb) y una etiqueta dice «Zona · clic para editar».
 # Paso 5.9: set_animation(ROM_ID) recorre el rango de movimiento (rom.gd): cada fotograma vuelve a la pose T y gira.
@@ -165,6 +166,7 @@ var environment: Environment  # SL.2: el de la vista (resplandor)
 var touch_zones := false  # paso IU.7a (apagado por defecto: Ajustes)
 var zone_ray  # ZoneRay; se prepara al encender touch_zones (~190 ms, medido): así el primer clic no espera
 var press_at := Vector2.INF
+var skin_click := Callable()  # D1c: (vértice) → nada; puesto, el clic sobre el cuerpo va aquí (tattoo_panel.gd)
 var hover_timer: Timer  # paso IU.7b
 var hover_at := Vector2.ZERO
 var highlighted := ""  # zona teñida ahora; "" = ninguna
@@ -539,7 +541,16 @@ func _on_first_rotation() -> void:
 
 
 ## Paso IU.7a: clic sin arrastrar (menos de CLICK_SLOP px) → rayo → zone_touched. Ctrl y la rueda no cuentan.
+## D1c: con skin_click puesto, el clic va a él (el vértice tocado, o −1) en lugar de a zone_touched, aunque «Tocar
+## zonas» esté apagado.
 func _gui_input(event: InputEvent) -> void:
+	if skin_click.is_valid() and species != null and event is InputEventMouseButton \
+			and event.button_index == MOUSE_BUTTON_LEFT and not event.ctrl_pressed:
+		if event.pressed:
+			press_at = event.position
+		elif press_at.distance_to(event.position) < CLICK_SLOP:
+			skin_click.call(vertex_at(event.position))
+		return
 	if not touch_zones or species == null:
 		return
 	if event is InputEventMouseMotion:
@@ -649,6 +660,14 @@ func zone_at(at: Vector2) -> String:
 		at.x = size.x - at.x
 	_refresh_ray()
 	return zone_ray.pick(camera.project_ray_origin(at), camera.project_ray_normal(at))
+
+
+## D1c: el vértice del cuerpo bajo un punto de la vista (pose y formas de ahora; con espejo, como zone_at); −1 si no toca.
+func vertex_at(at: Vector2) -> int:
+	if camera.mirrored:
+		at.x = size.x - at.x
+	_refresh_ray()
+	return zone_ray.nearest_vertex(camera.project_ray_origin(at), camera.project_ray_normal(at))
 
 
 ## Paso F13: dónde toca un rayo del mundo el cuerpo (pose de ahora); Vector3.INF si no toca.
@@ -907,6 +926,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 	for name: String in finish:
 		BodyMaterial.set_finish(mesh, name, finish[name])
 	_copy_line(mesh)
+	BodyMaterial.set_line_zone(mesh, "piezas", BodyMaterial.line_colors_of(species.mesh))  # F115: el contorno elegido
 	pieces[key] = mesh
 	_set_zones(key, card, [mesh], color)  # MZ.2
 	if card["ranura"] == HAIR_SLOT:
@@ -1173,6 +1193,7 @@ func _set_accessory(key: String, card: Dictionary, on: bool) -> bool:
 		if not parts.is_empty() and parts[k]["textura"] != null:  # M60a (13.3h-b): su textura, teñida por el color
 			BodyMaterial.set_base_texture(meshes[k], PieceImport.texture_of(parts[k]["textura"]))
 		_copy_line(meshes[k])
+		BodyMaterial.set_line_zone(meshes[k], "piezas", BodyMaterial.line_colors_of(species.mesh))  # F115
 	if not parts.is_empty():
 		holder.set_meta("own_colors", true)  # cada malla con su color, hasta que se elija uno (set_piece_color)
 	var light := PieceLight.attach(meshes[0], card)  # M39: la luz de su categoría (tabla de agarres.json), hija de la malla

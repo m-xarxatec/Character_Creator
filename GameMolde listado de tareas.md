@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 57.
+Cada una cabe en un paso corto. Hay 58.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ Cada una cabe en un paso corto. Hay 57.
 | F112 | `probar_textura_pieza` da 3 fallos (listo) | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
 | F113 | Idea: UV de una pieza con mapa de zonas al recortarla (listo; ficha `ruta/pasos/F113_uv_al_recortar.md`) | Visto en M61b3 (2026-12-12): los largos (`GarmentLength`) y las cadenas del pelo (`HairChains`) rehacen la malla; comprobar con una prueba que conservan las UV, para que el mapa de zonas no se descoloque (hoy ninguna prenda con largos lleva mapa). |
 | F114 (listo) | Quitar la ropa del Taller (ficha `ruta/pasos/F114_taller_sin_ropa.md`) | Decisión del usuario (2026-12-13, D80): el Taller solo hace armas; la edición de ropa vendrá en la v3. Quitar el modo «Camiseta» vacío (`workshop_page.gd`), el modo `camiseta_basica` de la receta y sus comprobaciones en las pruebas. |
+| F115 | Contorno elegido en las piezas puestas después (listo, falta revisión visual; ficha `ruta/pasos/F115_contorno_piezas_puestas_despues.md`) | Visto al escribir la ficha D2c (2026-12-14): una prenda o un accesorio que se pone después de elegir los colores de contorno (M70) sale con los del estilo; pasa al ponerlos a mano, al abrir un `.gmolde` y en los traídos al Estudio. El pelo sí sale bien. |
 
 ## Medias
 
@@ -166,7 +167,7 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M60b | Recorte de textura en las piezas (listo, falta revisión visual) | Alpha scissor (plumas, hojas) en la vista, el `.glb` (`MASK`) y el `.tres`, y `SkinCull.see_through` mirando el alfa de la textura (de la ficha 13.3h). |
 | M60c | Recorte de textura en las piezas con zonas (listo, falta revisión visual) | Visto en M60b: las piezas con zonas (objetos de pack, `ZoneExport.split`) rehacen sus materiales al exportar y en el `.glb` salen sin recorte (`MASK`). |
 | M61a (listo, falta revisión visual; ficha `ruta/pasos/M61a_importar_material.md`) | Importar un `.json` de material | «Importar…» en el editor de materiales: añade a los tuyos los materiales de un `.json` (el mismo formato de «Guardar»; sin cambio de formato). |
-| M61b | Más de 8 zonas por pieza (partida en M61b1–M61b3; ficha `ruta/pasos/M61b_mas_zonas.md`) | Decisión del usuario (2026-12-11): opción B directa, mapa de zonas en textura (id por píxel), coherente con M56b; máximo 32 zonas (PROVISIONAL). Sin mapa, el color por vértice como hoy y el `.glb` idéntico (sha256). Con mapa, en el `.glb` las zonas opacas horneadas en texturas y las transparentes (cristal) como superficie aparte (BLEND). Deja preparada M61c. Cambio de formato aprobado: solo un mapa opcional por pieza en el pack. |
+| M61b | Más de 8 zonas por pieza (listo, falta revisión visual; partida en M61b1–M61b3; ficha `ruta/pasos/M61b_mas_zonas.md`) | Decisión del usuario (2026-12-11): opción B directa, mapa de zonas en textura (id por píxel), coherente con M56b; máximo 32 zonas (PROVISIONAL). Sin mapa, el color por vértice como hoy y el `.glb` idéntico (sha256). Con mapa, en el `.glb` las zonas opacas horneadas en texturas y las transparentes (cristal) como superficie aparte (BLEND). Deja preparada M61c. Cambio de formato aprobado: solo un mapa opcional por pieza en el pack. |
 | M61b2 (listo, falta revisión visual; ficha `ruta/pasos/M61b_mas_zonas.md` §M61b2) | Exportar piezas con mapa de zonas | Zonas opacas horneadas (albedo, ORM, emisión) en una superficie `<pieza>_mapa`; cada zona transparente, su superficie BLEND (`ZoneMapBake`). El `.glb` de hoy, idéntico (sha256). |
 | M61b3 (listo, falta revisión visual; ficha `ruta/pasos/M61b_mas_zonas.md` §M61b3) | Mapa de zonas en los packs y en el proyecto | `pack.json`: `"mapa_zonas"` opcional por pieza (aprobado) y zonas 8–31; editor de zonas con más de 8. Cambio de `.gmolde` aprobado por el usuario (2026-12-11): `zonas` hasta 32, código entero 0–31 (aditivo); `"codigo"` del `pack.json` 8–31. |
 | M61c | Zonas pintadas por el usuario | De la ficha mz: que el usuario pinte sus propias zonas. |
@@ -179,7 +180,7 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M69 | Definición muscular en la piel | Idea del usuario (2026-12-08): que la piel no se vea plana: músculos que se notan sobre la piel con sombras o pintado (no músculos rojos, sino sombras naturales), con un deslizador de cuánto se ven. Elegir lo que mejor vaya (mapa de normales, oclusión pintada o sombra en el shader) y que salga también en el .glb si se puede. |
 | M70 | Color del contorno en Acabado (listo, falta revisión visual) | Visto en M9: el color propio del contorno por zona hoy se elige en el archivo del estilo. Poder elegirlo en Acabado exige guardarlo en el preset (cambia el formato). |
 | M70b | Color del contorno por personaje en el Estudio (listo, falta revisión visual; ficha `ruta/pasos/M70b_contorno_por_personaje.md`) | Visto en M70: `BodyMaterial.line_colors` es global (como `soft_enabled`); con varios personajes en el Estudio (`studio_cast`) todos comparten los colores del contorno. Pasarlo a cada material. |
-| M71 | Dobladillo y prendas más largas (partida en M71a y M71b) | Visto en M15: hoy el largo solo acorta con un borde recto. Añadir dobladillo opcional y poder alargar más que la prenda original. |
+| M71 | Dobladillo y prendas más largas (listo, falta revisión visual; partida en M71a y M71b) | Visto en M15: hoy el largo solo acorta con un borde recto. Añadir dobladillo opcional y poder alargar más que la prenda original. |
 | M71a | Dobladillo opcional al acortar (listo, falta revisión visual; ficha `ruta/pasos/M71a_dobladillo.md`) | Casilla «Dobladillo» en «Largo ▾»: la cara de dentro de la tela junto al borde cortado. Sin cambio de formato (`parametros.dobladillo`). |
 | M71b | Alargar más que la prenda (listo, falta revisión visual; ficha `ruta/pasos/M71b_alargar_prenda.md`) | Deslizador de largo por encima de 1: la tela sigue bajando por el brazo o la pierna, sigue al cuerpo y no atraviesa la piel (medido). Cambia la malla de la prenda (no el formato: el valor va en `parametros.largos`). |
 
@@ -189,14 +190,14 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
-| D1 | PO.3 Tatuajes (aprobada por el usuario el 2026-12-08: va antes de M23; partida en PO.3a y PO.3b, D77) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
+| D1 | PO.3 Tatuajes (listo, falta revisión visual; aprobada por el usuario el 2026-12-08: va antes de M23; partida en PO.3a y PO.3b, D77) | Biblioteca de diseños, colocarlos en el cuerpo y que sigan a la piel. |
 | D1a | PO.3a Tatuajes: núcleo, biblioteca de serie, shader, `.glb`, `.tres` y guardado (listo, falta revisión visual) | 8 diseños propios, 30 zonas, proyección sobre la piel; se guardan en el preset (`"tatuajes"`, opcional). Sin interfaz todavía. |
 | D1b | PO.3b Tatuajes: interfaz, Deshacer y bibliotecas del usuario (listo, falta revisión visual) | Sección «Tatuajes» en Acabado (sencilla: se rediseñará), Deshacer (un arrastre = un paso) y PNG propios en `user://tatuajes/`. Mover uno de 10 cm tarda ~0,12 s (meta 0,1 s, PROVISIONAL). |
-| D1c | Idea: colocar un tatuaje con un clic en el cuerpo | Después de PO.3b. |
+| D1c | Idea: colocar un tatuaje con un clic en el cuerpo (listo, falta revisión visual; ficha `ruta/pasos/D1c_tatuaje_con_clic.md`; aprobadas P1-A, P2-A y P3-A) | Después de PO.3b. |
 | D2 | PO.4 Piercings (listo, falta revisión visual) | Piezas que siguen un punto de la piel (oreja, nariz, labio, ombligo). |
 | D2a | PO.4a Piercings: núcleo, puntos de serie, .glb y guardado (listo, falta revisión visual) | 4 tipos por código (aro, bolita, barra, aro con bolita) en 11 puntos de la humana; siguen a poses, formas y expresiones, salen en el `.glb` como piezas de metal y se guardan en el preset (`"piercings"`, opcional). Sin interfaz todavía (PO.4b). |
 | D2b | PO.4b Piercings: interfaz y Deshacer (listo, falta revisión visual) | Sección «Piercings» en Acabado, tras «Tatuajes»: lista de hasta 12 con Añadir y Quitar, tipo, punto, tamaño, grosor, giro, color y espejo; cada cambio es un paso de Deshacer. |
-| D2c | Idea: piercings en el Estudio | Visto en PO.4a: `studio_cast.gd` no pone los piercings a los personajes del reparto. |
+| D2c | Idea: piercings en el Estudio (listo, falta revisión visual; ficha `ruta/pasos/D2c_piercings_estudio.md`) | Visto en PO.4a: `studio_cast.gd` no pone los piercings a los personajes del reparto. |
 | D4 | TA.6 Equipar la espada del Taller (listo, falta revisión visual; ficha `ruta/pasos/D4_equipar_taller.md`) | Ponerla en la mano y exportarla con el personaje. |
 | D4b | Idea: el `.gmolde` lleva dentro las piezas del Taller | Visto en la ficha D4: M59 solo mete las importadas (`propia_*`); al abrir el personaje en otro equipo faltaría la pieza del Taller. |
 | D4c | Nombres distintos para las piezas del Taller en el `.glb` (listo; ficha `ruta/pasos/D4c_nombres_taller.md`) | Visto en D4: todas tienen el id interno «pieza»; con dos puestas a la vez, sus mallas salen en el `.glb` con el mismo nombre (`pieza_m0`). |
@@ -257,10 +258,3 @@ Por decidir: la interfaz la trabajaré yo al final.
 | Código | Tarea | Qué es |
 | --- | --- | --- |
 | I1 | Color al pasar el ratón | Cambio de color de 120 ms al pasar el ratón por un botón (de la ficha IU.10). Sin decidir. |
-| I2 | IB.1 Casilla y rueda de color (listo, falta revisión visual) | Rama `interfaz-b`, guía `diseno/maqueta_v3.md`. Ficha `ruta/pasos/IB.1_rueda_color.md`. |
-| I3 | IB.2 Barra de herramientas y panel (listo, falta revisión visual) | Ficha `ruta/pasos/IB.2_barra_y_panel.md`. |
-| I4 | IB.3 Ventana a pantalla completa, menús y exportar (listo, falta revisión visual) | Ficha `ruta/pasos/IB.3_ventana_y_menus.md`. |
-| I5 | IB.4 Reparto de contenidos (a–e) (listo, falta revisión visual) | Ficha `ruta/pasos/IB.4_reparto_contenidos.md`. |
-| I6 | IB.5 Prueba de inventario, cierre y limpieza (listo; borrados `top_bar.gd`, `maqueta-v2.html` y §1–§2 de `GUIA_INTERFAZ.md`) | Ficha `ruta/pasos/IB.5_inventario_y_cierre.md`. Después: `diseno/GUIA_CRECER_INTERFAZ.md` (orden final de `maqueta_v3.md`). |
-| I7 | IB.6 Pastilla de vistas en desplegable y medidas en icono si tocan (listo, falta revisión visual) | Ficha `ruta/pasos/IB.6_pastilla_y_medidas.md`. |
-| I8 | IB.7 Acordeón en las secciones y Ojos › Editar fija arriba (listo, falta revisión) | Ficha `ruta/pasos/IB.7_acordeon_y_ojos.md`. |
