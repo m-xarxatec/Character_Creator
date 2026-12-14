@@ -23,12 +23,14 @@ extends VBoxContainer
 # PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view, editor)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const FacePaint := preload("../addons/creador/face_paint.gd")  # M24a
 const FaceMakeup := preload("../addons/creador/face_makeup.gd")  # M24b
 const TattooPanel := preload("tattoo_panel.gd")  # PO.3b
 const PiercingPanel := preload("piercing_panel.gd")  # PO.4b
+const Seccion := preload("seccion_plegable.gd")  # IB.4
 const LINE_TITLES := {"cuerpo": ["Cuerpo", "Color de la línea del cuerpo"], "cara": ["Cara", "Color de la línea de la cara"],
 	"manos": ["Manos", "Color de la línea de las manos"], "pelo": ["Pelo", "Color de la línea del pelo"],
 	"piezas": ["Ropa y piezas", "Color de la línea de la ropa y los accesorios"]}  # M70
@@ -109,18 +111,54 @@ const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_lower
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0
+## IB.4 (diseno/maqueta_v3.md §3.2 y §4.1): [clave de sección, [[fila, nombre corto], …]]. Fila: clave de barra o de
+## color; "skin_color", "brow_color", "style", "line_<zona>", "tattoos", "piercings".
+const PARTS := [
+	["cuerpo/Piel/color", [["skin_color", "Piel"], ["gloss_strength", "Brillo"], ["edge_strength", "Calidez"],
+		["translucency", "Translucidez"], ["skin_material", "Material"]]],
+	["cuerpo/Piel/rubor", [["blush_amount", "Cantidad"], ["blush_pick", "Color"], ["blush_color", "Elegido"]]],
+	["cuerpo/Piel/pecas", [["freckles", "Cantidad"], ["freckle_size", "Tamaño"], ["freckle_density", "Densidad"],
+		["freckle_pick", "Color"], ["freckle_color", "Elegido"]]],
+	["cuerpo/Piel/pecas_zona", [["freckle_face", "Cara"], ["freckle_cheeks", "Mejillas"], ["freckle_neck", "Cuello"],
+		["freckle_shoulders", "Hombros"], ["freckle_chest", "Pecho"], ["freckle_back", "Espalda"], ["freckle_arms", "Brazos"],
+		["freckle_hands", "Manos"], ["freckle_legs", "Piernas"]]],
+	["cuerpo/Piel/tatuajes", [["tattoos", ""]]], ["cuerpo/Piel/piercings", [["piercings", ""]]],
+	["cuerpo/Piel/mojada", [["wet_mode", "Tipo"], ["wet_amount", "Cantidad"]]],
+	["cuerpo/Piel/avanzado", [["shade_pick", "Sombra"], ["shade_color", "Color"]]],
+	["cara/Boca/labios", [["lips_amount", "Color"], ["lips_pick", "Tono"], ["lips_color", "Elegido"], ["lips_gloss", "Brillo"],
+		["lips_shape", "Reparto"]]],
+	["cara/Cejas/cejas", [["brow_color", "Color"], ["brow_lift", "Altura"], ["brow_thickness", "Grosor"], ["brow_size", "Largo"]]],
+	["cara/Maquillaje/sombra", [["shadow_amount", "Cantidad"], ["shadow_under", "Bajo el ojo"], ["shadow_wing", "Rabillo"],
+		["shadow_soft", "Difuminado"], ["shadow_color", "Color"]]],
+	["cara/Maquillaje/delineado", [["liner_thickness", "Arriba"], ["liner_lower", "Abajo"], ["liner_wing", "Rabillo"],
+		["liner_wing_lift", "Subida"], ["liner_color", "Color"]]],
+	["cara/Maquillaje/cara", [["base_amount", "Base"], ["base_tone", "Tono base"], ["contour_amount", "Contorno"],
+		["contour_shape", "Forma"], ["glow_amount", "Iluminador"], ["glow_shape", "Forma ilum."], ["glow_pick", "Iluminador"],
+		["glow_color", "Elegido"], ["blush_shape", "Forma rubor"]]],
+	["cara/Maquillaje/pintura", [["paint_design", "Diseño"], ["paint_variant", "Variante"], ["paint_amount", "Intensidad"],
+		["paint_width", "Grosor"], ["paint_soft", "Difuminado"], ["paint_side", "Lado"], ["paint_color", "Color"]]],
+	["pelo/Brillo/brillo", [["hair_band", "Brillo"]]],
+	["estilo/Sombreado/sombreado", [["style", "Estilo"], ["softness", "Suavidad"], ["mid_strength", "Tono medio"],
+		["mid_gap", "Ancho medio"]]],
+	["estilo/Sombreado/luz", [["fill_strength", "Relleno"], ["face_light", "Luz cara"], ["face_shadow_receive", "Sombra cara"]]],
+	["estilo/Contorno/linea", [["width_px", "Grosor"], ["face_line", "En la cara"], ["outline_tint", "Tinte"]]],
+	["estilo/Contorno/color_zona", [["line_cuerpo", "Cuerpo"], ["line_cara", "Cara"], ["line_manos", "Manos"],
+		["line_pelo", "Pelo"], ["line_piezas", "Ropa"]]],
+	["estilo/Brillos/brillos", [["rim_strength", "Borde"], ["rim_width", "Ancho"], ["rim_back", "Contraluz"],
+		["rim_sharp", "Nítido"], ["face_shine", "Cara"]]],
+]
 const STEPS := 400.0  # SH.7: fino para que 1,25 px y 0,075 (los del estilo anime) caigan en un paso
 
 var mesh: MeshInstance3D
 var view: SubViewportContainer
-var skin_button: ColorPickerButton
+var skin_button: CasillaColor
 var sliders := {}  # clave de BodyMaterial.FINISH → HSlider
 var skin_sliders := {}  # SH.7a: clave de BodyMaterial.SKIN → HSlider
 var style_button: OptionButton  # M8: la lista de estilos (metadata de cada opción: su nombre de archivo)
 var skin_box: VBoxContainer  # SH.7a: la sección Piel, visible solo en estilo anime
-var brow_button: ColorPickerButton  # AC.6c.4b: color de la ceja (dentro de skin_box, con la sección Cejas)
-var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → ColorPickerButton
-var line_buttons := {}  # M70: zona del contorno → ColorPickerButton
+var brow_button: CasillaColor  # AC.6c.4b: color de la ceja (dentro de skin_box, con la sección Cejas)
+var pick_buttons := {}  # PO.1: clave de color (PICK_COLORS) → CasillaColor
+var line_buttons := {}  # M70: zona del contorno → CasillaColor
 var reset_button: Button
 var advanced_button: Button  # F26: abre o pliega advanced_box
 var advanced_box: VBoxContainer
@@ -128,6 +166,7 @@ var named_labels := {}  # M24a: clave de NAMED → Label con el nombre de su val
 var tattoos: VBoxContainer  # PO.3b
 var piercings: VBoxContainer  # PO.4b
 var editor  # F75: BodyEditor (o null): cada gesto del panel es un paso de Deshacer
+var anime_rows: Array[Control] = []  # IB.4: filas que antes iban en la sección Piel (solo se ven en estilo anime)
 
 
 func setup(body_view: SubViewportContainer, editor_in = null) -> void:
@@ -145,7 +184,7 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 		style_button.set_item_metadata(style_button.item_count - 1, style_name)
 	style_button.item_selected.connect(func(index: int) -> void: set_style(style_button.get_item_metadata(index)))
 	_add_row("Estilo", style_button)
-	skin_button = ColorPickerButton.new()
+	skin_button = CasillaColor.new()
 	skin_button.edit_alpha = false
 	skin_button.tooltip_text = "Color de la piel"
 	skin_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -168,7 +207,7 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 	skin_box.add_child(brow_title)
 	for key: String in BROW_NAMES:
 		_add_skin_slider(key)
-	brow_button = ColorPickerButton.new()
+	brow_button = CasillaColor.new()
 	brow_button.edit_alpha = false
 	brow_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brow_button.tooltip_text = "Color de las cejas"
@@ -205,6 +244,50 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 	refresh()
 
 
+## IB.4: [[clave de sección, título, caja], …] con las filas de PARTS (las mismas, con sus señales y su Deshacer).
+## Lo que solo se ve en anime (lo de la sección Piel) sigue igual, fila a fila. «Avanzado ▸», «Color del contorno ▸»,
+## los títulos y «Restablecer acabado» quedan fuera (el ↺ del panel llama a reset()).
+func sections() -> Array:
+	var found := []
+	for part: Array in PARTS:
+		var rows: Array = []
+		var names: Array = []
+		for entry: Array in part[1]:
+			var row := _row_of(entry[0])
+			if row == null:
+				continue
+			if skin_box.is_ancestor_of(row):
+				anime_rows.append(row)
+			row.show()
+			rows.append(row)
+			names.append(entry[1])
+		if not rows.is_empty():
+			found.append([part[0], "", Seccion.gather(rows, names)])
+	refresh()
+	return found
+
+
+## IB.4: la fila (o el panel) de una clave de PARTS; null si no existe.
+func _row_of(key: String) -> Control:
+	match key:
+		"skin_color":
+			return skin_button.get_parent()
+		"brow_color":
+			return brow_button.get_parent()
+		"style":
+			return style_button.get_parent()
+		"tattoos":
+			return tattoos
+		"piercings":
+			return piercings
+	if key.begins_with("line_") and line_buttons.has(key.trim_prefix("line_")):
+		return line_buttons[key.trim_prefix("line_")].get_parent()
+	for found: Dictionary in [sliders, skin_sliders, pick_buttons]:
+		if found.has(key):
+			return found[key].get_parent()
+	return null
+
+
 ## Pone los controles como el material (sin avisar: no lo cambia).
 func refresh() -> void:
 	skin_button.color = BodyMaterial.get_color(mesh, SKIN)
@@ -222,6 +305,8 @@ func refresh() -> void:
 		if style_button.get_item_metadata(index) == id:
 			style_button.select(index)
 	skin_box.visible = anime
+	for row: Control in anime_rows:  # IB.4: repartidas por secciones
+		row.visible = anime
 	tattoos.refresh()  # PO.3b
 	piercings.refresh()  # PO.4b
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
@@ -330,7 +415,7 @@ func _add_line_colors() -> void:
 		box.visible = open
 		button.text = "Color del contorno ▾" if open else "Color del contorno ▸")
 	for zone: String in LINE_TITLES:
-		var picker := ColorPickerButton.new()
+		var picker := CasillaColor.new()
 		picker.edit_alpha = false
 		picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		picker.custom_minimum_size.y = 32
@@ -377,7 +462,7 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 ## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra. PO.2: y los del maquillaje de ojos.
 func _add_pick_color(name: String, title := "Color", help := "El color elegido; se usa según la barra de arriba",
 		parent: Container = null) -> void:
-	var button := ColorPickerButton.new()
+	var button := CasillaColor.new()
 	button.edit_alpha = false
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.tooltip_text = help
@@ -422,7 +507,7 @@ func _watch_slider(slider: HSlider) -> void:
 
 
 ## F75: un selector de color abierto (de abrir a cerrar) es un solo paso.
-func _watch_picker(button: ColorPickerButton) -> void:
+func _watch_picker(button: CasillaColor) -> void:
 	if editor == null:
 		return
 	button.pressed.connect(func() -> void: editor.begin_change())

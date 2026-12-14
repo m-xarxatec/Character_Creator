@@ -14,6 +14,7 @@ const SymmetryDialog := preload("symmetry_dialog.gd")
 const SliderRow := preload("slider_row.gd")
 const ThemeBuilder := preload("tema/theme_builder.gd")
 const Tokens := preload("tema/tokens.gd")
+const Tools := preload("herramientas.gd")  # IB.4
 const HIDDEN_ZONES := ["Base"]  # sin deslizadores visibles (paso 6.2). Paso 9.1: la zona Cara ya se ve (5 formas anime)
 const SIDES := {"_l": " (izq.)", "_r": " (der.)"}
 const ACCENTS := {"á": "a", "é": "e", "í": "i", "ó": "o", "ú": "u", "ü": "u"}
@@ -35,6 +36,9 @@ var search: LineEdit
 var symmetry_box: CheckBox
 var relative_box: CheckBox
 var symmetry_dialog: AcceptDialog
+var ask_sides: Callable  # IB.3: si está, pregunta él (el menú Simetría) en vez de symmetry_dialog
+var sectioned := false  # IB.4: cada zona va en su sección (todas a la vista, sin cabecera ni «Restablecer zona»)
+var header_box: VBoxContainer  # título, número, buscar (y los interruptores, hasta que el menú Simetría se los lleva)
 
 
 func setup(body_editor) -> void:
@@ -62,6 +66,29 @@ func setup(body_editor) -> void:
 	if not zones.is_empty():
 		open(zones[0])
 	refresh()
+
+
+## IB.4: [[clave de sección, título, caja de la zona], …] (Tools.ZONE_SECTIONS). Desde aquí cada zona se ve en su
+## sección; la zona Base (Alisado) también, en Cuerpo › Global › Malla.
+func sections() -> Array:
+	sectioned = true
+	header_box.hide()
+	for box: VBoxContainer in zone_boxes.values():
+		box.add_theme_constant_override("separation", 0)  # filas de Tokens.FILA_ALTO, juntas
+	if not zone_boxes.has("Base"):
+		for row: Dictionary in editor.rows:
+			if row["zona"] == "Base":
+				if not zone_boxes.has("Base"):
+					_add_zone(header_box.get_parent(), "Base")
+					zone_boxes["Base"].add_theme_constant_override("separation", 0)
+				counts["Base"] = counts.get("Base", 0) + 1
+				_add_row(zone_boxes["Base"], row, "")
+	var found := []
+	for zone: String in zones:
+		if Tools.ZONE_SECTIONS.has(zone):
+			found.append([Tools.ZONE_SECTIONS[zone], zone, zone_boxes[zone]])
+	refresh()
+	return found
 
 
 ## Enseña una zona (y deja de buscar).
@@ -111,9 +138,9 @@ func _show_rows() -> void:
 			if shown:
 				any = true
 				found += int(row.side != "_r")
-		zone_boxes[zone].visible = any if query != "" else zone == open_zone
-		zone_titles[zone].visible = query != ""
-		reset_buttons[zone].visible = query == ""
+		zone_boxes[zone].visible = any if query != "" else (zone == open_zone or sectioned)
+		zone_titles[zone].visible = query != "" and not sectioned
+		reset_buttons[zone].visible = query == "" and not sectioned
 	title.text = open_zone if query == "" else "Resultados"
 	var total: int = counts.get(open_zone, 0) if query == "" else found
 	count_label.text = "%d %s" % [total, "ajuste" if total == 1 else "ajustes"]
@@ -132,6 +159,9 @@ func _plain(text: String) -> String:
 
 
 func _add_header(list: VBoxContainer) -> void:
+	header_box = VBoxContainer.new()
+	list.add_child(header_box)
+	list = header_box
 	var top := HBoxContainer.new()
 	title = Label.new()
 	title.theme_type_variation = "TituloZona"
@@ -171,7 +201,7 @@ func _collapsed() -> bool:
 func _on_symmetry_toggled(on: bool) -> void:
 	var differences: Array[Dictionary] = editor.differing_sides()
 	if on and not editor.relative and not differences.is_empty():
-		symmetry_dialog.ask(differences)
+		_ask(differences)
 	else:
 		editor.symmetry = on
 		relative_box.disabled = not on
@@ -182,10 +212,17 @@ func _on_symmetry_toggled(on: bool) -> void:
 func _on_relative_toggled(on: bool) -> void:
 	var differences: Array[Dictionary] = editor.differing_sides()
 	if not on and editor.symmetry and not differences.is_empty():
-		symmetry_dialog.ask(differences)
+		_ask(differences)
 	else:
 		editor.relative = on
 		_show_rows()
+
+
+func _ask(differences: Array[Dictionary]) -> void:
+	if ask_sides.is_valid():
+		ask_sides.call(differences)
+	else:
+		symmetry_dialog.ask(differences)
 
 
 func _on_symmetry_chosen(side: String) -> void:

@@ -21,7 +21,7 @@ extends SceneTree
 # detecta el fallo: en Sockets.to_nodes, no llamar a _to_socket_parent -> falla «exportar con el halo en socket_hand_r».
 # Paso 13.1b: «Colocar» en Accesorios (PlaceRow): hueso, gizmo, Restablecer, cierre y «Tocar zonas». Que detecta el
 # fallo: en PlaceRow._on_bone_selected, no llamar a set_place -> falla «el halo pasa a RightHand». En PiecesPanel, no
-# cerrar al ocultarse -> falla «cambiar de pestaña»; en BodyActions.has_changes, no mirar moved_places -> falla
+# cerrar al ocultarse -> falla «cambiar de herramienta»; en BodyActions.has_changes, no mirar moved_places -> falla
 # «sin guardar»; en PlaceRow._add_bones, quitar el separador sin texto -> falla «en español».
 # Con la fila abierta el botón dice «Aplicar». Que detecta el fallo: en PiecesPanel._close_place, no reponer el texto ->
 # falla «vuelve a decir «Colocar»».
@@ -95,7 +95,7 @@ func _initialize() -> void:
 	_check_makehuman(main, view)
 	_check_wear(main, view)
 	await _check_place(main, view)
-	_check_place_tab(main, view)
+	await _check_place_tab(main, view)
 	_check_place_unsaved(main, view)
 	_check_place_text(main, view)
 	_check_export(view)
@@ -640,16 +640,16 @@ func _check_place(main: Control, view) -> void:
 	var settings: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../../godot/app/settings_file.gd").simplify_path())
 	var touch: bool = settings.get_touch_zones()
 	main.set_touch_zones(true)
-	var panel = main.piece_panels["Accesorios"]
+	var panel = main.piece_panels["extras"]
 	var button: Button = panel.place_buttons.get("base/halo")
 	check("13.1b: «Colocar» está y no se puede pulsar sin la pieza", button != null and button.disabled)
-	check("13.1b: solo los accesorios llevan «Colocar»", main.piece_panels["Ropa"].place_buttons.is_empty())
+	check("13.1b: solo los accesorios llevan «Colocar»", main.piece_panels["ropa"].place_buttons.is_empty())
 	if button == null or not view.set_piece("base", "halo", true):
 		return
 	button.button_pressed = true
 	var row = panel.place_row
-	check("13.1b: con el halo puesto, «Colocar» abre debajo de su fila", not button.disabled and row != null
-		and row.get_index() == button.get_parent().get_index() + 1)
+	check("13.1b: con el halo puesto, «Colocar» abre debajo de su botón (IB.4: en Extras › Colocar)", not button.disabled
+		and row != null and row.get_parent() == button.get_parent() and row.get_index() == button.get_index() + 1)
 	if row == null:
 		return
 	check("13.1b: el gizmo está en la vista y «Tocar zonas» apagado", _gizmos(view) == 1 and not view.touch_zones)
@@ -769,22 +769,24 @@ func _halo_and_hand(view, holder: BoneAttachment3D) -> Array[Vector3]:
 	return [instance.global_transform * vertex, hand.origin]
 
 
-## Paso 13.1b: cambiar de pestaña cierra «Colocar», apaga el gizmo y repone «Tocar zonas».
+## Paso 13.1b: cambiar de herramienta cierra «Colocar», apaga el gizmo y repone «Tocar zonas».
 func _check_place_tab(main: Control, view) -> void:
-	var accessories: int = main.TAB_NAMES.find("Accesorios")
-	main.top_bar.tab_bar.current_tab = accessories
-	var panel = main.piece_panels["Accesorios"]
+	main.select_tool("extras")  # IB.3: antes, la pestaña Accesorios
+	main.capa.panel.show_part("Colocar")
+	main.capa.panel.section("sitio").set_open(true)  # IB.4: Extras › Colocar › Sitio
+	var panel = main.piece_panels["extras"]
 	var button: Button = panel.place_buttons["base/cuernos"]
 	var settings: GDScript = load(ProjectSettings.globalize_path("res://").path_join("../../godot/app/settings_file.gd").simplify_path())
 	var touch: bool = settings.get_touch_zones()
 	main.set_touch_zones(true)
 	button.button_pressed = true
-	check("13.1b: en Accesorios, «Colocar» abierto", panel.is_visible_in_tree() and panel.place_row != null
+	check("13.1b: en Extras › Colocar, «Colocar» abierto", panel.section_boxes["colocar"].is_visible_in_tree()
+		and panel.place_row != null
 		and _gizmos(view) == 1 and not view.touch_zones)
-	main.top_bar.tab_bar.current_tab = main.ACTIVE_TAB
-	check("13.1b: cambiar de pestaña cierra «Colocar» y apaga el gizmo", panel.place_row == null and _gizmos(view) == 0
+	main.select_tool("cuerpo")
+	check("13.1b: cambiar de herramienta cierra «Colocar» y apaga el gizmo", panel.place_row == null and _gizmos(view) == 0
 		and not button.button_pressed)
-	check("13.1b: al cambiar de pestaña, «Tocar zonas» vuelve a como estaba", view.touch_zones)
+	check("13.1b: al cambiar de herramienta, «Tocar zonas» vuelve a como estaba", view.touch_zones)
 	main.set_touch_zones(touch)
 
 
@@ -795,7 +797,7 @@ func _check_place_unsaved(main: Control, view) -> void:
 	var preset := path.get_basename() + ".json"
 	check("13.1b: poner el halo y guardar", view.set_piece("base", "halo", true) and actions.save_preset(path) == OK
 		and not actions.has_changes())
-	var panel = main.piece_panels["Accesorios"]
+	var panel = main.piece_panels["extras"]
 	panel.place_buttons["base/halo"].button_pressed = true
 	var row = panel.place_row
 	var steps := {
@@ -808,7 +810,7 @@ func _check_place_unsaved(main: Control, view) -> void:
 	for step: String in steps:
 		steps[step].call()
 		main.refresh_top_bar()
-		check("13.1b: %s deja el proyecto sin guardar" % step, actions.has_changes() and main.top_bar.file_label.text.ends_with("•"))
+		check("13.1b: %s deja el proyecto sin guardar" % step, actions.has_changes() and main.capa.file_label.text.ends_with("•"))
 		check("13.1b: guardar tras %s" % step, actions.save_preset(path) == OK and not actions.has_changes())
 	row.gizmo.moved_by.emit(Vector3.UP, 0.03)
 	check("13.1b: un .json no guarda la colocación: sigue sin guardar", actions.save_preset(preset) == OK
@@ -828,8 +830,8 @@ func _check_place_unsaved(main: Control, view) -> void:
 
 ## Paso 13.1b: el botón dice «Aplicar» solo con su fila abierta. Entra con los cuernos puestos y sin halo, y lo deja igual.
 func _check_place_text(main: Control, view) -> void:
-	main.top_bar.tab_bar.current_tab = main.TAB_NAMES.find("Accesorios")
-	var panel = main.piece_panels["Accesorios"]
+	main.select_tool("extras")  # IB.3: antes, la pestaña Accesorios
+	var panel = main.piece_panels["extras"]
 	var horns: Button = panel.place_buttons["base/cuernos"]
 	var halo: Button = panel.place_buttons["base/halo"]
 	view.set_piece("base", "halo", true)
@@ -846,8 +848,8 @@ func _check_place_text(main: Control, view) -> void:
 	view.set_piece("base", "halo", false)
 	check("13.1b: al quitar la pieza, vuelve a decir «Colocar»", panel.place_row == null and halo.text == "Colocar", halo.text)
 	horns.button_pressed = true
-	main.top_bar.tab_bar.current_tab = main.ACTIVE_TAB
-	check("13.1b: al cambiar de pestaña, vuelve a decir «Colocar»", panel.place_row == null and horns.text == "Colocar",
+	main.select_tool("cuerpo")
+	check("13.1b: al cambiar de herramienta, vuelve a decir «Colocar»", panel.place_row == null and horns.text == "Colocar",
 		horns.text)
 
 
@@ -1093,7 +1095,7 @@ func _check_project(main: Control, view) -> void:
 	var back: Array = view.pieces.keys() + view.accessories.keys()
 	back.sort()
 	check("vuelven las mismas piezas", back == worn, str(back))
-	check("la pestaña Ropa marca las mallas", main.piece_panels["Ropa"].buttons["base/tights"].button_pressed)
+	check("la pestaña Ropa marca las mallas", main.piece_panels["ropa"].buttons["base/tights"].button_pressed)
 	_check_same_place("halo en la mano", _placed(view, "base/halo"), hand)
 	_check_same_place("cuernos (con simetría)", _placed(view, "base/cuernos"), horns)
 	_check_old_project(main, view, path)

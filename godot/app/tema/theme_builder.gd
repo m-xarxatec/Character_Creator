@@ -12,7 +12,13 @@ const VARIATIONS := {
 	"BotonPrincipal": "Button", "BotonFantasma": "Button", "Chip": "Button", "Tarjeta": "PanelContainer",
 	"TituloZona": "Label", "InsigniaForma": "Label", "InsigniaProporcion": "Label", "InsigniaCrear": "Label",
 	"Pista": "Label", "NivelBien": "Button", "NivelAviso": "Button", "NivelError": "Button", "BarraNeutro": "HSlider",
-	"Fondo": "Panel", "BarraEstado": "PanelContainer", "EtiquetaZona": "Label",
+	"Fondo": "Panel", "BarraEstado": "PanelContainer", "EtiquetaZona": "Label", "CasillaColor": "Button",
+	"Flotante": "PanelContainer", "PanelHerramienta": "PanelContainer", "MenuFlotante": "PanelContainer",
+	"Etiqueta": "PanelContainer", "BotonBarra": "Button", "CabeceraSeccion": "Button", "Pastilla": "Button",
+	"BotonFlotante": "Button", "BotonFlotantePequeno": "Button", "BotonDesnudo": "Button", "TituloPanel": "Label",
+	"Archivo": "Label", "PistaPequena": "Label", "TextoPequeno": "Label", "EtiquetaNombre": "Label",
+	"EtiquetaAyuda": "Label", "EtiquetaAtajo": "Label", "NumeroFila": "LineEdit", "FlotanteCompacto": "PanelContainer",
+	"PastillaVista": "PanelContainer", "BotonPastilla": "Button", "SinFondo": "PanelContainer", "Rueda": "PanelContainer", "BrilloRueda": "HSlider",
 }
 ## Paso IU.6a: agarrador de la barra (guía §4): círculo blanco con borde del acento; 18 px y 20 px al pasar el ratón.
 const GRABBER_SVG := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\"><circle cx=\"%f\" cy=\"%f\" r=\"%f\" fill=\"#%s\" stroke=\"#%s\" stroke-width=\"2\"/></svg>"
@@ -29,7 +35,8 @@ const BUTTON_STATES := ["normal", "hover", "pressed", "disabled", "focus"]
 ## Paso IU.2: los iconos que existen (iconos/<nombre>.svg). Cambiar un icono = cambiar su archivo, no el nombre.
 const ICONS := ["cuerpo", "cara", "pelo", "ropa", "accesorios", "exportar", "pronto", "oscuro", "reproducir", "deshacer",
 	"rehacer", "abrir", "guardar", "vistas", "simetria", "prenda", "claro", "pausa", "rejilla", "luz", "restablecer",
-	"buscar", "bien", "aviso", "error", "licencias", "teclado", "estilo", "plegar", "desplegar", "ajustes", "dado"]
+	"buscar", "bien", "aviso", "error", "licencias", "teclado", "estilo", "plegar", "desplegar", "ajustes", "dado",
+	"pose", "taller", "materiales", "ver", "extras", "menu", "arriba", "abajo", "cerrar", "menos", "medidas"]  # IB.2; medidas, IB.6
 const ICON_SIZE := 24
 
 static var _icons := {}  # nombre → ImageTexture (se cargan una vez)
@@ -54,6 +61,7 @@ static func build(dark := true) -> Theme:
 	_scroll(theme, c)
 	_popups(theme, c)
 	_section_title(theme, c, dark)
+	_floating(theme, c)
 	return theme
 
 
@@ -123,7 +131,7 @@ static func _focus(c: Dictionary, radius: int) -> StyleBoxFlat:
 
 static func _buttons(theme: Theme, c: Dictionary) -> void:
 	var r: int = Tokens.RADIO["boton"]
-	for type: String in ["Button", "OptionButton", "ColorPickerButton", "CheckBox", "CheckButton"]:
+	for type: String in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
 		_set_boxes(theme, type, {
 			"normal": box(c["panel"], r, 8, c["borde_fuerte"], 1), "hover": box(c["panel_2"], r, 8, c["borde_fuerte"], 1),
 			"pressed": box(c["acento_suave"], r, 8, c["acento_linea"], 1), "disabled": box(c["panel_2"], r, 8, c["borde"], 1),
@@ -147,11 +155,10 @@ static func _buttons(theme: Theme, c: Dictionary) -> void:
 		theme.set_icon("unchecked" + state, "CheckBox", _svg(CHECK_SVG % [alpha, c["panel_2"].to_html(false),
 			c["texto_3"].to_html(false), ""]))
 	theme.set_constant("h_separation", "Button", Tokens.ESPACIO[1])
-	for state: String in ["normal", "hover", "pressed", "disabled"]:  # paso I4: sin texto, el margen da el alto mínimo
-		var colored: StyleBoxFlat = theme.get_stylebox(state, "ColorPickerButton").duplicate()
-		colored.content_margin_top = Tokens.MARGEN_COLOR
-		colored.content_margin_bottom = Tokens.MARGEN_COLOR
-		theme.set_stylebox(state, "ColorPickerButton", colored)
+	var swatch := StyleBoxEmpty.new()  # IB.1: la casilla dibuja su círculo dentro del margen (casilla_color.gd)
+	swatch.set_content_margin_all(Tokens.MARGEN_CASILLA_COLOR)
+	_set_boxes(theme, "CasillaColor", {"normal": swatch, "hover": swatch, "pressed": swatch, "disabled": swatch,
+		"focus": _focus(c, Tokens.RADIO["pastilla"])})
 
 
 static func _variations(theme: Theme, c: Dictionary) -> void:
@@ -304,3 +311,125 @@ static func _section_title(theme: Theme, c: Dictionary, dark: bool) -> void:
 	for side: String in ["labeled_separator_left", "labeled_separator_right"]:
 		theme.set_stylebox(side, "PopupMenu", StyleBoxEmpty.new())
 
+
+
+## IB.2: lo que flota sobre la vista (diseno/maqueta_v3.md §2 y §3.1): barra, panel, menús, etiqueta y pastillas.
+static func _floating(theme: Theme, c: Dictionary) -> void:
+	var float_box := box(Color(c["panel"], Tokens.OPACIDAD_FLOTANTE), Tokens.RADIO["flotante"], 0, c["borde"], 1)
+	float_box.shadow_color = c["sombra"]
+	float_box.shadow_size = 12
+	float_box.shadow_offset = Vector2(0, 6)
+	theme.set_stylebox("panel", "Flotante", float_box)
+	var panel := float_box.duplicate()
+	panel.bg_color = Color(c["panel"], Tokens.OPACIDAD_PANEL)
+	theme.set_stylebox("panel", "PanelHerramienta", panel)
+	var menu := box(c["panel"], Tokens.RADIO["tarjeta"], 6, c["borde_fuerte"], 1)
+	menu.shadow_color = c["sombra"]
+	menu.shadow_size = 16
+	menu.shadow_offset = Vector2(0, 8)
+	theme.set_stylebox("panel", "MenuFlotante", menu)
+	theme.set_stylebox("panel", "Etiqueta", box(c["texto"], 10, 10))
+	var r := 12
+	_set_boxes(theme, "BotonBarra", {"normal": box(Color.TRANSPARENT, r, 0), "hover": box(c["panel_2"], r, 0),
+		"pressed": box(c["acento_suave"], r, 0), "hover_pressed": box(c["acento_suave"], r, 0),
+		"disabled": box(Color.TRANSPARENT, r, 0), "focus": _focus(c, r)})
+	_set_colors(theme, "BotonBarra", {"icon_normal_color": c["texto_2"], "icon_hover_color": c["texto"],
+		"icon_pressed_color": c["acento_texto"], "icon_hover_pressed_color": c["acento_texto"], "icon_focus_color": c["texto"]})
+	var flat := box(Color.TRANSPARENT, Tokens.RADIO["boton"], 2)
+	_set_boxes(theme, "CabeceraSeccion", {"normal": flat, "hover": box(c["panel_2"], Tokens.RADIO["boton"], 2),
+		"pressed": flat, "hover_pressed": box(c["panel_2"], Tokens.RADIO["boton"], 2), "focus": _focus(c, Tokens.RADIO["boton"])})
+	_set_colors(theme, "CabeceraSeccion", {"font_color": c["texto"], "font_hover_color": c["texto"],
+		"font_pressed_color": c["texto"], "font_hover_pressed_color": c["texto"], "font_focus_color": c["texto"]})
+	theme.set_font("font", "CabeceraSeccion", font("titulo"))
+	theme.set_font_size("font_size", "CabeceraSeccion", Tokens.LETRA["valor"])
+	var pill: int = Tokens.RADIO["pastilla"]
+	_set_boxes(theme, "Pastilla", {"normal": box(Color.TRANSPARENT, pill, 10), "hover": box(c["panel_2"], pill, 10),
+		"pressed": box(c["acento_suave"], pill, 10), "hover_pressed": box(c["acento_suave"], pill, 10),
+		"focus": _focus(c, pill)})
+	_set_colors(theme, "Pastilla", {"font_color": c["texto"], "font_hover_color": c["texto"],
+		"font_pressed_color": c["acento_texto"], "font_hover_pressed_color": c["acento_texto"], "font_focus_color": c["texto"]})
+	theme.set_font_size("font_size", "Pastilla", Tokens.LETRA["pequena"])
+	theme.set_font_size("font_size", "Chip", Tokens.LETRA["pequena"])
+	for state: String in ["normal", "hover", "pressed"]:  # IB.2: chips de 26 px (Tokens.CHIP_ALTO)
+		var chip: StyleBox = theme.get_stylebox(state, "Chip").duplicate()
+		chip.content_margin_top = 3
+		chip.content_margin_bottom = 3
+		theme.set_stylebox(state, "Chip", chip)
+	var floating := float_box.duplicate()  # botón suelto sobre la vista (☰, panel plegado, medidas)
+	floating.set_corner_radius_all(12)
+	floating.content_margin_left = 12
+	floating.content_margin_right = 12
+	floating.content_margin_top = 6
+	floating.content_margin_bottom = 6
+	var floating_hover := floating.duplicate()
+	floating_hover.bg_color = c["panel_2"]
+	_set_boxes(theme, "BotonFlotante", {"normal": floating, "hover": floating_hover, "pressed": floating_hover,
+		"hover_pressed": floating_hover, "focus": _focus(c, 12)})
+	_floating_extra(theme, c, float_box)
+
+
+## Copia estilos, colores y letra de una variación en otra (sin hacerla hija: el tema las cuenta como de su control).
+static func _copy_type(theme: Theme, from: String, to: String) -> void:
+	for name: String in theme.get_stylebox_list(from):
+		theme.set_stylebox(name, to, theme.get_stylebox(name, from))
+	for name: String in theme.get_color_list(from):
+		theme.set_color(name, to, theme.get_color(name, from))
+	for name: String in theme.get_font_size_list(from):
+		theme.set_font_size(name, to, theme.get_font_size(name, from))
+
+
+## IB.1–IB.3: lo pequeño de la capa sobre la vista, la rueda y la fila compacta (nada escrito a mano fuera de tema/).
+static func _floating_extra(theme: Theme, c: Dictionary, float_box: StyleBoxFlat) -> void:
+	_copy_type(theme, "BotonFlotante", "BotonFlotantePequeno")
+	theme.set_font_size("font_size", "BotonFlotantePequeno", Tokens.LETRA["pequena"])
+	_copy_type(theme, "BotonFantasma", "BotonDesnudo")
+	var empty := StyleBoxEmpty.new()
+	_set_boxes(theme, "BotonDesnudo", {"normal": empty, "hover": empty, "pressed": empty, "hover_pressed": empty,
+		"disabled": empty, "focus": empty})
+	theme.set_font("font", "TituloPanel", font("titulo"))
+	theme.set_font_size("font_size", "TituloPanel", 16)
+	theme.set_font("font", "Archivo", font("titulo"))
+	theme.set_font_size("font_size", "Archivo", Tokens.LETRA["valor"])
+	theme.set_color("font_color", "Archivo", c["texto_3"])
+	theme.set_font_size("font_size", "PistaPequena", Tokens.LETRA["pequena"])
+	theme.set_color("font_color", "PistaPequena", c["texto_3"])
+	theme.set_font_size("font_size", "TextoPequeno", Tokens.LETRA["pequena"])
+	theme.set_color("font_color", "TextoPequeno", c["texto_2"])
+	theme.set_font("font", "EtiquetaNombre", font("titulo"))  # etiqueta de la barra: al revés que la ventana
+	theme.set_font_size("font_size", "EtiquetaNombre", Tokens.LETRA["valor"])
+	theme.set_color("font_color", "EtiquetaNombre", c["panel"])
+	theme.set_font_size("font_size", "EtiquetaAyuda", Tokens.LETRA["pequena"])
+	theme.set_color("font_color", "EtiquetaAyuda", Color(c["panel"], 0.75))
+	theme.set_font("font", "EtiquetaAtajo", font("titulo"))
+	theme.set_font_size("font_size", "EtiquetaAtajo", Tokens.LETRA["pequena"])
+	theme.set_color("font_color", "EtiquetaAtajo", Color(c["panel"], 0.75))
+	var number := StyleBoxEmpty.new()
+	number.set_content_margin_all(2)
+	_set_boxes(theme, "NumeroFila", {"normal": number, "focus": number, "read_only": number})
+	theme.set_font("font", "NumeroFila", font("titulo"))
+	theme.set_font_size("font_size", "NumeroFila", Tokens.LETRA["pequena"])
+	theme.set_constant("minimum_character_width", "NumeroFila", 0)  # mide lo suyo, no 4 letras: la barra se queda el sitio
+	var compact := float_box.duplicate()
+	compact.set_content_margin_all(4)
+	theme.set_stylebox("panel", "FlotanteCompacto", compact)
+	var pill := compact.duplicate()
+	pill.set_corner_radius_all(Tokens.RADIO["pastilla"])
+	theme.set_stylebox("panel", "PastillaVista", pill)
+	# IB.6: el ▶ de la pastilla: redondo, del acento, con poco margen (cabe en el alto de la pastilla).
+	_copy_type(theme, "BotonPrincipal", "BotonPastilla")
+	var round_box := func(color: Color) -> StyleBoxFlat: return box(color, Tokens.RADIO["pastilla"], 4)
+	_set_boxes(theme, "BotonPastilla", {"normal": round_box.call(c["acento"]), "hover": round_box.call(c["acento_hover"]),
+		"pressed": round_box.call(c["acento_hover"]), "disabled": round_box.call(c["borde_fuerte"]), "focus": StyleBoxEmpty.new()})
+	theme.set_stylebox("panel", "SinFondo", StyleBoxEmpty.new())
+	var wheel := box(c["panel"], Tokens.RADIO["flotante"], Tokens.ESPACIO[3], c["borde_fuerte"], 1)
+	wheel.content_margin_top = 14
+	wheel.shadow_color = c["sombra"]
+	wheel.shadow_size = 16
+	wheel.shadow_offset = Vector2(0, 4)
+	theme.set_stylebox("panel", "Rueda", wheel)
+	theme.set_color("marcador", "Rueda", Color(0, 0, 0, 0.6))
+	var track := StyleBoxEmpty.new()  # el degradado lo pone la rueda debajo (cambia con el color)
+	track.content_margin_top = 4
+	track.content_margin_bottom = 4
+	_set_boxes(theme, "BrilloRueda", {"slider": track, "grabber_area": empty, "grabber_area_highlight": empty})
+	theme.set_color("separador", "Flotante", Color(c["texto"], 0.15))

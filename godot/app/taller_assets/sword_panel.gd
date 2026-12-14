@@ -8,6 +8,7 @@ signal edited(group: String, key: String, value: Variant)
 signal reset_requested
 signal preset_chosen(id: String)
 
+const CasillaColor := preload("../casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const Recipe := preload("../../addons/creador/taller_assets/asset_recipe.gd")
 const Presets := preload("../../addons/creador/taller_assets/sword_presets.gd")
 const ThemeBuilder := preload("../tema/theme_builder.gd")
@@ -29,7 +30,7 @@ const UNIT_WIDTH := 16.0
 
 var sliders := {}  # clave de la receta → HSlider
 var numbers := {}  # clave de la receta → LineEdit
-var color_buttons := {}  # región → ColorPickerButton
+var color_buttons := {}  # región → CasillaColor
 var reset_button := Button.new()
 var preset_picker := OptionButton.new()
 var sides_slider := HSlider.new()  # M57d
@@ -198,7 +199,7 @@ func _add_colors(list: VBoxContainer) -> void:
 		var label := Label.new()
 		label.text = COLORS[region]
 		column.add_child(label)
-		var button := ColorPickerButton.new()
+		var button := CasillaColor.new()
 		button.edit_alpha = false
 		button.custom_minimum_size.y = Tokens.ALTO_MINIMO
 		button.tooltip_text = "Color: " + COLORS[region].to_lower()

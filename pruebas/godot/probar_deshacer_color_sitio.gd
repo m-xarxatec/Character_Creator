@@ -69,7 +69,7 @@ func _round(view, editor, label: String, before: Array, steps: int) -> void:
 
 
 ## Un arrastre de selector de color: pulsar, varios cambios, cerrar.
-func _drag_picker(picker: ColorPickerButton, colors: Array) -> void:
+func _drag_picker(picker: Button, colors: Array) -> void:
 	picker.pressed.emit()
 	for color: Color in colors:
 		picker.color = color
@@ -88,7 +88,7 @@ func _check_color(view, editor, panel: Node) -> void:
 func _check_zone(view, editor, panel: Node) -> void:
 	var before: Array = ProjectIO.undo_state(view)
 	panel.show_zones(COAT, true)
-	var pickers: Array = panel.zone_boxes[COAT].find_children("*", "ColorPickerButton", true, false)
+	var pickers: Array = panel.zone_boxes[COAT].find_children("*", "Button", true, false).filter(func(node: Node) -> bool: return node.has_method("swatch_size"))  # IB.1: casillas de color
 	check("hay zonas con selector", pickers.size() >= 2)
 	_drag_picker(pickers[1], [Color(0.5, 0.0, 0.5), Color(1, 0.5, 0)])
 	_round(view, editor, "color de zona", before, 1)

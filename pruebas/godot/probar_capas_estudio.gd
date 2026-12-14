@@ -30,8 +30,7 @@ func _initialize() -> void:
 		print("ERROR: esta prueba necesita ventana")
 		quit(1)
 		return
-	var bar: TabBar = main.top_bar.tab_bar
-	bar.current_tab = bar.get_tab_count() - 1
+	main.select_tool("pose")  # IB.3: la herramienta Pose (antes, la pestaña Estudio)
 	var frames := 0
 	while not main.studio_panel.is_open() and frames < ENTER_FRAMES:
 		await process_frame
@@ -42,7 +41,7 @@ func _initialize() -> void:
 		for f in 3:
 			await process_frame
 		await _check_layers()
-	bar.current_tab = 0
+	main.select_tool("cuerpo")  # IB.3: salir de Pose
 	for folder: String in DirAccess.get_directories_at(OUT):
 		for name: String in DirAccess.get_files_at(OUT.path_join(folder)):
 			DirAccess.remove_absolute(OUT.path_join(folder).path_join(name))

@@ -10,6 +10,7 @@ signal edited(group: String, key: String, value: Variant)
 signal choose_requested
 signal reset_requested
 
+const CasillaColor := preload("../casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const Recipe := preload("../../addons/creador/taller_assets/asset_recipe.gd")
 const ImageMask := preload("../../addons/creador/taller_assets/image_mask.gd")
 const ThemeBuilder := preload("../tema/theme_builder.gd")
@@ -38,12 +39,12 @@ var file_label := Label.new()
 var preview := Preview.new()
 var invert_box := CheckBox.new()
 var mirror_boxes := {"x": CheckBox.new(), "y": CheckBox.new()}  # F42
-var color_button := ColorPickerButton.new()
+var color_button := CasillaColor.new()
 var texture_box := CheckBox.new()  # M56a
 var pivot_picker := OptionButton.new()  # M57c
 var zone_count := SpinBox.new()  # M56b
 var zone_grid := GridContainer.new()
-var zone_buttons: Array[ColorPickerButton] = []
+var zone_buttons: Array[CasillaColor] = []
 var notes := Label.new()
 var reset_button := Button.new()
 var _has_alpha := true
@@ -280,7 +281,7 @@ func _show_zones(zones: Array) -> void:
 		button.queue_free()
 	zone_buttons.clear()
 	for i in zones.size():
-		var button := ColorPickerButton.new()
+		var button := CasillaColor.new()
 		button.edit_alpha = false
 		button.color = Color.html(zones[i].color)
 		button.custom_minimum_size = Vector2(Tokens.ALTO_MINIMO * 1.5, Tokens.ALTO_MINIMO)

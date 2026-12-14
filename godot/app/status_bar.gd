@@ -14,11 +14,12 @@ var report_button: Button
 var measures_label: Label
 var lengths_label: Label
 var budget_label: Label
+var _triangles := ""  # IB.3
 
 
 func _init() -> void:
-	theme_type_variation = "BarraEstado"
-	var line := HBoxContainer.new()
+	theme_type_variation = "SinFondo"  # IB.3: va dentro de «Medidas e informe»
+	var line := VBoxContainer.new()  # IB.3: en columna
 	add_child(line)
 	report_button = Button.new()
 	report_button.flat = true
@@ -30,7 +31,8 @@ func _init() -> void:
 	line.add_child(measures_label)
 	lengths_label = Label.new()
 	lengths_label.theme_type_variation = "Pista"
-	lengths_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lengths_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lengths_label.custom_minimum_size.x = 280
 	line.add_child(lengths_label)
 	budget_label = Label.new()
 	budget_label.theme_type_variation = "Pista"
@@ -78,6 +80,17 @@ func set_measures(m: Dictionary) -> void:
 
 func set_budget(triangles: int, bones: int) -> void:
 	budget_label.text = "%s triángulos  ·  %d huesos" % [thousands(triangles), bones]
+	_triangles = thousands(triangles)
+
+
+## IB.3: lo de la pastilla de abajo: «1,75 m · 7,2 cabezas · 26.756 triángulos».
+func summary() -> String:
+	var parts := PackedStringArray()
+	if measures_label.text != "":
+		parts.append(measures_label.text.replace("  ·  ", " · "))
+	if _triangles != "":
+		parts.append(_triangles + " triángulos")
+	return " · ".join(parts)
 
 
 ## 26756 → «26.756».

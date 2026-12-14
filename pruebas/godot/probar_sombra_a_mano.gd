@@ -66,13 +66,11 @@ func _check_panel(panel, view) -> void:
 	view.set_anime_style(true)
 	panel.refresh()
 	var slider: HSlider = panel.skin_sliders.get("shade_pick")
-	var button: ColorPickerButton = panel.pick_buttons.get("shade_color")
-	check("«Avanzado ▸» está en la sección Piel y empieza plegado", panel.advanced_button.get_parent() == panel.skin_box
-		and panel.advanced_button.text == "Avanzado ▸" and not panel.advanced_box.visible)
-	check("dentro, la barra «Sombra elegida» y su color", slider != null and button != null
-		and panel.advanced_box.is_ancestor_of(slider) and panel.advanced_box.is_ancestor_of(button) and slider.value == 0.0)
-	panel.advanced_button.button_pressed = true
-	check("se abre", panel.advanced_box.visible and panel.advanced_button.text == "Avanzado ▾")
+	var button: Button = panel.pick_buttons.get("shade_color")
+	# IB.4: «Avanzado» es la sección Cuerpo › Piel › Avanzado (plegable como todas); sus filas, en main.contents.
+	var section: Control = panel.get_parent().get_parent().contents["cuerpo/Piel/avanzado"]
+	check("en Cuerpo › Piel › Avanzado, la barra «Sombra elegida» y su color", slider != null and button != null
+		and section.is_ancestor_of(slider) and section.is_ancestor_of(button) and slider.value == 0.0)
 	slider.value = 1.0
 	button.color = PICKED
 	button.color_changed.emit(PICKED)

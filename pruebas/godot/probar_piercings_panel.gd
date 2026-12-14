@@ -32,8 +32,10 @@ func _initialize() -> void:
 		and not panel.none_label.visible)
 	if panel != null:
 		var tattoos: Control = main.finish_panel.tattoos
-		check("va justo tras «Tatuajes»", panel.get_parent() == tattoos.get_parent()
-			and panel.get_index() == tattoos.get_index() + 1)
+		var parts: Array = main.Tools.sections("cuerpo", "Piel")  # IB.4: cada uno en su sección de Cuerpo › Piel
+		check("va justo tras «Tatuajes»", main.contents["cuerpo/Piel/piercings"].is_ancestor_of(panel)
+			and main.contents["cuerpo/Piel/tatuajes"].is_ancestor_of(tattoos)
+			and parts.find("piercings") == parts.find("tatuajes") + 1, str(parts))
 		_check_help()
 		_check_add_and_drag()
 		_check_controls()

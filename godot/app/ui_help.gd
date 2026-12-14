@@ -6,6 +6,7 @@ extends RefCounted
 #      por «casilla:<texto>»; las pestañas, por su título.
 # Uso: UiHelp.install(get_tree(), get_script().resource_path.get_base_dir())   (carpeta de app/; lee el CSV una sola vez)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const MAX_DEPTH := 3
 static var texts := {}
 
@@ -76,7 +77,7 @@ static func inherited(control: Control) -> String:
 
 
 static func by_text(control: Control) -> String:
-	if not (control is Button) or control is ColorPickerButton or control is OptionButton:
+	if not (control is Button) or control is CasillaColor or control is OptionButton:
 		return ""
 	var key: String = control.text.strip_edges()
 	if control is CheckBox:

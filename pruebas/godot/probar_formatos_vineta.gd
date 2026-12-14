@@ -36,8 +36,7 @@ func _initialize() -> void:
 		print("ERROR: esta prueba necesita ventana")
 		quit(1)
 		return
-	var bar: TabBar = main.top_bar.tab_bar
-	bar.current_tab = bar.get_tab_count() - 1
+	main.select_tool("pose")  # IB.3: la herramienta Pose (antes, la pestaña Estudio)
 	var frames := 0
 	while not main.studio_panel.is_open() and frames < ENTER_FRAMES:
 		await process_frame
@@ -47,7 +46,7 @@ func _initialize() -> void:
 		for f in 3:
 			await process_frame
 		await _studio(main.studio_panel)
-	bar.current_tab = 0
+	main.select_tool("cuerpo")  # IB.3: salir de Pose
 	DirAccess.remove_absolute("user://m54c.ora")
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)

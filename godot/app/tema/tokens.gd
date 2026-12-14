@@ -71,11 +71,34 @@ const ALTO_MINIMO := 32
 const ALTO_PRINCIPAL := 36
 const MARGEN_PANEL := 16
 const MARGEN_CASILLA := 6  # paso I4: margen alto/bajo de casillas (20 de texto + 12 = ALTO_MINIMO)
-const MARGEN_COLOR := 16  # paso I4: margen alto/bajo del botón de color (sin texto: 2 × 16 = ALTO_MINIMO)
+const CASILLA_COLOR := 32  # IB.1: lado de la casilla de color (zona de clic); el círculo es lo de dentro del margen
+const MARGEN_CASILLA_COLOR := 3  # IB.1: 32 − 2 × 3 = círculo de 26 px; el anillo de «abierta» va en el margen
+const RUEDA := 300  # IB.1: ancho de la rueda de color (maqueta_v3 §3.3)
+const RUEDA_DISCO := 190  # IB.1: diámetro del disco de tono y saturación
+const RUEDA_MUESTRA := 22  # IB.1: diámetro de cada color rápido
+const RUEDA_RAPIDOS := [Color("F2C7AD"), Color("D9A07E"), Color("A8714F"), Color("6B4430"), Color("2E1F1A"),
+	Color("9AA7C7"), Color("7A4BD6"), Color("E2477A")]  # IB.1: colores rápidos de la rueda (igual en los dos temas)
 const TAB_HEIGHT := 420  # paso I3: alto de las pestañas de Ajustes; lo que no cabe se desplaza
 const NOMBRE_PIEZA := 220  # paso I2: ancho mínimo del nombre en las filas de piezas (los botones «▸» bajan de línea)
 const PANEL_DERECHO := 360  # paso IU.6: ancho del panel de ajustes
 const PANEL_IZQUIERDO := 280  # paso IU.5: ancho del panel de zonas
+## IB.2–IB.3: interfaz B (diseno/maqueta_v3.md §2). La vista ocupa la ventana y todo flota encima.
+const BORDE_VENTANA := 16  # separación de lo flotante al borde de la ventana
+const BARRA_ANCHO := 56  # barra de herramientas
+const BARRA_BOTON := 44
+const BARRA_FLECHA := 22  # ▴ / ▾ de la barra cuando no cabe
+const BARRA_PASO := 180  # px que baja o sube cada pulsación de ▴ / ▾
+const RESERVA_VERTICAL := 144  # alto de la vista que no usan la barra ni el panel (arriba y abajo)
+const PANEL_HERRAMIENTA := 300
+const PANEL_ARRIBA := 72  # el panel empieza a esta distancia de arriba
+const SECCION_ALTO := 36
+const FILA_ALTO := 30
+const FILA_NOMBRE := 84
+const CHIP_ALTO := 26
+const NOMBRE_MAX := 12  # letras de un nombre a la vista (§1.4); en la barra, 16
+const NOMBRE_MAX_BARRA := 16
+const OPACIDAD_FLOTANTE := 0.88
+const OPACIDAD_PANEL := 0.94
 const FUENTE := "fuentes/nunito.ttf"  # relativa a esta carpeta (las pruebas cargan app/ desde otro proyecto)
 const GIZMO_EJES := [Color(0.9, 0.25, 0.25), Color(0.3, 0.8, 0.3), Color(0.3, 0.5, 0.95)]  # X, Y, Z; igual en los dos temas
 const GIZMO_ESCALA := Color(0.7, 0.7, 0.7)

@@ -5,10 +5,11 @@ extends SceneTree
 # TA.5b: guardar y reabrir desde el Taller, con una biblioteca en user://ta5b_ventana (se borra al final).
 # TA.5c: eliminar con y sin confirmar, exportar y releer el .glb, y avisar de cambios sin guardar (misma biblioteca).
 #   Que detecta el fallo: en library_panel.gd, que Eliminar emita delete_confirmed sin el diálogo -> falla «sin confirmar no borra».
-# SL.4: la pestaña Estilo tiene scroll (que detecta el fallo: en main.gd, poner finish_panel sin _scroll).
+# IB.3: herramientas de la barra (antes, pestañas), la vista a toda la ventana y el panel con su scroll.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_ventana.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 
-const EXPECTED := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Estilo", "Estudio"]  # IU.4: Exportar ya no es pestaña; M11: Estudio al final
+const EXPECTED := ["cuerpo", "cara", "pelo", "ropa", "extras", "estilo", "pose", "taller", "materiales", "azar", "sim",
+	"ver"]  # IB.3: diseno/maqueta_v3.md §3.2
 const SWORD_PARAMS := {"longitud_m": 1.0, "ancho_hoja_m": 0.09, "grosor_m": 0.018}
 const SWORD_COLORS := {"hoja": "#B9C0C8", "guarda": "#77747A", "mango": "#514336"}
 const SWORD_PARTS := ["hoja", "guarda", "mango", "pomo"]
@@ -27,10 +28,9 @@ func _initialize() -> void:
 	var main: Control = load(root_dir.path_join("godot/app/main.gd")).new()
 	root.add_child(main)
 	await process_frame  # _ready() llega con el primer fotograma
-	check("la ventana crea sus pestañas", main.tabs != null)
-	if main.tabs != null:
-		_check_tabs(main.tabs)
-		_check_top_tabs(main)
+	check("la ventana crea su capa", main.capa != null)
+	if main.capa != null:
+		await _check_tools(main)
 		generator = load(root_dir.path_join("godot/addons/creador/taller_assets/sword_generator.gd"))
 		await _check_workshop(main)
 		await _check_sword_editor(main)
@@ -48,44 +48,26 @@ func check(label: String, ok: bool, detail := "") -> void:
 		failures += 1
 
 
-func _check_tabs(tabs: TabContainer) -> void:
-	var names: Array = []
-	var active: Array = []
-	for i in tabs.get_tab_count():
-		names.append(tabs.get_tab_title(i))
-		if not tabs.is_tab_disabled(i):
-			active.append(tabs.get_tab_title(i))
-	check("7 pestañas, con sus nombres y en orden", names == EXPECTED, str(names))
-	check("todas se pueden abrir (las que faltan enseñan «Pronto», paso IU.4)", active == EXPECTED, str(active))
-	check("se abre en Cuerpo", tabs.current_tab == 0, str(tabs.current_tab))
-
-
-## Paso IU.4: las pestañas se eligen en la barra de arriba; las que faltan dicen «Pronto» y se pueden abrir.
-func _check_top_tabs(main: Control) -> void:
-	var bar: TabBar = main.top_bar.tab_bar
-	var soon := 0
-	for i in bar.get_tab_count():
-		soon += int(bar.get_tab_title(i).ends_with("Pronto") and not bar.is_tab_disabled(i))
-	check("ocho accesos, ninguno dice «Pronto» (OV.2: Cara y ojos ya existe), Taller y luego Estudio (M11)",
-		bar.get_tab_count() == 8 and bar.get_tab_title(6) == "Taller de Assets" and bar.get_tab_title(7) == "Estudio" and soon == 0
-		and not bar.get_tab_title(1).contains("Pronto"), str(soon))
-	check("la pestaña de la ventana no se ve: está arriba", not main.tabs.tabs_visible)
-	bar.current_tab = 2
-	check("elegir Pelo arriba cambia la página", main.tabs.current_tab == 2)
-	check("y la vista y las zonas siguen a la vista (IU.6c)", main.body_view.is_visible_in_tree()
-		and main.zone_picker.is_visible_in_tree())
-	bar.current_tab = 5
-	check("Estilo enseña el Acabado (IU.6c)", main.finish_panel.is_visible_in_tree() and not main.slider_panel.is_visible_in_tree())
-	main.finish_panel.set_anime(true)  # con la sección Piel, el Acabado es más alto que la ventana
-	check("Estilo tiene scroll: el Acabado no estira la página", main.tabs.get_current_tab_control() is ScrollContainer
-		and main.tabs.get_combined_minimum_size().y < main.finish_panel.get_combined_minimum_size().y,
-		"%.0f px de página, %.0f de Acabado" % [main.tabs.get_combined_minimum_size().y, main.finish_panel.get_combined_minimum_size().y])
-	main.zone_picker.zone_chosen.emit("Cabeza")
-	check("elegir una zona vuelve a la pestaña Cuerpo", bar.current_tab == 0 and main.slider_panel.is_visible_in_tree())
+## IB.3: la barra tiene las herramientas en orden; abre en Cuerpo; la vista ocupa la ventana; elegir una herramienta
+## cambia el panel; Estilo enseña el Acabado; una zona del informe lleva a su parte.
+func _check_tools(main: Control) -> void:
+	var ids: Array = main.capa.bar.buttons.keys()
+	check("12 entradas en la barra, en orden", ids == EXPECTED, str(ids))
+	check("se abre en Cuerpo", main.tool == "cuerpo" and main.capa.panel.tool_id == "cuerpo")
+	root.size = Vector2i(1280, 720)
+	await process_frame
+	check("la vista ocupa toda la ventana", main.body_view.size == Vector2(root.size), str(main.body_view.size))
+	main.capa.bar.buttons["pelo"].pressed.emit()
+	check("elegir Pelo en la barra cambia el panel", main.tool == "pelo" and main.capa.panel.tool_id == "pelo")
+	check("y la vista sigue", main.body_view.is_visible_in_tree())
+	main.select_tool("estilo")
+	check("Estilo enseña el Acabado", main.capa.panel.title_label.text == "Estilo")
+	main._on_zone_chosen("Cabeza")
+	check("una zona del informe lleva a Cuerpo › Cabeza", main.tool == "cuerpo" and main.capa.panel.part == "Cabeza"
+		and main.slider_panel.open_zone == "Cabeza")
 
 
 func _check_workshop(main: Control) -> void:
-	var bar: TabBar = main.top_bar.tab_bar
 	var editor = main.editor
 	var actions = main.body_actions
 	var slider: HSlider = main.slider_panel.sliders["height"]
@@ -93,13 +75,13 @@ func _check_workshop(main: Control) -> void:
 	slider.value = 0.2 if original > 0.5 else 0.8
 	var edited := slider.value
 	check("el deslizador modifica el personaje", editor.can_undo() and is_equal_approx(editor.values.height, edited))
-	bar.current_tab = 6
+	main.select_tool("taller")
 	await create_timer(main.FILE_REFRESH * 2).timeout
 	_check_workspace(main)
 	check("solo se muestra la página del Taller", main.workshop_page.is_visible_in_tree()
 		and not main.body_view.is_visible_in_tree() and not main.status_bar.is_visible_in_tree()
 		and not main.report_section.is_visible_in_tree() and not actions.bones_button.is_visible_in_tree()
-		and not main.top_bar.file_label.is_visible_in_tree() and not main.top_bar.actions.is_visible_in_tree())
+		and not main.capa.file_label.is_visible_in_tree() and not main.capa.top_right.is_visible_in_tree())
 	for key: Key in [KEY_Z, KEY_Y, KEY_O, KEY_S, KEY_E]:
 		await _shortcut(key)
 		check("el Taller ignora Ctrl+" + OS.get_keycode_string(key), is_equal_approx(editor.values.height, edited)
@@ -110,21 +92,21 @@ func _check_workshop(main: Control) -> void:
 		check("cerrar desde el Taller protege la edición", main.close_dialog.visible)
 		main.close_dialog.hide()
 		await process_frame
-	bar.current_tab = 0
+	main.select_tool("cuerpo")
 	check("Cuerpo recupera el editor, la zona y la edición pendiente", main.editor == editor
-		and main.slider_panel.open_zone == "Cabeza" and main.slider_panel.is_visible_in_tree()
-		and main.top_bar.file_label.text.ends_with("•") and not main.undo_button.disabled)
+		and main.slider_panel.open_zone == "Cabeza" and main.body_view.is_visible_in_tree()
+		and main.capa.file_label.text.ends_with("•") and not main.undo_button.disabled)
 	await _shortcut(KEY_Z)
 	check("Deshacer restaura el valor original", is_equal_approx(editor.values.height, original)
 		and not actions.has_changes() and editor.can_redo())
-	bar.current_tab = 5
-	bar.current_tab = 6
+	main.select_tool("estilo")
+	main.select_tool("taller")
 	check("el Taller conserva Desde imagen al regresar", main.workshop_page.title.text == "Desde imagen")
 	await _shortcut(KEY_Y)
-	bar.current_tab = 5
-	check("Estilo recupera el acabado y conserva Rehacer", main.finish_panel.is_visible_in_tree()
+	main.select_tool("estilo")
+	check("Estilo recupera la vista y conserva Rehacer", main.body_view.is_visible_in_tree()
 		and not main.workshop_page.visible and not main.redo_button.disabled and editor.can_redo())
-	bar.current_tab = 0
+	main.select_tool("cuerpo")
 	await _shortcut(KEY_E)
 	check("al volver a Cuerpo Ctrl+E abre Exportar", actions.file_dialog.visible)
 	actions.file_dialog.hide()
@@ -184,18 +166,18 @@ func _check_workspace(main: Control) -> void:
 
 ## TA.3c: cada control real cambia la malla visible, y la edición sobrevive a los cambios de modo y de pestaña.
 func _check_sword_editor(main: Control) -> void:
-	var bar: TabBar = main.top_bar.tab_bar
 	var page = main.workshop_page
 	var panel = page.sword_panel
 	var editor = main.editor
 	var body_values: Dictionary = editor.values.duplicate()
 	var history := [editor.can_undo(), editor.can_redo()]
 	page.sword_generated.connect(func() -> void: generations += 1)
-	bar.current_tab = 6
+	main.select_tool("taller")
 	await process_frame
 	page.modes.get_buttons()[0].pressed.emit()
 	await process_frame
-	check("en Espada se editan los controles, no la lista prevista", panel.is_visible_in_tree()
+	check("en Espada se editan los controles, no la lista prevista", main.capa.panel.part == "Espada"  # IB.4: el panel va a Espada
+		and main.capa.panel.contents["taller/Espada/hoja"].is_ancestor_of(panel.sliders.values()[0])
 		and not page.properties.visible and not page.generate_button.disabled)
 	check("Guardar y Exportar activos; Equipar sigue pendiente", not page.save_button.disabled
 		and page.actions.get_child(2).disabled and not page.actions.get_child(3).disabled)
@@ -229,7 +211,7 @@ func _check_sword_editor(main: Control) -> void:
 		and not page.sword_recipe.parametros.has("escala_punta"))
 	check("el historial del personaje no cambia", editor.values == body_values
 		and [editor.can_undo(), editor.can_redo()] == history)
-	bar.current_tab = 0
+	main.select_tool("cuerpo")
 	await process_frame
 
 
@@ -276,7 +258,6 @@ func _check_sword_colors(page, panel, params: Dictionary, colors: Dictionary) ->
 
 ## La edición sigue al volver de otro modo y de Cuerpo; los otros modos recuperan su muestra y sus acciones.
 func _check_sword_return(main: Control, page, params: Dictionary, colors: Dictionary) -> void:
-	var bar: TabBar = main.top_bar.tab_bar
 	for index: int in [1]:
 		page.modes.get_buttons()[index].pressed.emit()
 		check("%s recupera su panel y su muestra" % page.MODES[index], page.sample.mesh is BoxMesh
@@ -284,11 +265,12 @@ func _check_sword_return(main: Control, page, params: Dictionary, colors: Dictio
 			and not page.sword_panel.visible and not page.info.visible and page.generate_button.disabled)
 		page.modes.get_buttons()[0].pressed.emit()
 		_check_sword_mesh(page, "al volver de " + page.MODES[index], params, colors)
-	bar.current_tab = 0
+	main.select_tool("cuerpo")
 	await process_frame
-	bar.current_tab = 6
+	main.select_tool("taller")
 	await process_frame
-	check("al volver de Cuerpo sigue en Espada", page.title.text == "Espada" and page.sword_panel.is_visible_in_tree())
+	check("al volver de Cuerpo sigue en Espada", page.title.text == "Espada" and main.capa.panel.part == "Espada",
+		main.capa.panel.part)
 	_check_sword_mesh(page, "al volver de Cuerpo", params, colors)
 
 
@@ -334,11 +316,11 @@ func _check_image_editor(main: Control, root_dir: String) -> void:
 	silhouette_script = load(core.path_join("silhouette_mesh.gd"))
 	page.image_analyzed.connect(func() -> void: analyses += 1)
 	page.image_generated.connect(func() -> void: image_builds += 1)
-	main.top_bar.tab_bar.current_tab = 6
+	main.select_tool("taller")
 	await process_frame
 	page.modes.get_buttons()[1].pressed.emit()
 	await process_frame
-	check("Desde imagen enseña su panel y aún no tiene pieza", page.image_panel.is_visible_in_tree()
+	check("Desde imagen enseña su panel y aún no tiene pieza", main.capa.panel.part == "Desde imagen"  # IB.4
 		and not page.sword_panel.visible and page.sample.mesh is BoxMesh and not page.info.visible)
 	var alpha := _alpha_image()
 	var alpha_path := folder.path_join("con_alfa.png")
@@ -356,7 +338,7 @@ func _check_image_editor(main: Control, root_dir: String) -> void:
 	_check_image_modes(page, alpha)
 	await _check_image_background(page, folder)
 	page.modes.get_buttons()[0].pressed.emit()
-	main.top_bar.tab_bar.current_tab = 0
+	main.select_tool("cuerpo")
 	await process_frame
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(file))
@@ -521,7 +503,7 @@ func _check_library(main: Control, root_dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var store_script: GDScript = load(root_dir.path_join("godot/addons/creador/taller_assets/asset_store.gd"))
 	page.store = store_script.new(folder.path_join("packs"), folder.path_join("temporal"))
-	main.top_bar.tab_bar.current_tab = 6
+	main.select_tool("taller")
 	await process_frame
 	page.modes.get_buttons()[0].pressed.emit()
 	page.sword_panel.reset_button.pressed.emit()
@@ -536,7 +518,7 @@ func _check_library(main: Control, root_dir: String) -> void:
 	_check_close_unsaved(main, page)
 	_check_delete(page, folder)
 	page.modes.get_buttons()[0].pressed.emit()
-	main.top_bar.tab_bar.current_tab = 0
+	main.select_tool("cuerpo")
 	await process_frame
 	_remove_tree(folder)
 

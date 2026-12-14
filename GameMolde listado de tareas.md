@@ -257,3 +257,10 @@ Por decidir: la interfaz la trabajaré yo al final.
 | Código | Tarea | Qué es |
 | --- | --- | --- |
 | I1 | Color al pasar el ratón | Cambio de color de 120 ms al pasar el ratón por un botón (de la ficha IU.10). Sin decidir. |
+| I2 | IB.1 Casilla y rueda de color (listo, falta revisión visual) | Rama `interfaz-b`, guía `diseno/maqueta_v3.md`. Ficha `ruta/pasos/IB.1_rueda_color.md`. |
+| I3 | IB.2 Barra de herramientas y panel (listo, falta revisión visual) | Ficha `ruta/pasos/IB.2_barra_y_panel.md`. |
+| I4 | IB.3 Ventana a pantalla completa, menús y exportar (listo, falta revisión visual) | Ficha `ruta/pasos/IB.3_ventana_y_menus.md`. |
+| I5 | IB.4 Reparto de contenidos (a–e) (listo, falta revisión visual) | Ficha `ruta/pasos/IB.4_reparto_contenidos.md`. |
+| I6 | IB.5 Prueba de inventario, cierre y limpieza (listo; borrados `top_bar.gd`, `maqueta-v2.html` y §1–§2 de `GUIA_INTERFAZ.md`) | Ficha `ruta/pasos/IB.5_inventario_y_cierre.md`. Después: `diseno/GUIA_CRECER_INTERFAZ.md` (orden final de `maqueta_v3.md`). |
+| I7 | IB.6 Pastilla de vistas en desplegable y medidas en icono si tocan (listo, falta revisión visual) | Ficha `ruta/pasos/IB.6_pastilla_y_medidas.md`. |
+| I8 | IB.7 Acordeón en las secciones y Ojos › Editar fija arriba (listo, falta revisión) | Ficha `ruta/pasos/IB.7_acordeon_y_ojos.md`. |

@@ -47,15 +47,9 @@ func _initialize() -> void:
 
 
 func _check_menu(main: Control) -> void:
-	var menu: MenuButton = null
-	for button: Node in main.top_bar.actions.get_children():
-		if button is MenuButton and button.text == "Ejemplos":
-			menu = button
-	check("hay menú «Ejemplos» en la barra de arriba", menu != null)
-	if menu == null:
-		return
-	menu.about_to_popup.emit()  # res://datos/ejemplos no existe en este proyecto de pruebas: vacío
-	var popup := menu.get_popup()
+	check("hay «Ejemplos ▸» en ☰ (IB.3)", main.menu_items.has("Ejemplos ▸"))
+	var popup: PopupMenu = main.examples_menu
+	main._fill_examples(popup)  # res://datos/ejemplos no existe en este proyecto de pruebas: vacío
 	check("sin ejemplos: una entrada desactivada «No hay ejemplos»", popup.item_count == 1
 			and popup.get_item_text(0) == "No hay ejemplos" and popup.is_item_disabled(0))
 

@@ -12,10 +12,11 @@ func _initialize() -> void:
 	var main: Control = load(godot_dir.path_join("app/main.gd")).new()
 	root.add_child(main)
 	await process_frame
-	var bar: Node = main.commands_button.get_parent()
-	check("el botón «Comandos» está junto al sol/luna", main.commands_button.text == "Comandos"
-		and main.commands_button.get_index() + 1 == main.theme_button.get_index() and bar == main.theme_button.get_parent())
-	main.commands_button.pressed.emit()
+	var item: Button = main.menu_items.get("Atajos")  # IB.3: ☰ › Atajos, junto a Tema claro/oscuro
+	var theme_item: Button = main.menu_items.get(main.THEME_ITEM)
+	check("«Atajos» está en ☰ junto al tema", item != null and theme_item != null
+		and item.get_index() == theme_item.get_index() + 1 and item.get_parent() == theme_item.get_parent())
+	item.pressed.emit()
 	check("el botón abre la lista", main.commands.visible)
 	var labels: Array[String] = []
 	for label: Label in main.commands.grid.get_children():
@@ -29,8 +30,7 @@ func _initialize() -> void:
 	var f1 := InputEventKey.new()
 	f1.keycode = KEY_F1
 	f1.pressed = true
-	var shortcut: Shortcut = main.commands_button.shortcut
-	check("F1 es el atajo de «Comandos»", shortcut != null and shortcut.matches_event(f1))
+	check("F1 es el atajo de «Atajos»", item.get_children().any(func(n: Node) -> bool: return n is Label and n.text == "F1"))
 	Input.parse_input_event(f1)
 	await process_frame
 	check("F1 abre la lista", main.commands.visible)

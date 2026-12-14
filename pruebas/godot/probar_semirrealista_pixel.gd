@@ -194,8 +194,7 @@ func _check_studio() -> void:
 	var view = main.body_view
 	var before_glb := OUT.path_join("antes.glb")
 	check("exportar antes del estudio", view.export_glb(before_glb) == OK)
-	var bar: TabBar = main.top_bar.tab_bar
-	bar.current_tab = bar.get_tab_count() - 1
+	main.select_tool("pose")  # IB.3: la herramienta Pose (antes, la pestaña Estudio)
 	var frames := 0
 	while not main.studio_panel.is_open() and frames < ENTER_FRAMES:
 		await process_frame
@@ -229,7 +228,7 @@ func _check_studio() -> void:
 	studio.set_draw_mode("normal")
 	check("Normal: sin capa y la vista dibuja otra vez", studio.pixel_view == null and view.self_modulate.a == 1.0)
 	studio.set_draw_mode("pixel")
-	bar.current_tab = 0
+	main.select_tool("cuerpo")  # IB.3: salir de Pose
 	check("al salir: sin capa", studio.pixel_view == null and view.self_modulate.a == 1.0)
 	studio.set_draw_mode("normal")
 

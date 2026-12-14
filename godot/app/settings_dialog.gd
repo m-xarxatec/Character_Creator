@@ -16,6 +16,7 @@ signal light_chosen(values: Dictionary)  # SL.6: PreviewLight
 signal gaze_chosen(mode: String)  # OV.1: "camara", "raton" o "frente"
 signal life_chosen(on: bool)  # M34: parpadeo y ojos con vida
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const SettingsFile := preload("settings_file.gd")
 const PreviewLight := preload("preview_light.gd")  # SL.6
 ## SL.6: deslizadores de la luz: clave de PreviewLight → [texto, paso, ayuda].
@@ -37,6 +38,7 @@ const TOUCH_HELP := "Haz clic en el cuerpo para abrir su zona. Al pasar el rató
 ## Aviso a más del 100 %: la vista 3D se dibuja a tamaño lógico (se amplía) y los paneles no se estrechan (medido en IU.9).
 const SCALE_WARNING := "A más del 100 %, el personaje se ve menos nítido y, si la ventana es pequeña,\nel panel de la derecha puede quedar cortado."
 
+var tabs: TabContainer  # IB.3: para abrir en una página (show_page)
 var theme_option: OptionButton
 var scale_option: OptionButton
 var reduce_box: CheckBox
@@ -48,7 +50,7 @@ var light_values := {}  # SL.6: los valores de la luz de ahora
 var gaze_option: OptionButton  # OV.1
 var life_box: CheckBox  # M34
 var light_option: OptionButton  # SL.6: estilo de serie (o «Personalizado», el último)
-var light_controls := {}  # SL.6: clave → HSlider o ColorPickerButton
+var light_controls := {}  # SL.6: clave → HSlider o CasillaColor
 
 
 func _init() -> void:
@@ -84,13 +86,20 @@ func _init() -> void:
 	var view := VBoxContainer.new()
 	view.add_child(view_grid)
 	view.add_child(touch_help)
-	var tabs := TabContainer.new()
+	tabs = TabContainer.new()
 	tabs.custom_minimum_size = Vector2(440, Tokens.TAB_HEIGHT)
 	for page: Array in [["General", general, "Tema, tamaño de la interfaz y animaciones"],
 			["Vista", view, "Rejilla, mirada, ojos con vida y zonas tocando el cuerpo"], ["Luz", light_grid, "Luz de la vista previa. " + LIGHT_HELP]]:
 		_add_tab(tabs, page[0], page[1])
 		tabs.set_tab_tooltip(tabs.get_tab_count() - 1, page[2])
 	add_child(tabs)
+
+
+## IB.3: abre en una página («General», «Vista» o «Luz»).
+func show_page(page: String) -> void:
+	for i in tabs.get_tab_count():
+		if tabs.get_tab_title(i) == page:
+			tabs.current_tab = i
 
 
 ## Pone los controles como están ahora, sin emitir señales (el sol/luna puede haber cambiado el tema).
@@ -132,13 +141,13 @@ func refresh_view(grid_on: bool, touch: bool) -> void:
 
 
 ## I3: cada pestaña lleva su scroll (solo vertical).
-func _add_tab(tabs: TabContainer, name_: String, content: Control) -> void:
+func _add_tab(container: TabContainer, name_: String, content: Control) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = name_
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
-	tabs.add_child(scroll)
+	container.add_child(scroll)
 
 
 func _new_grid() -> GridContainer:
@@ -221,8 +230,8 @@ func _light_slider(key: String) -> HSlider:
 	return slider
 
 
-func _light_color(key: String) -> ColorPickerButton:
-	var button := ColorPickerButton.new()
+func _light_color(key: String) -> CasillaColor:
+	var button := CasillaColor.new()
 	button.edit_alpha = false
 	button.custom_minimum_size = Vector2(160, 0)
 	button.tooltip_text = "Color de la luz. " + LIGHT_HELP

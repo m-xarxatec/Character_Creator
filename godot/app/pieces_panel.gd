@@ -25,6 +25,7 @@ extends ScrollContainer
 ## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
 signal edit_material(key: String, code: int)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const Tokens := preload("tema/tokens.gd")  # I2
 const PlaceRow := preload("place_row.gd")
@@ -36,10 +37,19 @@ const ADJUST_NAMES := {"tamano": "Tamaño", "alto": "Altura", "adelante": "Delan
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 const PieceImport := preload("../addons/creador/piece_import.gd")  # M78
 const Platform := preload("platform.gd")
+const Seccion := preload("seccion_plegable.gd")  # IB.4
 const AssetStore := preload("../addons/creador/taller_assets/asset_store.gd")  # D4
 const WORKSHOP_HINT := "Guarda una pieza en el Taller para verla aquí"
 const IMPORT_SIZE := 0.9  # M78: el lado mayor de la pieza importada mide 0,9 m (Colocar y Ajustar la afinan)
 const IMPORT_BONE := "socket_hand_r"  # M78: se engancha a la mano derecha; «Colocar» la mueve
+## IB.4: sección de cada cosa, por tipo de pieza (diseno/maqueta_v3.md §3.2 y §4.1).
+const SECTION_KEYS := {
+	"pelo": {"puestas": "pelo/Peinado/peinados", "colores": "pelo/Color/color", "zonas": "pelo/Material/material"},
+	"ropa": {"puestas": "ropa/Prendas/puestas", "largo": "ropa/Largo/largo", "zonas": "ropa/Material/zona"},
+	"accesorio": {"puestas": "extras/Piezas/puestas", "colocar": "extras/Colocar/sitio", "zonas": "extras/Material/material",
+		"importar": "extras/Importar/importar"}}
+const EMPTY_HINT := "Ponte una pieza para ajustarla aquí"
+const NAME_MARGIN := 100  # IB.4: márgenes, sangría y casilla de color de una fila de pieza
 const HAIR_MODE_NAMES := ["Un color", "Puntas", "Degradado", "Mechas"]  # en el orden de HairColors.MODES
 
 var view: SubViewportContainer  # BodyView
@@ -47,7 +57,7 @@ var editor  # M16: BodyEditor, o null (sin Deshacer)
 var piece_type := ""
 var list := VBoxContainer.new()
 var buttons := {}  # "pack/pieza" → Button
-var pickers := {}  # "pack/pieza" → ColorPickerButton
+var pickers := {}  # "pack/pieza" → CasillaColor
 var place_buttons := {}  # paso 13.1b: "pack/pieza" → Button «Colocar» (solo accesorios)
 var place_row: PlaceRow  # la abierta, o null
 var placing := ""  # su "pack/pieza"
@@ -59,6 +69,10 @@ var adjust_buttons := {}  # M17: "pack/pieza" → Button «Ajustar»
 var adjust_boxes := {}  # M17: "pack/pieza" → VBoxContainer con sus deslizadores (solo las abiertas)
 var color_buttons := {}  # M22: "pack/pieza" → Button «Colores» (peinados)
 var color_boxes := {}  # M22: "pack/pieza" → VBoxContainer con sus controles (solo los abiertos)
+var sectioned := false  # IB.4: los desplegables van en secciones (Material, Largo, Colocar, Color), no bajo la fila
+var section_boxes := {}  # IB.4: tipo de desplegable → VBoxContainer de su sección
+var blocks := {}  # IB.4: "tipo|pack/pieza" → VBoxContainer con el nombre de la pieza y lo suyo
+var import_button: Button  # M78
 
 
 func _init() -> void:
@@ -83,8 +97,8 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 
 
 func _fill() -> void:
-	if type_has_import():
-		var import_button := Button.new()
+	if type_has_import() and not (sectioned and is_instance_valid(import_button)):  # IB.4: el de su sección se queda
+		import_button = Button.new()
 		import_button.name = "ImportarPieza"
 		import_button.text = "Importar pieza…"
 		import_button.tooltip_text = "Trae un objeto .glb propio como accesorio"
@@ -124,6 +138,7 @@ func _hint(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.theme_type_variation = "Pista"
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # IB.4: cabe en el panel
 	return label
 
 
@@ -179,10 +194,16 @@ func reload_packs() -> void:
 			RigidPiece.set_place(view.accessories[key], held[key][0], held[key][1])
 	for child in list.get_children():
 		child.free()
+	for block: Control in blocks.values():  # IB.4
+		block.free()
+	blocks.clear()
 	for dict: Dictionary in [buttons, pickers, place_buttons, zone_buttons, zone_boxes, length_buttons, length_boxes,
 			adjust_buttons, adjust_boxes, color_buttons, color_boxes]:
 		dict.clear()
 	_fill()
+	if sectioned:
+		_hide_row_buttons()
+		_fit_names()
 	refresh()
 
 
@@ -211,7 +232,7 @@ func _add_row(card: Dictionary) -> void:
 			view.set_piece(card["pack"], card["id"], on)
 			_paint(key)))
 	row.add_child(button)
-	var picker := ColorPickerButton.new()
+	var picker := CasillaColor.new()
 	picker.custom_minimum_size = Vector2(36, 0)
 	picker.edit_alpha = false
 	picker.tooltip_text = "Color de la pieza"
@@ -286,9 +307,19 @@ func _open_place(key: String) -> void:
 	place_buttons[key].set_pressed_no_signal(true)
 	place_buttons[key].text = "Aplicar"
 	place_row = PlaceRow.new()
-	list.add_child(place_row)
-	list.move_child(place_row, place_buttons[key].get_parent().get_index() + 1)
+	if sectioned:  # IB.4: bajo su botón, en Extras › Colocar
+		var block: Control = place_buttons[key].get_parent()
+		block.add_child(place_row)
+		block.move_child(place_row, place_buttons[key].get_index() + 1)
+	else:
+		list.add_child(place_row)
+		list.move_child(place_row, place_buttons[key].get_parent().get_index() + 1)
 	place_row.setup(view, key, editor)
+
+
+## IB.4: cierra «Colocar» (main.gd, al cambiar de herramienta).
+func close_place() -> void:
+	_close_place()
 
 
 func _close_place() -> void:
@@ -297,7 +328,7 @@ func _close_place() -> void:
 	place_buttons[placing].set_pressed_no_signal(false)
 	place_buttons[placing].text = "Colocar"
 	place_row.close()
-	list.remove_child(place_row)
+	place_row.get_parent().remove_child(place_row)
 	place_row.queue_free()
 	place_row = null
 
@@ -306,7 +337,7 @@ func _close_place() -> void:
 func _paint(key: String) -> void:
 	if not view.is_on(key):
 		return
-	var picker: ColorPickerButton = pickers[key]
+	var picker: CasillaColor = pickers[key]
 	if not picker.has_meta("elegido"):  # aún sin elegir: el selector enseña el color de partida de la pieza
 		picker.color = view.piece_color(key)
 		return
@@ -317,6 +348,8 @@ func _paint(key: String) -> void:
 
 ## I2: un solo submenú «▸» abierto en la pestaña: al abrir uno se cierran los demás (de esta pieza y de las otras).
 func _close_other_submenus(opening: String, key: String) -> void:
+	if sectioned:  # IB.4: en sus secciones se ven todos los de las piezas puestas
+		return
 	var kinds := {"show_zones": zone_boxes, "show_lengths": length_boxes, "show_adjust": adjust_boxes,
 		"show_hair_colors": color_boxes}
 	for fn: String in kinds:
@@ -329,7 +362,7 @@ func _close_other_submenus(opening: String, key: String) -> void:
 func show_zones(key: String, on: bool) -> void:
 	if zone_boxes.has(key):
 		zone_boxes[key].queue_free()
-		list.remove_child(zone_boxes[key])
+		zone_boxes[key].get_parent().remove_child(zone_boxes[key])
 		zone_boxes.erase(key)
 	zone_buttons[key].set_pressed_no_signal(on and view.is_on(key))
 	zone_buttons[key].text = "Zonas ▾" if zone_buttons[key].button_pressed else "Zonas ▸"
@@ -342,8 +375,7 @@ func show_zones(key: String, on: bool) -> void:
 	codes.sort()
 	for code: int in codes:
 		box.add_child(_zone_row(key, code, zones[code]))
-	list.add_child(box)
-	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	_put_box("zonas", key, box)
 	zone_boxes[key] = box
 
 
@@ -351,7 +383,7 @@ func show_zones(key: String, on: bool) -> void:
 func show_lengths(key: String, on: bool) -> void:
 	if length_boxes.has(key):
 		length_boxes[key].queue_free()
-		list.remove_child(length_boxes[key])
+		length_boxes[key].get_parent().remove_child(length_boxes[key])
 		length_boxes.erase(key)
 	length_buttons[key].set_pressed_no_signal(on and view.is_on(key))
 	length_buttons[key].text = "Largo ▾" if length_buttons[key].button_pressed else "Largo ▸"
@@ -363,8 +395,7 @@ func show_lengths(key: String, on: bool) -> void:
 	for kind: String in lengths:
 		box.add_child(_length_row(key, kind, lengths[kind]))
 	box.add_child(_hem_row(key))  # M71a
-	list.add_child(box)
-	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	_put_box("largo", key, box)
 	length_boxes[key] = box
 
 
@@ -410,7 +441,7 @@ func _hem_row(key: String) -> Control:
 func show_adjust(key: String, on: bool) -> void:
 	if adjust_boxes.has(key):
 		adjust_boxes[key].queue_free()
-		list.remove_child(adjust_boxes[key])
+		adjust_boxes[key].get_parent().remove_child(adjust_boxes[key])
 		adjust_boxes.erase(key)
 	adjust_buttons[key].set_pressed_no_signal(on and view.is_on(key))
 	adjust_buttons[key].text = "Ajustar ▾" if adjust_buttons[key].button_pressed else "Ajustar ▸"
@@ -422,8 +453,7 @@ func show_adjust(key: String, on: bool) -> void:
 	var sliders: Dictionary = PieceAdjust.sliders_of(view.library.piece(key.get_base_dir(), key.get_file()))
 	for name: String in values:
 		box.add_child(_adjust_row(key, name, sliders[name], values[name]))
-	list.add_child(box)
-	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	_put_box("colocar", key, box)
 	adjust_boxes[key] = box
 
 
@@ -455,7 +485,7 @@ func _adjust_row(key: String, name: String, limits: Array, value: float) -> Cont
 func show_hair_colors(key: String, on: bool) -> void:
 	if color_boxes.has(key):
 		color_boxes[key].queue_free()
-		list.remove_child(color_boxes[key])
+		color_boxes[key].get_parent().remove_child(color_boxes[key])
 		color_boxes.erase(key)
 	var settings: Dictionary = view.hair_colors_of(key)
 	color_buttons[key].set_pressed_no_signal(on and not settings.is_empty())
@@ -469,7 +499,7 @@ func show_hair_colors(key: String, on: bool) -> void:
 	label.text = "    Segundo color"
 	label.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(label)
-	var picker := ColorPickerButton.new()
+	var picker := CasillaColor.new()
 	picker.custom_minimum_size = Vector2(36, 0)
 	picker.edit_alpha = false
 	picker.color = settings["color"]
@@ -488,8 +518,7 @@ func show_hair_colors(key: String, on: bool) -> void:
 	box.add_child(row)
 	box.add_child(_hair_slider(key, "donde", "Dónde", "Puntas y degradado: dónde empieza (izquierda, raíz). Mechas: cuánto pelo", settings["donde"]))
 	box.add_child(_hair_slider(key, "suavidad", "Suavidad", "Borde más nítido a la izquierda, más suave a la derecha", settings["suavidad"]))
-	list.add_child(box)
-	list.move_child(box, buttons[key].get_parent().get_index() + 1)
+	_put_box("colores", key, box)
 	color_boxes[key] = box
 
 
@@ -537,7 +566,7 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	label.custom_minimum_size.x = 120
 	label.clip_text = true
 	row.add_child(label)
-	var picker := ColorPickerButton.new()
+	var picker := CasillaColor.new()
 	picker.custom_minimum_size = Vector2(36, 0)
 	picker.edit_alpha = false
 	picker.color = zone["color"]
@@ -570,7 +599,7 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 
 
 ## M72: mientras el selector está abierto, todos sus cambios son uno solo: empieza al pulsarlo y acaba al cerrarlo.
-func _grab(picker: ColorPickerButton) -> void:
+func _grab(picker: CasillaColor) -> void:
 	picker.pressed.connect(func() -> void:
 		if editor != null and not picker.has_meta("agarrado"):
 			picker.set_meta("agarrado", true)
@@ -593,8 +622,99 @@ func _recorded(action: Callable) -> void:
 		editor.end_change()
 
 
+## IB.4: [[clave, título, caja], …]: la lista de piezas (Puestas) y una sección por desplegable, con lo de cada pieza
+## puesta (las mismas filas de siempre, con su Deshacer). Los botones «▸» se ocultan; «Colocar» pasa a su sección.
+func sections() -> Array:
+	sectioned = true
+	var keys: Dictionary = SECTION_KEYS.get(piece_type, {})
+	var found := []
+	for kind: String in keys:
+		if kind == "puestas":
+			if import_button != null:
+				list.remove_child(import_button)
+			list.get_parent().remove_child(list)
+			found.append([keys[kind], "", list])
+		elif kind == "importar":
+			if import_button != null:
+				found.append([keys[kind], "", Seccion.gather([import_button])])
+		else:
+			var box := VBoxContainer.new()
+			box.add_child(_hint(EMPTY_HINT))
+			section_boxes[kind] = box
+			found.append([keys[kind], "", box])
+	if section_boxes.has("colocar"):  # sin gizmo al cerrar la sección o cambiar de herramienta
+		section_boxes["colocar"].tree_exiting.connect(func() -> void: _close_place.call_deferred())
+	_hide_row_buttons()
+	_fit_names()
+	refresh()
+	return found
+
+
+## IB.4: el nombre de cada pieza, a lo ancho del panel (sin pasarse de él).
+func _fit_names() -> void:
+	for key: String in buttons:
+		buttons[key].custom_minimum_size.x = Tokens.PANEL_HERRAMIENTA - NAME_MARGIN
+
+
+func _hide_row_buttons() -> void:
+	for found_buttons: Dictionary in [zone_buttons, length_buttons, adjust_buttons, color_buttons, place_buttons]:
+		for key: String in found_buttons:
+			found_buttons[key].hide()
+
+
+## IB.4: pone lo de una pieza en la sección de su tipo (en su bloque, con su nombre), o bajo su fila sin secciones.
+func _put_box(kind: String, key: String, box: Control) -> void:
+	if not sectioned or not section_boxes.has(kind):
+		list.add_child(box)
+		list.move_child(box, buttons[key].get_parent().get_index() + 1)
+		return
+	_block(kind, key).add_child(box)
+
+
+func _block(kind: String, key: String) -> VBoxContainer:
+	var id := kind + "|" + key
+	if not blocks.has(id):
+		var block := VBoxContainer.new()
+		var title := Label.new()
+		title.text = buttons[key].text
+		title.theme_type_variation = "TituloZona"
+		block.add_child(title)
+		section_boxes[kind].add_child(block)
+		blocks[id] = block
+	return blocks[id]
+
+
+## IB.4: quita los bloques de piezas que ya no están puestas; «Colocar» de cada accesorio puesto, en su bloque; la
+## pista, si una sección se queda sin piezas.
+func _tidy_blocks() -> void:
+	for key: String in place_buttons:
+		var on: bool = view.accessories.has(key)
+		var button: Button = place_buttons[key]
+		if on and section_boxes.has("colocar"):
+			var block := _block("colocar", key)
+			if button.get_parent() != block:
+				button.reparent(block, false)
+				block.move_child(button, 1)
+			button.show()
+		elif button.get_parent() != buttons[key].get_parent():
+			button.reparent(buttons[key].get_parent(), false)
+			button.hide()
+	for id: String in blocks.keys():
+		var key: String = id.get_slice("|", 1)
+		if not view.is_on(key) or blocks[id].get_child_count() <= 1:
+			blocks[id].get_parent().remove_child(blocks[id])
+			blocks[id].queue_free()
+			blocks.erase(id)
+	for kind: String in section_boxes:
+		section_boxes[kind].get_child(0).visible = section_boxes[kind].get_child_count() == 1
+
+
 ## Marca las piezas puestas (otra pestaña o la regla de una por ranura pueden haber cambiado alguna).
 func refresh() -> void:
+	if sectioned:  # IB.4: cada desplegable, abierto para toda pieza puesta (en su sección)
+		for found: Dictionary in [zone_buttons, length_buttons, adjust_buttons, color_buttons]:
+			for key: String in found:
+				found[key].set_pressed_no_signal(view.is_on(key))
 	for key: String in buttons:
 		buttons[key].set_pressed_no_signal(view.is_on(key))
 		if view.is_on(key):  # p. ej. al abrir un proyecto: el selector enseña su color
@@ -619,3 +739,5 @@ func refresh() -> void:
 		place_buttons[key].disabled = not view.accessories.has(key)
 	if place_row != null and not view.accessories.has(placing):
 		_close_place()
+	if sectioned:
+		_tidy_blocks()

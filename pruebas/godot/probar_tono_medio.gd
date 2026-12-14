@@ -67,8 +67,9 @@ func _check_panel(panel, view) -> void:
 	panel.refresh()
 	var slider: HSlider = panel.skin_sliders.get("mid_gap")
 	var mid: HSlider = panel.skin_sliders.get("mid_strength")
-	check("la barra va en Piel, justo tras «Tono medio», a 0,3", slider != null and mid != null
-		and panel.skin_box.is_ancestor_of(slider) and slider.get_parent().get_parent() == mid.get_parent().get_parent()
+	var section: Control = panel.get_parent().get_parent().contents["estilo/Sombreado/sombreado"]  # IB.4
+	check("la barra va en Estilo › Sombreado, justo tras «Tono medio», a 0,3", slider != null and mid != null
+		and section.is_ancestor_of(slider) and slider.get_parent().get_parent() == mid.get_parent().get_parent()
 		and slider.get_parent().get_index() == mid.get_parent().get_index() + 1 and is_equal_approx(slider.value, 0.3))
 	if slider == null:
 		return

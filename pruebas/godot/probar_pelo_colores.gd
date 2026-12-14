@@ -135,7 +135,7 @@ func _check_undo(view, editor, panel: Node) -> void:
 	slider.drag_ended.emit(true)
 	check("el deslizador llega a la pieza", is_equal_approx(view.hair_colors_of(BRAID)["donde"], 0.1))
 	_round(view, editor, "un arrastre de «Dónde»", before)
-	var picker: ColorPickerButton = _box(panel).find_children("*", "ColorPickerButton", true, false)[0]
+	var picker: Button = _box(panel).find_children("*", "Button", true, false).filter(func(node: Node) -> bool: return node.has_method("swatch_size"))[0]  # IB.1: casillas de color
 	picker.pressed.emit()
 	for color: Color in [Color.RED, SECOND]:
 		picker.color = color

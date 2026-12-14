@@ -39,8 +39,7 @@ func _initialize() -> void:
 	main.body_view.set_glow(0.5)
 	var camera: Camera3D = main.body_view.camera
 	var fov_before := camera.fov
-	var bar: TabBar = main.top_bar.tab_bar
-	bar.current_tab = bar.get_tab_count() - 1
+	main.select_tool("pose")  # IB.3: la herramienta Pose (antes, la pestaña Estudio)
 	var frames := 0
 	while not main.studio_panel.is_open() and frames < ENTER_FRAMES:
 		await process_frame
@@ -55,7 +54,7 @@ func _initialize() -> void:
 		await _check_sizes()
 		await _check_sheet()
 		await _check_modes()
-	bar.current_tab = 0
+	main.select_tool("cuerpo")  # IB.3: salir de Pose
 	check("al salir, la cámara como estaba", camera.fov == fov_before and camera.max_distance == camera.MAX_DISTANCE
 		and camera.projection == Camera3D.PROJECTION_PERSPECTIVE, "%s° %s m" % [camera.fov, camera.max_distance])
 	check("al salir, el resplandor como estaba", is_equal_approx(main.body_view.get_glow(), 0.5),

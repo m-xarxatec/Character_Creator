@@ -126,7 +126,7 @@ func _mirror(view, camera: Camera3D, main: Control, pixel: Vector2) -> void:
 	camera.yaw = yaw
 	view.set_mirror(true)
 	check("espejo: encendido", camera.mirrored and view.material != null)
-	check("espejo: el botón se ve pulsado", view.get_node("BarraDeVistas").mirror_button.button_pressed)
+	check("espejo: el botón se ve pulsado", main.find_child("BarraDeVistas", true, false).mirror_button.button_pressed)
 	camera.rotate_by(Vector2(50, 0))
 	check("espejo: arrastrar gira al revés (como se ve)", angle_difference(deg_to_rad(yaw), deg_to_rad(camera.yaw)) * turn < 0.0)
 	camera.yaw = yaw
@@ -141,7 +141,7 @@ func _mirror(view, camera: Camera3D, main: Control, pixel: Vector2) -> void:
 	check("la tecla M apaga el espejo", not camera.mirrored and view.material == null)
 	camera._unhandled_input(_key(KEY_M))
 	check("la tecla M lo enciende", camera.mirrored)
-	view.get_node("BarraDeVistas").mirror_button.button_pressed = false
+	main.find_child("BarraDeVistas", true, false).mirror_button.button_pressed = false
 	check("el botón lo apaga", not camera.mirrored and view.material == null)
 	check("el espejo no toca los valores tras apagarlo", view.values == values_before)
 

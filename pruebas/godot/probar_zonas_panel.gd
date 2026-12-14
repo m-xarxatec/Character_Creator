@@ -70,7 +70,7 @@ func _check_panel(main: Control, view, panel, key: String) -> void:
 	if box == null:
 		return
 	var row: HBoxContainer = box.get_child(1)  # zona 1: el visor
-	(row.get_child(1) as ColorPickerButton).color_changed.emit(Color(1, 0, 0))
+	(row.get_child(1) as Button).color_changed.emit(Color(1, 0, 0))
 	check("panel: el color cambia la zona", view.get_zone_color(key, 1).is_equal_approx(Color(1, 0, 0)))
 	var option: OptionButton = row.get_child(2)
 	var metal: int = range(option.item_count).filter(func(i: int) -> bool: return option.get_item_metadata(i) == "metal")[0]
@@ -97,7 +97,7 @@ func _check_editor(main: Control, view, key: String) -> void:
 	check("editor: guardar el de serie pasa la zona a la copia «(mío)»", copy != "metal" and view.get_zone_material(key, 1) == copy)
 	var mesh: MeshInstance3D = view.meshes_of(key)[0]
 	check("editor: la zona se pinta con la copia", is_equal_approx(mesh.material_override.get_shader_parameter("zone_metal")[1], 0.3))
-	editor.hide()
+	main.select_tool("cuerpo")  # IB.4: el editor es la herramienta Materiales; cerrarlo es ir a otra
 	check("editor: al cerrarlo, ya no hay zona en edición", main.editing_zone.is_empty())
 	check("editor: renombrar uno propio", editor.rename("Mi metal") and view.materials.material_name(copy) == "Mi metal")
 	check("editor: uno de serie no se renombra", (func() -> bool: editor.select("tela"); return not editor.rename("x")).call())

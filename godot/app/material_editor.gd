@@ -12,6 +12,7 @@ signal saved(id: String)
 ## MZ.4: se borró un material propio; replacement: el de serie del que salía.
 signal deleted(id: String, replacement: String)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const MaterialLibrary := preload("../addons/creador/material_library.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")
 const MaterialPattern := preload("../addons/creador/material_pattern.gd")  # M27
@@ -29,6 +30,11 @@ const HELP := {"brillo_tamano": "Lo grande que es el reflejo de la luz", "brillo
 	"pelo_densidad": "Pelos más finos y juntos", "textura": "Dibujo en el material: trama de tela, metal rayado o escamas",
 	"textura_fuerza": "Lo marcado que se ve el dibujo", "textura_tamano": "Lo grande que es cada hilo, raya o escama"}
 const PREVIEW := Vector2i(300, 300)
+const PREVIEW_SMALL := 220  # IB.4: dentro del panel de 300 px
+## IB.4: nombres cortos de §3.2 (el largo, en la ayuda de la etiqueta).
+const SHORT := {"brillo_tamano": "Brillo", "brillo_fuerza": "Fuerza", "transparencia": "Transparente", "borde": "Borde",
+	"capas": "Capas", "pelo_largo": "Largo", "pelo_densidad": "Densidad", "textura_fuerza": "Fuerza", "textura_tamano": "Tamaño"}
+const Seccion := preload("seccion_plegable.gd")
 const HELMET := ["claude_cascos_felinos_v2", "casco_felino_v2"]
 const TURN_SPEED := 0.4  # radianes por segundo
 
@@ -37,7 +43,7 @@ var packs  # PackLibrary, para la pieza de la vista previa
 var current := ""
 var working := {}  # los valores que se están editando
 var list: ItemList
-var controls := {}  # parámetro → HSlider o ColorPickerButton
+var controls := {}  # parámetro → HSlider o CasillaColor
 var more_box: VBoxContainer
 var mode_label: Label
 var preview_port: SubViewport
@@ -48,6 +54,9 @@ var restore_button: Button
 var name_edit: LineEdit  # MZ.4: el nombre; solo se cambia en los propios
 var delete_button: Button  # MZ.4
 var import_dialog: FileDialog  # M61a
+var sectioned := false  # IB.4: el contenido está en la herramienta Materiales; open() ya no abre el diálogo
+var preview_box: Control  # IB.4: vista previa y su forma
+var buttons_row: Control  # IB.4: nombre, Borrar, Volver al de serie, Duplicar, Importar… y Guardar
 
 
 func setup(materials: MaterialLibrary, pack_library) -> void:
@@ -61,14 +70,16 @@ func setup(materials: MaterialLibrary, pack_library) -> void:
 	list.custom_minimum_size = Vector2(190, PREVIEW.y)
 	list.item_selected.connect(func(index: int) -> void: select(list.get_item_metadata(index)))
 	row.add_child(list)
-	row.add_child(_preview())
+	preview_box = _preview()
+	row.add_child(preview_box)
 	row.add_child(_sliders())
 	var column := VBoxContainer.new()
 	column.add_child(row)
 	mode_label = Label.new()
 	mode_label.theme_type_variation = "Pista"
 	column.add_child(mode_label)
-	column.add_child(_buttons())
+	buttons_row = _buttons()
+	column.add_child(buttons_row)
 	add_child(column)
 
 
@@ -80,7 +91,34 @@ func open(id := "") -> void:
 		select(library.ids()[0] if not library.ids().is_empty() else "")
 	mode_label.text = "Modo responsable: «Guardar» escribe los materiales de serie (materiales.json)" if library.edit_builtin \
 		else "Los de serie no cambian: al guardar uno, se crea una copia tuya «(mío)»."
-	popup_centered()
+	if not sectioned:
+		popup_centered()
+
+
+## IB.4: [[clave, título, caja], …] de la herramienta Materiales (diseno/maqueta_v3.md §3.2): una sola lista (de serie
+## y tuyos, estos con «·»; la maqueta las separa), las acciones y los deslizadores por grupos; la vista previa, más pequeña. Desde aquí no es diálogo.
+func sections() -> Array:
+	sectioned = true
+	list.custom_minimum_size = Vector2(0, 180)
+	var flow := HFlowContainer.new()
+	for child: Node in buttons_row.get_children():
+		child.reparent(flow, false)
+	name_edit.custom_minimum_size.x = 0
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var preview: Control = preview_box.get_child(0)
+	preview.custom_minimum_size = Vector2(PREVIEW_SMALL, PREVIEW_SMALL)
+	preview.stretch = true
+	var rows := func(names: Array) -> Array: return names.map(func(name: String) -> Control: return controls[name].get_parent())
+	var shorts := func(names: Array) -> Array: return names.map(func(name: String) -> String: return SHORT.get(name, ""))
+	var found := [["materiales/Biblioteca/lista", "", Seccion.gather([list])],
+		["materiales/Biblioteca/acciones", "", Seccion.gather([flow, mode_label])]]
+	for group: Array in [["principal", MAIN], ["mas", ["metal", "borde", "emision", "suavidad"]],
+			["pelaje", ["capas", "pelo_largo", "pelo_densidad"]], ["textura", ["textura", "textura_fuerza", "textura_tamano"]]]:
+		found.append(["materiales/Editar/" + group[0], "", Seccion.gather(rows.call(group[1]), shorts.call(group[1]))])
+	found.append_array([
+		["materiales/Editar/vista_previa", "", Seccion.gather([preview_box])]])
+	open()
+	return found
 
 
 func refresh_list() -> void:
@@ -284,7 +322,7 @@ func _add_control(name: String, parent: Container) -> void:
 		option.item_selected.connect(func(index: int) -> void: set_value(name, float(index)))
 		control = option
 	elif name == "color":
-		var button := ColorPickerButton.new()
+		var button := CasillaColor.new()
 		button.edit_alpha = false
 		button.tooltip_text = "Color del material"
 		button.color_changed.connect(func(color: Color) -> void: set_value(name, color))
@@ -309,7 +347,7 @@ func _show_values() -> void:
 	for name: String in controls:
 		if not working.has(name):
 			continue
-		if controls[name] is ColorPickerButton:
+		if controls[name] is CasillaColor:
 			controls[name].color = working[name]
 		elif controls[name] is OptionButton:  # M27
 			controls[name].select(roundi(working[name]))

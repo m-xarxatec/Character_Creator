@@ -33,10 +33,17 @@ extends VBoxContainer
 # M54f (ficha ruta/pasos/M54f_rejilla_perspectiva.md): rejilla de perspectiva (suelo a cuadros y horizonte).
 #   panel.set_grid(true)    panel.set_grid_cell(0.5)    panel.set_grid_in_photo(true)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const StudioView := preload("studio_view.gd")
 const BoneLabels := preload("bone_labels.gd")
 const PoseFile := preload("../addons/creador/pose_file.gd")
 const Tokens := preload("tema/tokens.gd")
+const Seccion := preload("seccion_plegable.gd")  # IB.4
+## IB.4: subtítulo (comienzo) → sección; los de SECTION_HEADINGS se ocultan (la sección ya se llama así).
+const SECTION_STARTS := {"Biblioteca": "pose/Poses/biblioteca", "Espejo": "pose/Huesos/espejo",
+	"Mezcla": "pose/Poses/mezcla", "Bloquear": "pose/Huesos/bloquear", "Foto": "pose/Foto/imagen", "Luces": "pose/Luces/luces",
+	"Escena": "pose/Escena/elementos"}
+const SECTION_HEADINGS := ["Foto", "Luces", "Escena"]
 const PoseTools := preload("../addons/creador/pose_tools.gd")  # M12
 const WorldPose := preload("../addons/creador/world_pose.gd")  # M12
 
@@ -84,7 +91,7 @@ var scale_list: OptionButton
 var format_list: OptionButton  # M54c: forma de la foto (StudioPhoto.FORMATS)
 var frame: Control  # M54c: el marco sobre la vista (null hasta setup)
 var light_list: OptionButton  # M52: la luz elegida
-var light_color: ColorPickerButton
+var light_color: CasillaColor
 var light_mode: OptionButton
 var drag_box: CheckBox
 var light_clock := 0.0  # M52: segundos de la animación de las luces
@@ -92,9 +99,9 @@ var item_list: OptionButton  # M53: personaje u objeto elegido; metadato ["perso
 var shape_list: OptionButton
 var place_sliders: Array[HSlider] = []  # izq./der., delante/detrás, giro
 var size_slider: HSlider
-var prop_color: ColorPickerButton
+var prop_color: CasillaColor
 var background_list: OptionButton
-var background_colors: Array[ColorPickerButton] = []  # arriba, abajo
+var background_colors: Array[CasillaColor] = []  # arriba, abajo
 var effect_boxes := {}  # efecto → CheckBox (sin «desenfoque» donde Platform no lo tiene)
 var character_dialog: FileDialog
 var reference_dialog: FileDialog  # M54e
@@ -143,6 +150,82 @@ func _ready() -> void:
 	add_child(HSeparator.new())
 	_build_scene()  # M53
 	_set_ready(false)
+
+
+## IB.4: [[clave, título, caja], …]: los controles de siempre repartidos en Pose › Poses, Huesos, Manos, Escena, Luces y
+## Foto (diseno/maqueta_v3.md §3.2). Se recorren en orden: cada subtítulo abre su sección; unos pocos van a otra
+## (nombre y «Guardar pose», «Pose de reposo» y «Copiar la pose» a Poses › Pose; vista ortográfica, lente y rejilla
+## a Escena › Cámara; el mensaje de estado, a Foto › Guardar). Llamar tras setup().
+func sections() -> Array:
+	var groups := {}
+	var order: Array[String] = []
+	var put := func(key: String, node: Control) -> void:
+		if not groups.has(key):
+			groups[key] = []
+			order.append(key)
+		groups[key].append(node)
+	var current := "pose/Huesos/hueso"
+	put.call("pose/Foto/guardar", status)
+	for child: Node in get_children():
+		if not child is Control or child == status:
+			continue
+		var node: Control = child
+		if node is HSeparator or (node is Label and node.theme_type_variation == "TituloZona"):
+			node.hide()
+			continue
+		if node is Label and node.theme_type_variation == "" and not node in axis_labels:
+			var heading := _section_of(node.text)
+			if heading != "":
+				current = heading
+			if node.text in SECTION_HEADINGS:
+				node.hide()
+				continue
+			node.theme_type_variation = "Pista"
+		var key := current
+		if node == name_edit or _holds(node, "Guardar pose") or _holds(node, "Copiar la pose"):
+			key = "pose/Poses/pose"
+		elif node == ortho_box or node == lens_slider.get_parent() or node == grid_cell.get_parent() \
+				or node.is_ancestor_of(grid_box) or node.is_ancestor_of(grid_photo_box):
+			key = "pose/Escena/camara"
+		elif node == background_list.get_parent():
+			current = "pose/Escena/fondo"
+			key = current
+		elif _holds(node, "Guardar imagen (PNG)"):
+			key = "pose/Foto/guardar"
+		put.call(key, node)
+	var rest: Button = _find_button(self, "Pose de reposo")
+	if rest != null:
+		var row := HBoxContainer.new()
+		rest.reparent(row, false)
+		put.call("pose/Poses/pose", row)
+	var found := []
+	for key: String in order:
+		found.append([key, "", Seccion.gather(groups[key])])
+	return found
+
+
+## IB.4: subtítulo → su sección ("" si no abre ninguna).
+func _section_of(text: String) -> String:
+	for start: String in SECTION_STARTS:
+		if text.begins_with(start):
+			return SECTION_STARTS[start]
+	if text.begins_with("Gestos"):
+		return "pose/Manos/izquierda" if "izq" in text else "pose/Manos/derecha"
+	return ""
+
+
+func _holds(node: Node, text: String) -> bool:
+	return _find_button(node, text) != null
+
+
+func _find_button(node: Node, text: String) -> Button:
+	if node is Button and node.text == text:
+		return node
+	for child: Node in node.get_children():
+		var found := _find_button(child, text)
+		if found != null:
+			return found
+	return null
 
 
 func setup(body_view: SubViewportContainer) -> void:
@@ -562,7 +645,7 @@ func _build_lights() -> void:
 	var label := Label.new()
 	label.text = "Color"
 	row.add_child(label)
-	light_color = ColorPickerButton.new()
+	light_color = CasillaColor.new()
 	light_color.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	light_color.custom_minimum_size.y = Tokens.ALTO_MINIMO
 	light_color.edit_alpha = false
@@ -943,11 +1026,11 @@ func _scene_slider(text: String, low: float, high: float, step: float) -> HSlide
 	return slider
 
 
-func _color_button(row: Container, text: String, action: Callable) -> ColorPickerButton:
+func _color_button(row: Container, text: String, action: Callable) -> CasillaColor:
 	var label := Label.new()
 	label.text = text
 	row.add_child(label)
-	var button := ColorPickerButton.new()
+	var button := CasillaColor.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.custom_minimum_size.y = Tokens.ALTO_MINIMO
 	button.edit_alpha = false

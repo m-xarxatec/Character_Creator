@@ -1,8 +1,8 @@
 extends SceneTree
-# Paso IU.4: barra superior (godot/app/top_bar.gd y main.gd): botones arriba, Exportar principal, nombre del archivo con
-# • si hay cambios, Deshacer de la barra. Sin ventana.
+# Paso IU.4 (IB.3: capa_vista.gd y main.gd): arriba a la derecha Deshacer, Rehacer y Exportar (principal, el último);
+# Abrir y Guardar en ☰; el nombre del archivo arriba a la izquierda con • si hay cambios; Deshacer de arriba. Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_barra_superior.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
-# Que detecta el fallo: en main.gd, no llamar a top_bar.set_file -> fallan las comprobaciones del •.
+# Que detecta el fallo: en main.gd, no llamar a capa.set_file -> fallan las comprobaciones del •.
 
 var failures := 0
 
@@ -13,13 +13,14 @@ func _initialize() -> void:
 	root.add_child(main)
 	await process_frame
 	var actions = main.body_actions
-	var top: HBoxContainer = main.top_bar.actions
-	var up := [actions.open_button, actions.save_button, actions.export_button, main.undo_button, main.redo_button]
-	check("Abrir, Guardar, Exportar, Deshacer y Rehacer están arriba", up.all(func(b: Button) -> bool:
+	var top: HBoxContainer = main.capa.top_right
+	var up := [actions.export_button, main.undo_button, main.redo_button]
+	check("Exportar, Deshacer y Rehacer están arriba a la derecha", up.all(func(b: Button) -> bool:
 		return b.get_parent() == top))
+	check("Abrir y Guardar están en ☰", main.menu_items.has("Abrir…") and main.menu_items.has("Guardar"))
 	check("Exportar es el botón principal y es el último", actions.export_button.theme_type_variation == "BotonPrincipal"
 		and actions.export_button.get_index() == top.get_child_count() - 1)
-	var label: Label = main.top_bar.file_label
+	var label: Label = main.capa.file_label
 	check("al empezar: «Personaje nuevo» sin •", label.text == "Personaje nuevo", label.text)
 	main.editor.set_value("height", 0.8)
 	main.refresh_top_bar()

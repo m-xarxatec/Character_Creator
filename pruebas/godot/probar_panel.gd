@@ -24,12 +24,17 @@ func _initialize() -> void:
 	await process_frame
 	check("la vista carga sin error", main.body_view.error == "", main.body_view.error)
 	if main.body_view.error == "":
-		_check_layout(main.slider_panel)
-		_check_values(main.slider_panel, main.body_view)
-		_check_live(main.slider_panel, main.body_view)
-		_check_symmetry(main.slider_panel, main.body_view)
-		_check_history(main.slider_panel, main.body_view)
-		_check_search(main.slider_panel)
+		# IB.4: en la ventana, el panel va por secciones (probar_inventario_b.gd); aquí, uno suelto sin sections(), como
+		# antes, sobre el mismo editor (sus zonas, avisos y botones siguen igual).
+		var panel: Control = load(root_dir.path_join("godot/app/slider_panel.gd")).new()
+		main.add_child(panel)
+		panel.setup(main.editor)
+		_check_layout(panel)
+		_check_values(panel, main.body_view)
+		_check_live(panel, main.body_view)
+		_check_symmetry(panel, main.body_view)
+		_check_history(panel, main.body_view)
+		_check_search(panel)
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)

@@ -7,6 +7,10 @@ extends AcceptDialog
 ## [teclas, qué hace], en el orden en que se enseñan.
 const COMMANDS := [
 	["F1", "Ver esta lista"],  # paso IU.10b: la primera, es la puerta a las demás
+	["Alt + 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 9", "Herramientas: Cuerpo, Cara, Pelo, Ropa, Extras, Estilo, Pose, Taller de piezas, Materiales"],  # IB.2
+	["Alt + R · Alt + X · Alt + V", "Menús Azar, Simetría y Ver"],  # IB.2
+	["Tab", "Plegar o desplegar el panel de la derecha"],  # IB.2
+	["Ctrl + N", "Nuevo personaje"],  # IB.3
 	["Ctrl + S", "Guardar (proyecto o preset)"],
 	["Ctrl + O", "Abrir (proyecto o preset)"],
 	["Ctrl + E", "Exportar .glb"],

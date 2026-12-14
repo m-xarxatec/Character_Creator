@@ -35,6 +35,7 @@ const LibraryPanel := preload("library_panel.gd")
 const SaveAssetDialog := preload("save_asset_dialog.gd")
 const AssetThumbnail := preload("asset_thumbnail.gd")
 const ObjExport := preload("../../addons/creador/taller_assets/obj_export.gd")  # M57a
+const Seccion := preload("../seccion_plegable.gd")  # IB.4
 const Platform := preload("../platform.gd")  # M50: sin exportar_glb no hay «Exportar» ni su diálogo
 const MODES := ["Espada", "Desde imagen"]
 const SWORD := 0
@@ -115,6 +116,33 @@ func _ready() -> void:
 	_mark_saved(SWORD)
 	_mark_saved(IMAGE)
 	select_mode(SWORD)
+
+
+## IB.4: [[clave, título, caja], …] de Taller de piezas (diseno/maqueta_v3.md §3.2): Crear (los modos), Espada y
+## Desde imagen (sus paneles, partidos por sus subtítulos) y Biblioteca (la lista y las acciones). La página se queda
+## con el visor, a toda la ventana.
+func sections() -> Array:
+	var found := []
+	var selector: Control = library_panel.get_parent()
+	var details: Control = sword_panel.get_parent()
+	found.append(["taller/Crear/nueva", "", Seccion.gather(modes.get_buttons())])
+	var sword := Seccion.split(sword_panel.get_child(0), "taller/Espada/modelo", {"Hoja": "taller/Espada/hoja",
+		"Proporciones": "taller/Espada/proporcion", "Forma": "taller/Espada/forma", "Colores": "taller/Espada/colores"})
+	var image := Seccion.split(image_panel.get_child(0), "taller/Desde imagen/imagen", {"Tamaño": "taller/Desde imagen/forma",
+		"Contorno": "taller/Desde imagen/forma", "Color": "taller/Desde imagen/color"})
+	for boxes: Dictionary in [sword, image]:
+		for key: String in boxes:
+			found.append([key, "", boxes[key]])
+	found.append(["taller/Biblioteca/guardadas", "", Seccion.gather([library_panel])])
+	found.append(["taller/Biblioteca/pieza", "", Seccion.gather([actions, pending, details.get_child(details.get_child_count() - 1)])])
+	for column: Control in [selector, details]:
+		column.get_parent().hide()
+	view_title.hide()  # la pastilla de abajo hace de vistas y el panel dice dónde se está
+	for button: Control in view_buttons.values():
+		button.hide()
+	sword_panel.show()
+	image_panel.show()
+	return found
 
 
 func select_mode(index: int) -> void:

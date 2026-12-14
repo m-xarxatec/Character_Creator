@@ -52,14 +52,14 @@ func _check_style(eyes: Array) -> void:
 
 func _check_panel(main: Control, eyes: Array) -> void:
 	var panel = main.eyes_panel
-	check("la pestaña Cara y ojos es el panel de ojos", main.tabs.get_child(1) == panel)
-	(panel.controls["iris_color"] as ColorPickerButton).color_changed.emit(Color(0.2, 0.6, 0.3))
+	check("Cara › Ojos tiene el panel de ojos (IB.3)", panel != null and "Ojos" in main.Tools.parts("cara"))
+	(panel.controls["iris_color"] as Button).color_changed.emit(Color(0.2, 0.6, 0.3))
 	check("con «Ojos iguales», cambia los dos", EyeStyle.get_value(eyes, "l", "iris_color") == Color(0.2, 0.6, 0.3)
 		and EyeStyle.get_value(eyes, "r", "iris_color") == Color(0.2, 0.6, 0.3))
 	panel.same_box.button_pressed = false
 	panel.side_option.select(1)
 	panel.side_option.item_selected.emit(1)
-	(panel.controls["iris_color"] as ColorPickerButton).color_changed.emit(Color(0.8, 0.5, 0.1))
+	(panel.controls["iris_color"] as Button).color_changed.emit(Color(0.8, 0.5, 0.1))
 	check("apagado, solo el elegido (heterocromía)", EyeStyle.get_value(eyes, "r", "iris_color") == Color(0.8, 0.5, 0.1)
 		and EyeStyle.get_value(eyes, "l", "iris_color") == Color(0.2, 0.6, 0.3))
 	panel.same_box.button_pressed = true
@@ -68,7 +68,7 @@ func _check_panel(main: Control, eyes: Array) -> void:
 		if child.text == "Restablecer ojos":
 			child.pressed.emit()
 	check("«Restablecer ojos»", EyeStyle.values(eyes, "l") == EyeStyle.DEFAULTS
-		and (panel.controls["iris_color"] as ColorPickerButton).color == EyeStyle.DEFAULTS["iris_color"])
+		and (panel.controls["iris_color"] as Button).color == EyeStyle.DEFAULTS["iris_color"])
 
 
 ## F63b: el estilo de los ojos entra en Deshacer como `extra` del editor.
@@ -99,7 +99,7 @@ func _check_undo(main: Control, eyes: Array) -> void:
 	editor.undo()
 	check("F63b: deshacer el arrastre vuelve al valor de antes de arrastrar", EyeStyle.style(eyes) == after)
 	steps = editor._undo.size()
-	var color: ColorPickerButton = panel.controls["iris_color"]
+	var color: Button = panel.controls["iris_color"]
 	color.pressed.emit()
 	for c: Color in [Color(0.1, 0.1, 0.9), Color(0.2, 0.2, 0.8), Color(0.3, 0.3, 0.7)]:
 		color.color_changed.emit(c)

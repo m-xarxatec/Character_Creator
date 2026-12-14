@@ -10,14 +10,14 @@
 - `ruta/` — el mapa después del traspaso. Antes de cada paso lee **su ficha** en `ruta/pasos/` y `ruta/GUIA_MODELOS.md` (protocolo y señales de alarma). El resto de `ruta/` solo si la ficha lo cita. No sustituye al listado.
 - `README.md` — qué es, para qué sirve cada carpeta y licencias.
 - `CREDITOS.md` — material de terceros.
-- `diseno/GUIA_INTERFAZ.md` y `diseno/maqueta-v2.html` — cómo es la interfaz.
+- `diseno/maqueta_v3.md` y `diseno/GUIA_INTERFAZ.md` — cómo es la interfaz.
 - Cabecera de cada script — su uso y sus argumentos.
 
 ## Reglas de oro (no negociables)
 
 1. **Nada sin mi aprobación.** Antes de crear, cambiar o borrar archivos, instalar algo, usar la red o ejecutar comandos que cambien el sistema: propón y espera mi "OK". Leer y ejecutar comandos de solo lectura sí está permitido.
    **Excepción, modelado 3D de assets extra** (`assets_3d_codex/`, sus packs en `godot/packs/claude_*`, su fila en
-   `plan_assets.md`, créditos y `CLAUDE_MAX_BYTES`): trabaja en automático, sin pedir OK ni proponer: plano → ficha
+   `assets_3d_codex/plan_assets.md`, créditos y `CLAUDE_MAX_BYTES`): trabaja en automático, sin pedir OK ni proponer: plano → ficha
    (agente `ficha-a-plano-3d`) → generador → pruebas → abrir el editor para que lo pruebe yo. Git sigue siendo mío (regla 8).
 2. **Una tarea cada vez:** solo la tarea actual del listado. Al terminarla, para, informa y espera.
 3. **Si dudas, pregunta** (máximo 3 preguntas a la vez). No asumas decisiones pendientes: están en `ruta/DECISIONES.md` (nombre definitivo, renderizador, pose de exportación…). Plataformas ya decididas: Linux y Windows, editor completo; Android, solo estudio de poses (no exporta `.glb`).
@@ -27,15 +27,15 @@
 7. **Simple y corto.** Código, documentos y este archivo: lo mínimo que funcione. Aquí no se repite lo que ya está en otro archivo o se ve leyendo el código; si algo ya no sirve, bórralo.
 8. **Git lo ejecuto yo.** Claude puede usar git solo de lectura (`status`, `diff`, `log`); nunca comandos que cambien el repositorio. Commits: uno por paso, mensaje corto en español, sin autoría ni `Co-Authored-By`.
 9. **Los límites de las pruebas no se tocan solos.** Cambiar el límite de una prueba requiere propuesta y aprobación, con el motivo y la medida real.
-10. **Sin ficha no hay tarea.** Cada tarea se hace con su ficha de `ruta/pasos/`: solo los archivos que lista y con el diseño que da. Si no la tiene, el subagente la escribe primero (con el formato de las fichas que ya hay) y luego trabaja con ella. Si aparece una señal de alarma de `ruta/GUIA_MODELOS.md` §3, para y dilo.
+10. **Sin ficha no hay tarea.** Cada tarea se hace con su ficha de `ruta/pasos/`: solo los archivos que lista y con el diseño que da. Si no la tiene, se escribe primero (con el formato de las fichas que ya hay) y luego se trabaja con ella. Si aparece una señal de alarma de `ruta/GUIA_MODELOS.md` §3, para y dilo.
 
 ## Modo ligero (ahorro de tokens)
 
-- Respuestas de unas 10 líneas, salvo que pida detalle. Muestra solo lo que cambia.
-- Un subagente por tarea: él prepara la ficha y trabaja; yo (Claude principal) reviso, verifico, registro en `PLAN.md` y abro el editor.
+- Respuestas cortas: lo que cambia y lo que tengo que decidir; el detalle, solo si lo pido.
+- Subagentes: cada uno vuelve a leer el contexto y entrega un informe que hay que leer, así que cuestan tiempo y tokens. Delega una tarea grande (mucho que leer o construir, como un asset con su generador); haz tú la que cabe en unas pocas lecturas y ediciones. Si delegas: uno por tarea, con el encargo completo a la primera, sin repetir su trabajo. El Claude principal revisa, verifica, registra en `PLAN.md` y abre el editor.
 - Lee solo los archivos y las líneas que necesitas.
 - Soy junior: cada decisión importante, en **una frase sencilla**.
-- Cada ficha dice su nivel (simple, medio o fuerte). Usa Opus 5.5 en high para lo fuerte; si un paso es sencillo, avísame para cambiar a un modelo más barato.
+- Cada ficha dice su nivel (simple, medio o fuerte). Usa el Opus más reciente en high para lo fuerte; si un paso es sencillo, avísame para cambiar a un modelo más barato.
 - Propuesta: `PROPUESTA — Paso X.Y` / Archivos / Qué hace / Cómo se prueba / Riesgos / ¿Apruebas?
 - Al cerrar un paso: ejecuta **solo las pruebas de lo que se hizo** (lo demás lo pruebo yo a mano), marca la tarea en el listado y añade una línea al registro de `PLAN.md`, e informa en 3 líneas (**hecho / cómo se probó / qué sigue**).
 - La **batería completa** no se lanza sin que yo lo diga: sugiérela cuando llevemos varios pasos hechos. Esto manda sobre `ruta/GUIA_MODELOS.md` §1.7.
@@ -71,7 +71,7 @@
 | --- | --- |
 | Unidades y ejes | Metros; Y arriba; mirando a +Z |
 | Pose de reposo | Pose T (MPFB sale en pose A, que rompe los brazos al animar) |
-| Esqueleto | 56 huesos con nombres de `SkeletonProfileHumanoid` (`LeftEye` y `RightEye` desde el paso 9.3, sin pesos; `Jaw` en la articulación de la mandíbula, con pesos desde M6: la boca se abre girándolo); solo huesos de deformación. En Godot hay que asignar un BoneMap humanoide al importar |
+| Esqueleto | 56 huesos con nombres de `SkeletonProfileHumanoid` (`LeftEye` y `RightEye` sin pesos; `Jaw` en la articulación de la mandíbula, con pesos: la boca se abre girándolo); solo huesos de deformación. En Godot hay que asignar un BoneMap humanoide al importar |
 | Pesos | Máximo 4 influencias por vértice, y suman 1 |
 | Malla | La base completa de MakeHuman, sin proxy; sin Draco. Con «Borrar la piel tapada» (desactivada por defecto; nunca con prendas transparentes) se quitan los triángulos que tapa la ropa ceñida, nunca cara ni manos (D74) |
 | Formas | Ninguna (se hornean), salvo las expresiones VRM (`happy`, `angry`, `sad`, `surprised`, `blinkLeft`, `blinkRight` y las visemas `aa`, `ih`, `ou`, `ee`, `oh`) en el cuerpo y en las mallas que las tienen: solo posiciones, a 0 (D31, paso 9.7.3); las que abren la boca llevan dentro el giro de `Jaw` (D69, M5) |
@@ -93,6 +93,6 @@
 - Licencia de MakeHuman: https://static.makehumancommunity.org/makehuman/faq/are_makehuman_files_free.html
 - MPFB2, exportar: https://static.makehumancommunity.org/mpfb/docs/exporting.html
 - MPFB2, huesos: https://static.makehumancommunity.org/mpfb/developer/rigging_and_posing.html
-- Godot, retargeting: https://docs.godotengine.org/en/4.4/tutorials/assets_pipeline/retargeting_3d_skeletons.html
-- Godot, `GLTFDocument`: https://docs.godotengine.org/en/4.4/classes/class_gltfdocument.html
+- Godot, retargeting: https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html
+- Godot, `GLTFDocument`: https://docs.godotengine.org/en/stable/classes/class_gltfdocument.html
 - Investigación completa: https://claude.ai/artifact/1CgNsWVn8JG78wkVCMgFSi

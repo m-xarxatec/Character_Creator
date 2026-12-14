@@ -1,5 +1,5 @@
 extends HFlowContainer
-# Paso 4.5: barra inferior de la pestaña Cuerpo (como en la maqueta de la pestaña Cuerpo (hoy diseno/maqueta-v2.html)).
+# Paso 4.5: barra inferior de la pestaña Cuerpo (la maqueta v2, ya borrada; hoy, la pastilla de diseno/maqueta_v3.md).
 # Paso I1: es la barra de poses, flotante sobre la vista (main.gd); baja de línea si la vista es estrecha.
 # - Probar huesos: alterna el maniquí entre el reposo (pose A) y la pose T, la que se exporta. El banco es la Fase 5.
 # - Animación (paso 5.1): lista con «Sin animación», los clips de datos/animaciones (en bucle), las poses fijas (5.2) y,
@@ -27,6 +27,7 @@ extends HFlowContainer
 signal test_changed
 signal look_changed
 
+const RuedaColor := preload("rueda_color.gd")  # IB.1
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const PresetFile := preload("preset_file.gd")
 const ProjectIO := preload("project_io.gd")  # paso 10.2
@@ -180,6 +181,7 @@ func save_and_quit() -> void:
 
 ## Paso P.5c: abre un diálogo de archivo en la última carpeta usada (si sigue existiendo).
 func popup_file_dialog(dialog: FileDialog) -> void:
+	RuedaColor.close_open()  # IB.1: al exportar, abrir o guardar
 	var folder := SettingsFile.get_folder()
 	if folder == "" and dialog != file_dialog:
 		folder = ProjectIO.default_folder()  # paso 10.2

@@ -1,16 +1,22 @@
 extends VBoxContainer
-# Paso IU.6a: una fila de deslizador (diseno/GUIA_INTERFAZ.md §4): nombre e insignia; barra con el relleno desde el
-# neutro y una marca en él; número 0–100 que se puede escribir; ↺ al neutro (atenuado si ya lo está); ayuda; extremos
-# con nombre si la ayuda los trae. Habla directamente con el editor (body_editor.gd): cada acción es un cambio para
-# Deshacer; un arrastre entero, uno solo.
+# Paso IU.6a: una fila de deslizador (diseno/GUIA_INTERFAZ.md §4). IB.2: compacta (diseno/maqueta_v3.md §2), en una
+# línea de Tokens.FILA_ALTO: nombre corto (≤ 12, Tokens.FILA_NOMBRE px), barra con el relleno desde el neutro y una marca
+# en él, número 0–100 que se puede escribir y ↺ (solo al pasar el ratón). Nombre largo, tipo (Forma, Proporción, Por
+# crear) y extremos van en la ayuda. Doble clic en el nombre = neutro. Habla directamente con el editor
+# (body_editor.gd): cada acción es un cambio para Deshacer; un arrastre entero, uno solo.
 # Uso: var help := SliderRow.load_help(); var row := SliderRow.new(); row.setup(editor, fila, "_l", help.get(id, {}))
 
 const ThemeBuilder := preload("tema/theme_builder.gd")
+const Tokens := preload("tema/tokens.gd")
 const TYPE_VARIATIONS := {"Forma": "InsigniaForma", "Proporción": "InsigniaProporcion", "Por crear": "InsigniaCrear"}
 const SIDES := {"_l": " (izq.)", "_r": " (der.)"}
 const TO_CREATE := "Por crear"
-const BADGE_WIDTH := 90.0
-const NUMBER_WIDTH := 48.0
+const NUMBER_WIDTH := 30.0
+const RESET_SIZE := 22.0
+## IB.2: nombres que pasan de Tokens.NOMBRE_MAX letras → el corto (el largo va en la ayuda).
+const SHORT := {"Mandíbula anime": "Mandíbula", "Mentón anime": "Mentón", "Mentón saliente": "Mentón",
+	"Labio superior": "Labio sup.", "Labio inferior": "Labio inf.", "Espalda ancha": "Espalda", "Profundidad": "Fondo",
+	"Cuenca plana": "Cuenca plana"}
 const TRACK_HEIGHT := 4.0
 const MARK_HEIGHT := 12.0
 
@@ -52,38 +58,46 @@ func setup(body_editor, table_row: Dictionary, row_side: String, help: Dictionar
 	side = row_side
 	key = row["id"] + side
 	neutral = float(row["neutro"])
-	tooltip_text = help.get("ayuda", "")
-	var top := HBoxContainer.new()
-	add_child(top)
+	tooltip_text = _help_text(help)
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	var line := HBoxContainer.new()
+	line.custom_minimum_size.y = Tokens.FILA_ALTO
+	line.add_theme_constant_override("separation", Tokens.ESPACIO[1])
+	add_child(line)
 	name_label = Label.new()
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.custom_minimum_size.x = Tokens.FILA_NOMBRE
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.theme_type_variation = "Pista"
 	name_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	name_label.gui_input.connect(_on_name_input)
-	top.add_child(name_label)
-	badge = Label.new()
+	line.add_child(name_label)
+	badge = Label.new()  # IB.2: el tipo va en la ayuda; la etiqueta se queda (oculta) para quien la lea
 	badge.text = row["tipo"]
 	badge.theme_type_variation = TYPE_VARIATIONS.get(row["tipo"], TYPE_VARIATIONS["Proporción"])
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.custom_minimum_size.x = BADGE_WIDTH
-	top.add_child(badge)
-	var line := HBoxContainer.new()
-	add_child(line)
+	badge.visible = false
+	line.add_child(badge)
 	_add_slider(line)
 	number = LineEdit.new()
 	number.custom_minimum_size.x = NUMBER_WIDTH
 	number.alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	number.max_length = 3
+	number.theme_type_variation = "NumeroFila"
 	number.text_submitted.connect(func(_text: String) -> void: number.release_focus())
 	number.focus_exited.connect(_on_number_done)
 	line.add_child(number)
 	reset_button = Button.new()
 	reset_button.icon = ThemeBuilder.icon("restablecer")
-	reset_button.theme_type_variation = "BotonFantasma"
+	reset_button.expand_icon = true
+	reset_button.custom_minimum_size = Vector2(RESET_SIZE, RESET_SIZE)
+	reset_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reset_button.theme_type_variation = "BotonDesnudo"
 	reset_button.tooltip_text = "Volver al valor neutro"
 	reset_button.pressed.connect(reset)
+	reset_button.modulate.a = 0.0  # IB.2: solo al pasar el ratón
 	line.add_child(reset_button)
-	if help.get("extremo_izq", "") != "" or help.get("extremo_der", "") != "":
-		add_child(_ends(help.get("extremo_izq", ""), help.get("extremo_der", "")))
+	mouse_entered.connect(func() -> void: reset_button.modulate.a = 1.0)
+	mouse_exited.connect(_on_mouse_exited)
 	var locked: bool = row["tipo"] == TO_CREATE or not editor.values.has(key)
 	slider.editable = not locked
 	number.editable = not locked
@@ -91,12 +105,32 @@ func setup(body_editor, table_row: Dictionary, row_side: String, help: Dictionar
 	set_symmetric(editor.symmetry)
 
 
+## IB.2: la ayuda lleva el nombre largo, el tipo, la explicación y los extremos.
+func _help_text(help: Dictionary) -> String:
+	var lines := PackedStringArray([row["nombre"] + " · " + row["tipo"]])
+	if help.get("ayuda", "") != "":
+		lines.append(help["ayuda"])
+	if help.get("extremo_izq", "") != "" or help.get("extremo_der", "") != "":
+		lines.append("%s / %s" % [help.get("extremo_izq", ""), help.get("extremo_der", "")])
+	return "\n".join(lines)
+
+
+func _on_mouse_exited() -> void:
+	if not get_global_rect().has_point(get_global_mouse_position()):
+		reset_button.modulate.a = 0.0
+
+
+## Nombre a la vista: el corto (≤ Tokens.NOMBRE_MAX) del de la tabla.
+func short_name() -> String:
+	return SHORT.get(row["nombre"], row["nombre"])
+
+
 ## Nombre según la simetría: con ella, la fila de dos lados dice « ⇆»; sin ella, «(izq.)» o «(der.)».
 func set_symmetric(on: bool) -> void:
 	if side == "":
-		name_label.text = row["nombre"]
+		name_label.text = short_name()
 	else:
-		name_label.text = row["nombre"] + (" ⇆" if on else SIDES[side])
+		name_label.text = short_name() + (" ⇆" if on else SIDES[side])
 
 
 ## Pone la barra, el número y el ↺ como el valor del editor (sin volver a avisarle).
@@ -164,18 +198,6 @@ func _draw_track() -> void:
 	var mark := _x_of(neutral)
 	track.draw_line(Vector2(mark, y - MARK_HEIGHT / 2.0), Vector2(mark, y + MARK_HEIGHT / 2.0),
 		get_theme_color("marca", "BarraNeutro"), 1.0, true)
-
-
-func _ends(left: String, right: String) -> HBoxContainer:
-	var ends := HBoxContainer.new()
-	for text: String in [left, right]:
-		var label := Label.new()
-		label.text = text
-		label.theme_type_variation = "Pista"
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if text == left else HORIZONTAL_ALIGNMENT_RIGHT
-		ends.add_child(label)
-	return ends
 
 
 func _on_slider_input(event: InputEvent) -> void:

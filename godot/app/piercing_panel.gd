@@ -5,6 +5,7 @@ extends VBoxContainer
 # teclado, a cada paso. Cada cambio es un paso de Deshacer (editor.watch). Sin puntos en la especie, no deja añadir.
 # Uso: var panel := PiercingPanel.new(); parent.add_child(panel); panel.setup(body_view, editor)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const PiercingPiece := preload("../addons/creador/piercing_piece.gd")
 const PiercingGenerator := preload("../addons/creador/piercing_generator.gd")
 const PiercingPoints := preload("../addons/creador/piercing_points.gd")
@@ -26,7 +27,7 @@ var edit_box: VBoxContainer
 var type_button: OptionButton
 var point_button: OptionButton
 var sliders := {}  ## clave de SLIDERS → HSlider
-var color_button: ColorPickerButton
+var color_button: CasillaColor
 var mirror_box: CheckBox
 var applies := 0  ## veces que se han rehecho los piercings (lo mira la prueba)
 
@@ -62,7 +63,7 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 		func(index: int) -> void: _set_key("punto", point_button.get_item_metadata(index)))
 	for key: String in SLIDERS:
 		_add_slider(key)
-	color_button = ColorPickerButton.new()
+	color_button = CasillaColor.new()
 	color_button.edit_alpha = false
 	color_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	color_button.tooltip_text = "El color del metal"

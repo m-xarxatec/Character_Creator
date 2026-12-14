@@ -40,7 +40,7 @@ func _initialize() -> void:
 	check("2 a más del 100 % avisa (menos nítido, panel cortado)", main.settings.scale_warning.visible)
 	main.settings.hide()
 	check("2 Claro cambia el tema y el sol/luna", not main.dark
-		and main.theme_button.tooltip_text == "Pasar al tema oscuro", main.theme_button.tooltip_text)
+		and main.menu_items[main.THEME_ITEM].tooltip_text == "Pasar al tema oscuro", main.menu_items[main.THEME_ITEM].tooltip_text)
 	check("2 125 % escala la ventana", is_equal_approx(root.content_scale_factor, 1.25), str(root.content_scale_factor))
 	check("2 Reducir pone la cámara de golpe", main.body_view.camera.instant)
 	check("2 los tres quedan en el archivo", not Settings.get_dark() and is_equal_approx(Settings.get_ui_scale(), 1.25)
@@ -67,7 +67,7 @@ func _initialize() -> void:
 	main.set_reduce_motion(true)
 
 	# 6. El sol/luna y el diálogo van a la par.
-	main.theme_button.pressed.emit()
+	main.menu_items[main.THEME_ITEM].pressed.emit()
 	main.open_settings()
 	check("6 el diálogo enseña el tema del sol/luna", main.dark and main.settings.theme_option.selected == 0)
 	main.settings.hide()

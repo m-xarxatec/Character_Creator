@@ -1,6 +1,6 @@
 extends SceneTree
-# M11 (ficha ruta/pasos/M11_estudio_poses.md): la pestaña Estudio en la ventana (main.gd + studio_panel.gd).
-# Las pestañas de antes, en su sitio; Estudio al final; entrar y salir (vivo, «Tocar zonas», botones de la barra);
+# M11 (ficha ruta/pasos/M11_estudio_poses.md): el estudio en la ventana (main.gd + studio_panel.gd); IB.3: es la
+# herramienta Pose de la barra, tras Estilo y antes del Taller; entrar y salir (vivo, «Tocar zonas», botones de la barra);
 # girar un hueso con los deslizadores mueve la pose y respeta su rango; tocar elige hueso; guardar → reposo → abrir da
 # la misma pose; formato de la pose (versión, datos rotos, nombre); el PNG tiene fondo transparente. Con ventana.
 # Uso: (ulimit -v 4000000; timeout 120 godot --path pruebas/godot -s probar_estudio_pestana.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
@@ -8,8 +8,7 @@ extends SceneTree
 # en PoseFile.build, "huesos": {} -> falla «abrir da la misma pose»; en StudioView.save_png, poner
 # view.viewport.transparent_bg = false -> falla «esquinas transparentes».
 
-const OLD_PAGES := ["Cuerpo", "Cara y ojos", "Pelo", "Ropa", "Accesorios", "Estilo"]
-const OLD_BAR := OLD_PAGES + ["Taller de Assets"]
+const BAR_ORDER := ["cuerpo", "cara", "pelo", "ropa", "extras", "estilo", "pose", "taller"]  # IB.3
 const JOINT_MAX := 0.0001  # PROVISIONAL (M11): metros entre articulaciones de la misma pose (como probar_estudio)
 const MOVED_MIN := 0.05  # PROVISIONAL (M11): metros que se mueve la mano al doblar el codo 90°
 const DEG_TOL := 0.05  # PROVISIONAL (M11): grados entre lo pedido y lo leído en un hueso
@@ -32,8 +31,7 @@ func _initialize() -> void:
 	var PoseFile: GDScript = load(godot_dir.path_join("addons/creador/pose_file.gd"))
 	_check_tabs(main)
 	main.body_view.set_touch_zones(true)
-	var bar: TabBar = main.top_bar.tab_bar
-	bar.current_tab = OLD_BAR.size()
+	main.select_tool("pose")
 	var frames := 0
 	while not main.studio_panel.is_open() and frames < ENTER_FRAMES:
 		await process_frame
@@ -48,11 +46,11 @@ func _initialize() -> void:
 		_check_pose_file(main.studio_panel, PoseFile)
 		await _check_png(main.studio_panel)
 	_check_format(PoseFile)
-	bar.current_tab = 0
+	main.select_tool("cuerpo")
 	_check_left(main)
-	bar.current_tab = OLD_BAR.size() - 1
-	check("el Taller sigue en su sitio", main.workshop_page.visible and not main.character_page.visible)
-	bar.current_tab = 0
+	main.select_tool("taller")
+	check("el Taller sigue en su sitio", main.workshop_page.visible and not main.body_view.visible)
+	main.select_tool("cuerpo")
 	DirAccess.remove_absolute(PoseFile.path_for(POSE_NAME))
 	DirAccess.remove_absolute(PNG)
 	main.free()
@@ -67,26 +65,18 @@ func check(label: String, ok: bool, detail := "") -> void:
 
 
 func _check_tabs(main) -> void:
-	var pages: Array = []
-	for i in main.tabs.get_tab_count():
-		pages.append(main.tabs.get_tab_title(i))
-	check("las páginas de antes, en su sitio, y Estudio al final", pages == OLD_PAGES + ["Estudio"], str(pages))
-	var bar: TabBar = main.top_bar.tab_bar
-	var titles: Array = []
-	for i in bar.get_tab_count():
-		titles.append(bar.get_tab_title(i))
-	check("arriba, las de antes en su sitio y Estudio tras el Taller", titles == OLD_BAR + ["Estudio"], str(titles))
+	var ids: Array = main.capa.bar.buttons.keys().slice(0, BAR_ORDER.size())
+	check("en la barra, Pose tras Estilo y antes del Taller", ids == BAR_ORDER, str(ids))
 
 
 func _check_entered(main) -> void:
 	var studio = main.studio_panel.studio
 	check("entrar pone el horneado en la vista", studio.character != null and studio.character.is_visible_in_tree())
 	check("el vivo, oculto", not main.body_view.species.scene.visible)
-	check("la página es la del estudio", main.tabs.get_current_tab_control().get_child(0) == main.studio_panel
-		and main.studio_panel.is_visible_in_tree())
+	check("el panel es el de Pose", main.tool == "pose" and main.capa.panel.tool_id == "pose")
 	check("en el estudio no se tocan zonas", not main.body_view.touch_zones)
 	check("sin «Probar huesos» ni animaciones (mueven el vivo)", not main.body_actions.bones_button.visible
-		and not main.body_actions.animation_list.visible)
+		and not main.animation_button.visible)
 
 
 func _check_turn(panel) -> void:
@@ -197,7 +187,7 @@ func _check_left(main) -> void:
 	check("volver a Cuerpo saca del estudio", studio.character == null and main.body_view.species.scene.visible)
 	check("vuelve «Tocar zonas» como estaba", main.body_view.touch_zones)
 	check("vuelven «Probar huesos» y las animaciones", main.body_actions.bones_button.visible
-		and main.body_actions.animation_list.visible)
+		and main.animation_button.visible)
 	check("la pose se queda para la próxima vez", not studio.pose["huesos"].is_empty())
 
 

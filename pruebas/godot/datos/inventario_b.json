@@ -1,0 +1,770 @@
+{
+	"secciones": {
+		"cara/Boca/forma": {
+			"Alto": 1,
+			"Altura": 1,
+			"Ancho": 1,
+			"Labio inf.": 1,
+			"Labio sup.": 1
+		},
+		"cara/Boca/labios": {
+			"Brillo": 1,
+			"Color": 1,
+			"Elegido": 1,
+			"Natural": 1,
+			"Reparto": 1,
+			"Tono": 1
+		},
+		"cara/Cejas/cejas": {
+			"Altura": 1,
+			"Color": 1,
+			"Grosor": 1,
+			"Largo": 1
+		},
+		"cara/Forma/cara": {
+			"Boca anime": 1,
+			"Cuenca plana": 1,
+			"Mandíbula": 1,
+			"Mentón": 1,
+			"Nariz anime": 1
+		},
+		"cara/Forma/mandibula": {
+			"Alto": 1,
+			"Ancho": 1,
+			"Mentón": 1
+		},
+		"cara/Gestos/cara": {
+			"Gesto": 1,
+			"Intensidad": 1
+		},
+		"cara/Maquillaje/cara": {
+			"Base": 1,
+			"Contorno": 1,
+			"Elegido": 1,
+			"Forma": 1,
+			"Forma ilum.": 1,
+			"Forma rubor": 1,
+			"Iluminador": 2,
+			"Natural": 1,
+			"Pómulos": 2,
+			"Tono base": 1
+		},
+		"cara/Maquillaje/delineado": {
+			"Abajo": 1,
+			"Arriba": 1,
+			"Color": 1,
+			"Rabillo": 1,
+			"Subida": 1
+		},
+		"cara/Maquillaje/pintura": {
+			"Color": 1,
+			"Difuminado": 1,
+			"Diseño": 1,
+			"Grosor": 1,
+			"Intensidad": 1,
+			"Lado": 1,
+			"Los dos": 1,
+			"Ninguno": 1,
+			"Variante": 1
+		},
+		"cara/Maquillaje/sombra": {
+			"Bajo el ojo": 1,
+			"Cantidad": 1,
+			"Color": 1,
+			"Difuminado": 1,
+			"Rabillo": 1
+		},
+		"cara/Nariz/nariz": {
+			"Altura": 1,
+			"Ancho": 1,
+			"Fondo": 1,
+			"Largo": 1
+		},
+		"cara/Ojos/brillos": {
+			"Cantidad": 1,
+			"Estilo": 1,
+			"Humedad": 1,
+			"Tamaño": 1
+		},
+		"cara/Ojos/editar": {
+			"Ambos": 1,
+			"Der.": 1,
+			"Editar": 1,
+			"Izq.": 1
+		},
+		"cara/Ojos/forma": {
+			"Alto": 1,
+			"Altura": 1,
+			"Inclinación": 1,
+			"Separación": 1,
+			"Tamaño": 1
+		},
+		"cara/Ojos/iris": {
+			"2.º color": 1,
+			"Cantidad": 1,
+			"Color": 1,
+			"Cómo": 1,
+			"Rayas": 1,
+			"Tamaño": 1
+		},
+		"cara/Ojos/pupila": {
+			"Forma": 1,
+			"Tamaño": 1
+		},
+		"cara/Orejas/orejas": {
+			"Altura": 1,
+			"Despegadas": 1,
+			"Elfo": 1,
+			"Forma": 1,
+			"Inclinación": 1,
+			"Tamaño": 1
+		},
+		"cuerpo/Brazos/brazos": {
+			"Grosor": 1,
+			"Largo": 1,
+			"Músculo ⇆": 1
+		},
+		"cuerpo/Brazos/dedos": {
+			"Grosor ⇆": 1,
+			"Largo ⇆": 1,
+			"Pulgar ⇆": 1,
+			"Separación ⇆": 1
+		},
+		"cuerpo/Brazos/manos": {
+			"Posición ⇆": 1,
+			"Tamaño ⇆": 1
+		},
+		"cuerpo/Cabeza/cabeza": {
+			"Alto": 1,
+			"Ancho": 1,
+			"Tamaño": 1
+		},
+		"cuerpo/Cabeza/cuello": {
+			"Grosor": 1,
+			"Largo": 1
+		},
+		"cuerpo/Cadera/caderas": {
+			"Ancho": 1,
+			"Fondo": 1
+		},
+		"cuerpo/Cadera/gluteos": {
+			"Altura": 1,
+			"Redondez": 1,
+			"Volumen": 1
+		},
+		"cuerpo/Global/forma": {
+			"Altura": 1,
+			"Complexión": 1,
+			"Grasa": 1,
+			"Músculo": 1
+		},
+		"cuerpo/Global/malla": {
+			"Alisado": 1
+		},
+		"cuerpo/Global/plantilla": {
+			"Aleatorio": 1,
+			"Femenino": 1,
+			"Masculino": 1,
+			"Neutro": 1
+		},
+		"cuerpo/Piel/avanzado": {
+			"Color": 1,
+			"Sombra": 1
+		},
+		"cuerpo/Piel/color": {
+			"Brillo": 1,
+			"Calidez": 1,
+			"Material": 1,
+			"Piel": 1,
+			"Piel normal": 1,
+			"Translucidez": 1
+		},
+		"cuerpo/Piel/mojada": {
+			"Cantidad": 1,
+			"Sudor": 1,
+			"Tipo": 1
+		},
+		"cuerpo/Piel/pecas": {
+			"Cantidad": 1,
+			"Color": 1,
+			"Densidad": 1,
+			"Elegido": 1,
+			"Tamaño": 1
+		},
+		"cuerpo/Piel/pecas_zona": {
+			"Brazos": 1,
+			"Cara": 1,
+			"Cuello": 1,
+			"Espalda": 1,
+			"Hombros": 1,
+			"Manos": 1,
+			"Mejillas": 1,
+			"Pecho": 1,
+			"Piernas": 1
+		},
+		"cuerpo/Piel/piercings": {
+			"Añadir": 1,
+			"Piercings": 1,
+			"Quitar": 1
+		},
+		"cuerpo/Piel/rubor": {
+			"Cantidad": 1,
+			"Color": 1,
+			"Elegido": 1
+		},
+		"cuerpo/Piel/tatuajes": {
+			"Añadir": 1,
+			"Quitar": 1,
+			"Tatuajes": 1
+		},
+		"cuerpo/Piernas/piernas": {
+			"Largo": 1,
+			"Muslo": 1,
+			"Pantorrilla": 1
+		},
+		"cuerpo/Piernas/pies": {
+			"Ancho ⇆": 1,
+			"Dedos ⇆": 1,
+			"Largo ⇆": 1,
+			"Tamaño ⇆": 1,
+			"Tobillo": 1
+		},
+		"cuerpo/Torso/cintura": {
+			"Altura": 1,
+			"Ancho": 1
+		},
+		"cuerpo/Torso/hombros": {
+			"Altura": 1,
+			"Ancho": 1,
+			"Músculo ⇆": 1
+		},
+		"cuerpo/Torso/pecho": {
+			"Altura": 1,
+			"Firmeza": 1,
+			"Separación": 1,
+			"Volumen": 1
+		},
+		"cuerpo/Torso/tronco": {
+			"Ancho": 1,
+			"Espalda": 1,
+			"Fondo": 1,
+			"Forma en V": 1,
+			"Largo": 1
+		},
+		"estilo/Brillos/brillos": {
+			"Ancho": 1,
+			"Borde": 1,
+			"Cara": 1,
+			"Contraluz": 1,
+			"Nítido": 1
+		},
+		"estilo/Contorno/color_zona": {
+			"Cara": 1,
+			"Cuerpo": 1,
+			"Manos": 1,
+			"Pelo": 1,
+			"Ropa": 1
+		},
+		"estilo/Contorno/linea": {
+			"En la cara": 1,
+			"Grosor": 1,
+			"Tinte": 1
+		},
+		"estilo/Sombreado/luz": {
+			"Luz cara": 1,
+			"Relleno": 1,
+			"Sombra cara": 1
+		},
+		"estilo/Sombreado/sombreado": {
+			"Ancho medio": 1,
+			"Estilo": 1,
+			"Suavidad": 1,
+			"Tono medio": 1
+		},
+		"extras/Colocar/sitio": {
+			"Ponte una pieza para ajustarla aquí": 1
+		},
+		"extras/Importar/importar": {
+			"Importar pieza…": 1
+		},
+		"extras/Material/material": {
+			"Ponte una pieza para ajustarla aquí": 1
+		},
+		"extras/Piezas/puestas": {},
+		"materiales/Biblioteca/acciones": {
+			"Borrar": 1,
+			"Duplicar": 1,
+			"Guardar": 1,
+			"Importar…": 1,
+			"Los de serie no cambian: al guardar uno, se crea una copia tuya «(mío)».": 1,
+			"Volver al de serie": 1
+		},
+		"materiales/Biblioteca/lista": {},
+		"materiales/Editar/mas": {
+			"Borde": 1,
+			"Emisión": 1,
+			"Metal": 1,
+			"Suavidad": 1
+		},
+		"materiales/Editar/pelaje": {
+			"Capas": 1,
+			"Densidad": 1,
+			"Largo": 1
+		},
+		"materiales/Editar/principal": {
+			"Brillo": 1,
+			"Color": 1,
+			"Fuerza": 1,
+			"Transparente": 1
+		},
+		"materiales/Editar/textura": {
+			"Fuerza": 1,
+			"Tamaño": 1,
+			"Textura": 1
+		},
+		"materiales/Editar/vista_previa": {},
+		"menu/archivo": {
+			"Abrir…": 1,
+			"Ajustes…": 1,
+			"Atajos": 1,
+			"Copiar código": 1,
+			"Ctrl+N": 1,
+			"Ctrl+O": 1,
+			"Ctrl+S": 1,
+			"Ejemplos ▸": 1,
+			"Exportar en lote…": 1,
+			"F1": 1,
+			"Guardar": 1,
+			"Guardar como…": 1,
+			"Licencias": 1,
+			"Nuevo…": 1,
+			"Pegar código": 1,
+			"Tema claro/oscuro": 1
+		},
+		"menu/azar": {
+			"Atrevimiento": 1,
+			"Brazos": 1,
+			"Cabeza": 1,
+			"Cadera": 1,
+			"Crear": 1,
+			"Exageración": 1,
+			"Fijar (la tirada no las cambia)": 1,
+			"Global": 1,
+			"Nueva tirada": 1,
+			"Piernas": 1,
+			"Repetir tirada": 1,
+			"Torso": 1
+		},
+		"menu/info": {
+			"1,66 m  ·  7,4 cabezas": 1,
+			"26.756 triángulos  ·  56 huesos": 1,
+			"Informe de deformación": 1,
+			"Informe: pulsa Probar huesos": 1,
+			"Medidas": 1,
+			"Pulsa ▶ (Probar huesos) o elige una animación. Cada aviso trae un botón «Ir a la parte».": 1,
+			"·  envergadura 168 cm  ·  pierna 87 cm  ·  hombros 34 cm  ·  cintura 70 cm  ·  volumen 55 L": 1,
+			"▸  Informe de deformación — pulsa Probar huesos o elige una animación": 1
+		},
+		"menu/sim": {
+			"Igualar a der.": 1,
+			"Igualar a izq.": 1,
+			"Mantener la diferencia": 1,
+			"Si los lados no son iguales:": 1,
+			"Simetría": 1
+		},
+		"menu/ver": {
+			"Elegir parte tocando el cuerpo": 1,
+			"Luz de vista previa…": 1,
+			"Límites de giro": 1,
+			"Mostrar las zonas": 1,
+			"Prenda base": 1,
+			"Rejilla en el suelo": 1,
+			"Ver en la vista": 1
+		},
+		"pelo/Brillo/brillo": {
+			"Brillo": 1
+		},
+		"pelo/Color/color": {
+			"Ponte una pieza para ajustarla aquí": 1
+		},
+		"pelo/Material/material": {
+			"Ponte una pieza para ajustarla aquí": 1
+		},
+		"pelo/Peinado/peinados": {},
+		"pose/Escena/camara": {
+			"38 mm": 1,
+			"Cuadro (m)": 1,
+			"Lente": 1,
+			"Rejilla de perspectiva": 1,
+			"Sale en la foto": 1,
+			"Vista ortográfica (sin perspectiva)": 1
+		},
+		"pose/Escena/elementos": {
+			"Añadir objeto": 1,
+			"Añadir personaje…": 1,
+			"Color": 1,
+			"Delante / detrás": 1,
+			"Elemento": 1,
+			"Giro": 1,
+			"Izq. / der.": 1,
+			"Objeto": 1,
+			"Quitar": 1,
+			"Tamaño": 1
+		},
+		"pose/Escena/fondo": {
+			"Abajo": 1,
+			"Arriba": 1,
+			"Desenfoque": 1,
+			"Fondo": 1,
+			"Imagen de referencia…": 1,
+			"Niebla": 1,
+			"Opacidad": 1,
+			"Quitar": 1,
+			"Sale en la foto": 1,
+			"Viñeteado": 1
+		},
+		"pose/Foto/guardar": {
+			"Guardar capas (.ora)": 1,
+			"Guardar capas (PNG)": 1,
+			"Guardar giro animado": 1,
+			"Guardar hoja de expresiones (PNG)": 1,
+			"Guardar hoja de giro (PNG)": 1,
+			"Guardar imagen (PNG)": 1,
+			"Preparando el estudio…": 1
+		},
+		"pose/Foto/imagen": {
+			"Dibujo": 1,
+			"Formato": 1,
+			"Tamaño": 1
+		},
+		"pose/Huesos/bloquear": {
+			"Bloquear partes (no cambian al poner, espejar, mezclar ni con gestos)": 1,
+			"Brazo derecho": 1,
+			"Brazo izquierdo": 1,
+			"Cabeza": 1,
+			"Mano derecha": 1,
+			"Mano izquierda": 1,
+			"Pierna derecha": 1,
+			"Pierna izquierda": 1,
+			"Torso": 1
+		},
+		"pose/Huesos/espejo": {
+			"Der. → izq.": 1,
+			"Espejo (lado = el del personaje)": 1,
+			"Espejo completo": 1,
+			"Izq. → der.": 1
+		},
+		"pose/Huesos/hueso": {
+			"Restablecer hueso": 1
+		},
+		"pose/Luces/luces": {
+			"Animación": 1,
+			"Añadir luz": 1,
+			"Color": 1,
+			"Luz": 1,
+			"Mover la luz arrastrando": 1,
+			"Quitar luz": 1
+		},
+		"pose/Manos/derecha": {
+			"Abierta": 1,
+			"Gestos: mano derecha": 1,
+			"Paz": 1,
+			"Puño": 1,
+			"Señalar": 1
+		},
+		"pose/Manos/izquierda": {
+			"Abierta": 1,
+			"Gestos: mano izquierda": 1,
+			"Paz": 1,
+			"Puño": 1,
+			"Señalar": 1
+		},
+		"pose/Poses/biblioteca": {},
+		"pose/Poses/mezcla": {
+			"A": 1,
+			"B": 1,
+			"Mezcla de dos poses": 1
+		},
+		"pose/Poses/pose": {
+			"Copiar la pose": 1,
+			"Guardar pose": 1,
+			"Pose de reposo": 1
+		},
+		"ropa/Largo/largo": {
+			"Ponte una pieza para ajustarla aquí": 1
+		},
+		"ropa/Material/zona": {
+			"Ponte una pieza para ajustarla aquí": 1
+		},
+		"ropa/Prendas/puestas": {},
+		"taller/Biblioteca/guardadas": {},
+		"taller/Biblioteca/pieza": {
+			"Equipar": 1,
+			"Exportar": 1,
+			"Generar": 1,
+			"Guardar": 1,
+			"La pieza se actualiza sola. Equipar llegará en un próximo paso.": 1,
+			"Las piezas creadas se equipan desde Ropa o Accesorios.": 1
+		},
+		"taller/Crear/nueva": {
+			"Desde imagen": 1,
+			"Espada": 1
+		},
+		"taller/Desde imagen/color": {
+			"Restablecer": 1,
+			"Usar el dibujo como textura": 1,
+			"Zonas de color": 1
+		},
+		"taller/Desde imagen/forma": {
+			"%": 2,
+			"Altura": 1,
+			"Grosor": 1,
+			"Invertir": 1,
+			"Pivote": 1,
+			"Reflejar en X": 1,
+			"Reflejar en Y": 1,
+			"Simplificar": 1,
+			"Tolerancia": 1,
+			"Umbral": 1,
+			"m": 2,
+			"px": 1
+		},
+		"taller/Desde imagen/imagen": {
+			"Elegir imagen": 1
+		},
+		"taller/Espada/colores": {
+			"Guarda y pomo": 1,
+			"Hoja": 1,
+			"Mango": 1,
+			"Restablecer": 1
+		},
+		"taller/Espada/forma": {
+			"Lados": 1,
+			"Pivote": 1
+		},
+		"taller/Espada/hoja": {
+			"Ancho": 1,
+			"Grosor": 1,
+			"Largo": 1,
+			"m": 3
+		},
+		"taller/Espada/modelo": {
+			"Modelo": 1
+		},
+		"taller/Espada/proporcion": {
+			"%": 4,
+			"Guarda": 1,
+			"Mango": 1,
+			"Pomo": 1,
+			"Punta": 1
+		}
+	},
+	"unicos": [
+		"1,66 m  ·  7,4 cabezas",
+		"2.º color",
+		"26.756 triángulos  ·  56 huesos",
+		"38 mm",
+		"A",
+		"Abrir…",
+		"Ajustes…",
+		"Aleatorio",
+		"Alisado",
+		"Ambos",
+		"Ancho medio",
+		"Ancho ⇆",
+		"Animación",
+		"Atajos",
+		"Atrevimiento",
+		"Añadir luz",
+		"Añadir objeto",
+		"Añadir personaje…",
+		"B",
+		"Bajo el ojo",
+		"Base",
+		"Bloquear partes (no cambian al poner, espejar, mezclar ni con gestos)",
+		"Boca anime",
+		"Borrar",
+		"Brazo derecho",
+		"Brazo izquierdo",
+		"Cadera",
+		"Calidez",
+		"Capas",
+		"Complexión",
+		"Contorno",
+		"Contraluz",
+		"Copiar código",
+		"Copiar la pose",
+		"Crear",
+		"Ctrl+N",
+		"Ctrl+O",
+		"Ctrl+S",
+		"Cuadro (m)",
+		"Cuello",
+		"Cuenca plana",
+		"Cuerpo",
+		"Cómo",
+		"Dedos ⇆",
+		"Delante / detrás",
+		"Der.",
+		"Der. → izq.",
+		"Desde imagen",
+		"Desenfoque",
+		"Despegadas",
+		"Dibujo",
+		"Diseño",
+		"Duplicar",
+		"Editar",
+		"Ejemplos ▸",
+		"Elegir imagen",
+		"Elegir parte tocando el cuerpo",
+		"Elemento",
+		"Elfo",
+		"Emisión",
+		"En la cara",
+		"Equipar",
+		"Espada",
+		"Espejo (lado = el del personaje)",
+		"Espejo completo",
+		"Exageración",
+		"Exportar",
+		"Exportar en lote…",
+		"F1",
+		"Femenino",
+		"Fijar (la tirada no las cambia)",
+		"Firmeza",
+		"Forma en V",
+		"Forma ilum.",
+		"Forma rubor",
+		"Formato",
+		"Generar",
+		"Gesto",
+		"Gestos: mano derecha",
+		"Gestos: mano izquierda",
+		"Giro",
+		"Global",
+		"Grasa",
+		"Grosor ⇆",
+		"Guarda",
+		"Guarda y pomo",
+		"Guardar capas (.ora)",
+		"Guardar capas (PNG)",
+		"Guardar como…",
+		"Guardar giro animado",
+		"Guardar hoja de expresiones (PNG)",
+		"Guardar hoja de giro (PNG)",
+		"Guardar imagen (PNG)",
+		"Guardar pose",
+		"Hoja",
+		"Hombros",
+		"Humedad",
+		"Igualar a der.",
+		"Igualar a izq.",
+		"Imagen de referencia…",
+		"Importar pieza…",
+		"Importar…",
+		"Informe de deformación",
+		"Informe: pulsa Probar huesos",
+		"Invertir",
+		"Izq.",
+		"Izq. / der.",
+		"Izq. → der.",
+		"La pieza se actualiza sola. Equipar llegará en un próximo paso.",
+		"Labio inf.",
+		"Labio sup.",
+		"Lado",
+		"Lados",
+		"Las piezas creadas se equipan desde Ropa o Accesorios.",
+		"Lente",
+		"Licencias",
+		"Los de serie no cambian: al guardar uno, se crea una copia tuya «(mío)».",
+		"Los dos",
+		"Luz",
+		"Luz cara",
+		"Luz de vista previa…",
+		"Límites de giro",
+		"Mandíbula",
+		"Mano derecha",
+		"Mano izquierda",
+		"Mantener la diferencia",
+		"Masculino",
+		"Material",
+		"Medidas",
+		"Mejillas",
+		"Metal",
+		"Mezcla de dos poses",
+		"Modelo",
+		"Mostrar las zonas",
+		"Mover la luz arrastrando",
+		"Muslo",
+		"Músculo",
+		"Nariz anime",
+		"Neutro",
+		"Niebla",
+		"Ninguno",
+		"Nueva tirada",
+		"Nuevo…",
+		"Nítido",
+		"Objeto",
+		"Opacidad",
+		"Pantorrilla",
+		"Pecho",
+		"Pegar código",
+		"Pelo",
+		"Piel",
+		"Piel normal",
+		"Piercings",
+		"Pierna derecha",
+		"Pierna izquierda",
+		"Pomo",
+		"Pose de reposo",
+		"Posición ⇆",
+		"Prenda base",
+		"Preparando el estudio…",
+		"Pulgar ⇆",
+		"Pulsa ▶ (Probar huesos) o elige una animación. Cada aviso trae un botón «Ir a la parte».",
+		"Punta",
+		"Quitar luz",
+		"Rayas",
+		"Redondez",
+		"Reflejar en X",
+		"Reflejar en Y",
+		"Rejilla de perspectiva",
+		"Rejilla en el suelo",
+		"Relleno",
+		"Reparto",
+		"Repetir tirada",
+		"Restablecer hueso",
+		"Ropa",
+		"Separación ⇆",
+		"Si los lados no son iguales:",
+		"Simetría",
+		"Simplificar",
+		"Sombra",
+		"Sombra cara",
+		"Subida",
+		"Sudor",
+		"Tatuajes",
+		"Tema claro/oscuro",
+		"Textura",
+		"Tinte",
+		"Tipo",
+		"Tobillo",
+		"Tolerancia",
+		"Tono",
+		"Tono base",
+		"Tono medio",
+		"Translucidez",
+		"Transparente",
+		"Umbral",
+		"Usar el dibujo como textura",
+		"Variante",
+		"Ver en la vista",
+		"Vista ortográfica (sin perspectiva)",
+		"Viñeteado",
+		"Volver al de serie",
+		"Zonas de color",
+		"px",
+		"·  envergadura 168 cm  ·  pierna 87 cm  ·  hombros 34 cm  ·  cintura 70 cm  ·  volumen 55 L",
+		"▸  Informe de deformación — pulsa Probar huesos o elige una animación"
+	]
+}

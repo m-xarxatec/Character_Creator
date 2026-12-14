@@ -93,9 +93,7 @@ func check_window(platform: GDScript, godot_dir: String, name: String) -> void:
 	var labels: Array = main.commands.grid.get_children().map(func(label: Label) -> String: return label.text)
 	check("%s: Comandos %s «Ctrl + E»" % [name, "con" if pc else "sin"], ("Ctrl + E" in labels) == pc)
 	check("%s: botón del informe %s" % [name, "visible" if pc else "oculto"], main.status_bar.report_button.visible == pc)
-	var actions: Array = main.top_bar.actions.get_children()
-	check("%s: Abrir y Guardar arriba" % name, main.body_actions.open_button in actions
-		and main.body_actions.save_button in actions)
+	check("%s: Abrir y Guardar en ☰ (IB.3)" % name, main.menu_items.has("Abrir…") and main.menu_items.has("Guardar"))
 	check("%s: hay Estudio" % name, main.studio_panel != null)
 	_check_photo_side(main, name)
 	main.body_actions.set_pose_t(false)  # sin su control no falla
@@ -119,10 +117,10 @@ func _check_photo_side(main: Control, name: String) -> void:
 		and core.fit_side(Image.create(3000, 2000, false, Image.FORMAT_RGBA8), 4096).get_size() == Vector2i(3000, 2000))
 
 
-## Clase, texto y atajo de cada botón de la barra de arriba, la de abajo y la de estado, en orden.
+## Clase, texto y atajo de cada botón de la capa de la vista (IB.3), en orden.
 func _compare_tree(main: Control) -> void:
 	var lines: Array[String] = []
-	for bar: Node in [main.top_bar, main.body_actions, main.status_bar]:
+	for bar: Node in [main.capa]:  # IB.3: todo lo que se ve está en la capa
 		_buttons(bar, lines)
 	var text := "\n".join(lines) + "\n"
 	var reference := ProjectSettings.globalize_path("res://").path_join("../capturas/15.2/arbol_pc.txt").simplify_path()

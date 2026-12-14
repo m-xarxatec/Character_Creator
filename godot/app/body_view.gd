@@ -591,6 +591,37 @@ func highlight(zone: String, at: Vector2) -> void:
 	style.material_overlay = overlay
 
 
+## IB.3: Ver › Mostrar las zonas: tiñe las zonas dadas (sin etiqueta); [] = ninguna.
+func highlight_zones(zones: Array) -> void:
+	if species == null or species.mesh == null:
+		return
+	if zone_ray == null:
+		zone_ray = ZoneRay.new(species.mesh)
+	var overlay: Material = null
+	if not zones.is_empty():
+		var mask := PackedFloat32Array()
+		mask.resize(64)
+		for bind in mini(zone_ray.bind_zones.size(), 64):
+			mask[bind] = 1.0 if zone_ray.bind_zones[bind] in zones else 0.0
+		zone_material.set_shader_parameter("zone_mask", mask)
+		overlay = zone_material
+	species.mesh.material_overlay = overlay
+	style.material_overlay = overlay
+
+
+## IB.3: vista «Cara»: de frente y cerca de la cabeza (zoom_steps pasos de rueda; negativos acercan).
+func look_face(zoom_steps: float) -> void:
+	if camera == null or species == null:
+		return
+	camera.look_view("frente")
+	var skeleton: Skeleton3D = species.skeleton
+	var bone := skeleton.find_bone("Head")
+	if bone >= 0:
+		camera.center_on(skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin)
+	camera.zoom = 1.0
+	camera.zoom_by(zoom_steps)
+
+
 func _add_zone_label() -> void:
 	zone_material = ShaderMaterial.new()
 	zone_material.shader = ZONE_SHADER

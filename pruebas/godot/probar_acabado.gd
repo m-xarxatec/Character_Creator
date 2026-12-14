@@ -26,7 +26,7 @@ func _initialize() -> void:
 		_check_panel(main.finish_panel, main.body_view)
 		_check_names(main.finish_panel)
 		_check_anime(main.finish_panel, main.body_view)
-		_check_brows(main.finish_panel, main.body_view)
+		_check_brows(main.finish_panel, main.body_view)  # IB.4: la sección Cejas está en main.contents
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -40,9 +40,10 @@ func check(label: String, ok: bool, detail := "") -> void:
 
 ## Paso P.5a: sin «Rim» y con ayuda en cada deslizador.
 func _check_names(panel) -> void:
-	var labels: Array[String] = []
-	for label: Label in panel.find_children("*", "Label", true, false):
+	var labels: Array[String] = []  # IB.4: las filas van por secciones (en el almacén); el nombre largo, en la ayuda
+	for label: Label in panel.get_parent().find_children("*", "Label", true, false):
 		labels.append(label.text)
+		labels.append(label.tooltip_text.get_slice("\n", 0))
 	check("ningún nombre del panel dice «Rim» (paso P.5a)", not " ".join(labels).contains("Rim")
 		and labels.has("Brillo de borde"), str(labels))
 	var without_help := 0
@@ -114,10 +115,9 @@ func _chosen(panel) -> String:
 func _check_brows(panel, view) -> void:
 	var mesh: MeshInstance3D = view.species.mesh
 	_choose(panel, "anime")
-	var titles: Array = panel.skin_box.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	check("Cejas: la sección está en estilo anime, con Altura, Grosor, Tamaño y Color", panel.skin_box.visible
-		and "Cejas" in titles and BodyMaterial.BROW_SKIN.all(func(k: String) -> bool: return panel.skin_sliders.has(k))
-		and panel.brow_button != null and panel.brow_button.get_parent().get_parent() == panel.skin_box)
+		and BodyMaterial.BROW_SKIN.all(func(k: String) -> bool: return panel.skin_sliders.has(k))
+		and panel.brow_button != null and panel.get_parent().get_parent().contents["cara/Cejas/cejas"].is_ancestor_of(panel.brow_button))
 	var cejas: Array = view.eyes.filter(func(n: Node) -> bool: return String(n.name).begins_with("ceja_"))
 	check("Cejas: hay dos cejas en la vista", cejas.size() == 2)
 	var limits: Array = BodyMaterial.SKIN["brow_thickness"]

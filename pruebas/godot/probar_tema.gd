@@ -81,7 +81,8 @@ func _initialize() -> void:
 					missing.append(type + "." + style)
 		check("(3) %s: estilo para cada control de la guía" % mode, missing.is_empty(), str(missing))
 		var variations := Array(theme.get_type_variation_list("Button")) + Array(theme.get_type_variation_list("Label")) \
-			+ Array(theme.get_type_variation_list("PanelContainer")) + Array(theme.get_type_variation_list("HSlider")) + Array(theme.get_type_variation_list("Panel"))
+			+ Array(theme.get_type_variation_list("PanelContainer")) + Array(theme.get_type_variation_list("HSlider")) + Array(theme.get_type_variation_list("Panel")) \
+			+ Array(theme.get_type_variation_list("LineEdit"))  # IB.2: NumeroFila
 		check("(3) %s: todas las variaciones" % mode, variations.size() == Builder.VARIATIONS.size()
 			and Builder.VARIATIONS.keys().all(func(v: String) -> bool: return v in variations), str(variations))
 		var sizes: Array = [theme.default_font_size]
@@ -163,11 +164,10 @@ func _check_theme_button(app: String) -> void:
 	var main: Control = Main.new()
 	root.add_child(main)
 	await process_frame
-	check("(6) sin ajustes arranca en oscuro y el botón ofrece el claro", main.dark and main.theme_button.tooltip_text.contains("claro")
-		and main.theme_button.is_visible_in_tree())
-	main.theme_button.pressed.emit()
+	check("(6) sin ajustes arranca en oscuro y el botón ofrece el claro", main.dark and main.menu_items[main.THEME_ITEM].tooltip_text.contains("claro"))
+	main.menu_items[main.THEME_ITEM].pressed.emit()
 	check("(6) el botón cambia a claro y lo guarda", not main.dark and not Settings.get_dark()
-		and main.theme_button.tooltip_text.contains("oscuro") and main.theme != null)
+		and main.menu_items[main.THEME_ITEM].tooltip_text.contains("oscuro") and main.theme != null)
 	var lens: Color = _opaque_pixel(main.slider_panel.search.right_icon.get_image())
 	var lens_color: Color = load(app.path_join("tema/tokens.gd")).palette(false)["texto_2"]
 	check("(6) en claro, la lupa de «Buscar ajuste…» se tiñe (IU.12)", lens.is_equal_approx(lens_color), str(lens))

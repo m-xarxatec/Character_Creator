@@ -20,6 +20,8 @@ func _initialize() -> void:
 	var picker = main.zone_picker
 	var panel = main.slider_panel
 	var silhouette = picker.silhouette
+	silhouette.size = Vector2(240, 420)  # IB.3: está en el almacén (oculto) y nadie la coloca
+	silhouette.queue_redraw()
 	var table := _visible_zones(root_dir.path_join("godot/datos/humana/deslizadores.csv"), panel.HIDDEN_ZONES)
 	check("la lista tiene las %d zonas visibles en el orden de la tabla" % table.size(), picker.buttons.keys() == table.keys()
 		and table.size() == 20, str(picker.buttons.keys()))  # 15 con Cara (paso 9.1) + 5 de rasgos (paso 9.2)
@@ -55,27 +57,24 @@ func _initialize() -> void:
 	check("el botón de zona del informe también mueve la marca", silhouette.selected_zone == "Manos"
 		and picker.buttons["Manos"].button_pressed)
 	await _check_fold(main)
-	check("la pestaña «Género» existe (pasos PL.3 y PL.10)", picker.get_tab_title(1) == "Género", picker.get_tab_title(1))
+	check("la galería de Género está en Cuerpo › Global › Plantilla (PL.3, PL.10; IB.4)",
+		main.contents["cuerpo/Global/plantilla"].is_ancestor_of(picker.gallery))
 	main.free()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
 
 
-## Paso IU.5c: el botón del borde pliega («<») y despliega («>») el panel; la vista gana el sitio.
+## IB.3 (antes IU.5c): «—» pliega el panel en su pastilla; la pastilla lo despliega.
 func _check_fold(main: Control) -> void:
-	var button: Button = main.fold_button
-	root.size = Vector2i(1280, 720)  # sin ventana mide 64 × 64 y todo queda en su mínimo: el tamaño mínimo de la guía
+	var panel: Control = main.capa.panel
+	root.size = Vector2i(1280, 720)
 	await process_frame
-	var view_width: float = main.body_view.size.x
-	check("al empezar el panel se ve y el botón ofrece ocultarlo («<»)", main.zone_picker.visible
-		and button.tooltip_text == "Ocultar las zonas" and button.icon == main.ThemeBuilder.icon("plegar"))
-	button.pressed.emit()
+	check("al empezar el panel se ve, sin pastilla", panel.card.visible and not panel.pill.visible and not panel.folded)
+	panel.fold_button.pressed.emit()
 	await process_frame
-	check("pulsarlo oculta el panel, el botón pasa a «>» y la vista gana su sitio", not main.zone_picker.visible
-		and button.icon == main.ThemeBuilder.icon("desplegar") and button.is_visible_in_tree()
-		and main.body_view.size.x >= view_width + main.Tokens.PANEL_IZQUIERDO, "%.0f → %.0f px" % [view_width, main.body_view.size.x])
-	button.pressed.emit()
-	check("pulsarlo otra vez lo vuelve a enseñar", main.zone_picker.visible and button.tooltip_text == "Ocultar las zonas")
+	check("«—» lo pliega: queda la pastilla", panel.folded and not panel.card.visible and panel.pill.visible)
+	panel.pill.pressed.emit()
+	check("la pastilla lo vuelve a enseñar", not panel.folded and panel.card.visible)
 
 
 ## Zona → número de filas, en el orden de la tabla, sin las ocultas.

@@ -28,10 +28,12 @@ func _initialize() -> void:
 	main.body_actions.set_pose_t(false)
 	main.body_actions.set_animation(1)
 	main.report_section.set_open(true)
+	main.capa.info_button.pressed.emit()  # IB.3: el informe va en «Medidas e informe ▸»
 	await _shoot("3_animacion_desplegado")
-	main.top_bar.tab_bar.current_tab = main.TAB_NAMES.find("Estilo")  # paso IU.6c: el Acabado en su pestaña
+	main.capa.menus.close()
+	main.select_tool("estilo")  # IB.3: la herramienta Estilo
 	await _shoot("4_estilo")
-	main.top_bar.tab_bar.current_tab = 0
+	main.select_tool("cuerpo")
 	await _measure_ab(main.body_view)
 	for dark: bool in [true, false]:
 		var suffix := "" if dark else "_claro"

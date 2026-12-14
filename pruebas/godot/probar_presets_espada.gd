@@ -72,7 +72,7 @@ func _check_page(root_dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var store_script: GDScript = load(root_dir.path_join("godot/addons/creador/taller_assets/asset_store.gd"))
 	page.store = store_script.new(folder.path_join("packs"), folder.path_join("temporal"))
-	main.top_bar.tab_bar.current_tab = 6
+	main.select_tool("taller")  # IB.3: antes, la pestaña 6
 	await process_frame
 	page.modes.get_buttons()[0].pressed.emit()
 	var picker: OptionButton = page.sword_panel.preset_picker

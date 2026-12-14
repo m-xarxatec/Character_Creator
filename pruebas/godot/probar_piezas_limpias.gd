@@ -20,7 +20,7 @@ func _initialize() -> void:
 	var forbidden := _forbidden(view.library)
 	for tab_name: String in main.piece_panels:
 		var panel: ScrollContainer = main.piece_panels[tab_name]
-		var type: String = main.PIECE_TABS[tab_name]
+		var type: String = main.PIECE_TOOLS[tab_name]  # IB.3: herramienta → tipo
 		_check_buttons(view, panel, tab_name, type)
 		_check_clean(panel, tab_name, forbidden)
 		_check_toggle(view, panel, tab_name, type)

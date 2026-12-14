@@ -1,5 +1,5 @@
 extends SceneTree
-# Paso IU.10c: fundido al desplegar las zonas y el informe (godot/app/motion.gd); con «Reducir animaciones», de golpe.
+# Paso IU.10c: fundido al desplegar el informe (IB.3: las zonas ya no se despliegan; van en el menú Azar) (godot/app/motion.gd); con «Reducir animaciones», de golpe.
 # Sin ventana. Borra user://ajustes.cfg al empezar y al terminar.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_movimiento.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Que detecta el fallo: quitar el paso «Reducir animaciones» de fade_in -> falla la 2.
@@ -18,27 +18,19 @@ func _initialize() -> void:
 	var main: Control = load(godot_dir.path_join("app/main.gd")).new()
 	root.add_child(main)
 	await process_frame
-	var picker: CanvasItem = main.zone_picker
 	var report: CanvasItem = main.report_section.panel
 
 	# 1. Sin Reducir: empieza transparente y a los 0,25 s está entero.
-	main.set_zones_visible(false)
-	main.set_zones_visible(true)
 	main.report_section.set_open(true)
-	check("1 zonas: fundido en marcha", picker.visible and picker.modulate.a < 1.0, str(picker.modulate.a))
 	check("1 informe: fundido en marcha", report.visible and report.modulate.a < 1.0, str(report.modulate.a))
 	check("1 fade_in devuelve un Tween", _tween_ok())
 	await _wait(250)
-	check("1 a los 0,25 s, zonas enteras", is_equal_approx(picker.modulate.a, 1.0), str(picker.modulate.a))
 	check("1 a los 0,25 s, informe entero", is_equal_approx(report.modulate.a, 1.0), str(report.modulate.a))
 
 	# 2. Con Reducir: de golpe.
 	Settings.set_reduce_motion(true)
-	main.set_zones_visible(false)
-	main.set_zones_visible(true)
 	main.report_section.set_open(false)
 	main.report_section.set_open(true)
-	check("2 zonas de golpe", picker.visible and picker.modulate.a == 1.0, str(picker.modulate.a))
 	check("2 informe de golpe", report.visible and report.modulate.a == 1.0, str(report.modulate.a))
 	var label := Label.new()
 	root.add_child(label)

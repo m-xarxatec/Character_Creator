@@ -84,41 +84,44 @@ func _review(window_size: Vector2i) -> void:
 	main.body_view.life_on = false  # sin parpadeo
 	if "--control" in OS.get_cmdline_user_args():
 		_add_control_fixture()
-	var bar: TabBar = main.top_bar.tab_bar
-	for i in bar.get_tab_count():
-		await _page(i, bar.get_tab_title(i))
-	bar.current_tab = 0
+	for tool: Dictionary in main.Tools.for_platform(main.Platform.current()):  # IB.3: herramientas de la barra
+		if tool["tipo"] == "panel":
+			await _page(tool["id"], tool["nombre"])
+		else:
+			main._open_tool_menu(tool["id"], main.capa.bar.buttons[tool["id"]])
+			await _screen("Menú " + tool["nombre"])
+			main.capa.menus.close()
+	main.select_tool("cuerpo")
 	await _dialogs()
 	print("MEDIDA %s: %d capturas, %d s" % [size_name, shot, (Time.get_ticks_msec() - started) / 1000])
 	host.queue_free()
 	await _frames(3)
 
 
-## Una pestaña de arriba con todo lo que se abre dentro.
-func _page(index: int, title: String) -> void:
-	main.top_bar.tab_bar.current_tab = index
-	if main.studio_panel != null and title == main.STUDIO:
+## Una herramienta con cada parte y sus secciones abiertas (IB.3; antes, una pestaña de arriba).
+func _page(id: String, title: String) -> void:
+	main.select_tool(id)
+	if main.studio_panel != null and id == "pose":
 		for f in STUDIO_FRAMES:
 			if main.studio_panel.is_open():
 				break
 			await process_frame
 	await _screen(title)
+	for part: String in main.Tools.parts(id):
+		main.capa.panel.show_part(part)
+		for section: Node in main.capa.panel.sections:
+			section.set_open(true)
+		await _screen("%s · %s" % [title, part])
+	main.capa.panel.show_part(main.Tools.parts(id)[0])
 	await _inner_tabs(title)
-	if title == "Cuerpo" and main.editor != null:
-		var first: String = main.slider_panel.open_zone
-		for zone: String in main.slider_panel.zones:
-			if zone != first:
-				main.slider_panel.open(zone)
-				await _screen(title + " · zona " + zone)
-		main.slider_panel.open(first)
 	if main.workshop_page.visible:
 		for i in main.workshop_page.MODES.size():
 			main.workshop_page.select_mode(i)
 			await _screen(title + " · " + main.workshop_page.MODES[i])
 		main.workshop_page.select_mode(0)
 	var worn: Button = null
-	if main.piece_panels.has(title):
-		worn = _wear_first(main.piece_panels[title])
+	if main.piece_panels.has(id):
+		worn = _wear_first(main.piece_panels[id])
 		if worn != null:
 			await _screen(title + " · con pieza")
 	await _folds(title)
@@ -130,7 +133,7 @@ func _page(index: int, title: String) -> void:
 
 func _inner_tabs(title: String) -> void:
 	for container: TabContainer in _visible_of(main, "TabContainer"):
-		if container == main.tabs or not container.tabs_visible:
+		if not container.tabs_visible:
 			continue
 		var was := container.current_tab
 		for i in container.get_tab_count():

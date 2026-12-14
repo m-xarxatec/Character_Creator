@@ -7,7 +7,9 @@ extends ScrollContainer
 # o un color elegido en el selector = un solo cambio.
 # Uso: var panel := EyesPanel.new(); panel.setup(body_view, editor)   # editor: opcional
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const EyeStyle := preload("../addons/creador/eye_style.gd")
+const Seccion := preload("seccion_plegable.gd")  # IB.4
 const NAMES := {"iris_color": "Color", "iris_color2": "Segundo color", "iris_mix": "Cantidad", "iris_mode": "Cómo",
 	"iris_lines": "Dibujo", "iris_size": "Tamaño", "pupil_size": "Tamaño", "pupil_shape": "Forma", "shine_style": "Estilo",
 	"shine_count": "Cantidad", "shine_size": "Tamaño", "tear": "Humedad"}
@@ -22,12 +24,18 @@ const SECTIONS := [["Iris", ["iris_color", "iris_color2", "iris_mix", "iris_mode
 	["Pupila", ["pupil_size", "pupil_shape"]], ["Brillos", ["shine_style", "shine_count", "shine_size"]],
 	["Humedad", ["tear"]]]
 const NAME_WIDTH := 110.0
+## IB.4: sección de Cara › Ojos de cada grupo de SECTIONS (Humedad va con los brillos, §4.1).
+const PART_KEYS := {"Iris": "cara/Ojos/iris", "Pupila": "cara/Ojos/pupila", "Brillos": "cara/Ojos/brillos",
+	"Humedad": "cara/Ojos/brillos"}
+const EDIT_CHIPS := ["Ambos", "Izq.", "Der."]
+const SHORT := {"iris_color2": "2.º color", "iris_lines": "Rayas"}  # IB.4: nombres cortos de §3.2
 
 var view
 var editor  # BodyEditor o null (F63b)
 var same_box: CheckBox  # «Ojos iguales»
 var side_option: OptionButton  # Izquierdo / Derecho (con «Ojos iguales» apagado)
 var controls := {}  # clave → control
+var edit_chips: Array[Button] = []  # IB.4: Ambos / Izq. / Der. (mueven «Ojos iguales» y el lado)
 
 
 func setup(body_view, body_editor = null) -> void:
@@ -66,15 +74,72 @@ func setup(body_view, body_editor = null) -> void:
 	var reset := Button.new()
 	reset.text = "Restablecer ojos"
 	reset.size_flags_horizontal = Control.SIZE_SHRINK_END
-	reset.pressed.connect(func() -> void:
-		EyeStyle.reset(view.eyes)
-		_remember()
-		refresh())
+	reset.pressed.connect(self.reset)
 	column.add_child(reset)
 	refresh()
 	if editor != null:
 		editor.extra = state()
 		editor.extra_changed.connect(func() -> void: apply_state(editor.extra))
+
+
+## IB.4: [[clave, título, caja], …]: «Editar» (chips Ambos, Izq., Der. en lugar de «Ojos iguales» y la lista) e Iris,
+## Pupila y Brillos con sus filas (las mismas; Humedad al final de Brillos). «Restablecer ojos» queda fuera (↺ del panel).
+func sections() -> Array:
+	var chips := HBoxContainer.new()
+	var group := ButtonGroup.new()
+	for i in EDIT_CHIPS.size():
+		var chip := Button.new()
+		chip.text = EDIT_CHIPS[i]
+		chip.toggle_mode = true
+		chip.button_group = group
+		chip.theme_type_variation = "Chip"
+		chip.tooltip_text = ["Los dos ojos a la vez", "Solo el ojo izquierdo (heterocromía)", "Solo el ojo derecho"][i]
+		chip.pressed.connect(func() -> void: choose_eye(i))
+		chips.add_child(chip)
+		edit_chips.append(chip)
+	var label := Label.new()
+	label.text = "Editar"  # IB.7: arriba de Ojos, fija (sin desplegable)
+	var row := HBoxContainer.new()
+	row.add_child(label)
+	row.add_child(chips)
+	var found := [["cara/Ojos/editar", "Editar", Seccion.gather([row])]]
+	var groups := {}
+	for section: Array in SECTIONS:
+		var key: String = PART_KEYS[section[0]]
+		if not groups.has(key):
+			groups[key] = []
+		for name: String in section[1]:
+			groups[key].append([controls[name].get_parent(), SHORT.get(name, "")])
+	for key: String in groups:
+		found.append([key, "", Seccion.gather(groups[key].map(func(e: Array) -> Control: return e[0]),
+			groups[key].map(func(e: Array) -> String: return e[1]))])
+	_sync_chips()
+	return found
+
+
+## Los dos ojos, de serie («Restablecer ojos» y el ↺ de Cara › Ojos).
+func reset() -> void:
+	EyeStyle.reset(view.eyes)
+	_remember()
+	refresh()
+
+
+## IB.4: 0 = los dos ojos («Ojos iguales»), 1 = izquierdo, 2 = derecho.
+func choose_eye(index: int) -> void:
+	if index == 0:
+		same_box.button_pressed = true
+	else:
+		side_option.select(index - 1)
+		same_box.button_pressed = false
+		refresh()
+	_sync_chips()
+
+
+func _sync_chips() -> void:
+	if edit_chips.is_empty():
+		return
+	var index := 0 if same_box.button_pressed else side_option.selected + 1
+	edit_chips[index].set_pressed_no_signal(true)
 
 
 ## F63b: lo que guarda Deshacer: los dos ojos y «Ojos iguales».
@@ -97,11 +162,12 @@ func editing_side() -> String:
 
 ## Pone los controles como el ojo que se edita (el izquierdo con «Ojos iguales»), sin avisar.
 func refresh() -> void:
+	_sync_chips()
 	var side := editing_side()
 	var values: Dictionary = EyeStyle.values(view.eyes, "l" if side == "" else side)
 	for key: String in controls:
 		var control: Control = controls[key]
-		if control is ColorPickerButton:
+		if control is CasillaColor:
 			control.color = values[key]
 		elif control is OptionButton:
 			control.select(int(values[key]))
@@ -152,7 +218,7 @@ func _on_same_toggled(on: bool) -> void:
 func _control(key: String) -> Control:
 	var control: Control
 	if EyeStyle.COLORS.has(key):
-		var button := ColorPickerButton.new()
+		var button := CasillaColor.new()
 		button.edit_alpha = false
 		button.color_changed.connect(func(color: Color) -> void: set_value(key, color))
 		button.pressed.connect(_begin)  # F63b: lo elegido mientras el selector está abierto, un solo cambio

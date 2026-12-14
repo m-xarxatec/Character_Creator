@@ -63,11 +63,9 @@ func _initialize() -> void:
 	var gender = Row.new()
 	gender.setup(editor, rows["gender"], "", help.get("gender", {}))
 	box.add_child(gender)
-	var ends: Array[String] = []
-	for label: Label in gender.find_children("*", "Label", true, false):
-		ends.append(label.text)
+	var ends: String = gender.tooltip_text  # IB.2: los extremos van en la ayuda
 	check("Complexión enseña «Femenino» y «Masculino» y su ayuda", "Femenino" in ends and "Masculino" in ends
-		and gender.tooltip_text != "", str(ends))
+		and gender.tooltip_text.count("\n") >= 2, ends)
 	var hand = Row.new()
 	hand.setup(editor, rows["hand_size"], "_l", help.get("hand_size", {}))
 	box.add_child(hand)

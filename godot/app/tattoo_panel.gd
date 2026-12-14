@@ -6,6 +6,7 @@ extends VBoxContainer
 # Bibliotecas del usuario: cada carpeta de user://tatuajes con sus PNG es una más (TattooLibrary.add_folders).
 # Uso: var panel := TattooPanel.new(); parent.add_child(panel); panel.setup(body_view, editor)
 
+const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const TattooLibrary := preload("../addons/creador/tattoo_library.gd")
 const USER_DIR := "user://tatuajes"
@@ -30,7 +31,7 @@ var library_button: OptionButton
 var design_button: OptionButton
 var zone_button: OptionButton
 var sliders := {}  ## clave de SLIDERS → HSlider
-var color_button: ColorPickerButton
+var color_button: CasillaColor
 var own_box: CheckBox
 var mirror_box: CheckBox
 var paints := 0  ## veces que se ha pintado la capa (lo mira la prueba)
@@ -75,7 +76,7 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 		library_button.set_item_metadata(library_button.item_count - 1, one["id"])
 	for key: String in SLIDERS:
 		_add_slider(key)
-	color_button = ColorPickerButton.new()
+	color_button = CasillaColor.new()
 	color_button.edit_alpha = false
 	color_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	color_button.tooltip_text = "El color de la tinta (sin «A color»)"

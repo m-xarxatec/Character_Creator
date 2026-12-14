@@ -17,7 +17,7 @@ func _initialize() -> void:
 	await process_frame
 	var screen: AcceptDialog = main.start_screen
 	check("en las pruebas no se abre sola (main no es la escena principal)", not screen.visible)
-	main.new_button.pressed.emit()
+	main.menu_items["Nuevo…"].pressed.emit()  # IB.3: ☰ › Nuevo…
 	check("«Nuevo…» la abre", screen.visible and screen.title == "Nuevo personaje")
 	var project := ConfigFile.new()
 	project.load(root_dir.path_join("godot/project.godot"))
