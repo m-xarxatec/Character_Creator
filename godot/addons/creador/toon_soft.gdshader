@@ -74,6 +74,31 @@ uniform float shadow_soft : hint_range(0.0, 1.0) = 0.5;  // difuminado: 0 borde 
 uniform float face_shine : hint_range(0.0, 1.0) = 0.0;
 uniform float translucency : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D skin_thickness : hint_default_black, filter_linear_mipmap, repeat_disable;
+// M69b: relieve de la piel (relieve.png: R surco muscular, G surco natural, B oscuridad natural (M69e); sin mapa, ninguno). Zonas por id de
+// skin_regions (G músculo 1–8, B surco 1–6; sin filtro, como las pecas; fuera de toda zona, 1). El surco sube el umbral
+// de la sombra (entra en sombra antes: se mueve con la luz) y tiñe un poco hacia el color de sombra. Generales a 0: nada.
+uniform sampler2D skin_relief : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform float muscle_definition : hint_range(0.0, 1.0) = 0.0;
+uniform float fold_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float def_chest : hint_range(0.0, 2.0) = 1.0;
+uniform float def_abs : hint_range(0.0, 2.0) = 1.0;
+uniform float def_back : hint_range(0.0, 2.0) = 1.0;
+uniform float def_shoulders : hint_range(0.0, 2.0) = 1.0;
+uniform float def_arms : hint_range(0.0, 2.0) = 1.0;
+uniform float def_glutes : hint_range(0.0, 2.0) = 1.0;
+uniform float def_thighs : hint_range(0.0, 2.0) = 1.0;
+uniform float def_calves : hint_range(0.0, 2.0) = 1.0;
+uniform float fold_breast : hint_range(0.0, 2.0) = 1.0;
+uniform float fold_buttocks : hint_range(0.0, 2.0) = 1.0;
+uniform float fold_armpit : hint_range(0.0, 2.0) = 1.0;
+uniform float fold_groin : hint_range(0.0, 2.0) = 1.0;
+uniform float fold_navel : hint_range(0.0, 2.0) = 1.0;
+uniform float fold_collar : hint_range(0.0, 2.0) = 1.0;
+uniform float body_muscle = 0.5;  // los pone la vista desde «muscle» y «weight» (decisión 2b de la ficha M69)
+uniform float body_weight = 0.5;
+uniform float relief_shift : hint_range(0.0, 1.0) = 0.35;  // cuánto sube el umbral de la sombra un surco hondo
+uniform float relief_tint : hint_range(0.0, 1.0) = 0.15;  // oscurecido fijo mínimo (que se note también a plena luz)
+uniform float relief_dark : hint_range(0.0, 1.0) = 0.6;  // M69e: cuánto oscurece la oscuridad natural (B de relieve.png)
 uniform sampler2D tattoo_layer : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;  // PO.3a: tatuajes (tattoo_paint.gd)
 // M24a: pintura facial (face_paint.gd). Trazos en unidades de la cara: paint_frame.xy el centro entre los ojos (UV),
 // .zw hacia la barbilla con largo = media distancia entre ojos; x hacia la izquierda del personaje. Dos vec4 por trazo:
@@ -405,6 +430,38 @@ vec3 floor_dark(vec3 color) {
 	return hsv.z < DARK_FLOOR ? to_linear(hsv_to_rgb(vec3(hsv.xy, DARK_FLOOR))) : color;
 }
 
+// M69b: hondura del relieve aquí (0 sin relieve). Músculo × la zona × el cuerpo (más músculo, más; más grasa, menos)
+// + surco natural × su zona. skin: 0 en la prenda (la prenda no lleva abdominales).
+const float RELIEF_FAT = 0.8;  // cuánto lo borra la grasa (decisión 2b; a medir)
+float relief_depth(vec2 uv, float skin) {
+	if (muscle_definition + fold_amount <= 0.0 || skin <= 0.0) {
+		return 0.0;
+	}
+	vec2 relief = texture(skin_relief, uv).rg;
+	vec2 ids = texture(skin_regions, uv).gb;
+	int muscle_id = int(round(ids.x * 255.0 / 25.0));
+	int fold_id = int(round(ids.y * 255.0 / 25.0));
+	float muscles[8] = float[8](def_chest, def_abs, def_back, def_shoulders, def_arms, def_glutes, def_thighs, def_calves);
+	float folds[6] = float[6](fold_breast, fold_buttocks, fold_armpit, fold_groin, fold_navel, fold_collar);
+	float muscle_zone = muscle_id >= 1 && muscle_id <= 8 ? muscles[muscle_id - 1] : 1.0;
+	float fold_zone = fold_id >= 1 && fold_id <= 6 ? folds[fold_id - 1] : 1.0;
+	float build = clamp(body_muscle - RELIEF_FAT * (body_weight - 0.5), 0.0, 1.5);
+	return (relief.r * muscle_definition * muscle_zone * build + relief.g * fold_amount * fold_zone) * skin;
+}
+
+// M69e: oscuridad natural aquí (B de relieve.png: la raja de las nalgas), fija, sin luz: × «Surcos» × su zona × piel.
+float relief_darkness(vec2 uv, float skin) {
+	if (fold_amount <= 0.0 || skin <= 0.0) {
+		return 0.0;
+	}
+	float dark = texture(skin_relief, uv).b;
+	float id = texture(skin_regions, uv).b;
+	int fold_id = int(round(id * 255.0 / 25.0));
+	float folds[6] = float[6](fold_breast, fold_buttocks, fold_armpit, fold_groin, fold_navel, fold_collar);
+	float fold_zone = fold_id >= 1 && fold_id <= 6 ? folds[fold_id - 1] : 1.0;
+	return dark * fold_amount * fold_zone * skin;
+}
+
 void fragment() {
 	if (texture(hide_mask, UV).a > 0.5) { discard; }
 	float garment = show_garment ? step(0.5, min(COLOR.r, COLOR.a)) : 0.0;
@@ -421,6 +478,14 @@ void fragment() {
 			hair_band_width + hair_band_softness, off)) * smoothstep(0.0, 0.35, dot(NORMAL, VIEW));
 	}
 	float skin = 1.0 - garment;
+	float depth = relief_depth(UV, skin);  // M69b: antes del maquillaje y del tatuaje (el tatuaje no se hunde)
+	float dark = relief_dark * relief_darkness(UV, skin);  // M69e: oscuridad natural, hacia la misma sombra
+	if (depth + dark > 0.0) {
+		edge_from += depth * relief_shift;
+		vec3 relief_shade = mix(shade_of(color), color * mix(vec3(1.0), shade_color / max(floor_dark(skin_color), vec3(0.0001)),
+			shade_strength), shade_pick);  // hacia la sombra de esta piel (F26: la elegida, si la hay)
+		color = mix(color, relief_shade, min(relief_tint * depth + dark, 1.0));
+	}
 	float blush_mask = zones.r;
 	float lips_mask = zones.b;
 	float face_k = dot(paint_frame.zw, paint_frame.zw);

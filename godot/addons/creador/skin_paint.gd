@@ -14,6 +14,10 @@ extends RefCounted
 ## M24a: y la pintura facial (FacePaint.paint; claves paint_*, paint_color y paint_frame), después de la sombra de ojos.
 ## M24b: base, contorno e iluminador (antes del rubor) y las formas de rubor y labios (FaceMakeup), en _paint_blush.
 ## PO.3a: y los tatuajes (params["tattoo_layer"]: la capa de TattooPaint), al final, como toon_soft.
+## M69d: con relief (relieve.png) y muscle_definition o fold_amount > 0, el relieve (relief_depth de toon_soft) con la
+## luz de frente: oscurece relief_tint + la mitad de relief_shift hacia la sombra de esta piel, antes del rubor. Sin
+## mapa o con las generales a 0, la imagen de siempre. La prenda la tapa después GarmentTexture.
+## M69e: y la oscuridad natural (B de relieve.png, la raja de las nalgas): + relief_dark × B × «Surcos» × su zona, fija.
 
 const FacePaint := preload("face_paint.gd")  # M24a
 const FaceMakeup := preload("face_makeup.gd")  # M24b
@@ -33,10 +37,22 @@ const MIN_AMOUNT := 0.002  # por debajo, el píxel se deja como está
 const REGIONS := ["freckle_face", "freckle_cheeks", "freckle_neck", "freckle_shoulders", "freckle_chest", "freckle_back",
 	"freckle_arms", "freckle_hands", "freckle_legs"]  # M4: = BodyMaterial.FRECKLE_REGIONS (ids 1 a 9 de regiones.png)
 const SHADOW_COLOR := Color(0.55, 0.32, 0.42)  # M4: = BodyMaterial.EXTRA_COLORS["shadow_color"] (sRGB)
+const RELIEF_ZONES := ["def_chest", "def_abs", "def_back", "def_shoulders", "def_arms", "def_glutes", "def_thighs",
+	"def_calves", "fold_breast", "fold_buttocks", "fold_armpit", "fold_groin", "fold_navel", "fold_collar"]  # M69d: = BodyMaterial.RELIEF_ZONES
+const RELIEF_FAT := 0.8  # M69d: = toon_soft (y las de shade_of y floor_dark)
+const SHADE_VALUE_LIGHT := 0.78
+const SHADE_VALUE_DARK := 0.92
+const SHADE_MIN_DROP := 6.0 / 255.0
+const SHADE_SATURATION := 1.08
+const SHADE_SATURATION_LIGHT := 1.35
+const SHADE_HUE_DEGREES := 5.0
+const DARK_FLOOR := 14.0 / 255.0
+const SHADE_COLOR := Color(0.62, 0.42, 0.45)  # M69d: = BodyMaterial.EXTRA_COLORS["shade_color"] (sRGB)
+const RELIEF_DARK := 0.6  # M69e: = relief_dark de serie (BodyMaterial y los estilos)
 
 
 static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary, regions: Image = null,
-		makeup: Image = null) -> Image:
+		makeup: Image = null, relief: Image = null) -> Image:
 	var data := PackedByteArray()
 	data.resize(size * size * 3)
 	var base := [skin.r8, skin.g8, skin.b8]
@@ -49,8 +65,10 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 	var lips: float = params.get("lips_amount", 0.0)
 	var freckles: float = params.get("freckles", 0.0)
 	var linear := skin.srgb_to_linear()
+	if relief != null and params.get("muscle_definition", 0.0) + params.get("fold_amount", 0.0) > 0.0:  # M69d
+		_paint_relief(data, size, linear, _rgba(relief), _rgba(regions), params)
 	if blush > 0.0 or lips > 0.0 or FaceMakeup.active(params):  # M24b: también solo con maquillaje de cara
-		_paint_blush(data, size, linear, source, blush, lips, params)
+		_paint_blush(data, size, linear, source, blush, lips, params, Color8(base[0], base[1], base[2]))
 	var amounts := _region_amounts(params) if regions != null else []  # M4
 	if freckles >= 0.5 or amounts.any(func(a: float) -> bool: return a > 1.0):
 		_paint_freckles(data, size, source, freckles, params, _rgba(regions), amounts)
@@ -68,7 +86,7 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 ## M24b: en la cara (A < 0,7), con maquillaje de cara, el color de partida lleva base, contorno e iluminador, y el rubor
 ## y los labios usan su forma, como toon_soft.
 static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones: Image, blush: float, lips: float,
-		params: Dictionary) -> void:
+		params: Dictionary, base: Color) -> void:
 	var width := zones.get_width()
 	var bytes := zones.get_data()
 	var step := float(size) / width
@@ -83,17 +101,18 @@ static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones:
 			var k := 4 * (zy * width + zx)
 			var r := bytes[k] / 255.0
 			var b := bytes[k + 2] / 255.0
-			var start := linear
+			var plain := _painted(data, size, int(zy * step), int(zx * step), base, linear)  # M69d: con el relieve
+			var start := plain
 			if not face.is_empty() and bytes[k + 3] < 0.7 * 255.0:  # M24b
 				var p := FaceMakeup.point(face, Vector2(zx + 0.5, zy + 0.5) / width)
 				var on_face := 1.0 - smoothstep(0.3, 0.7, bytes[k + 3] / 255.0)
 				var layers := FaceMakeup.layers(face, p)
-				start = _made_up(linear, on_face, b, layers, params)
+				start = _made_up(plain, on_face, b, layers, params)
 				r = lerpf(r, layers.x, on_face) if params.get("blush_shape", 0.0) >= 0.5 else r
 				b = FaceMakeup.lips_mask(b, p, FaceMakeup.whole(params.get("lips_shape", 0.0)))
 			r *= blush
 			b *= lips
-			if r < MIN_AMOUNT and b < MIN_AMOUNT and start == linear:
+			if r < MIN_AMOUNT and b < MIN_AMOUNT and start == plain:
 				continue
 			var color := start.lerp(blush_color if start == linear else tint_of(start, BLUSH).lerp(blush_picked, blush_pick), r)
 			color = color.lerp(tint_of(color, LIPS).lerp(lips_picked, lips_pick), b) if b >= MIN_AMOUNT else color
@@ -104,6 +123,96 @@ static func _paint_blush(data: PackedByteArray, size: int, linear: Color, zones:
 					data[i] = out.r8
 					data[i + 1] = out.g8
 					data[i + 2] = out.b8
+
+
+## M69d: el color lineal del píxel (y, x) ya pintado (el relieve); linear si sigue como la piel lisa (base).
+static func _painted(data: PackedByteArray, size: int, y: int, x: int, base: Color, linear: Color) -> Color:
+	var i := 3 * (mini(y, size - 1) * size + mini(x, size - 1))
+	var here := Color8(data[i], data[i + 1], data[i + 2])
+	return linear if here == base else here.srgb_to_linear()
+
+
+## M69d: relief_depth de toon_soft por texel de relieve.png (zona de músculo en G y de surco en B de regiones, sin
+## filtro; fuera de toda zona o sin regiones, 1), con la luz de frente: hacia la sombra de esta piel, (relief_tint + la
+## mitad de relief_shift) × hondura. Cada texel cubre (size / su ancho)² píxeles, como el rubor.
+## M69e: + relief_dark × oscuridad natural (B × «Surcos» × su zona), como relief_darkness de toon_soft.
+static func _paint_relief(data: PackedByteArray, size: int, linear: Color, relief: Image, regions: Image,
+		params: Dictionary) -> void:
+	var build := clampf(params.get("body_muscle", 0.5) - RELIEF_FAT * (params.get("body_weight", 0.5) - 0.5), 0.0, 1.5)
+	var muscle := _zone_scales(params, 0, 8, params.get("muscle_definition", 0.0) * build)
+	var fold := _zone_scales(params, 8, 6, params.get("fold_amount", 0.0))
+	var strength: float = params.get("relief_tint", 0.15) + 0.5 * params.get("relief_shift", 0.35)
+	var darkness: float = params.get("relief_dark", RELIEF_DARK)
+	var shade := _relief_shade(linear, params)
+	var width := relief.get_width()
+	var bytes := relief.get_data()
+	var ids := regions.get_data() if regions != null else PackedByteArray()
+	var region_width := regions.get_width() if regions != null else 0
+	var step := float(size) / width
+	for ry in relief.get_height():
+		for rx in width:
+			var k := 4 * (ry * width + rx)
+			if bytes[k] == 0 and bytes[k + 1] == 0 and bytes[k + 2] == 0:
+				continue
+			var muscle_id := 0
+			var fold_id := 0
+			if regions != null:
+				var at := Vector2i((Vector2(rx + 0.5, ry + 0.5) / width * region_width).floor()).clamp(Vector2i.ZERO,
+					regions.get_size() - Vector2i.ONE)
+				var j := 4 * (at.y * region_width + at.x)
+				muscle_id = roundi(ids[j + 1] / 25.0)
+				fold_id = roundi(ids[j + 2] / 25.0)
+			var depth := bytes[k] / 255.0 * muscle[muscle_id if muscle_id <= 8 else 0] \
+				+ bytes[k + 1] / 255.0 * fold[fold_id if fold_id <= 6 else 0]
+			var dark := bytes[k + 2] / 255.0 * fold[fold_id if fold_id <= 6 else 0] * darkness  # M69e
+			var amount := minf(strength * depth + dark, 1.0)
+			if amount < MIN_AMOUNT:
+				continue
+			var out := linear.lerp(shade, amount).linear_to_srgb()
+			for y in range(int(ry * step), int((ry + 1) * step)):
+				for x in range(int(rx * step), int((rx + 1) * step)):
+					var i := 3 * (y * size + x)
+					data[i] = out.r8
+					data[i + 1] = out.g8
+					data[i + 2] = out.b8
+
+
+## M69d: [fuera de zona, zona 1, …, zona count] = general × (1, la de cada zona de RELIEF_ZONES desde first).
+static func _zone_scales(params: Dictionary, first: int, count: int, general: float) -> PackedFloat32Array:
+	var scales := PackedFloat32Array([general])
+	for n in count:
+		scales.append(general * params.get(RELIEF_ZONES[first + n], 1.0))
+	return scales
+
+
+## M69d: el tinte del relieve de toon_soft: shade_of(color) o, con shade_pick, la sombra elegida (F26) sobre esta piel.
+static func _relief_shade(linear: Color, params: Dictionary) -> Color:
+	var strength: float = params.get("shade_strength", 1.0)
+	var picked: Color = params.get("shade_color", SHADE_COLOR).srgb_to_linear()
+	var floor_skin := floor_dark(linear)
+	var ratio := Color(picked.r / maxf(floor_skin.r, 0.0001), picked.g / maxf(floor_skin.g, 0.0001),
+		picked.b / maxf(floor_skin.b, 0.0001))
+	var chosen := linear * Color.WHITE.lerp(ratio, strength)
+	return shade_of(linear, strength).lerp(chosen, params.get("shade_pick", 0.0))
+
+
+## shade_of de toon_soft (color lineal).
+static func shade_of(linear: Color, strength: float) -> Color:
+	var srgb := Color(clampf(linear.r, 0, 1), clampf(linear.g, 0, 1), clampf(linear.b, 0, 1)).linear_to_srgb()
+	var to_red := fposmod(0.5 - srgb.h, 1.0) - 0.5
+	var limit := SHADE_HUE_DEGREES / 360.0
+	var turn := clampf(to_red, -limit, limit) * minf(srgb.s * 4.0, 1.0)
+	var value := lerpf(SHADE_VALUE_DARK, SHADE_VALUE_LIGHT, smoothstep(0.2, 0.8, srgb.v))
+	var saturation := lerpf(SHADE_SATURATION, SHADE_SATURATION_LIGHT, smoothstep(0.75, 0.92, srgb.v))
+	var shaded := Color.from_hsv(fposmod(srgb.h + turn, 1.0), minf(srgb.s * saturation, 1.0),
+		maxf(minf(srgb.v * value, srgb.v - SHADE_MIN_DROP), 0.0)).srgb_to_linear()
+	return linear.lerp(shaded, strength)
+
+
+## floor_dark de toon_soft (color lineal).
+static func floor_dark(linear: Color) -> Color:
+	var srgb := Color(clampf(linear.r, 0, 1), clampf(linear.g, 0, 1), clampf(linear.b, 0, 1)).linear_to_srgb()
+	return Color.from_hsv(srgb.h, srgb.s, DARK_FLOOR).srgb_to_linear() if srgb.v < DARK_FLOOR else linear
 
 
 ## M24b: base, contorno e iluminador sobre el color lineal, como toon_soft (on_face: 1 en la cara; b: labios).

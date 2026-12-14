@@ -12,7 +12,8 @@ extends RefCounted
 ##   var copy := BodyMaterial.standalone(species.mesh)    # para un juego sin el addon (shaders incrustados)
 ##   BodyMaterial.apply(piece_mesh, true)                 # paso AB.6: una pieza (ropa, pelo) sobre el cuerpo
 ##   BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)   # SH.8: rubor, labios y pecas (null: sin zonas)
-##   BodyMaterial.set_skin_maps(species.mesh, regions, makeup, thickness)  # PO.2 y SL.3: pecas por zona, maquillaje, grosor
+##   BodyMaterial.set_skin_maps(species.mesh, regions, makeup, thickness, relief)  # PO.2, SL.3 y M69b: pecas por zona, maquillaje, grosor, relieve
+##   BodyMaterial.set_build(species.mesh, 0.7, 0.4)    # M69b: Músculo y Grasa del cuerpo (0–1), para el relieve
 ##   BodyMaterial.set_style(species.mesh, true)          # SH.7a: estilo anime (toon_soft) en esta malla; false: clásico
 ##   StyleLibrary.use(species.mesh, "anime")             # M8: un estilo por nombre (estilos/<nombre>.json)
 ##   var id := BodyMaterial.style_id(species.mesh)        # M8: el nombre del estilo de la malla
@@ -44,7 +45,12 @@ const DEFAULTS := {
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true, "unlit": false,
 	"mouth_color": Color(0.03, 0.02, 0.02),  # 9.8b (D58)
 	"mid_shade": 0.9, "shadow_shade": 0.73, "mid_threshold": 0.45,
-	"shadow_threshold": 0.0, "softness": 0.04, "rim_color": Color(1.0, 0.95, 0.92), "rim_strength": 0.25, "rim_width": 0.3}
+	"shadow_threshold": 0.0, "softness": 0.04, "rim_color": Color(1.0, 0.95, 0.92), "rim_strength": 0.25, "rim_width": 0.3,
+	"muscle_definition": 0.0, "fold_amount": 0.0, "body_muscle": 0.5, "body_weight": 0.5, "relief_shift": 0.35,  # M69b: relieve
+	"relief_dark": 0.6,  # M69e
+	"def_chest": 1.0, "def_abs": 1.0, "def_back": 1.0, "def_shoulders": 1.0, "def_arms": 1.0, "def_glutes": 1.0,
+	"def_thighs": 1.0, "def_calves": 1.0, "fold_breast": 1.0, "fold_buttocks": 1.0, "fold_armpit": 1.0, "fold_groin": 1.0,
+	"fold_navel": 1.0, "fold_collar": 1.0}
 const OUTLINE_DEFAULTS := {"outline_color": Color(0.07, 0.05, 0.06), "width_px": 2.5, "outline_tint": 0.0, "face_line": 1.0,
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true,
 	"base_scale": 1.0, "base_max_mm": 0.0, "face_scale": 1.0, "face_max_mm": 0.0, "face_color": Color(0.07, 0.05, 0.06),  # M9
@@ -97,7 +103,12 @@ const SOFT_DEFAULTS := {
 	"glow_shape": 0.0, "glow_pick": 0.0, "glow_color": Color(1.0, 0.88, 0.74), "blush_shape": 0.0, "lips_shape": 0.0,
 	"makeup_strokes": null,  # los trazos: FaceMakeup.strokes (set_skin)
 	"wet_amount": 0.0, "wet_mode": 0.0,  # M25
-	"skin_mat_gloss": 0.0, "skin_mat_metal": 0.0, "skin_mat_rim": 0.0, "skin_mat_emission": 0.0}  # M26 (set_skin «skin_material»)
+	"skin_mat_gloss": 0.0, "skin_mat_metal": 0.0, "skin_mat_rim": 0.0, "skin_mat_emission": 0.0,  # M26 (set_skin «skin_material»)
+	"muscle_definition": 0.0, "fold_amount": 0.0, "body_muscle": 0.5, "body_weight": 0.5,  # M69b: relieve
+	"relief_shift": 0.35, "relief_tint": 0.15, "relief_dark": 0.6,  # M69b y M69e: por revisar (ficha §8)
+	"def_chest": 1.0, "def_abs": 1.0, "def_back": 1.0, "def_shoulders": 1.0, "def_arms": 1.0, "def_glutes": 1.0,
+	"def_thighs": 1.0, "def_calves": 1.0, "fold_breast": 1.0, "fold_buttocks": 1.0, "fold_armpit": 1.0, "fold_groin": 1.0,
+	"fold_navel": 1.0, "fold_collar": 1.0}
 static var soft_enabled := false  # estilo por defecto de apply() (SH.2); cada malla cambia con set_style (SH.7a)
 static var _soft_piece_shader: Shader
 ## Acabado: borde entre tonos, rim (fuerza y ancho) y grosor del contorno, con su rango (el hint_range de los shaders).
@@ -124,6 +135,11 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"paint_soft": [0.0, 1.0], "paint_side": [0.0, 2.0],
 	"wet_amount": [0.0, 1.0], "wet_mode": [0.0, 1.0],  # M25: piel mojada (0: seca); tipo 0 sudor, 1 mojada
 	"skin_material": [0.0, 12.0],  # M26: 0 piel normal; n, el n-ésimo de serie de materiales.json (SKIN_MATERIALS)
+	"muscle_definition": [0.0, 1.0], "fold_amount": [0.0, 1.0],  # M69b: relieve (generales) y por zona (RELIEF_ZONES)
+	"def_chest": [0.0, 2.0], "def_abs": [0.0, 2.0], "def_back": [0.0, 2.0], "def_shoulders": [0.0, 2.0], "def_arms": [0.0, 2.0],
+	"def_glutes": [0.0, 2.0], "def_thighs": [0.0, 2.0], "def_calves": [0.0, 2.0], "fold_breast": [0.0, 2.0],
+	"fold_buttocks": [0.0, 2.0], "fold_armpit": [0.0, 2.0], "fold_groin": [0.0, 2.0], "fold_navel": [0.0, 2.0],
+	"fold_collar": [0.0, 2.0],
 	"shade_pick": [0.0, 1.0]}  # F26: sombra elegida (0: la calculada, D48)  # PO.2: hasta 2,9 mm sobre el lazo (eye_line.gdshader)
 const WHOLE_SKIN := ["freckles", "paint_design", "paint_variant", "paint_side", "wet_mode", "skin_material",
 	"contour_shape", "glow_shape", "blush_shape", "lips_shape"]  # sus barras van de uno en uno (M24a, M25, M26, M24b)
@@ -149,6 +165,10 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"paint_design": 0.0, "paint_variant": 0.0, "paint_amount": 0.85, "paint_width": 1.0, "paint_soft": 0.15, "paint_side": 0.0,  # M24a
 	"wet_amount": 0.0, "wet_mode": 0.0,  # M25
 	"skin_material": 0.0,  # M26: piel normal
+	"muscle_definition": 0.0, "fold_amount": 0.0,  # M69b: sin relieve, como antes
+	"def_chest": 1.0, "def_abs": 1.0, "def_back": 1.0, "def_shoulders": 1.0, "def_arms": 1.0, "def_glutes": 1.0,
+	"def_thighs": 1.0, "def_calves": 1.0, "fold_breast": 1.0, "fold_buttocks": 1.0, "fold_armpit": 1.0, "fold_groin": 1.0,
+	"fold_navel": 1.0, "fold_collar": 1.0,
 	"shade_pick": 0.0}  # F26: de serie, la sombra calculada (D48)
 const BROW_SKIN := ["brow_lift", "brow_thickness", "brow_size"]
 const MAKEUP_STROKE_KEYS := ["blush_shape", "contour_shape", "glow_shape", "contour_amount", "glow_amount"]  # M24b
@@ -156,6 +176,10 @@ const MAKEUP_STROKE_KEYS := ["blush_shape", "contour_shape", "glow_shape", "cont
 ## En el orden de las regiones de regiones.png (1 a 9).
 const FRECKLE_REGIONS := ["freckle_face", "freckle_cheeks", "freckle_neck", "freckle_shoulders", "freckle_chest",
 	"freckle_back", "freckle_arms", "freckle_hands", "freckle_legs"]
+## M69b: relieve por zona (× la general; 0 = nada, 2 = el doble). En el orden de los ids de regiones.png: G = músculo
+## (1 a 8), B = surco (1 a 6).
+const RELIEF_ZONES := ["def_chest", "def_abs", "def_back", "def_shoulders", "def_arms", "def_glutes", "def_thighs",
+	"def_calves", "fold_breast", "fold_buttocks", "fold_armpit", "fold_groin", "fold_navel", "fold_collar"]
 const LINER_SKIN := ["liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift"]  # PO.2: la vista los copia a las líneas (linea_*), con liner_color; M42: también a la de abajo
 ## AC.6c.4a: colores que no son uniform del cuerpo pero viven en su material (get_color y set_color), con su valor de
 ## serie. brow_color: el de la ceja (D-a), que la vista copia a ceja_l y ceja_r; vale en los dos estilos.
@@ -173,7 +197,8 @@ const KEEP_ON_SWITCH := ["skin_color", "garment_color", "show_garment", "depth_p
 	"zone_gloss_size", "zone_metal", "zone_rim", "zone_alpha", "zone_emission", "zone_soft", "hide_mask", "base_tex",
 	"has_zone_map", "zone_map",  # M61b1: el mapa de zonas de la pieza
 	"hair2_color", "hair2_mode", "hair2_at", "hair2_soft",  # M22: el pelo de varios colores
-	"skin_mat_gloss", "skin_mat_metal", "skin_mat_rim", "skin_mat_emission"]  # M26: salen de «skin_material», como paint_strokes
+	"skin_mat_gloss", "skin_mat_metal", "skin_mat_rim", "skin_mat_emission",  # M26: salen de «skin_material», como paint_strokes
+	"skin_relief", "body_muscle", "body_weight"]  # M69b: el mapa y el cuerpo, no el estilo
 
 
 static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) -> ShaderMaterial:
@@ -416,11 +441,20 @@ static func set_skin_zones(mesh: MeshInstance3D, zones: Texture2D) -> void:
 
 ## Paso PO.2: los mapas de regiones (pecas por zona) y de maquillaje de ojos (SpeciesData). Con null, ni zonas ni maquillaje.
 ## SL.3: y el de grosor (translucidez; null: ninguna). Los brillos de cara van en la A del de maquillaje.
-static func set_skin_maps(mesh: MeshInstance3D, regions: Texture2D, makeup: Texture2D, thickness: Texture2D = null) -> void:
+## M69b: y el de relieve (null: sin relieve, como antes).
+static func set_skin_maps(mesh: MeshInstance3D, regions: Texture2D, makeup: Texture2D, thickness: Texture2D = null,
+		relief: Texture2D = null) -> void:
 	_set_both(mesh, "skin_regions", regions)
 	_set_both(mesh, "skin_makeup", makeup)
 	_set_both(mesh, "skin_thickness", thickness)
+	_set_both(mesh, "skin_relief", relief)
 	_set_both(mesh, "paint_frame", FacePaint.frame_of(makeup))  # M24a: el marco de la cara para la pintura facial
+
+
+## M69b: Músculo y Grasa del cuerpo (0–1; 0,5 el neutro) para el relieve: más músculo, más se marca; más grasa, menos.
+static func set_build(mesh: MeshInstance3D, muscle: float, weight: float) -> void:
+	_set_both(mesh, "body_muscle", muscle)
+	_set_both(mesh, "body_weight", weight)
 
 
 ## PO.3a: los tatuajes del cuerpo (lista de TattooLibrary; se limpia). Pinta la capa (TattooPaint) y la pone en
@@ -587,7 +621,7 @@ static func default_finish(soft := false) -> Dictionary:
 ## Copia para un juego sin el addon (el exportador la guarda como .tres): los dos shaders van incrustados, sin ruta,
 ## con los valores de la malla y con luces (sin `unlit`). Si la malla no tiene este material, valen los valores por defecto.
 ## SH.5: si la malla está en estilo anime, la copia es de toon_soft, con su piel y el mapa de zonas (se guarda dentro).
-## M4: y los mapas de regiones, maquillaje y grosor, solo si se usan.
+## M4: y los mapas de regiones, maquillaje y grosor, solo si se usan; M69b: y el de relieve.
 static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 	var soft := mesh.material_override != null and is_soft(mesh)
 	var material := ShaderMaterial.new()
@@ -667,21 +701,24 @@ static func _outline_color(mesh: MeshInstance3D) -> Color:
 
 ## SH.5: copia de EXPORT_ZONES_SIZE² del mapa de zonas, con mipmaps (en caché: reducirla cuesta ~100 ms).
 ## Sin imagen (sin renderizador), la misma textura.
-static var _small_cache := {}  # id de la textura → la copia reducida
+static var _small_cache := {}  # "id formato" de la textura → la copia reducida (line_map: "linea …")
 
 
 ## M4 (PO.5): regiones, maquillaje y grosor, solo si se usan. Sin uso, el .tres sale igual que antes. regiones.png va
 ## sin filtro: se reduce sin mezclar (si no, inventa regiones). Regiones y grosor solo leen el rojo: van en R8 (¼ del peso).
+## M69b: el relieve (R, G y B, M69e: en RGB8), si se usa; entonces las regiones van en RGB8 (G y B son sus zonas).
 static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> void:
-	var used := {"skin_regions": FRECKLE_REGIONS.any(func(n: String) -> bool: return copy.get_shader_parameter(n) != 1.0)
+	var relief: bool = copy.get_shader_parameter("muscle_definition") + copy.get_shader_parameter("fold_amount") > 0.0
+	var used := {"skin_regions": relief or FRECKLE_REGIONS.any(func(n: String) -> bool: return copy.get_shader_parameter(n) != 1.0)
 			or (copy.get_shader_parameter("wet_amount") > 0.0 and copy.get_shader_parameter("wet_mode") < 0.5),  # M25: sudor
 		"skin_makeup": copy.get_shader_parameter("shadow_amount") + copy.get_shader_parameter("shadow_under")
 			+ copy.get_shader_parameter("shadow_wing") + copy.get_shader_parameter("face_shine") > 0.0,
-		"skin_thickness": copy.get_shader_parameter("translucency") > 0.0}
+		"skin_thickness": copy.get_shader_parameter("translucency") > 0.0, "skin_relief": relief}
+	var formats := {"skin_regions": Image.FORMAT_RGB8 if relief else Image.FORMAT_R8, "skin_makeup": -1,
+		"skin_thickness": Image.FORMAT_R8, "skin_relief": Image.FORMAT_RGB8}
 	for name: String in used:
 		if used[name]:
-			copy.set_shader_parameter(name, _small_zones(source.get_shader_parameter(name), name == "skin_regions",
-				name != "skin_makeup"))
+			copy.set_shader_parameter(name, _small_zones(source.get_shader_parameter(name), name == "skin_regions", formats[name]))
 	if source.has_meta("tatuajes_capa"):  # PO.3a: solo si hay tatuajes, reducida
 		var small: Image = (source.get_meta("tatuajes_capa") as Image).duplicate()
 		small.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)
@@ -689,21 +726,23 @@ static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> voi
 		copy.set_shader_parameter("tattoo_layer", ImageTexture.create_from_image(small))
 
 
-static func _small_zones(zones: Texture2D, nearest := false, red_only := false) -> Texture2D:
-	if zones != null and _small_cache.has(zones.get_instance_id()):
-		return _small_cache[zones.get_instance_id()]
+## format: el de la copia (-1: el del mapa). M69b: en la caché, uno por mapa y formato.
+static func _small_zones(zones: Texture2D, nearest := false, format := -1) -> Texture2D:
+	var key := "%d %d" % [zones.get_instance_id(), format] if zones != null else ""
+	if zones != null and _small_cache.has(key):
+		return _small_cache[key]
 	var image: Image = zones.get_image() if zones != null else null
 	if image == null:
 		return zones
 	image = image.duplicate()
 	image.clear_mipmaps()
 	image.resize(EXPORT_ZONES_SIZE, EXPORT_ZONES_SIZE, Image.INTERPOLATE_NEAREST if nearest else Image.INTERPOLATE_LANCZOS)
-	if red_only:
-		image.convert(Image.FORMAT_R8)
+	if format >= 0:
+		image.convert(format)
 	if not nearest:  # M4: regiones.png se lee sin filtro (filter_nearest): sin mipmaps
 		image.generate_mipmaps()
 	var small := ImageTexture.create_from_image(image)
-	_small_cache[zones.get_instance_id()] = small
+	_small_cache[key] = small
 	return small
 
 

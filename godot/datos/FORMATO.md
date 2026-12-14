@@ -13,6 +13,7 @@ Unidades y ejes de Godot: metros, Y arriba, mirando a +Z.
 | `piel.png` | Opcional (SH.8): zonas de la piel sobre las UV de `cuerpo.glb` (abajo). Sin él, la especie no tiene rubor, labios ni pecas |
 | `regiones.png`, `maquillaje.png` | Opcionales (PO.2): regiones del cuerpo (pecas por zona) y máscaras del maquillaje de ojos (abajo) |
 | `grosor.png` | Opcional (SL.3): finura de la piel, para la translucidez (abajo) |
+| `relieve.png` | Opcional (M69a, M69e): surcos de los músculos, surcos naturales y oscuridad natural de la piel (abajo) |
 | `deslizadores.csv` | La tabla del paso 2.1, con la columna `neutro`, las formas de cara (versión 2) y las propias (versión 3) |
 | `presets/anime.json` | Preset de personaje nuevo (paso 3.15), en el formato de `godot/addons/creador/preset.gd` |
 | `presets/<género>.json` | Presets de género (paso PL.10): `femenino` y `masculino` (el neutro es `anime.json`); mismo formato |
@@ -289,13 +290,16 @@ PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0` de `cuerpo.glb`, valores lineales (n
 | B | Labios (0–1) |
 | A | Fuera de la cara (SH.4): 0 en la cara, 1 en el resto; al revés para que, sin textura, todo cuente como fuera de la cara |
 
-## `regiones.png`, `maquillaje.png` y `grosor.png` (pasos PO.2 y SL.3)
+## `regiones.png`, `maquillaje.png`, `grosor.png` y `relieve.png` (pasos PO.2, SL.3 y M69a)
 
-Opcionales, como `piel.png`: PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0`, del mismo generador (`blender/generar_zonas_piel.py`) y con el mismo `.import` (`keep`). Sin ellos no hay pecas por zona, maquillaje de ojos, brillos de cara ni translucidez.
+Opcionales, como `piel.png`: PNG RGBA de 1024 × 1024 sobre `TEXCOORD_0`, del mismo generador (`blender/generar_zonas_piel.py`; `relieve.png`, de `blender/generar_relieve.py`) y con el mismo `.import` (`keep`). Sin ellos no hay pecas por zona, maquillaje de ojos, brillos de cara ni translucidez.
 
 | Archivo | Canal | Qué es |
 | --- | --- | --- |
-| `regiones.png` | R | Región × 25, sin mezclar (se lee sin filtro): 1 cara, 2 nariz y mejillas, 3 cuello, 4 hombros, 5 pecho y vientre, 6 espalda, 7 brazos, 8 manos, 9 piernas y pies; 0 = ninguna. G y B = 0, A = 255 |
+| `regiones.png` | R | Región × 25, sin mezclar (se lee sin filtro): 1 cara, 2 nariz y mejillas, 3 cuello, 4 hombros, 5 pecho y vientre, 6 espalda, 7 brazos, 8 manos, 9 piernas y pies; 0 = ninguna. A = 255 |
+| `regiones.png` | G, B | M69a (`blender/generar_relieve.py`), × 25, sin mezclar: G = zona de músculo (1 pecho, 2 abdomen, 3 espalda, 4 hombros, 5 brazos, 6 glúteos, 7 muslos, 8 gemelos); B = tipo de surco (1 bajo el pecho y entre los pechos, 2 nalgas, 3 axilas, 4 ingles, 5 ombligo y línea del vientre, 6 clavículas, hueco del cuello y columna); 0 = ninguna |
+| `relieve.png` | R | M69a, lineal, con filtro: surco muscular (0 liso … 1 hondo), concavidad del mapa de normales de Superhero (Quaternius, CC0) llevada a nuestras UV; 0 en cabeza, cuello, manos y pies |
+| `relieve.png` | G, B, A | G = surco natural (0–1, bandas gaussianas desde puntos de referencia); B = oscuridad natural (M69e, 0–1: solo la raja de las nalgas, banda gaussiana de 12 mm, 1 a media raja; oscurece fijo, sin luz, con «Surcos» y su zona, que es la de las nalgas); A = 255 |
 | `maquillaje.png` | R, G, B | Párpado móvil, bajo el ojo y rabillo: rampa de 1 junto al ojo a 0 lejos (el shader la recorta con el difuminado); 0 dentro del ojo |
 | `maquillaje.png` | A | Brillos de cara (SL.3): manchas en la punta de la nariz, los pómulos y el labio de abajo (0–1) |
 | `grosor.png` | R | Finura (SL.3): 1 − grosor / 2,5 cm (1 = piel muy fina, deja pasar luz; 0 = 2,5 cm o más), media de 7 rayos hacia dentro. G y B = 0, A = 255 |

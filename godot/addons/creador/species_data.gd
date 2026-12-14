@@ -17,6 +17,7 @@ const SKIN_FILE := "piel.png"  # opcional (SH.8): zonas de rubor, labios y pecas
 const REGIONS_FILE := "regiones.png"  # opcional (PO.2): región del cuerpo, para las pecas por zona
 const MAKEUP_FILE := "maquillaje.png"  # opcional (PO.2): máscaras del maquillaje de ojos; SL.3: y brillos de cara (A)
 const THICKNESS_FILE := "grosor.png"  # opcional (SL.3): finura de la piel, para la translucidez
+const RELIEF_FILE := "relieve.png"  # opcional (M69b): surcos de músculos y de la piel, para el relieve
 const PIERCINGS_FILE := "piercings.json"  # opcional (PO.4a): puntos de piercing; sin él, la especie no tiene
 const MeshBaker := preload("mesh_baker.gd")  # M21
 
@@ -33,6 +34,7 @@ var skin_zones: ImageTexture  ## piel.png (null si la especie no lo tiene)
 var skin_regions: ImageTexture  ## regiones.png (PO.2; null si no lo tiene)
 var skin_makeup: ImageTexture  ## maquillaje.png (PO.2; null si no lo tiene)
 var skin_thickness: ImageTexture  ## grosor.png (SL.3; null si no lo tiene)
+var skin_relief: ImageTexture  ## relieve.png (M69b; null si no lo tiene)
 var piercing_points: Dictionary  ## piercings.json (PO.4a; vacío si no lo tiene; PiercingPoints.read lo comprueba)
 
 
@@ -63,6 +65,7 @@ func _load() -> String:
 	skin_regions = _read_png(folder.path_join(REGIONS_FILE)) if FileAccess.file_exists(folder.path_join(REGIONS_FILE)) else null
 	skin_makeup = _read_png(folder.path_join(MAKEUP_FILE)) if FileAccess.file_exists(folder.path_join(MAKEUP_FILE)) else null
 	skin_thickness = _read_png(folder.path_join(THICKNESS_FILE)) if FileAccess.file_exists(folder.path_join(THICKNESS_FILE)) else null
+	skin_relief = _read_png(folder.path_join(RELIEF_FILE)) if FileAccess.file_exists(folder.path_join(RELIEF_FILE)) else null
 	return _load_scene(folder.path_join("cuerpo.glb"))
 
 

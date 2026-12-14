@@ -14,7 +14,8 @@ G = cercania para las pecas, 1 - raiz cuadrada de la distancia normalizada desde
 mejillas, 0 = nunca: ojos, labios, palmas, plantas y fuera de la piel; asi, sin textura no hay pecas); B = labios;
 A (SH.4) = fuera de la cara: 0 en la cara (delante de la cabeza, sin orejas ni nuca), 1 en el resto; al reves para que
 sin textura (negro opaco) todo cuente como fuera de la cara.
-regiones.png: R = numero de region x REGION_STEP (0 = ninguna); G, B = 0; A = 255. Regiones (REGIONS): 1 cara, 2 nariz
+regiones.png: R = numero de region x REGION_STEP (0 = ninguna); G, B (M69a) = zona de musculo y tipo de surco
+(generar_relieve.py); A = 255. Regiones (REGIONS): 1 cara, 2 nariz
 y mejillas, 3 cuello, 4 hombros, 5 pecho y vientre, 6 espalda, 7 brazos, 8 manos, 9 piernas y pies. Sin mezclar: cada
 triangulo, la de su hueso dominante; se lee sin filtro.
 maquillaje.png: R = parpado movil, G = bajo el ojo, B = rabillo (rampa de 1 junto al ojo a 0 lejos: el shader la recorta
@@ -329,6 +330,17 @@ def update_manifest(folder, name=FILE):
         file.write("\n")
 
 
+def head_weight(mesh, joints):
+    return bone_weight(mesh, joints, "Head") + (bone_weight(mesh, joints, "Jaw") if "Jaw" in joints else 0.0)  # M6
+
+
+def face_marks(folder, mesh, joints):
+    """M69a: los puntos de referencia de la cara, para quien reescribe regiones.png desde fuera (generar_relieve.py)."""
+    with open(os.path.join(folder, "ojos.json"), encoding="utf-8") as file:
+        eyes = json.load(file)
+    return landmarks(mesh["POSITION"], mesh["NORMAL"], head_weight(mesh, joints), eyes)
+
+
 def main(folder):
     mesh, joints = read_glb(os.path.join(folder, "cuerpo.glb"))
     with open(os.path.join(folder, "articulaciones.json"), encoding="utf-8") as file:
@@ -336,7 +348,7 @@ def main(folder):
     with open(os.path.join(folder, "ojos.json"), encoding="utf-8") as file:
         eyes = json.load(file)
     points, normals = mesh["POSITION"], mesh["NORMAL"]
-    head = bone_weight(mesh, joints, "Head") + (bone_weight(mesh, joints, "Jaw") if "Jaw" in joints else 0.0)  # M6
+    head = head_weight(mesh, joints)
     hand_parts = ("Hand", "Thumb", "Index", "Middle", "Ring", "Little")
     bones = {
         "LeftArm": bone_weight(mesh, joints, "LeftUpperArm") + bone_weight(mesh, joints, "LeftLowerArm"),
@@ -363,12 +375,17 @@ def main(folder):
     write_thickness(folder, mesh)
 
 
-def write_regions(folder, mesh, joints, marks):
-    """PO.2: cada triangulo con su region, sin mezclar (vertices propios por triangulo; relleno con el vecino)."""
+def write_regions(folder, mesh, joints, marks, muscle=None, fold=None):
+    """PO.2: cada triangulo con su region, sin mezclar (vertices propios por triangulo; relleno con el vecino).
+    M69a: G = zona de musculo y B = tipo de surco (generar_relieve.zones)."""
     face = mesh["INDEX"]
     region = regions(mesh, joints, marks)
+    if muscle is None:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import generar_relieve
+        muscle, fold = generar_relieve.zones(folder, mesh, joints)[:2]
     uv = mesh["TEXCOORD_0"][face].reshape(-1, 2)
-    flat = np.repeat(region * REGION_STEP / 255.0, 3)[:, None]
+    flat = np.repeat(np.stack([region, muscle, fold], 1) * REGION_STEP / 255.0, 3, 0)
     image, filled = rasterize(uv, np.arange(len(uv)).reshape(-1, 3), flat)
     for _ in range(PAD):  # relleno sin promediar: el valor de un vecino ya relleno
         for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
@@ -376,7 +393,7 @@ def write_regions(folder, mesh, joints, marks):
             image[grow] = np.roll(np.roll(image, dy, 0), dx, 1)[grow]
             filled = filled | grow
     rgba = np.zeros((SIZE, SIZE, 4), np.uint8)
-    rgba[..., 0] = np.round(image[..., 0] * 255).astype(np.uint8)
+    rgba[..., :3] = np.round(image * 255).astype(np.uint8)
     rgba[..., 3] = 255
     write_png(os.path.join(folder, REGIONS_FILE), rgba)
     update_manifest(folder, REGIONS_FILE)

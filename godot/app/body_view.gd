@@ -219,6 +219,7 @@ func set_values(new_values: Dictionary) -> Array[String]:
 	values = new_values
 	var faces := {expression: expression_weight} if expression != "" else {}  # paso 9.7.2: la expresión que se prueba
 	var rejected: Array[String] = updater.update(values, pose_t or clip != "", faces)  # la animación parte de la pose T
+	BodyMaterial.set_build(species.mesh, values.get("muscle", 0.5), values.get("weight", 0.5))  # M69c: el relieve sigue al cuerpo
 	if not piercing_meshes.is_empty():  # PO.4a: sobre las formas nuevas
 		_place_piercings()
 	if clip == ROM_ID:
@@ -796,7 +797,8 @@ func _load_character() -> String:
 	rescan_packs()
 	BodyMaterial.apply(species.mesh)
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)
-	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup, species.skin_thickness)  # PO.2, SL.3
+	BodyMaterial.set_skin_maps(species.mesh, species.skin_regions, species.skin_makeup, species.skin_thickness,
+		species.skin_relief)  # PO.2, SL.3 y M69c: relieve
 	Preset.apply_look(species.mesh, loaded)
 	_set_shadow(_casts_shadow())  # M8: lo dice el archivo del estilo
 	set_values(loaded["valores"])

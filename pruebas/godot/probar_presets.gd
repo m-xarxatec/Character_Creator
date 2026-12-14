@@ -215,10 +215,11 @@ func _check_style() -> void:
 
 
 ## Mismas claves y valores iguales hasta el redondeo del formato (4 decimales).
-## AC.6c.4a: los presets de serie no se tocan (sus sha256); al guardarlos de nuevo llevan además las claves de la ceja.
+## AC.6c.4a: los presets de serie no se tocan (sus sha256); al guardarlos de nuevo llevan además las claves de la ceja
+## (y, M69b, las del relieve).
 func _without_brow(data: Dictionary) -> Dictionary:
 	data["colores"].erase("brow_color")
-	for key: String in material.BROW_SKIN:
+	for key: String in material.BROW_SKIN + material.RELIEF_ZONES + ["muscle_definition", "fold_amount"]:  # M69b: y las del relieve
 		data["piel"].erase(key)
 	data.erase("ojos")  # F63: siguen en la versión 3 (sin ojos); se leen con los de serie
 	data["version"] = 3

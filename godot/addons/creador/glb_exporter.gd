@@ -20,7 +20,7 @@ extends RefCounted
 ## Material: StandardMaterial3D con luz, sin brillo (metálico 0, rugosidad 1; paso 3.11a), para que reciba sombra fuera
 ## del editor, con la prenda horneada en una textura (garment_texture.gd). Con la prenda oculta, sin textura: todo color piel.
 ## SH.8c: en estilo anime, la piel de esa textura lleva el rubor, los labios y las pecas (skin_paint.gd); M4, también las
-## pecas por zona y la sombra de ojos.
+## pecas por zona y la sombra de ojos; M69d, el relieve (relieve.png).
 ## Paso 9.7.3 (D31): las expresiones salen como formas (morph targets) del cuerpo y de cada malla que las tenga, con el
 ## nombre VRM; solo posiciones (las normales del estilo no tienen forma). La bolsa hundida tras el ojo las conserva.
 ## El estilo toon no viaja en el .glb: al lado se guarda heroe.tres (paso 3.11b), el material toon con el contorno y
@@ -145,8 +145,13 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 				params[name] = BodyMaterial.get_color(mesh, name)
 			params["paint_frame"] = (mesh.material_override as ShaderMaterial).get_shader_parameter("paint_frame")  # M24a
 			params["tattoo_layer"] = BodyMaterial.tattoo_image(mesh)  # PO.3a: null si no hay tatuajes
+			params["shade_color"] = BodyMaterial.get_color(mesh, "shade_color")  # M69d: el relieve, hacia la sombra
+			for name: String in ["shade_strength", "relief_shift", "relief_tint", "relief_dark", "body_muscle", "body_weight"]:  # M69e: y relief_dark
+				var value: Variant = (mesh.material_override as ShaderMaterial).get_shader_parameter(name)
+				if value != null:  # sin poner: el de serie de SkinPaint (= toon_soft)
+					params[name] = value
 			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
-				"makeup": _map_image(mesh, "skin_makeup")}  # M4: pecas por zona y sombra de ojos
+				"makeup": _map_image(mesh, "skin_makeup"), "relief": _map_image(mesh, "skin_relief")}  # M4; M69d: relieve
 		var skin_values := BodyMaterial.skin_material_values(roundi(BodyMaterial.get_skin(mesh)["skin_material"]))
 		if not skin_values.is_empty():  # M26: metal y rugosidad de la piel, como una zona de pieza (sin alfa ni emisión)
 			skin_values.merge({"color": Color.WHITE, "zone_alpha": 0.0, "zone_emission": 0.0}, true)
@@ -279,7 +284,7 @@ static func compute(job: Dictionary) -> void:
 	var skin_image: Image = null
 	if job.has("paint"):  # SH.8c
 		skin_image = SkinPaint.skin_image(TEXTURE_SIZE, job["skin"], job["paint"]["zones"], job["paint"]["params"],
-			job["paint"]["regions"], job["paint"]["makeup"])
+			job["paint"]["regions"], job["paint"]["makeup"], job["paint"]["relief"])
 	if job["garment_visible"]:  # la textura lee `garment` en el rojo: antes de pasarlo al alfa
 		job["image"] = GarmentTexture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], colors, arrays[Mesh.ARRAY_INDEX],
 			TEXTURE_SIZE, job["skin"], job["garment"], skin_image)

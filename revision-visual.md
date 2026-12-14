@@ -1173,6 +1173,23 @@ Pestaña **Accesorios**: me pongo las orejas de conejo y en la pose elijo «cami
 - [ ] La parte de dentro de la oreja se mueve junto con la oreja, sin separarse.
 - [ ] Quietas se ven exactamente igual que antes.
 
+## M69 — Músculos y surcos en la piel (rama `trabajo-b`)
+
+Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
+En **Cuerpo › Piel**: secciones **Relieve** (Músculos y Surcos, empiezan en 0), **Músculos por zona** y **Surcos por zona**.
+Ya lo aprobé una vez (2026-12-14); esta es la segunda mirada.
+
+- [ ] Con «Músculos» subido, ¿se marcan bien abdomen, pecho, espalda, hombros, brazos, glúteos, muslos y gemelos? ¿Fuerza justa o subirla?
+- [ ] Con «Surcos» subido: bajo el pecho, nalgas, axilas, ingles, ombligo y clavículas, ¿en su sitio y con buen ancho?
+- [ ] **Raja de las nalgas (M69e):** ¿ya se ve más oscura, como en un cuerpo real? ¿Más, menos o así?
+- [ ] Con más Músculo en el cuerpo se marca más; con más Grasa, menos. ¿Va bien?
+- [ ] Mujer: el relieve sale de un cuerpo de hombre musculado. ¿Queda bien en el pecho?
+- [ ] Una zona a 0 (por ejemplo «Abdomen»): ¿desaparece del todo?
+- [ ] ¿Se nota una raya en la columna o en la raja, donde cae la costura del mapa de la piel?
+- [ ] En la prenda pintada no debe salir relieve.
+- [ ] Exportar a `.glb` y abrirlo en otro programa: ¿se ve el relieve pintado en la piel (sin luz, más suave)?
+- [ ] Estilo clásico: ¿se nota también?
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1220,3 +1237,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D4 — Piezas del Taller: `GRIP_MAX` 1 mm, el mango en el origen del agarre (medido 0,000 mm; `probar_equipar_taller.gd`).
 - [ ] D6a — Física en piezas: `REST_MM` 0,1 mm en reposo (medido 0,0005), `SWING_MM` 20 mm de balanceo mínimo al andar (medido 105,6 tiburón, 177,4 kitsune, 223,5 tentáculos), `SKIN_MM` 30 mm el del pelo (medido 0,0); valores de serie rigidez 1,0, arrastre 0,4, gravedad 0 (`probar_fisica_piezas.gd`, `fisica_pack.py`).
 - [ ] D6b — Física en faldas: `SKIRT_SHARE` (tela que entra más de 20 mm en las piernas) andar 4 % (medido 3,61), correr 6 % (5,44), atacar 5 % (4,47), sentarse 6,5 % (5,81); `STEP_MM` 30 mm (medido 22,6); 24 cadenas por falda (la ficha decía 8–12: con 12 se metía la tela) (`probar_fisica_faldas.gd`).
+- [ ] M69 — Relieve: `DEEP_ABS` 0,02 de `probar_relieve_shader.gd` (hondura media del abdomen con Definición 1 y cuerpo neutro; medido 0,179) y `ABS_DARKER` 0,0015 de `probar_pintar_piel.gd` (cuánto se oscurece el abdomen horneado; medido 0,0028). Aprobados por mí el 2026-12-14. M69e (raja): `MIN_DARK` 200 px (medido 522), `DARK_OUT` 0,1 (medido 0,086) y `CLEFT_DARKER` 0,03 (medido 0,089), en `probar_relieve.py`, `probar_relieve_shader.gd` y `probar_pintar_piel.gd`; fuerza de partida `relief_dark` 0,6.

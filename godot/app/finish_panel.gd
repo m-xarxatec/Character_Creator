@@ -21,6 +21,7 @@ extends VBoxContainer
 # M26: sección «Material de piel» (Material: «Piel normal» o uno de serie de materiales.json, con su nombre al lado).
 # PO.3b: tras «Pintura facial», la sección «Tatuajes» (tattoo_panel.gd), con Deshacer si se le da el editor.
 # PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
+# M69c (ruta/pasos/M69_definicion_muscular.md): sección «Relieve» (Definición muscular, Surcos y uno por zona: RELIEF_ZONES).
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view, editor)
 
 const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
@@ -97,7 +98,16 @@ const SECTIONS := [
 		{"paint_color": ["Color", "El color de la pintura"]}],
 	["Piel mojada", {"wet_amount": ["Mojado", "0: piel seca; más: brillos de sudor o de agua donde da la luz"],  # M25
 		"wet_mode": ["Tipo", "Sudor: cara, cuello, hombros, pecho y brazos; mojada: toda la piel, un poco más oscura"]}, {}],
-	["Material de piel", {"skin_material": ["Material", "Piel normal o uno de los materiales de las piezas: brillo, metal, borde y luz propia"]}, {}]]  # M26
+	["Material de piel", {"skin_material": ["Material", "Piel normal o uno de los materiales de las piezas: brillo, metal, borde y luz propia"]}, {}],  # M26
+	["Relieve", {"muscle_definition": ["Definición muscular", "Sombras de los músculos sobre la piel (0: piel lisa); más con más Músculo, menos con más Grasa"],  # M69c
+		"fold_amount": ["Surcos", "Sombras de los pliegues: bajo el pecho, nalgas, axilas, ingles, ombligo y clavículas (0: ninguna)"],
+		"def_chest": ["Pecho", RELIEF_MUSCLE_HELP], "def_abs": ["Abdomen", RELIEF_MUSCLE_HELP], "def_back": ["Espalda", RELIEF_MUSCLE_HELP],
+		"def_shoulders": ["Hombros", RELIEF_MUSCLE_HELP], "def_arms": ["Brazos", RELIEF_MUSCLE_HELP],
+		"def_glutes": ["Glúteos", RELIEF_MUSCLE_HELP], "def_thighs": ["Muslos", RELIEF_MUSCLE_HELP],
+		"def_calves": ["Gemelos", RELIEF_MUSCLE_HELP], "fold_breast": ["Bajo el pecho", RELIEF_FOLD_HELP],
+		"fold_buttocks": ["Nalgas", RELIEF_FOLD_HELP], "fold_armpit": ["Axilas", RELIEF_FOLD_HELP],
+		"fold_groin": ["Ingles", RELIEF_FOLD_HELP], "fold_navel": ["Ombligo y vientre", RELIEF_FOLD_HELP],
+		"fold_collar": ["Clavículas y columna", RELIEF_FOLD_HELP]}, {}]]
 ## M24a: barras de uno en uno que muestran un nombre a su lado.
 const NAMED := {"paint_design": FacePaint.NAMES, "paint_side": FacePaint.SIDES, "wet_mode": ["Sudor", "Mojada"],  # M25
 	"contour_shape": FaceMakeup.CONTOUR_NAMES, "glow_shape": FaceMakeup.GLOW_NAMES, "blush_shape": FaceMakeup.BLUSH_NAMES,  # M24b
@@ -107,6 +117,8 @@ const NAMED := {"paint_design": FacePaint.NAMES, "paint_side": FacePaint.SIDES, 
 const ADVANCED := {"shade_pick": ["Sombra elegida", "0: sombra calculada desde el color de piel; 1: el color elegido abajo"]}
 const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la piel en sombra, si la barra de arriba está en 1"]}
 const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
+const RELIEF_MUSCLE_HELP := "Músculos en esta zona: 1 = los de «Definición muscular»; 0 = ninguno; 2 = el doble"  # M69c
+const RELIEF_FOLD_HELP := "Este surco: 1 = el de «Surcos»; 0 = ninguno; 2 = el doble"  # M69c
 const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
@@ -124,6 +136,12 @@ const PARTS := [
 		["freckle_hands", "Manos"], ["freckle_legs", "Piernas"]]],
 	["cuerpo/Piel/tatuajes", [["tattoos", ""]]], ["cuerpo/Piel/piercings", [["piercings", ""]]],
 	["cuerpo/Piel/mojada", [["wet_mode", "Tipo"], ["wet_amount", "Cantidad"]]],
+	["cuerpo/Piel/relieve", [["muscle_definition", "Músculos"], ["fold_amount", "Surcos"]]],  # M69c
+	["cuerpo/Piel/relieve_musculos", [["def_chest", "Pecho"], ["def_abs", "Abdomen"], ["def_back", "Espalda"],
+		["def_shoulders", "Hombros"], ["def_arms", "Brazos"], ["def_glutes", "Glúteos"], ["def_thighs", "Muslos"],
+		["def_calves", "Gemelos"]]],
+	["cuerpo/Piel/relieve_surcos", [["fold_breast", "Bajo pecho"], ["fold_buttocks", "Nalgas"], ["fold_armpit", "Axilas"],
+		["fold_groin", "Ingles"], ["fold_navel", "Ombligo"], ["fold_collar", "Clavículas"]]],
 	["cuerpo/Piel/avanzado", [["shade_pick", "Sombra"], ["shade_color", "Color"]]],
 	["cara/Boca/labios", [["lips_amount", "Color"], ["lips_pick", "Tono"], ["lips_color", "Elegido"], ["lips_gloss", "Brillo"],
 		["lips_shape", "Reparto"]]],

@@ -9,10 +9,22 @@ extends SceneTree
 # Paso PO.1: con «elegido» (blush_pick, lips_pick, freckle_pick a 1) va el color elegido; freckle_size y freckle_density
 # cambian cuánto ocupan las pecas. Que detecta el fallo: en _picked, devolver PICKED[name] sin mirar params -> falla
 # «PO.1: rubor elegido».
+# Paso M69d: el relieve (relieve.png) pintado como relief_depth de toon_soft con la luz de frente: generales a 0, imagen
+# idéntica; Definición 1, el abdomen (G de regiones.png = 2) más oscuro; def_abs 0, el abdomen igual; bajo la prenda
+# (GarmentTexture), sin cambio; el .glb lo lleva. Que detecta el fallo: en `_paint_relief`, `muscle[0]` en vez de
+# `muscle[muscle_id …]` (sin × zona) → «def_abs 0: el abdomen igual».
+# Paso M69e: la oscuridad natural (B de relieve.png, la raja de las nalgas): con Surcos 1 la raja (B > 0,5 y zona de
+# surco 2) más oscura que sin ella (relief_dark 0 = antes de M69e); fold_buttocks 0, la raja igual; Surcos 0, relief_dark
+# no cambia nada. Que detecta el fallo: en `_paint_relief`, `fold[0]` en vez de `fold[fold_id …]` en `dark` → «M69e:
+# fold_buttocks 0, la raja igual».
 
 const SIZE := 512  # para la prueba; el exportador usa 2048
 const SKIN := Color(0.96, 0.80, 0.70)
 const TOLERANCE := 2  # /255
+const ABS_ID := 2  # M69d: def_abs, id 2 de G de regiones.png (BodyMaterial.RELIEF_ZONES)
+const ABS_DARKER := 0.0015  # PROVISIONAL: cuánto baja como mínimo el brillo medio (V) del abdomen con Definición 1 (medido 0,0028)
+const CLEFT_ID := 2  # M69e: fold_buttocks, id 2 de B de regiones.png
+const CLEFT_DARKER := 0.03  # PROVISIONAL: cuánto más baja el brillo medio (V) de la raja con Surcos 1 que sin B (relief_dark 0)
 
 var repo: String
 var paint
@@ -35,6 +47,7 @@ func _initialize() -> void:
 	_check_constants()
 	_check_paint()
 	_check_picks()
+	_check_relief()
 	await _check_export()
 	print("RESULTADO: TODO BIEN" if failures == 0 else "RESULTADO: %d FALLOS" % failures)
 	quit(0 if failures == 0 else 1)
@@ -48,6 +61,19 @@ func _check_constants() -> void:
 	for tint: Array in [paint.BLUSH, paint.LIPS, paint.FRECKLE]:
 		same = same and code.contains("tint_of(color, %s, %.1f, %s, %s)" % [str(tint[0]), tint[1], str(tint[2]), str(tint[3])])
 	_check(same, "las constantes y los tint_of son los de toon_soft")
+	var shade: bool = code.contains("const float RELIEF_FAT = %s;" % str(paint.RELIEF_FAT)) \
+		and code.contains("float build = clamp(body_muscle - RELIEF_FAT * (body_weight - 0.5), 0.0, 1.5);") \
+		and code.contains("color = mix(color, relief_shade, min(relief_tint * depth + dark, 1.0));") \
+		and code.contains("float dark = relief_dark * relief_darkness(UV, skin);") \
+		and code.contains("uniform float relief_dark : hint_range(0.0, 1.0) = %s;" % str(paint.RELIEF_DARK)) \
+		and code.contains("const float DARK_FLOOR = %.1f / 255.0;" % (paint.DARK_FLOOR * 255.0)) \
+		and code.contains("const float SHADE_MIN_DROP = %.1f / 255.0;" % (paint.SHADE_MIN_DROP * 255.0)) \
+		and code.contains("const float SHADE_HUE_DEGREES = %.1f;" % paint.SHADE_HUE_DEGREES) \
+		and code.contains("float muscles[8] = float[8](%s);" % ", ".join(paint.RELIEF_ZONES.slice(0, 8))) \
+		and code.contains("float folds[6] = float[6](%s);" % ", ".join(paint.RELIEF_ZONES.slice(8)))
+	for name: String in ["SHADE_VALUE_LIGHT", "SHADE_VALUE_DARK", "SHADE_SATURATION", "SHADE_SATURATION_LIGHT"]:
+		shade = shade and code.contains("const float %s = %s;" % [name, str(paint.get(name))])
+	_check(shade, "M69d: las constantes del relieve y de shade_of son las de toon_soft")
 
 
 ## El píxel de piel.png con más valor en el canal, en coordenadas UV (centro del píxel).
@@ -152,6 +178,116 @@ func _check_picks() -> void:
 	_check(blue[1.0] > blue[0.0] + 0.05, "PO.1: pecas elegidas, hacia el color elegido (azul)", str(blue))
 
 
+## M69d: el relieve pintado, a 1024 (un píxel por texel de regiones.png y de relieve.png).
+func _check_relief() -> void:
+	var regions: Image = species.skin_regions.get_image()
+	var relief: Image = species.skin_relief.get_image()
+	var size := regions.get_width()
+	var base := {"blush_amount": 0.35, "lips_amount": 0.45, "freckles": 3.0}
+	var plain: Image = paint.skin_image(size, SKIN, zones, base, regions)
+	var zero: Image = paint.skin_image(size, SKIN, zones, base.merged({"def_abs": 2.0, "fold_navel": 0.0}), regions, null, relief)
+	_check(zero.get_data() == plain.get_data(), "M69d: generales a 0, la imagen idéntica byte a byte")
+	var start := Time.get_ticks_msec()
+	var defined: Image = paint.skin_image(size, SKIN, zones, base.merged({"muscle_definition": 1.0}), regions, null, relief)
+	print("MEDIDA relieve %d px: %d ms" % [size, Time.get_ticks_msec() - start])
+	var no_abs: Image = paint.skin_image(size, SKIN, zones, base.merged({"muscle_definition": 1.0, "def_abs": 0.0}),
+		regions, null, relief)
+	var abdomen := _abdomen(regions, size)
+	var means := [_mean_v(plain, abdomen), _mean_v(defined, abdomen), _mean_v(no_abs, abdomen)]
+	print("MEDIDA abdomen (%d px), brillo medio: sin relieve %.4f, Definición 1 %.4f, def_abs 0 %.4f" % [abdomen.size(),
+		means[0], means[1], means[2]])
+	_check(abdomen.size() > 1000 and means[1] < means[0] - ABS_DARKER, "M69d: Definición 1, el abdomen más oscuro")
+	var moved := abdomen.filter(func(p: Vector2i) -> bool: return no_abs.get_pixelv(p) != plain.get_pixelv(p)).size()
+	_check(moved == 0, "M69d: def_abs 0: el abdomen igual que sin relieve", "(%d px cambian)" % moved)
+	var deepest := abdomen[0]  # el de más surco muscular: el color de la fórmula (cuerpo neutro: × 0,5)
+	for p: Vector2i in abdomen:
+		deepest = p if relief.get_pixelv(p).r > relief.get_pixelv(deepest).r else deepest
+	var linear := SKIN.srgb_to_linear()
+	var amount := minf((0.15 + 0.5 * 0.35) * relief.get_pixelv(deepest).r * 0.5, 1.0)
+	var expected: Color = linear.lerp(paint.shade_of(linear, 1.0), amount).linear_to_srgb()
+	_check(_distance(defined.get_pixelv(deepest), expected) <= TOLERANCE, "M69d: el surco más hondo del abdomen, el color de la fórmula",
+		"%s, esperado %s" % [_bytes(defined.get_pixelv(deepest)), _bytes(expected)])
+	var green := Color(0.2, 0.8, 0.3)
+	var picked: Image = paint.skin_image(size, SKIN, zones, base.merged({"muscle_definition": 1.0, "shade_pick": 1.0,
+		"shade_color": green}), regions, null, relief)
+	_check(picked.get_pixelv(deepest).g - picked.get_pixelv(deepest).r > defined.get_pixelv(deepest).g - defined.get_pixelv(deepest).r,
+		"M69d: con la sombra elegida (shade_pick), hacia su color", _bytes(picked.get_pixelv(deepest)))
+	_check_relief_garment(size, plain, paint.skin_image(size, SKIN, zones, base.merged({"muscle_definition": 1.0,
+		"fold_amount": 1.0}), regions, null, relief))
+	_check_cleft(size, base, plain, regions, relief)
+
+
+## M69e: la oscuridad natural de la raja, pintada (fija): más oscura con Surcos 1; con fold_buttocks 0, igual que sin
+## relieve; con Surcos 0, relief_dark no cambia ni un byte.
+func _check_cleft(size: int, base: Dictionary, plain: Image, regions: Image, relief: Image) -> void:
+	var defined: Dictionary = base.merged({"muscle_definition": 1.0})
+	var still: Image = paint.skin_image(size, SKIN, zones, defined.merged({"relief_dark": 0.0}), regions, null, relief)
+	var same: Image = paint.skin_image(size, SKIN, zones, defined, regions, null, relief)
+	_check(still.get_data() == same.get_data(), "M69e: Surcos 0, relief_dark no cambia nada (byte a byte)")
+	var folds: Dictionary = base.merged({"fold_amount": 1.0})
+	var before: Image = paint.skin_image(size, SKIN, zones, folds.merged({"relief_dark": 0.0}), regions, null, relief)
+	var after: Image = paint.skin_image(size, SKIN, zones, folds, regions, null, relief)
+	var off: Image = paint.skin_image(size, SKIN, zones, folds.merged({"fold_buttocks": 0.0}), regions, null, relief)
+	var cleft: Array[Vector2i] = []
+	for y in size:
+		for x in size:
+			if relief.get_pixel(x, y).b > 0.5 and roundi(regions.get_pixel(x, y).b8 / 25.0) == CLEFT_ID:
+				cleft.append(Vector2i(x, y))
+	var means := [_mean_v(plain, cleft), _mean_v(before, cleft), _mean_v(after, cleft)]
+	print("MEDIDA raja (%d px), brillo medio: sin relieve %.4f, Surcos 1 sin B (antes de M69e) %.4f, Surcos 1 %.4f"
+		% [cleft.size(), means[0], means[1], means[2]])
+	_check(cleft.size() > 100 and means[2] < means[1] - CLEFT_DARKER, "M69e: Surcos 1, la raja más oscura que sin B")
+	var moved := cleft.filter(func(p: Vector2i) -> bool: return off.get_pixelv(p) != plain.get_pixelv(p)).size()
+	_check(moved == 0, "M69e: fold_buttocks 0, la raja igual que sin relieve", "(%d px cambian)" % moved)
+	var darkest := cleft[0]
+	for p: Vector2i in cleft:
+		darkest = p if relief.get_pixelv(p).b > relief.get_pixelv(darkest).b else darkest
+	var linear := SKIN.srgb_to_linear()
+	var amount := minf((0.15 + 0.5 * 0.35) * relief.get_pixelv(darkest).g + paint.RELIEF_DARK * relief.get_pixelv(darkest).b, 1.0)
+	var expected: Color = linear.lerp(paint.shade_of(linear, 1.0), amount).linear_to_srgb()
+	print("MEDIDA raja, el centro: %s antes de M69e, %s ahora (B %.2f, G %.2f)" % [_bytes(before.get_pixelv(darkest)),
+		_bytes(after.get_pixelv(darkest)), relief.get_pixelv(darkest).b, relief.get_pixelv(darkest).g])
+	_check(_distance(after.get_pixelv(darkest), expected) <= TOLERANCE, "M69e: el centro de la raja, el color de la fórmula",
+		"%s, esperado %s" % [_bytes(after.get_pixelv(darkest)), _bytes(expected)])
+
+
+## M69d: los píxeles de la imagen (size = ancho de regiones.png) en el abdomen (G de regiones.png = ABS_ID).
+func _abdomen(regions: Image, size: int) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for y in size:
+		for x in size:
+			if roundi(regions.get_pixel(x, y).g8 / 25.0) == ABS_ID:
+				found.append(Vector2i(x, y))
+	return found
+
+
+func _mean_v(image: Image, pixels: Array[Vector2i]) -> float:
+	var sum := 0.0
+	for p: Vector2i in pixels:
+		sum += image.get_pixelv(p).v
+	return sum / maxi(pixels.size(), 1)
+
+
+## M69d: con la prenda horneada encima (GarmentTexture), el relieve no cambia ni un píxel de la prenda.
+func _check_relief_garment(size: int, plain: Image, full: Image) -> void:
+	var garment_texture = load(repo.path_join("godot/addons/creador/garment_texture.gd"))
+	var arrays: Array = (species.mesh.mesh as ArrayMesh).surface_get_arrays(0)
+	var blue := Color(0.0, 0.0, 1.0)
+	var bakes := []
+	for skin_image: Image in [plain, full]:
+		bakes.append(garment_texture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], arrays[Mesh.ARRAY_COLOR],
+			arrays[Mesh.ARRAY_INDEX], size, SKIN, blue, skin_image))
+	var hidden := 0  # relieve tapado por la prenda
+	var changed := 0  # píxeles de prenda que cambian
+	for y in size:
+		for x in size:
+			if bakes[0].get_pixel(x, y) == blue:
+				hidden += 1 if full.get_pixel(x, y) != plain.get_pixel(x, y) else 0
+				changed += 1 if bakes[1].get_pixel(x, y) != blue else 0
+	print("MEDIDA prenda: %d px con relieve debajo, %d cambian" % [hidden, changed])
+	_check(hidden > 0 and changed == 0, "M69d: en la prenda, sin cambio")
+
+
 ## El .glb exportado en estilo anime lleva el rubor en su textura; en clásico, la piel lisa de siempre.
 func _check_export() -> void:
 	var main: Control = load(repo.path_join("godot/app/main.gd")).new()
@@ -173,6 +309,18 @@ func _check_export() -> void:
 	_check(classic == null or _distance(_at(classic, cheek), SKIN) <= 1, "clásico: el .glb sin rubor (como antes)")
 	_check(anime != null and _at(anime, cheek).s > SKIN.s + 0.05, "anime: el .glb lleva el rubor en la mejilla",
 		_bytes(_at(anime, cheek)) if anime != null else "sin textura")
+	material.set_skin(view.species.mesh, "muscle_definition", 1.0)  # M69d
+	var relief: Image = _exported_texture(view, "user://pintar_relieve.glb")
+	if anime != null and relief != null:
+		var regions: Image = species.skin_regions.get_image()
+		var abdomen: Array[Vector2i] = []
+		for p: Vector2i in _abdomen(regions, regions.get_width()):
+			abdomen.append(p * anime.get_width() / regions.get_width())
+		var means := [_mean_v(anime, abdomen), _mean_v(relief, abdomen)]
+		print("MEDIDA .glb, abdomen: sin relieve %.4f, Definición 1 %.4f" % means)
+		_check(means[1] < means[0] - ABS_DARKER, "M69d: el .glb lleva el relieve (abdomen más oscuro)")
+	else:
+		_check(false, "M69d: el .glb lleva el relieve", "sin textura")
 	main.free()
 
 
