@@ -46,10 +46,11 @@ Al terminar, responde en pocas frases: la ruta, las piezas principales y lo que 
   en `COLOR_0` (r, g, b o sus mezclas: (0,0,0), r, g, b, r+g, r+b, g+b; como mucho 8).
   - La tabla de zonas lleva: zona, combinación, piezas que la usan, **color de referencia** en hexadecimal y **material
     sugerido**.
-  - El material es uno de los de serie de la fase MZ: tela, satinado, cuero, metal, plástico, látex, gasa, cristal,
-    neón o peluche. Es un dato para cuando exista el material por zona.
-  - Hoy el shader pinta todo de un color: nada de materiales PBR, transparencias, emisión, texturas ni degradados en
-    el `.glb`.
+  - El material es uno de los de serie (`godot/addons/creador/materiales.json`): tela, satinado, cuero, metal,
+    plástico, látex, gasa, cristal, neón o peluche. El generador lo pone en las «zonas» del `pack.json` (apartado
+    «Zonas y materiales» de `guia_assets_con_mapa.md`); el programa pinta cada zona con su material.
+  - El `.glb` solo lleva las zonas en `COLOR_0`: nada de materiales PBR, transparencias, emisión, texturas ni
+    degradados en él.
   - Excepción: un plano **modular** (prendas que se ponen por separado) va en un pack con una pieza por prenda.
 - **Bordes de color nítidos:** cada zona es geometría propia (parche en relieve, tira, pieza aparte dentro de la misma
   malla), no color pintado sobre una superficie.

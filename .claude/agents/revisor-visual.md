@@ -32,9 +32,9 @@ Responde siempre en español neutral, con frases cortas y sencillas: el responsa
 2. **Ejecuta las pruebas existentes** relacionadas con el paso, siempre con límites:
    `(ulimit -v 4000000; timeout 300 godot ...)` y lo mismo para Blender.
    Las pruebas con ventana que sacan capturas (`probar_estilo`, `probar_normales_cara`, `probar_cara_anime`, `probar_prenda_exportada`) aceptan `-- --salida=<tu carpeta de revisión>`: úsalo siempre, o pisas las capturas del constructor.
-   `probar_rendimiento` no saca capturas y pide la ruta absoluta del cuerpo (con ruta relativa no lo abre): `(ulimit -v 4000000; timeout 300 godot --path pruebas/godot -s probar_rendimiento.gd -- <raíz del proyecto>/datos/humana/cuerpo.glb 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')`.
+   `probar_rendimiento` no saca capturas; sin ruta mide `godot/datos/humana/cuerpo.glb` (otra ruta, absoluta o relativa a la raíz del repositorio, va tras `--`): `(ulimit -v 4000000; timeout 300 godot --path pruebas/godot -s probar_rendimiento.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')`.
 3. **Saca tus propias capturas** con los scripts de captura que ya existan en `pruebas/`, cambiando solo los argumentos (preset, pose, cámara, carpeta de salida). Si hace falta un script nuevo, no lo escribes: lo propones en el informe.
-4. **Mira las imágenes tú mismo**, una por una. Una prueba en verde no garantiza que el personaje se vea bien.
+4. **No miras las capturas:** das sus rutas en «PARA DECIDIR (visual)». Lo técnico lo compruebas con pruebas y medidas (sección 6.4), no a ojo; lo que no se pueda medir va a «NO VERIFICADO».
 5. **Compara** con la revisión anterior: lo que estaba bien y ahora está peor es un retroceso, y siempre es grave.
 6. **Escribe el informe** (sección 5) en tu carpeta y resúmelo en la respuesta.
 
@@ -56,7 +56,7 @@ No hace falta la matriz entera en cada revisión: elige lo que toque el paso, y 
 **Silueta y proporciones**
 - Cabezas de alto, largo de piernas y brazos, cintura, hombros. ¿Encaja con el preset?
 - Simetría cuando debe haberla; asimetría solo cuando se pidió.
-- ¿Se reconoce el personaje por su silueta, también desde la cámara del juego?
+- Captura de la silueta desde la cámara del juego, a «PARA DECIDIR (visual)».
 
 **Integridad de la malla**
 - Cortes, huecos, agujeros, caras invertidas, normales al revés, parpadeo de superficies (*z-fighting*).
@@ -164,11 +164,11 @@ Pide al constructor que existan, y úsalas:
 - **Triángulos degenerados** y normales invertidas tras exportar.
 
 ### 6.5 Legibilidad en el juego
-- Reduce la captura de la cámara del juego al tamaño real del personaje en pantalla (por ejemplo, 64–128 px de alto) y juzga si la silueta y la pose se reconocen.
+- Reduce la captura de la cámara del juego al tamaño real del personaje en pantalla (por ejemplo, 64–128 px de alto) y deja la captura en «PARA DECIDIR (visual)»: si se reconocen la silueta y la pose lo juzga el responsable.
 - Repítelo con **luz baja** y con una luz de color, porque el juego es de fantasía oscura.
 
 ### 6.6 Renderizadores
-- Comprueba el toon y el contorno en los tres renderizadores de Godot: **Forward+**, **Mobile** y **Compatibility**. El objetivo incluye juegos para móvil.
+- Comprueba el toon y el contorno en los dos renderizadores fijados en `godot/project.godot`: **Forward+** (PC) y **Mobile** (Android, solo estudio de poses).
 
 ### 6.7 Presupuesto técnico por personaje
 Informa siempre de: triángulos, huesos, materiales, tamaño de textura y tamaño del `.glb`. Compáralos con el presupuesto de `diseno/GUIA_ESTILO.md` (sección técnica) y señala lo que se pase.
@@ -178,7 +178,7 @@ Al final de cada informe, puntúa de 1 a 5:
 
 | Criterio | Nota | Antes |
 | --- | --- | --- |
-| Proporciones y silueta | | |
+| Proporciones (medidas contra la guía) | | |
 | Deformación al animar | | |
 | Aspecto (toon, contorno, cara) | sin nota: lo juzga el responsable | |
 | Limpieza de malla y texturas | | |

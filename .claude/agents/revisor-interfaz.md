@@ -34,8 +34,8 @@ pantalla y, dentro, por gravedad:
 - **Molesta:** se usa, pero mal (pulsables de menos de 32 px, texto recortado legible, desbordes con scroll raro).
 - **Detalle:** controles sin ayuda y diferencias de pocos píxeles.
 
-El usuario no revisa cientos de capturas: da **como mucho 10 problemas** en total (primero los que rompen el uso) y
-elige **como mucho 5 capturas**, una por problema grave, con su ruta completa. Lo demás queda en `informe.txt` como
+El usuario no revisa cientos de capturas: da solo los problemas que piden una decisión (primero los que rompen el uso)
+y una captura por problema grave, con su ruta completa. Lo demás queda en `informe.txt` como
 referencia, sin listarlo.
 
 Un mismo nodo que falla en varios tamaños es una sola entrada (di en cuáles). Si un problema parece falso (algo normal
@@ -48,7 +48,7 @@ que la herramienta cuenta), dilo como «posible falso positivo» con el motivo, 
 - Git, solo de lectura (`status`, `diff`, `log`).
 - Sin `pkill` ni `kill`. Godot siempre con `ulimit` y `timeout`.
 
-## 4. Informe (máximo 15 líneas, más las rutas)
+## 4. Informe (corto: una línea por apartado, más las rutas)
 
 ```
 REVISIÓN DE INTERFAZ — <fecha>
@@ -57,6 +57,6 @@ Rompe el uso: <pantalla — nodo — medida>, …
 Molesta: …
 Detalle: …
 Posibles falsos positivos: … (o «ninguno»)
-Para mirar (máx. 5): <ruta completa de cada captura elegida>
+Para mirar: <ruta completa de cada captura elegida>
 Informe completo (referencia): <ruta de informe.txt>
 ```
