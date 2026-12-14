@@ -6,6 +6,8 @@ extends SceneTree
 # Uso: (ulimit -v 4000000; timeout 200 godot --headless --path pruebas/godot -s probar_contorno_personaje.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Que detecta el fallo: en body_view.gd, sync_lines, volver a llamar a sync_line_colors solo si hay colores elegidos
 # -> falla «el principal conserva su contorno».
+# F115 (ruta/pasos/F115_contorno_piezas_puestas_despues.md): una prenda y un accesorio puestos después de elegir el
+# contorno lo llevan. Que detecta el fallo: en body_view.gd set_piece, quitar la línea F115 de la prenda.
 
 const RED := Color(1.0, 0.0, 0.0)
 const BLUE := Color(0.0, 0.0, 1.0)
@@ -59,10 +61,21 @@ func _initialize() -> void:
 		check("y no al traído", not (guest_line.get_shader_parameter("outline_color") as Color).is_equal_approx(BLUE)
 			and (guest_line.get_shader_parameter("face_color") as Color).is_equal_approx(RED))
 	studio.leave()
+	# F115: lo que se pone después de elegir el contorno lleva el color elegido (prenda y accesorio).
+	BodyMaterial.set_line_colors(mesh, {"piezas": RED})
+	view.sync_line_colors()
+	view.set_piece("base", "tights", true)
+	view.set_piece("base", "cuernos", true)
+	var tights: ShaderMaterial = (view.pieces.get("base/tights").material_override as ShaderMaterial).get_meta("outline")
+	check("la prenda puesta después lleva el contorno elegido (F115)",
+		(tights.get_shader_parameter("outline_color") as Color).is_equal_approx(RED), str(tights.get_shader_parameter("outline_color")))
+	var horns: Array = (view.accessories.get("base/cuernos") as Node).find_children("*", "MeshInstance3D", true, false)
+	check("el accesorio puesto después también (F115)", not horns.is_empty() and horns.all(func(m: MeshInstance3D) -> bool:
+		return ((m.material_override as ShaderMaterial).get_meta("outline").get_shader_parameter("outline_color") as Color).is_equal_approx(RED)))
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://prueba_m70b"))
 	main.free()
-	check("todas las comprobaciones", checks == 7, str(checks))  # un error de script no da «TODO BIEN»
+	check("todas las comprobaciones", checks == 9, str(checks))  # un error de script no da «TODO BIEN»
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
 
