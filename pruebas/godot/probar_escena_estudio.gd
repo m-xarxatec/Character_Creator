@@ -9,6 +9,8 @@ extends SceneTree
 #   no queda nada en la vista; al volver, los objetos siguen y los personajes no.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_escena_estudio.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA')
 # Que detecta el fallo: en StudioCast.add, quitar «_restore(view, before)» -> «el vivo vuelve igual».
+# D2c: el traído lleva un aro en el septum y el vivo una bolita en el labio. Que detecta el fallo: en StudioCast._put,
+# quitar «view.set_piercings» -> «el traído lleva sus piercings».
 
 const StudioScene := preload("res://../../godot/addons/creador/studio_scene.gd")
 const TOL := 0.0001  # PROVISIONAL (M53): metros, grados o color que se toman como «igual» (medido: 0, solo coma flotante)
@@ -111,6 +113,7 @@ static func _project_with_hair() -> String:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://datos/proyecto_v1.gmolde"))
 	data["personajes"][0]["piezas"][0]["pack"] = "base"
 	data["personajes"][0]["piezas"][0]["pieza"] = "hair"
+	data["personajes"][0]["preset"]["piercings"] = [{"tipo": "aro", "punto": "septum"}]  # D2c
 	DirAccess.make_dir_recursive_absolute("user://prueba_m53")
 	var path := ProjectSettings.globalize_path("user://prueba_m53/amiga.gmolde")
 	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(data, "\t"))
@@ -145,7 +148,9 @@ func _check_studio() -> void:
 	check("entra en el estudio", studio.enter(view) == OK)
 	panel._on_entered(OK)
 	world_pose.turn(studio.skeleton, studio.skeleton.find_bone("LeftUpperArm"), Vector3.FORWARD, 0.6)
+	view.set_piercings([{"tipo": "bolita", "punto": "labio"}])  # D2c: el vivo, con uno distinto del traído
 	var live := _live_state(view)
+	var live_piercings: int = view.piercing_meshes.size()
 	var editor_values: Dictionary = main.editor.values.duplicate()
 	var project := _project_with_hair()
 	var started := Time.get_ticks_msec()
@@ -157,6 +162,11 @@ func _check_studio() -> void:
 		return
 	var entry: Dictionary = studio.cast.entries[0]
 	check("el vivo vuelve igual (preset, valores y piezas)", _live_state(view) == live)
+	check("el vivo vuelve con sus piercings (D2c)", view.piercing_meshes.size() == live_piercings and live_piercings == 1
+		and view.piercings[0]["punto"] == "labio", str(view.piercing_meshes.size()))
+	var pierced: Array = (entry["node"] as Node).find_children("piercing_*", "MeshInstance3D", true, false)
+	check("el traído lleva sus piercings (D2c)", pierced.size() == 1 and String(pierced[0].name).contains("aro"),
+		str(pierced.map(func(m: Node) -> String: return m.name)))
 	check("el editor no cambia", main.editor.values == editor_values)
 	var body: MeshInstance3D = entry["node"].find_children("*", "MeshInstance3D", true, false)[0]
 	var skin: Color = (body.material_override as ShaderMaterial).get_shader_parameter("skin_color")

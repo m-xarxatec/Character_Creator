@@ -3,6 +3,7 @@ extends RefCounted
 # Para hornearlo, el personaje vivo pasa un momento a ser el del archivo y vuelve igual (preset, valores y piezas,
 # como Deshacer, M16), todo seguido: la ventana no llega a enseñarlo. No toca el editor ni el archivo.
 # Viven solo mientras se está en el estudio: clear() al salir (son pesados).
+# D2c (ficha ruta/pasos/D2c_piercings_estudio.md): el traído lleva sus piercings; el vivo vuelve con los suyos.
 # Uso (studio_view.gd y studio_panel.gd):
 #   var cast := StudioCast.new()
 #   var result := cast.add("user://proyectos/amiga.gmolde", body_view, studio.skeleton)   # {error, avisos}; pose del principal
@@ -137,10 +138,12 @@ static func _restore(view: SubViewportContainer, before: Dictionary) -> void:
 		view.set_meta("unbuilt_pieces", before["unbuilt"])
 
 
-## Lo que hace PresetFile.apply, sin el editor (sus valores no cambian): estilo, aspecto, ojos, líneas y valores.
+## Lo que hace PresetFile.apply, sin el editor (sus valores no cambian): estilo, aspecto, ojos, piercings, líneas y
+## valores.
 static func _put(view: SubViewportContainer, preset: Dictionary, values: Dictionary) -> void:
 	view.set_style_name(preset.get("estilo", "clasico"))
 	Preset.apply_look(view.species.mesh, preset)
 	EyeStyle.apply_style(view.eyes, preset.get("ojos", {}))
+	view.set_piercings(preset.get("piercings", []))  # D2c: antes de set_values, que los recoloca
 	view.sync_lines()
 	view.set_values(values)
