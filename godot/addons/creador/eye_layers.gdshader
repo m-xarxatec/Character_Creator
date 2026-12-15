@@ -32,6 +32,7 @@ uniform float rim_back : hint_range(0.0, 1.0) = 0.0;
 uniform float rim_sharp : hint_range(0.0, 1.0) = 0.0;
 uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;  // SL.4: rampa de 3 tonos (0: dos tonos, como antes)
 uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
+uniform float smooth_light : hint_range(0.0, 1.0) = 0.0;  // D17a: 0 = corte de sombra (anime); 1 = luz continua (semirrealista)
 uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
 uniform vec3 gloss_color : source_color = vec3(1.0, 0.96, 0.94);
 uniform vec3 iris_color : source_color = vec3(0.55, 0.08, 0.10);
@@ -144,10 +145,17 @@ vec3 edge_of(vec3 color) {
 	return to_linear(hsv_to_rgb(vec3(fract(hsv.x + turn), min(hsv.y * EDGE_SATURATION, 1.0), hsv.z)));
 }
 
+// D17a: luz continua, sin corte: media Lambert al cuadrado desde el umbral (x = N·L - umbral). Sube siempre con x, sin
+// escalones, y deja algo de luz en la parte de atrás. smooth_light mezcla el corte del anime con esta.
+float smooth_lit(float cut, float x) {
+	float half_lambert = clamp(0.5 + 0.5 * x, 0.0, 1.0);
+	return mix(cut, half_lambert * half_lambert, smooth_light);
+}
+
 const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o foco da su suelo de sombra entero
 
 void light() {
-	float lit = smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT));
+	float lit = smooth_lit(smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT)), dot(NORMAL, LIGHT) - edge_from);
 	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
 	lit = face_lit(lit, light_in_world);
 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
@@ -162,7 +170,8 @@ void light() {
 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
 	const float MID_LIGHT = 0.55;
-	float lit_high = face_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)), light_in_world)
+	float lit_high = face_lit(smooth_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)),
+		dot(NORMAL, LIGHT) - edge_from - mid_gap), light_in_world)
 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
 	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
 	base = mix(base, ramp, mid_strength);

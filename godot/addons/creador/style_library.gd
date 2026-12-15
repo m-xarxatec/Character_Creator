@@ -10,17 +10,24 @@ extends RefCounted
 ##   M9: "contorno" admite "zonas" (opcional): {zona: {"grosor": × grosor_px, "max_mm": máximo en mm del mundo (0: sin
 ##   máximo), "color": [r, g, b]}}, zona en BodyMaterial.LINE_ZONES (cuerpo, cara, manos, pelo, piezas); lo que falta, 1,
 ##   0 y el "color" del contorno (sin "zonas", todo neutro).
+##   D17a: "piel" (opcional): {clave de BodyMaterial.SKIN: número en su rango}, la piel de partida del cuerpo en este
+##   estilo (lo que falta, la de BodyMaterial.SKIN_START); solo en "toon_soft".
+##   D17b: "normales" (opcional): {"suavizado": pasos enteros 0–10, "cara": 0–1}, las del cuerpo (StyleNormals); lo que
+##   falta, 10 y 1 (las de siempre).
 ##   Campo o clave desconocidos, tipo mal o acabado fuera de BodyMaterial.FINISH: error con el nombre del archivo.
 ## Uso:
 ##   var names := StyleLibrary.names()                      # ["anime", "clasico"]: los que se leen bien, por "orden"
 ##   var style := StyleLibrary.read("anime")                # {error: "", id, nombre, orden, soft, material, acabado, …}
 ##   var error := StyleLibrary.use(species.mesh, "anime")   # "" o el error; con true al final, una pieza
 ##   var finish := StyleLibrary.default_finish("anime")     # el acabado de partida del estilo
+##   var skin := StyleLibrary.start_skin("semirrealista")  # D17a: la piel de partida del estilo
 
 const BodyMaterial := preload("body_material.gd")
 const FORMAT := "gamemolde-estilo"
 const VERSION := 1
 const FIELDS := ["formato", "version", "nombre", "orden", "sombreado", "material", "contorno", "luz"]
+const OPTIONAL := ["piel", "normales"]  # D17a, D17b
+const NORMALS := {"suavizado": [0, 10], "cara": [0.0, 1.0]}  # D17b: su rango
 const SHADINGS := {"toon": false, "toon_soft": true}  # → soft
 ## No son del estilo: los elige el usuario o la vista (colores, piel, interruptores, boca D58, banda del pelo, cabeza).
 const NOT_STYLE := ["unlit", "mouth_color", "hair_head", "hair_band_strength"]
@@ -65,7 +72,7 @@ static func read(style_name: String) -> Dictionary:
 	if typeof(data) != TYPE_DICTIONARY:
 		return _fail(style_name, "no es un objeto")
 	for field: Variant in data:
-		if not field in FIELDS:
+		if not field in FIELDS and not field in OPTIONAL:
 			return _fail(style_name, "campo desconocido '%s'" % field)
 	for field: String in FIELDS:
 		if not data.has(field):
@@ -84,6 +91,14 @@ static func read(style_name: String) -> Dictionary:
 	if outline.keys().any(func(k: Variant) -> bool: return not k in ["grosor_px", "color", "zonas"]) \
 			or not _is_number(outline.get("grosor_px")) or not _is_color(outline.get("color")):
 		return _fail(style_name, "'contorno' debe ser {\"grosor_px\": número, \"color\": [r, g, b], \"zonas\"?: {…}}")
+	var skin := _load_skin(data.get("piel", {}), soft)  # D17a
+	if skin.has("error"):
+		return _fail(style_name, skin["error"])
+	var normals: Dictionary = data.get("normales", {})  # D17b
+	if typeof(normals) != TYPE_DICTIONARY or normals.keys().any(func(k: Variant) -> bool: return not NORMALS.has(k) \
+			or not _is_number(normals[k]) or normals[k] < NORMALS[k][0] or normals[k] > NORMALS[k][1] \
+			or (k == "suavizado" and normals[k] != roundf(normals[k]))):
+		return _fail(style_name, "'normales' debe ser {\"suavizado\"?: entero 0–10, \"cara\"?: 0–1}")
 	var zones := _load_zones(outline.get("zonas", {}))  # M9
 	if zones.has("error"):
 		return _fail(style_name, zones["error"])
@@ -98,7 +113,7 @@ static func read(style_name: String) -> Dictionary:
 			return _fail(style_name, "'%s' fuera de [%s, %s]" % [key, limits[0], limits[1]])
 	var rgb: Array = outline["color"]
 	return {"error": "", "id": style_name, "nombre": data["nombre"], "orden": data["orden"], "soft": soft,
-		"material": material, "acabado": finish, "outline_color": Color(rgb[0], rgb[1], rgb[2]),
+		"material": material, "piel": skin, "normales": normals.duplicate(), "acabado": finish, "outline_color": Color(rgb[0], rgb[1], rgb[2]),
 		"zonas_contorno": BodyMaterial.line_zones(zones, Color(rgb[0], rgb[1], rgb[2])),
 		"luz": {"sombra_proyectada": data["luz"]["sombra_proyectada"]}}
 
@@ -118,6 +133,12 @@ static func use(mesh: MeshInstance3D, style_name: String, piece := false) -> Str
 static func default_finish(style_name: String) -> Dictionary:
 	var style := read(style_name)
 	return style["acabado"].duplicate() if style["error"] == "" else BodyMaterial.default_finish()
+
+
+## D17a: la piel de partida del cuerpo en el estilo (SKIN_START con su "piel"); si no se lee, SKIN_START.
+static func start_skin(style_name: String) -> Dictionary:
+	var style := read(style_name)
+	return BodyMaterial.SKIN_START.merged(style["piel"] if style["error"] == "" else {}, true)
 
 
 static func _load_material(source: Dictionary, soft: bool) -> Dictionary:
@@ -140,6 +161,20 @@ static func _load_material(source: Dictionary, soft: bool) -> Dictionary:
 				return {"error": "'%s' no se puede cambiar en un estilo" % key}
 		material[key] = value
 	return material
+
+
+## D17a: la "piel" del estilo con sus números a float, o {"error": …}: claves de BodyMaterial.SKIN, dentro de su rango.
+static func _load_skin(source: Variant, soft: bool) -> Dictionary:
+	if typeof(source) != TYPE_DICTIONARY or (not soft and not source.is_empty()):
+		return {"error": "'piel' debe ser un objeto, y solo en un estilo \"toon_soft\""}
+	var skin := {}
+	for key: Variant in source:
+		var value: Variant = source[key]
+		if not BodyMaterial.SKIN.has(key) or not _is_number(value) or not is_finite(value) \
+				or value < BodyMaterial.SKIN[key][0] or value > BodyMaterial.SKIN[key][1]:
+			return {"error": "'piel': '%s' desconocida, no es un número o fuera de rango" % key}
+		skin[key] = float(value)
+	return skin
 
 
 ## M9: "zonas" del contorno ya convertidas (números a float, colores a Color), o {"error": …}.

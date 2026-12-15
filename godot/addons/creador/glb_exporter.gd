@@ -131,7 +131,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		var is_eye := String(eye.name).begins_with("ojo_")
 		eye_values.append({"name": eye.name, "is_eye": is_eye,
 			"values": EyeTexture.eye_values(eye) if is_eye else EyeTexture.line_values(eye)})
-	var job := {"bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose and not for_blender, pieces + eyes, rigid,
+	var job := {"normals": BodyMaterial.style_normals(mesh), "bake": CharacterBaker.prepare_bake(mesh, skeleton, t_pose, t_pose and not for_blender, pieces + eyes, rigid,
 		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "patterns": patterns, "zone_maps": zone_maps, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
@@ -278,7 +278,7 @@ static func compute(job: Dictionary) -> void:
 			entry.erase("arrays")
 	var arrays: Array = job["arrays"]
 	arrays[Mesh.ARRAY_NORMAL] = StyleNormals.apply(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_NORMAL],
-		arrays[Mesh.ARRAY_INDEX], job["head"])
+		arrays[Mesh.ARRAY_INDEX], job["head"], job["normals"][0], job["normals"][1])  # D17b: las del estilo
 	arrays[Mesh.ARRAY_TANGENT] = null  # ya no casarían con las normales (sin mapas de normales no hacen falta)
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var skin_image: Image = null

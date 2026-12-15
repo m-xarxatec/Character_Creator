@@ -35,6 +35,7 @@ const PieceShader := preload("piece_shader.gd")  # MZ.1–MZ.2: las piezas usan 
 const FacePaint := preload("face_paint.gd")  # M24a: pintura facial
 const FaceMakeup := preload("face_makeup.gd")  # M24b: maquillaje de cara
 const TattooPaint := preload("tattoo_paint.gd")  # PO.3a: tatuajes
+const StyleNormals := preload("style_normals.gd")  # D17b: las normales que pide el estilo
 const TattooLibrary := preload("tattoo_library.gd")
 const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la piel
 const SKIN_MATERIALS := 12  # M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
@@ -88,6 +89,7 @@ const SOFT_DEFAULTS := {
 	"gloss_color": Color(1.0, 0.96, 0.94), "fill_strength": 0.0, "fill_warm": Color(1.0, 0.72, 0.58),
 	"fill_cool": Color(0.70, 0.80, 1.0), "rim_back": 0.0, "rim_sharp": 0.0, "rim_back_color": Color(1.0, 0.86, 0.74),  # SL.1
 	"mid_strength": 0.0, "mid_gap": 0.3,  # SL.4; F27: ancho del tono medio (0,3: el de SL.4)
+	"smooth_light": 0.0,  # D17a: luz continua (0: el corte del anime)
 	"face_shine": 0.0, "translucency": 0.0,  # SL.3
 	"blush_amount": 0.0, "lips_amount": 0.0, "freckles": 0.0,
 	"blush_pick": 0.0, "blush_color": Color(0.95, 0.45, 0.50), "lips_pick": 0.0, "lips_color": Color(0.80, 0.30, 0.35),  # PO.1
@@ -108,6 +110,7 @@ const SOFT_DEFAULTS := {
 	"skin_mat_gloss": 0.0, "skin_mat_metal": 0.0, "skin_mat_rim": 0.0, "skin_mat_emission": 0.0,  # M26 (set_skin «skin_material»)
 	"muscle_definition": 0.0, "fold_amount": 0.0, "body_muscle": 0.5, "body_weight": 0.5,  # M69b: relieve
 	"relief_shift": 0.35, "relief_tint": 0.15, "relief_dark": 0.6,  # M69b y M69e: por revisar (ficha §8)
+	"relief_bump": 0.0,  # D17c: el relieve inclina la normal (lo pone el estilo)
 	"def_chest": 1.0, "def_abs": 1.0, "def_back": 1.0, "def_shoulders": 1.0, "def_arms": 1.0, "def_glutes": 1.0,
 	"def_thighs": 1.0, "def_calves": 1.0, "fold_breast": 1.0, "fold_buttocks": 1.0, "fold_armpit": 1.0, "fold_groin": 1.0,
 	"fold_navel": 1.0, "fold_collar": 1.0}
@@ -124,6 +127,7 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"outline_tint": [0.0, 1.0], "face_line": [0.0, 1.0], "hair_band": [0.0, 2.0],
 	"fill_strength": [0.0, 1.0], "rim_back": [0.0, 1.0], "rim_sharp": [0.0, 1.0],  # SL.1
 	"mid_strength": [0.0, 1.0], "mid_gap": [0.0, 0.6],  # SL.4; F27
+	"smooth_light": [0.0, 1.0],  # D17a
 	"face_shine": [0.0, 1.0], "translucency": [0.0, 1.0],  # SL.3
 	"brow_lift": [-0.003, 0.003], "brow_thickness": [0.5, 4.0], "brow_size": [0.6, 1.5],
 	"freckle_face": [0.0, 2.0], "freckle_cheeks": [0.0, 2.0], "freckle_neck": [0.0, 2.0], "freckle_shoulders": [0.0, 2.0],  # PO.2
@@ -158,6 +162,7 @@ const SKIN_START := {"edge_strength": 0.6, "gloss_strength": 0.35, "blush_amount
 	"face_sdf": 0.0, "face_sdf_soft": 0.02,  # D23b: apagada hasta que el usuario la elija (decisión 1b)
 	"fill_strength": 0.3, "rim_back": 0.5, "rim_sharp": 0.0,  # SL.1: provisionales, por revisar
 	"mid_strength": 0.5, "mid_gap": 0.3,  # SL.4: provisional, por revisar; F27: el de SL.4
+	"smooth_light": 0.0,  # D17a: el anime, con corte; un estilo puede traer otra (su "piel")
 	"face_shine": 0.0, "translucency": 0.0,  # SL.3: a 0 hasta que el responsable elija (ficha SL §2)
 	"brow_lift": 0.0, "brow_thickness": 1.0, "brow_size": 1.0,
 	"freckle_face": 1.0, "freckle_cheeks": 1.0, "freckle_neck": 1.0, "freckle_shoulders": 1.0, "freckle_chest": 1.0,  # PO.2
@@ -237,6 +242,14 @@ static func _set_both(mesh: MeshInstance3D, name: String, value: Variant) -> voi
 		(material.get_meta("outline") as ShaderMaterial).set_shader_parameter(name, value)
 
 
+## D17b: [pasos de suavizado, cara de elipsoide 0–1] que pide el estilo de la malla; sin estilo o sin "normales", los
+## de siempre (StyleNormals.SMOOTH_STEPS y 1).
+static func style_normals(mesh: MeshInstance3D) -> Array:
+	var material := mesh.material_override
+	var wanted: Dictionary = material.get_meta("normales", {}) if material != null else {}
+	return [int(wanted.get("suavizado", StyleNormals.SMOOTH_STEPS)), float(wanted.get("cara", 1.0))]
+
+
 ## SH.7a: cambia el estilo de la malla (soft: anime, toon_soft; si no, clásico) sin perder colores, prenda, unlit,
 ## adelanto de pieza ni zonas de piel. El acabado vuelve al del estilo nuevo y, en el cuerpo anime, la piel a SKIN_START.
 ## piece: si la malla es una pieza (usa la copia con depth_pull). Si ya está en ese estilo, no cambia nada.
@@ -274,9 +287,11 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style :=
 		outline.set_shader_parameter(name, OUTLINE_DEFAULTS[name])
 	_use_line_zones(mesh, soft, piece, style)  # M9
 	material.set_meta("estilo", id)
+	material.set_meta("normales", style.get("normales", {}))  # D17b: las que pide el estilo ({}: las de siempre)
 	if soft and not piece:
-		for name: String in SKIN_START:
-			set_skin(mesh, name, SKIN_START[name])
+		var skin: Dictionary = SKIN_START.merged(style.get("piel", {}), true)  # D17a: la piel de partida del estilo
+		for name: String in skin:
+			set_skin(mesh, name, skin[name])
 	set_unlit(mesh, unlit)
 	if piece:
 		PieceShader.sync_glass(mesh)  # MZ.2: la pasada transparente, al estilo nuevo

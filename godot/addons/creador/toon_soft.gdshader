@@ -31,6 +31,7 @@ uniform float rim_back : hint_range(0.0, 1.0) = 0.0;
 uniform float rim_sharp : hint_range(0.0, 1.0) = 0.0;
 uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;  // SL.4: rampa de 3 tonos (0: dos tonos, como antes)
 uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
+uniform float smooth_light : hint_range(0.0, 1.0) = 0.0;  // D17a: 0 = corte de sombra (anime); 1 = luz continua (semirrealista)
 uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
 uniform vec3 gloss_color : source_color = vec3(1.0, 0.96, 0.94);
 // SH.8: zonas de la piel (datos/humana/piel.png; FORMATO.md). Sin textura (negro) no hay rubor, labios ni pecas.
@@ -99,6 +100,7 @@ uniform float body_weight = 0.5;
 uniform float relief_shift : hint_range(0.0, 1.0) = 0.35;  // cuánto sube el umbral de la sombra un surco hondo
 uniform float relief_tint : hint_range(0.0, 1.0) = 0.15;  // oscurecido fijo mínimo (que se note también a plena luz)
 uniform float relief_dark : hint_range(0.0, 1.0) = 0.6;  // M69e: cuánto oscurece la oscuridad natural (B de relieve.png)
+uniform float relief_bump : hint_range(0.0, 1.0) = 0.0;  // D17c: 0 = el relieve solo oscurece (hoy); 1 = inclina la normal
 uniform sampler2D tattoo_layer : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;  // PO.3a: tatuajes (tattoo_paint.gd)
 // M24a: pintura facial (face_paint.gd). Trazos en unidades de la cara: paint_frame.xy el centro entre los ojos (UV),
 // .zw hacia la barbilla con largo = media distancia entre ojos; x hacia la izquierda del personaje. Dos vec4 por trazo:
@@ -238,10 +240,17 @@ vec3 edge_of(vec3 color) {
 	return to_linear(hsv_to_rgb(vec3(fract(hsv.x + turn), min(hsv.y * EDGE_SATURATION, 1.0), hsv.z)));
 }
 
+// D17a: luz continua, sin corte: media Lambert al cuadrado desde el umbral (x = N·L - umbral). Sube siempre con x, sin
+// escalones, y deja algo de luz en la parte de atrás. smooth_light mezcla el corte del anime con esta.
+float smooth_lit(float cut, float x) {
+	float half_lambert = clamp(0.5 + 0.5 * x, 0.0, 1.0);
+	return mix(cut, half_lambert * half_lambert, smooth_light);
+}
+
 const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o foco da su suelo de sombra entero
 
 void light() {
-	float lit = smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT));
+	float lit = smooth_lit(smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT)), dot(NORMAL, LIGHT) - edge_from);
 	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
 	lit = face_lit(lit, light_in_world);
 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
@@ -256,7 +265,8 @@ void light() {
 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
 	const float MID_LIGHT = 0.55;
-	float lit_high = face_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)), light_in_world)
+	float lit_high = face_lit(smooth_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)),
+		dot(NORMAL, LIGHT) - edge_from - mid_gap), light_in_world)
 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
 	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
 	base = mix(base, ramp, mid_strength);
@@ -477,6 +487,18 @@ float relief_depth(vec2 uv, float skin) {
 }
 
 // M69e: oscuridad natural aquí (B de relieve.png: la raja de las nalgas), fija, sin luz: × «Surcos» × su zona × piel.
+// D17c: la normal inclinada por una altura (relieve de verdad: la luz lo aclara por un lado y lo oscurece por el otro).
+// Sin tangente ni mapa nuevo: derivadas de pantalla de la posición (dpdx, dpdy) y de la altura (dhx, dhy) (bump mapping
+// de superficie sin parametrizar, Mikkelsen 2010). Una línea por paso: probar_relieve_bump.gd la lee y la evalúa.
+const float RELIEF_HEIGHT = 0.004;  // m de hondura por unidad de relief_depth (un surco del abdomen: unos 0,7 mm)
+vec3 relief_normal(vec3 n, vec3 dpdx, vec3 dpdy, float dhx, float dhy) {
+	vec3 r1 = cross(dpdy, n);
+	vec3 r2 = cross(n, dpdx);
+	float det = dot(dpdx, r1);
+	vec3 grad = sign(det) * (dhx * r1 + dhy * r2);
+	return normalize(abs(det) * n - grad);
+}
+
 float relief_darkness(vec2 uv, float skin) {
 	if (fold_amount <= 0.0 || skin <= 0.0) {
 		return 0.0;
@@ -509,7 +531,12 @@ void fragment() {
 	float skin = 1.0 - garment;
 	float depth = relief_depth(UV, skin);  // M69b: antes del maquillaje y del tatuaje (el tatuaje no se hunde)
 	float dark = relief_dark * relief_darkness(UV, skin);  // M69e: oscuridad natural, hacia la misma sombra
+	if (relief_bump > 0.0) {  // D17c: uniforme en todo el dibujo (las derivadas valen); la hondura baja la superficie
+		float height = -RELIEF_HEIGHT * relief_bump * depth;
+		NORMAL = relief_normal(NORMAL, dFdx(VERTEX), dFdy(VERTEX), dFdx(height), dFdy(height));
+	}
 	if (depth + dark > 0.0) {
+		depth *= 1.0 - relief_bump;  // D17c: con la normal inclinada, el oscurecido fijo baja (no se cuenta dos veces)
 		edge_from += depth * relief_shift;
 		vec3 relief_shade = mix(shade_of(color), color * mix(vec3(1.0), shade_color / max(floor_dark(skin_color), vec3(0.0001)),
 			shade_strength), shade_pick);  // hacia la sombra de esta piel (F26: la elegida, si la hay)

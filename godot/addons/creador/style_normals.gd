@@ -22,10 +22,12 @@ const WELD := 100000.0  # vértices a menos de 0,01 mm son el mismo
 static var temple_blend := 0.35
 
 
-## Torso suavizado y cara de elipsoide, con los valores elegidos.
+## Torso suavizado y cara de elipsoide, con los valores elegidos. D17b: steps y amount, los del estilo
+## (BodyMaterial.style_normals); con 0 y 0, las normales de la malla tal cual (el semirrealista).
 static func apply(vertices: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array,
-		head_weight: PackedFloat32Array) -> PackedVector3Array:
-	return face(vertices, smooth(vertices, normals, indices, SMOOTH_STEPS), head_weight, 1.0, FACE_DEPTH, temple_blend)
+		head_weight: PackedFloat32Array, steps := SMOOTH_STEPS, amount := 1.0) -> PackedVector3Array:
+	var smoothed := smooth(vertices, normals, indices, steps) if steps > 0 else normals.duplicate()
+	return face(vertices, smoothed, head_weight, amount, FACE_DEPTH, temple_blend) if amount > 0.0 else smoothed
 
 
 ## Peso de la cabeza en cada vértice (0 si no la tiene): Head más Jaw (M6: la mandíbula es cabeza).

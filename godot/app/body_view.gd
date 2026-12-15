@@ -1239,6 +1239,8 @@ func set_style_name(style_name: String) -> String:
 		push_warning(error)
 		return error
 	_restyle_pieces(style_name)  # M68
+	if style != null:
+		style.refresh_async()  # D17b: las normales del estilo nuevo
 	var finish: Dictionary = BodyMaterial.get_finish(species.mesh)
 	var meshes: Array = pieces.values() + piercing_meshes  # PO.4a
 	for holder in accessories.values():
@@ -1294,6 +1296,8 @@ func sync_lines() -> void:
 			_copy_brow(mesh)
 		elif String(mesh.name).begins_with("linea_"):
 			_copy_liner(mesh)  # PO.2; M42: también la de abajo (linea_inferior_*), por su grosor
+		elif String(mesh.name).begins_with("ojo_"):
+			_copy_light(mesh)  # D17a: el blanco y el iris
 	sync_line_colors()  # M70b: siempre (sin colores elegidos, los del estilo): no quedan los de otro personaje
 
 
@@ -1313,6 +1317,7 @@ func sync_line_colors() -> void:
 func _copy_band(mesh: MeshInstance3D) -> void:
 	var strength: float = BodyMaterial.get_skin(species.mesh)["hair_band"] if BodyMaterial.is_soft(species.mesh) else 0.0
 	(mesh.material_override as ShaderMaterial).set_shader_parameter("hair_band_strength", strength)
+	_copy_light(mesh)  # D17a
 	BodyMaterial.set_line_zone(mesh, "pelo", BodyMaterial.line_colors_of(species.mesh))  # M9; M70b: colores del personaje
 
 
@@ -1349,6 +1354,16 @@ static func head_of(skeleton: Skeleton3D, axes := Basis.IDENTITY) -> Transform3D
 func _copy_line(mesh: MeshInstance3D) -> void:
 	var tint: float = BodyMaterial.get_skin(species.mesh)["outline_tint"] if BodyMaterial.is_soft(species.mesh) else 0.0
 	((mesh.material_override as ShaderMaterial).get_meta("outline") as ShaderMaterial).set_shader_parameter("outline_tint", tint)
+	_copy_light(mesh)  # D17a
+
+
+## D17a: la luz continua del cuerpo (0 en clásico) en una pieza, pelo u ojo, y en sus pasadas (capas, transparente, iris).
+func _copy_light(mesh: MeshInstance3D) -> void:
+	var value: float = BodyMaterial.get_skin(species.mesh)["smooth_light"] if BodyMaterial.is_soft(species.mesh) else 0.0
+	var material := mesh.material_override
+	while material is ShaderMaterial:
+		(material as ShaderMaterial).set_shader_parameter("smooth_light", value)
+		material = material.next_pass
 
 
 ## SH.4: la luz del editor proyecta sombra (con SHADOW) o no.

@@ -48,7 +48,7 @@ const SKIN_NAMES := {"edge_strength": "Calidez del borde", "gloss_strength": "Br
 	"face_light": "Luz en la cara", "face_sdf": "Sombra de cara limpia", "face_sdf_soft": "Borde de la sombra de cara",  # D23c
 	"outline_tint": "Color de la línea", "face_line": "Línea en la cara",
 	"hair_band": "Brillo del pelo", "fill_strength": "Relleno cálido", "rim_back": "Contraluz", "rim_sharp": "Contraluz nítido",
-	"mid_strength": "Tono medio", "mid_gap": "Ancho del tono medio", "face_shine": "Brillos de cara", "translucency": "Translucidez"}  # SL.3
+	"mid_strength": "Tono medio", "mid_gap": "Ancho del tono medio", "smooth_light": "Luz continua", "face_shine": "Brillos de cara", "translucency": "Translucidez"}  # SL.3
 const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, como luz bajo la piel",
 	"gloss_strength": "Satinado suave donde da la luz", "blush_amount": "Color en mejillas, nariz, orejas, hombros, codos, rodillas y nudillos",
 	"lips_amount": "Color de los labios, sacado del de la piel", "freckles": "0: sin pecas; 1: pocas en la cara; 10: en todo el cuerpo",
@@ -59,6 +59,7 @@ const SKIN_HELP := {"edge_strength": "Franja cálida entre la luz y la sombra, c
 	"face_shadow_receive": "Sombra que otras partes proyectan en la cara (la de la nariz casi no se ve en anime)",
 	"face_light": "Más luz en la cara que en el cuerpo",
 	"face_sdf": "0: como siempre; 1: sombra de la cara limpia, sin manchas en la nariz ni en las mejillas",  # D23c
+	"smooth_light": "0: luz y sombra con corte (anime); 1: la luz pasa a sombra poco a poco, sin corte (semirrealista)",  # D17a
 	"face_sdf_soft": "Lo suave que es el borde de esa sombra", "outline_tint": "0: línea negra; 1: del color de cada zona, más oscuro",
 	"face_line": "Grosor de la línea en la cara, respecto al del cuerpo",
 	"hair_band": "Anillo de brillo en el pelo, solo donde le da la luz",
@@ -122,7 +123,7 @@ const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la pie
 const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
 const RELIEF_MUSCLE_HELP := "Músculos en esta zona: 1 = los de «Definición muscular»; 0 = ninguno; 2 = el doble"  # M69c
 const RELIEF_FOLD_HELP := "Este surco: 1 = el de «Surcos»; 0 = ninguno; 2 = el doble"  # M69c
-const SYNC_KEYS := ["outline_tint", "hair_band", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
+const SYNC_KEYS := ["outline_tint", "hair_band", "smooth_light", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0
@@ -161,7 +162,7 @@ const PARTS := [
 	["pelo/Brillo/brillo", [["hair_band", "Brillo"]]],
 	["estilo/Sombreado/sombreado", [["style", "Estilo"], ["softness", "Suavidad"], ["mid_strength", "Tono medio"],
 		["mid_gap", "Ancho medio"]]],
-	["estilo/Sombreado/luz", [["fill_strength", "Relleno"], ["face_light", "Luz cara"], ["face_shadow_receive", "Sombra cara"],
+	["estilo/Sombreado/luz", [["smooth_light", "Continua"], ["fill_strength", "Relleno"], ["face_light", "Luz cara"], ["face_shadow_receive", "Sombra cara"],
 		["face_sdf", "Cara limpia"], ["face_sdf_soft", "Borde cara"]]],  # D23c
 	["estilo/Contorno/linea", [["width_px", "Grosor"], ["face_line", "En la cara"], ["outline_tint", "Tinte"]]],
 	["estilo/Contorno/color_zona", [["line_cuerpo", "Cuerpo"], ["line_cara", "Cara"], ["line_manos", "Manos"],
@@ -376,8 +377,9 @@ func _reset_values() -> void:
 	for key: String in finish:
 		BodyMaterial.set_finish(mesh, key, finish[key])
 	if anime:
-		for key: String in BodyMaterial.SKIN_START:
-			BodyMaterial.set_skin(mesh, key, BodyMaterial.SKIN_START[key])
+		var skin := StyleLibrary.start_skin(BodyMaterial.style_id(mesh))  # D17a: la del estilo
+		for key: String in skin:
+			BodyMaterial.set_skin(mesh, key, skin[key])
 	BodyMaterial.set_line_colors(mesh, {})  # M70: vuelven los colores de línea del estilo
 	view.sync_lines()
 	view.sync_line_colors()  # AC.6c.4b: también en clásico, por el color de la ceja

@@ -1214,6 +1214,49 @@ panel **Acabado**, en Piel: «Sombra de cara limpia» y «Borde de la sombra de 
 
 Aceptado provisionalmente por el usuario el 2026-12-14, a falta de esta revisión.
 
+## D17a — Luz continua del estilo Semirrealista (rama `trabajo-b`)
+
+Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
+Elige el estilo **Semirrealista** y ten a mano `diseno/referencia_estilo_quaternius.png`. Nuevo en **Estilo › Sombreado ›
+Luz**: **Continua** (en el panel **Acabado**, en Piel: «Luz continua»). Vale para el cuerpo, la ropa, el pelo y los ojos.
+
+- [ ] Gira la luz: ¿el cuerpo pasa de claro a oscuro poco a poco, sin ningún corte ni escalón?
+- [ ] ¿Sin contorno, y sin ningún parpadeo o línea pegada a la piel donde antes estaba?
+- [ ] ¿Sin la banda cálida ni los 3 tonos del anime?
+- [ ] Piel: ¿cálida y con un brillo suave? Valores de partida: relleno 0,25, brillo de piel 0,25, translucidez 0,35,
+  contraluz 0,3 y brillo del pelo 0,3. ¿Alguno sube o baja?
+- [ ] La parte sin luz: ¿queda bien de oscura o demasiado clara o negra?
+- [ ] «Continua» a 0 en el Semirrealista: ¿vuelve el corte de sombra de siempre?
+- [ ] Vuelve al **Anime** y al **Clásico**: ¿se ven exactamente igual que antes?
+- [ ] «Restablecer» en Acabado con el Semirrealista puesto: ¿vuelve a su luz continua y no a la del anime?
+- [ ] Al cambiar al Semirrealista, ¿sale algún `SHADER ERROR` en la terminal? (No salió al arrancar.)
+- [ ] Exporta un `.glb` y un `.tres` en Semirrealista: ¿el `.tres` se ve con luz continua y sin contorno?
+- [ ] Ropa, pelo y ojos (y armas o accesorios): ¿también con luz suave y sin contorno? ¿Algo con el corte del anime?
+- [ ] Pelo: ¿el brillo (0,3) queda bien con la luz continua?
+
+### D17b — Normales del Semirrealista
+
+Ahora, en el Semirrealista, la luz sigue la forma real de la malla (antes, la cara era un óvalo liso y el torso salía
+alisado). Anime y Clásico no cambian.
+
+- [ ] Semirrealista, cara de frente y de ¾ con la luz girando: ¿se ven la nariz, los pómulos y los labios por la luz?
+- [ ] ¿Alguna mancha rara en las comisuras, los párpados o la sien? (Si sale, el plan B es una cara medio lisa.)
+- [ ] Torso y brazos: ¿se notan los músculos? ¿Alguna mancha o faceta?
+- [ ] Al cambiar de estilo, ¿la ventana no se congela y la luz cambia en un momento?
+- [ ] Vuelve al Anime: ¿la cara vuelve a ser lisa, como antes?
+- [ ] El `.glb` exportado en Semirrealista (en Blender o en otro visor): ¿se ve la forma de la cara como en el editor?
+
+### D17c — Relieve de verdad en el Semirrealista
+
+En el Semirrealista, los músculos y surcos (Acabado › Relieve: Definición muscular y Surcos) ya no solo oscurecen: la
+luz los aclara por el lado que la mira y los sombrea por el otro. Anime y Clásico, como antes.
+
+- [ ] Sube Definición muscular y gira la luz: ¿el abdomen y el pecho cambian de lado de sombra según la luz?
+- [ ] ¿Se ve suave, o con dientes de sierra, ruido o brillos raros (sobre todo lejos o con la cámara alejada)?
+- [ ] ¿La fuerza está bien? (Hondura de serie 4 mm por unidad; se puede subir o bajar.)
+- [ ] Surcos (bajo el pecho, nalgas, axilas): ¿bien o demasiado marcados?
+- [ ] El `.glb` exportado lleva el relieve pintado como antes (oscurecido fijo, sin luz): ¿te vale así?
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1263,3 +1306,5 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D6b — Física en faldas: `SKIRT_SHARE` (tela que entra más de 20 mm en las piernas) andar 4 % (medido 3,61), correr 6 % (5,44), atacar 5 % (4,47), sentarse 6,5 % (5,81); `STEP_MM` 30 mm (medido 22,6); 24 cadenas por falda (la ficha decía 8–12: con 12 se metía la tela) (`probar_fisica_faldas.gd`).
 - [ ] M69 — Relieve: `DEEP_ABS` 0,02 de `probar_relieve_shader.gd` (hondura media del abdomen con Definición 1 y cuerpo neutro; medido 0,179) y `ABS_DARKER` 0,0015 de `probar_pintar_piel.gd` (cuánto se oscurece el abdomen horneado; medido 0,0028). Aprobados por mí el 2026-12-14. M69e (raja): `MIN_DARK` 200 px (medido 522), `DARK_OUT` 0,1 (medido 0,086) y `CLEFT_DARKER` 0,03 (medido 0,089), en `probar_relieve.py`, `probar_relieve_shader.gd` y `probar_pintar_piel.gd`; fuerza de partida `relief_dark` 0,6.
 - [ ] D23 — Sombra de cara limpia: D23a (`probar_cara_sombra.py`) `MAX_MIRROR` 0,01 (medido 0,0036), `MIN_FRONT` 0,03 (medido 0,067), `MIN_FAR` 0,95 (medido 1,000), `MIN_NOSE` 300 px (medido 594), `MAX_ISLANDS` 1 (medido 1); D23b (`probar_cara_sombra_shader.gd`) `FRONT_LIT` 0,99, `FAR_DARK` 0,95 y `NEAR_LIT` 0,95 (medidos 1,000), `HEIGHT_SAME` 0,001 (medido 0,00008); D23c sin límites; borde de serie `face_sdf_soft` 0,02.
+- [ ] D17a — Luz continua: `MAX_STEP` 0,02 de `probar_luz_continua.gd` (mayor cambio de luz entre dos de 200 ángulos seguidos; medido 0,0099–0,0116 con luz continua, 0,131 en el anime).
+- [ ] D17c — Relieve de verdad: `MIN_DIFF` 0,02 de `probar_relieve_bump.gd` (diferencia mínima de N·L entre una pared del surco y lo plano; medido 0,14–0,21); `RELIEF_HEIGHT` 0,004 m en `toon_soft`.

@@ -6,11 +6,13 @@ extends MeshInstance3D
 #   style.setup(species.mesh, species.skeleton)   # una vez, con el material ya puesto
 #   style.show_if_current()                       # tras cada cambio: si las formas han cambiado, enseña la original
 #   style.refresh()                               # recalcula y enseña la copia (al cargar)
-#   style.refresh_async()                         # lo mismo en un hilo (paso OPT.2: al dejar quieto el deslizador)
+#   style.refresh_async()                         # lo mismo en un hilo (paso OPT.2: al dejar quieto el deslizador;
+#                                                 # D17b: y al cambiar de estilo, con las normales que pide)
 # Las normales se calculan en reposo (sin esqueleto): los deslizadores de Proporción y la pose T no las recalculan.
 
 const MeshBaker := preload("../addons/creador/mesh_baker.gd")
 const StyleNormals := preload("../addons/creador/style_normals.gd")
+const BodyMaterial := preload("../addons/creador/body_material.gd")  # D17b: las normales que pide el estilo
 
 var source: MeshInstance3D
 var last_ms := 0  ## lo que tardó el último refresh()
@@ -54,7 +56,8 @@ func refresh() -> void:
 	var vertices: PackedVector3Array = _arrays[Mesh.ARRAY_VERTEX].duplicate()
 	var normals: PackedVector3Array = _arrays[Mesh.ARRAY_NORMAL].duplicate()
 	MeshBaker._add_shapes(source, vertices, normals, _shape_cache)
-	_set_mesh(vertices, StyleNormals.apply(vertices, normals, _arrays[Mesh.ARRAY_INDEX], _head), _shape_weights())
+	var wanted := BodyMaterial.style_normals(source)  # D17b
+	_set_mesh(vertices, StyleNormals.apply(vertices, normals, _arrays[Mesh.ARRAY_INDEX], _head, wanted[0], wanted[1]), _shape_weights())
 	last_ms = Time.get_ticks_msec() - start
 
 
@@ -79,6 +82,7 @@ func refresh_async() -> void:
 	var base_normals: PackedVector3Array = _arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = _arrays[Mesh.ARRAY_INDEX]
 	var head := _head
+	var wanted := BodyMaterial.style_normals(source)  # D17b: se lee aquí, en el hilo principal
 	var task := [-1]
 	_tasks.append(task)
 	task[0] = WorkerThreadPool.add_task(func() -> void:
@@ -87,7 +91,7 @@ func refresh_async() -> void:
 		var vertices := base_vertices.duplicate()
 		var normals := base_normals.duplicate()
 		MeshBaker.add_shape_arrays(vertices, normals, active, shapes)
-		var styled := StyleNormals.apply(vertices, normals, indices, head)
+		var styled := StyleNormals.apply(vertices, normals, indices, head, wanted[0], wanted[1])
 		_finish_async.call_deferred(task, generation, vertices, styled, weights, start, fetched))
 
 
