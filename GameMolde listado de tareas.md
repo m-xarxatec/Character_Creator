@@ -219,7 +219,7 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 | D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
 | D17 | Grado de realismo (ficha `ruta/pasos/D17_estilo_semirrealista.md`, aprobada 2026-12-14: 1a, 2a, 3a; D17a, D17b y D17c listos, falta revisión visual) | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
 | D18 | Taller desde imagen | Varios contornos, bisel, relieve y volumen abombado. |
-| D19 | Manchas, rayas y escamas en la piel | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
+| D19 | Manchas, rayas y escamas en la piel (ficha `ruta/pasos/D19_manchas_rayas_escamas.md`, aprobada 2026-12-15: 1a, 2a, 3b; listo, falta revisión visual) | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
 | D20 | Pieles especiales | Piedra, metal, cristal, fantasma, y runas o venas que brillan. |
 | D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
 | D22 | Ropa holgada | Que no copie cada bulto de la piel. |

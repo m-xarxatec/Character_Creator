@@ -23,6 +23,8 @@ extends RefCounted
 ##   BodyMaterial.set_base_texture(piece_mesh, texture)   # 13.3h: textura de una pieza, teñida por su color (null: ninguna)
 ##   BodyMaterial.set_line_zone(hair_mesh, "pelo")        # M9: la línea de esa pieza, con la zona «pelo» de su estilo
 ##   BodyMaterial.set_tattoos(species.mesh, lista)        # PO.3a: tatuajes (TattooLibrary); devuelve los avisos
+##   BodyMaterial.set_pattern(species.mesh, dibujo)       # D19a: manchas, rayas o escamas (SkinPattern), bajo los tatuajes
+##   BodyMaterial.pattern_grooves(species.mesh)           # D19b: surcos del dibujo para el .glb (null si el estilo no tiene relieve)
 ## Paso AB.6: una pieza usa una copia del toon que se adelanta PIECE_PULL metros hacia la cámara: tapa la piel que
 ## asoma a menos de esa distancia al moverse (sin borrar nada). El shader del cuerpo no cambia.
 ## El interruptor de la prenda, los colores y el grosor son parámetros del material: el exportador (paso 3.6) lee
@@ -37,6 +39,7 @@ const FaceMakeup := preload("face_makeup.gd")  # M24b: maquillaje de cara
 const TattooPaint := preload("tattoo_paint.gd")  # PO.3a: tatuajes
 const StyleNormals := preload("style_normals.gd")  # D17b: las normales que pide el estilo
 const TattooLibrary := preload("tattoo_library.gd")
+const SkinPattern := preload("skin_pattern.gd")  # D19a: el dibujo de la piel, en la misma capa que los tatuajes
 const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la piel
 const SKIN_MATERIALS := 12  # M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
 const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
@@ -279,6 +282,9 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style :=
 		_set_both(mesh, name, kept[name])
 	if material.has_meta("tatuajes_textura"):  # PO.3a: el clásico no tiene la capa; al volver al anime, otra vez
 		_set_both(mesh, "tattoo_layer", material.get_meta("tatuajes_textura"))
+	if material.has_meta("dibujo_relieve_textura"):  # D19b: igual, la altura del dibujo (el clásico no la tiene)
+		_set_both(mesh, "pattern_relief", material.get_meta("dibujo_relieve_textura"))
+		_set_both(mesh, "pattern_bump", material.get_meta("dibujo_piel")["relieve"])
 	var finish: Dictionary = style.get("acabado", default_finish(soft))
 	for name: String in finish:
 		set_finish(mesh, name, finish[name])
@@ -480,24 +486,87 @@ static func set_build(mesh: MeshInstance3D, muscle: float, weight: float) -> voi
 
 ## PO.3a: los tatuajes del cuerpo (lista de TattooLibrary; se limpia). Pinta la capa (TattooPaint) y la pone en
 ## tattoo_layer; sin tatuajes, ninguna (la imagen de antes). Devuelve los avisos (diseño o zona desconocidos).
+## D19a: si hay dibujo de la piel, la capa lleva el dibujo debajo de los tatuajes.
 static func set_tattoos(mesh: MeshInstance3D, list: Array) -> Array:
 	var material := mesh.material_override as ShaderMaterial
 	if material == null:
 		return []
-	var clean := TattooLibrary.clean(list)
-	material.set_meta("tatuajes", clean)
-	if clean.is_empty():
+	material.set_meta("tatuajes", TattooLibrary.clean(list))
+	return _paint_layer(mesh)
+
+
+## D19a: el dibujo de la piel (SkinPattern.clean; {} = ninguno). Repinta la capa (con repaint = false, no: quien llame
+## pondrá después los tatuajes). Devuelve los avisos.
+static func set_pattern(mesh: MeshInstance3D, pattern: Dictionary, repaint := true) -> Array:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null:
+		return []
+	material.set_meta("dibujo_piel", SkinPattern.clean(pattern))
+	return _paint_layer(mesh) if repaint else []
+
+
+## D19a: el dibujo de la piel ({} si no tiene).
+static func get_pattern(mesh: MeshInstance3D) -> Dictionary:
+	var material := mesh.material_override as ShaderMaterial
+	return material.get_meta("dibujo_piel", {}).duplicate(true) if material != null else {}
+
+
+## PO.3a y D19a: la capa de tattoo_layer: el dibujo y encima los tatuajes. Sin ninguno, ninguna (la imagen de antes).
+static func _paint_layer(mesh: MeshInstance3D) -> Array:
+	var material := mesh.material_override as ShaderMaterial
+	var tattoos: Array = material.get_meta("tatuajes", [])
+	var pattern: Dictionary = material.get_meta("dibujo_piel", {})
+	_set_pattern_relief(mesh, pattern)  # D19b
+	if tattoos.is_empty() and pattern.is_empty():
 		material.remove_meta("tatuajes_capa")
 		material.remove_meta("tatuajes_textura")
 		_set_both(mesh, "tattoo_layer", null)
 		return []
-	var image := TattooPaint.layer(mesh, clean, {}, skin_tone(mesh))
+	var image: Image = null
+	if not pattern.is_empty():
+		image = SkinPattern.layer(mesh, pattern, skin_tone(mesh), material.get_shader_parameter("skin_regions"))
+	if not tattoos.is_empty():
+		var inked := TattooPaint.layer(mesh, tattoos, {}, skin_tone(mesh))
+		image = inked if image == null else SkinPattern.under(image, inked)
 	var mipmapped := image.duplicate()
 	mipmapped.generate_mipmaps()
 	material.set_meta("tatuajes_capa", image)
 	material.set_meta("tatuajes_textura", ImageTexture.create_from_image(mipmapped))
 	_set_both(mesh, "tattoo_layer", material.get_meta("tatuajes_textura"))
 	return image.get_meta("avisos", [])
+
+
+## D19b: la altura del dibujo en pattern_relief y su «Relieve» en pattern_bump (toon_soft la suma al relieve si el
+## estilo tiene relief_bump). Sin dibujo o con «Relieve» 0, ninguna (el material de antes).
+static func _set_pattern_relief(mesh: MeshInstance3D, pattern: Dictionary) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	var high: Image = null
+	if not pattern.is_empty() and pattern.get("relieve", 0.0) > 0.0:
+		high = SkinPattern.relief(mesh, pattern, material.get_shader_parameter("skin_regions"))
+	if high == null:
+		material.remove_meta("dibujo_relieve")
+		material.remove_meta("dibujo_relieve_textura")
+		_set_both(mesh, "pattern_relief", null)
+		_set_both(mesh, "pattern_bump", null)
+		return
+	var mipmapped := high.duplicate()
+	mipmapped.generate_mipmaps()
+	material.set_meta("dibujo_relieve", high)
+	material.set_meta("dibujo_relieve_textura", ImageTexture.create_from_image(mipmapped))
+	_set_both(mesh, "pattern_relief", material.get_meta("dibujo_relieve_textura"))
+	_set_both(mesh, "pattern_bump", pattern["relieve"])
+
+
+## D19b: los surcos del dibujo (SkinPattern.grooves) para pintarlos en el .glb, solo si se ven: estilo con relief_bump
+## y dibujo con «Relieve». Si no, null.
+static func pattern_grooves(mesh: MeshInstance3D) -> Image:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null or not material.has_meta("dibujo_relieve") or not is_soft(mesh):
+		return null
+	var bump: Variant = material.get_shader_parameter("relief_bump")
+	if bump == null or bump <= 0.0:
+		return null
+	return SkinPattern.grooves(mesh, material.get_meta("dibujo_piel"), material.get_shader_parameter("skin_regions"))
 
 
 ## M23: el tono de la piel que ve el shader (skin_color × el promedio de la textura base, si hay); de él sacan su color
@@ -521,7 +590,7 @@ static func get_tattoos(mesh: MeshInstance3D) -> Array:
 	return material.get_meta("tatuajes", []).duplicate(true) if material != null else []
 
 
-## PO.3a: la capa pintada (Image RGBA8, sin mipmaps) o null si no hay tatuajes.
+## PO.3a: la capa pintada (Image RGBA8, sin mipmaps) o null si no hay tatuajes (D19a: ni dibujo de la piel).
 static func tattoo_image(mesh: MeshInstance3D) -> Image:
 	var material := mesh.material_override as ShaderMaterial
 	return material.get_meta("tatuajes_capa") if material != null and material.has_meta("tatuajes_capa") else null
@@ -568,9 +637,9 @@ static func get_color(mesh: MeshInstance3D, name: String) -> Color:
 static func set_color(mesh: MeshInstance3D, name: String, color: Color) -> void:
 	_set_both(mesh, name, color)
 	var material := mesh.material_override as ShaderMaterial
-	if name == "skin_color" and material != null and material.has_meta("tatuajes") \
-			and TattooLibrary.uses_tone(material.get_meta("tatuajes")):  # M23: las marcas siguen al tono de la piel
-		set_tattoos(mesh, material.get_meta("tatuajes"))
+	if name == "skin_color" and material != null and (TattooLibrary.uses_tone(material.get_meta("tatuajes", []))
+			or material.get_meta("dibujo_piel", {}).get("usar_tono", false)):  # M23: las marcas siguen al tono de la piel; D19a: y el dibujo
+		_paint_layer(mesh)
 	if name in ["skin_color", "garment_color"] and material != null and PieceShader.is_piece_shader(material.shader):
 		var colors: PackedColorArray = PieceShader._colors(material)
 		colors[0] = color
@@ -747,6 +816,12 @@ static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> voi
 		small.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)
 		small.generate_mipmaps()
 		copy.set_shader_parameter("tattoo_layer", ImageTexture.create_from_image(small))
+	if source.has_meta("dibujo_relieve") and copy.get_shader_parameter("relief_bump") > 0.0:  # D19b: solo si se ve, reducida
+		var high: Image = (source.get_meta("dibujo_relieve") as Image).duplicate()
+		high.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)
+		high.generate_mipmaps()
+		copy.set_shader_parameter("pattern_relief", ImageTexture.create_from_image(high))
+		copy.set_shader_parameter("pattern_bump", source.get_shader_parameter("pattern_bump"))
 
 
 ## format: el de la copia (-1: el del mapa). M69b: en la caché, uno por mapa y formato.

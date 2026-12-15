@@ -18,6 +18,9 @@ extends RefCounted
 ## luz de frente: oscurece relief_tint + la mitad de relief_shift hacia la sombra de esta piel, antes del rubor. Sin
 ## mapa o con las generales a 0, la imagen de siempre. La prenda la tapa después GarmentTexture.
 ## M69e: y la oscuridad natural (B de relieve.png, la raja de las nalgas): + relief_dark × B × «Surcos» × su zona, fija.
+## D19b: con params["pattern_grooves"] (SkinPattern.grooves; solo en los estilos con relieve) y pattern_bump > 0, los
+## surcos del dibujo de la piel con la luz de frente: al final (el relieve tuerce la luz de todo, también del dibujo y
+## de los tatuajes), oscurece × (1 − (relief_tint + la mitad de relief_shift) × pattern_bump × surco), como M69d.
 
 const FacePaint := preload("face_paint.gd")  # M24a
 const FaceMakeup := preload("face_makeup.gd")  # M24b
@@ -79,6 +82,9 @@ static func skin_image(size: int, skin: Color, zones: Image, params: Dictionary,
 		FacePaint.paint(data, size, source, params)
 	if params.get("tattoo_layer") is Image:  # PO.3a
 		TattooPaint.blend(data, size, params["tattoo_layer"])
+	if params.get("pattern_grooves") is Image and params.get("pattern_bump", 0.0) > 0.0:  # D19b
+		_paint_grooves(data, size, params["pattern_grooves"], params.get("pattern_bump", 0.0)
+			* (params.get("relief_tint", 0.15) + 0.5 * params.get("relief_shift", 0.35)))
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, data)
 
 
@@ -175,6 +181,26 @@ static func _paint_relief(data: PackedByteArray, size: int, linear: Color, relie
 					data[i] = out.r8
 					data[i + 1] = out.g8
 					data[i + 2] = out.b8
+
+
+## D19b: oscurece cada texel con surco (R de grooves, 0–1) × strength, multiplicando el color lineal.
+static func _paint_grooves(data: PackedByteArray, size: int, grooves: Image, strength: float) -> void:
+	var source := grooves
+	var texels: PackedInt32Array = grooves.get_meta("pintados", PackedInt32Array())
+	if grooves.get_width() != size or grooves.get_format() != Image.FORMAT_R8:
+		source = grooves.duplicate()
+		source.convert(Image.FORMAT_R8)
+		source.resize(size, size, Image.INTERPOLATE_BILINEAR)
+		texels = PackedInt32Array(range(size * size))
+	var bytes := source.get_data()
+	for i in texels:
+		var amount := strength * bytes[i] / 255.0
+		if amount < MIN_AMOUNT:
+			continue
+		var out := (Color8(data[3 * i], data[3 * i + 1], data[3 * i + 2]).srgb_to_linear() * (1.0 - amount)).linear_to_srgb()
+		data[3 * i] = out.r8
+		data[3 * i + 1] = out.g8
+		data[3 * i + 2] = out.b8
 
 
 ## M69d: [fuera de zona, zona 1, …, zona count] = general × (1, la de cada zona de RELIEF_ZONES desde first).

@@ -21,6 +21,7 @@ extends VBoxContainer
 # M26: sección «Material de piel» (Material: «Piel normal» o uno de serie de materiales.json, con su nombre al lado).
 # PO.3b: tras «Pintura facial», la sección «Tatuajes» (tattoo_panel.gd), con Deshacer si se le da el editor.
 # PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
+# D19c: tras «Tatuajes», la sección «Manchas y rayas» (pattern_panel.gd), con Deshacer si se le da el editor.
 # M69c (ruta/pasos/M69_definicion_muscular.md): sección «Relieve» (Definición muscular, Surcos y uno por zona: RELIEF_ZONES).
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view, editor)
 
@@ -31,6 +32,7 @@ const FacePaint := preload("../addons/creador/face_paint.gd")  # M24a
 const FaceMakeup := preload("../addons/creador/face_makeup.gd")  # M24b
 const TattooPanel := preload("tattoo_panel.gd")  # PO.3b
 const PiercingPanel := preload("piercing_panel.gd")  # PO.4b
+const PatternPanel := preload("pattern_panel.gd")  # D19c
 const Seccion := preload("seccion_plegable.gd")  # IB.4
 const LINE_TITLES := {"cuerpo": ["Cuerpo", "Color de la línea del cuerpo"], "cara": ["Cara", "Color de la línea de la cara"],
 	"manos": ["Manos", "Color de la línea de las manos"], "pelo": ["Pelo", "Color de la línea del pelo"],
@@ -128,7 +130,7 @@ const SYNC_KEYS := ["outline_tint", "hair_band", "smooth_light", "liner_thicknes
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0
 ## IB.4 (diseno/maqueta_v3.md §3.2 y §4.1): [clave de sección, [[fila, nombre corto], …]]. Fila: clave de barra o de
-## color; "skin_color", "brow_color", "style", "line_<zona>", "tattoos", "piercings".
+## color; "skin_color", "brow_color", "style", "line_<zona>", "tattoos", "pattern", "piercings".
 const PARTS := [
 	["cuerpo/Piel/color", [["skin_color", "Piel"], ["gloss_strength", "Brillo"], ["edge_strength", "Calidez"],
 		["translucency", "Translucidez"], ["skin_material", "Material"]]],
@@ -138,7 +140,7 @@ const PARTS := [
 	["cuerpo/Piel/pecas_zona", [["freckle_face", "Cara"], ["freckle_cheeks", "Mejillas"], ["freckle_neck", "Cuello"],
 		["freckle_shoulders", "Hombros"], ["freckle_chest", "Pecho"], ["freckle_back", "Espalda"], ["freckle_arms", "Brazos"],
 		["freckle_hands", "Manos"], ["freckle_legs", "Piernas"]]],
-	["cuerpo/Piel/tatuajes", [["tattoos", ""]]], ["cuerpo/Piel/piercings", [["piercings", ""]]],
+	["cuerpo/Piel/tatuajes", [["tattoos", ""]]], ["cuerpo/Piel/dibujo", [["pattern", ""]]], ["cuerpo/Piel/piercings", [["piercings", ""]]],
 	["cuerpo/Piel/mojada", [["wet_mode", "Tipo"], ["wet_amount", "Cantidad"]]],
 	["cuerpo/Piel/relieve", [["muscle_definition", "Músculos"], ["fold_amount", "Surcos"]]],  # M69c
 	["cuerpo/Piel/relieve_musculos", [["def_chest", "Pecho"], ["def_abs", "Abdomen"], ["def_back", "Espalda"],
@@ -188,6 +190,7 @@ var advanced_box: VBoxContainer
 var named_labels := {}  # M24a: clave de NAMED → Label con el nombre de su valor
 var tattoos: VBoxContainer  # PO.3b
 var piercings: VBoxContainer  # PO.4b
+var patterns: VBoxContainer  # D19c
 var editor  # F75: BodyEditor (o null): cada gesto del panel es un paso de Deshacer
 var anime_rows: Array[Control] = []  # IB.4: filas que antes iban en la sección Piel (solo se ven en estilo anime)
 
@@ -252,6 +255,9 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 			tattoos = TattooPanel.new()
 			skin_box.add_child(tattoos)
 			tattoos.setup(view, editor)
+			patterns = PatternPanel.new()  # D19c
+			skin_box.add_child(patterns)
+			patterns.setup(view, editor)
 			piercings = PiercingPanel.new()  # PO.4b
 			skin_box.add_child(piercings)
 			piercings.setup(view, editor)
@@ -303,6 +309,8 @@ func _row_of(key: String) -> Control:
 			return tattoos
 		"piercings":
 			return piercings
+		"pattern":
+			return patterns
 	if key.begins_with("line_") and line_buttons.has(key.trim_prefix("line_")):
 		return line_buttons[key.trim_prefix("line_")].get_parent()
 	for found: Dictionary in [sliders, skin_sliders, pick_buttons]:
@@ -331,6 +339,7 @@ func refresh() -> void:
 	for row: Control in anime_rows:  # IB.4: repartidas por secciones
 		row.visible = anime
 	tattoos.refresh()  # PO.3b
+	patterns.refresh()  # D19c
 	piercings.refresh()  # PO.4b
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
 	for key: String in skin_sliders:

@@ -1267,6 +1267,41 @@ proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
 - [ ] Con el BoneMap humanoide al importar: ¿igual?
 - [ ] Con «Cara limpia» a 0: ¿el personaje se ve como antes?
 
+## D19a — Manchas, rayas y escamas (rama `trabajo-b`)
+
+Aún sin botones (llegan en D19c): abre el editor y, con «Abrir preset», carga uno de los 7 de muestra que deja
+`probar_dibujo_piel.gd` en `~/.local/share/godot/app_userdata/Prueba 0.4/dibujo_piel_<tipo>.json` (leopardo, jirafa,
+vaca, tigre, cebra, serpiente y dragon). Para la piel oscura, cambia el color de piel después de abrirlo.
+
+- [ ] Prueba los 7 en una piel clara y en una oscura: ¿se ven bien y del tamaño adecuado?
+- [ ] Mira las costuras: hombros, ingles y cuello. ¿El dibujo sigue sin cortes ni saltos?
+- [ ] Con «Solo por encima» (de serie): ¿la tripa, el pecho y la cara interna de brazos y piernas quedan claros como te gusta?
+- [ ] Un tatuaje encima de un dibujo: ¿se ve el tatuaje por encima?
+- [ ] Exporta uno: ¿el `.glb` lleva el dibujo igual que en el editor?
+
+## D19b — Relieve de manchas, rayas y escamas (rama `trabajo-b`)
+
+Abre uno de los presets de muestra de D19a (mejor `dibujo_piel_dragon.json` o `dibujo_piel_serpiente.json`) y pon el
+estilo **Semirrealista** en Acabado. El relieve viene a la mitad de serie (la barra llega en D19c).
+
+- [ ] Gira la luz: ¿las escamas se notan levantadas, con el borde hundido, sin verse falsas?
+- [ ] Prueba también tigre y leopardo: ¿el relieve de rayas y manchas te gusta o sobra?
+- [ ] Cambia a Anime y a Clásico: ¿el dibujo se ve plano, igual que antes?
+- [ ] Exporta en Semirrealista: ¿el `.glb` lleva los bordes de las escamas un poco más oscuros?
+
+## D19c — Botones de manchas, rayas y escamas (rama `trabajo-b`)
+
+Abre el editor y ve a **Cuerpo › Piel › Manchas y rayas** (justo debajo de Tatuajes; se ve con los estilos Anime y
+Semirrealista).
+
+- [ ] Elige cada dibujo y mueve Tamaño, Irregularidad y Opacidad: ¿cambia al soltar la barra y no tarda demasiado?
+- [ ] Quita «Desde la piel» y elige un color; vuelve a ponerlo y mueve Tono: ¿se entiende qué hace cada uno?
+- [ ] Pulsa «Otro» varias veces: ¿cambia el reparto del dibujo?
+- [ ] Apaga y enciende zonas y «Solo por encima»: ¿sale y se quita donde esperas?
+- [ ] En Semirrealista, mueve Relieve: ¿se nota? (En Anime no debe cambiar nada.)
+- [ ] Ctrl+Z tras cada cambio: ¿vuelve atrás de uno en uno?
+- [ ] Guarda el personaje, ponlo en «Ninguno» y ábrelo: ¿vuelve el dibujo y los botones lo muestran?
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1288,6 +1323,8 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M27c — UV sin solapes: `TAU` 0,4 y `CELL` (`uv_atlas.py`); `MAX_OVERLAP` 0,2 % en `probar_uv_atlas.py` (medido: máx. 0,09 %).
 - [ ] M33 — Piezas que crecen: «Largo» de ×0,5 a ×2,0.
 - [ ] M71a — Dobladillo: ancho `HEM_WIDTH` 0,03 m (`garment_length.gd`).
+- [ ] D19a — Dibujo de la piel: recalcular ≤ 2 s (`MAX_MS`; medido 0,36–1,6 s), al menos 100 000 texels por dibujo (`MIN_PAINTED`), costuras: `SEAM_STEP` 32/255 y `SEAM_SHARE` 3 % (medido: 0, 0 y 3 de 1133).
+- [ ] D19b — Relieve del dibujo: escama ≥ 0,3 mm más alta que su surco (`MIN_STEP`; medido 1 mm) y surco del `.glb` ≥ 8/255 más oscuro (`MIN_DARK`; medido 14).
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
 - [ ] M45 — Hombros: `UNTANGLE_MM` 3,0 mm en `probar_formas_propias.py` (lo que desenredar mueve un vértice; medido 2,64 mm).
 - [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).

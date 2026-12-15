@@ -145,8 +145,9 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 				params[name] = BodyMaterial.get_color(mesh, name)
 			params["paint_frame"] = (mesh.material_override as ShaderMaterial).get_shader_parameter("paint_frame")  # M24a
 			params["tattoo_layer"] = BodyMaterial.tattoo_image(mesh)  # PO.3a: null si no hay tatuajes
+			params["pattern_grooves"] = BodyMaterial.pattern_grooves(mesh)  # D19b: null si no se ve el relieve del dibujo
 			params["shade_color"] = BodyMaterial.get_color(mesh, "shade_color")  # M69d: el relieve, hacia la sombra
-			for name: String in ["shade_strength", "relief_shift", "relief_tint", "relief_dark", "body_muscle", "body_weight"]:  # M69e: y relief_dark
+			for name: String in ["shade_strength", "relief_shift", "relief_tint", "relief_dark", "body_muscle", "body_weight", "pattern_bump"]:  # M69e: y relief_dark
 				var value: Variant = (mesh.material_override as ShaderMaterial).get_shader_parameter(name)
 				if value != null:  # sin poner: el de serie de SkinPaint (= toon_soft)
 					params[name] = value

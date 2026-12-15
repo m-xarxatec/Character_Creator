@@ -17,6 +17,7 @@ class_name Preset
 ## escribe si hay alguno; al leer, {} si falta (los del estilo). Sin subir VERSION.
 ## PO.3a (D77): "tatuajes" (opcional): lista de TattooLibrary; se escribe solo si hay alguno; al leer, [] si falta.
 ## PO.4a (D78): "piercings" (opcional): lista de PiercingPiece; igual que "tatuajes".
+## D19a: "dibujo_piel" (opcional): el dibujo de SkinPattern; se escribe solo si hay uno; al leer, {} si falta.
 ##
 ## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
 ##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
@@ -43,6 +44,7 @@ const EyeStyle := preload("eye_style.gd")
 const StyleLibrary := preload("style_library.gd")  # M8
 const TattooLibrary := preload("tattoo_library.gd")  # PO.3a
 const PiercingPiece := preload("piercing_piece.gd")  # PO.4a
+const SkinPattern := preload("skin_pattern.gd")  # D19a
 const Proportions := preload("proportions.gd")
 const ShapeWeights := preload("shape_weights.gd")
 
@@ -50,7 +52,7 @@ const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
 ## PO.3a (D77): campos opcionales, sin subir VERSION: si faltan, su valor por defecto; se escriben solo si no lo son.
 ## Para que uno deje de ser opcional: pasarlo a FIELDS y escribirlo siempre (los presets viejos, con _migrate).
-const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": []}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
+const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": [], "dibujo_piel": {}}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -63,7 +65,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := []) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -96,6 +98,9 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 	var clean_piercings := PiercingPiece.clean(piercings)  # PO.4a: opcional
 	if not clean_piercings.is_empty():
 		out["piercings"] = clean_piercings
+	var clean_pattern := SkinPattern.clean(pattern)  # D19a: opcional
+	if not clean_pattern.is_empty():
+		out["dibujo_piel"] = clean_pattern
 	return out
 
 
@@ -170,7 +175,8 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"],
 		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"])),  # PO.3a: lectura tolerante
 		"contorno": line["contorno"],
-		"piercings": PiercingPiece.clean(data.get("piercings", OPTIONAL_FIELDS["piercings"]))}  # PO.4a: lectura tolerante
+		"piercings": PiercingPiece.clean(data.get("piercings", OPTIONAL_FIELDS["piercings"])),  # PO.4a: lectura tolerante
+		"dibujo_piel": SkinPattern.clean(data.get("dibujo_piel", OPTIONAL_FIELDS["dibujo_piel"]))}  # D19a: lectura tolerante
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
@@ -190,6 +196,7 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 		var skin: Dictionary = loaded.get("piel", BodyMaterial.SKIN_START)
 		for key: String in skin:
 			BodyMaterial.set_skin(mesh, key, skin[key])
+	BodyMaterial.set_pattern(mesh, loaded.get("dibujo_piel", {}), false)  # D19a: la capa la pinta set_tattoos
 	BodyMaterial.set_tattoos(mesh, loaded.get("tatuajes", []))  # PO.3a: se ven solo en anime (D77)
 	BodyMaterial.set_line_colors(mesh, loaded.get("contorno", {}))  # M70, M70b: la vista llama luego a sync_lines
 

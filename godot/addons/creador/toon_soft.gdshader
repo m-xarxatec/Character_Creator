@@ -101,6 +101,8 @@ uniform float relief_shift : hint_range(0.0, 1.0) = 0.35;  // cuánto sube el um
 uniform float relief_tint : hint_range(0.0, 1.0) = 0.15;  // oscurecido fijo mínimo (que se note también a plena luz)
 uniform float relief_dark : hint_range(0.0, 1.0) = 0.6;  // M69e: cuánto oscurece la oscuridad natural (B de relieve.png)
 uniform float relief_bump : hint_range(0.0, 1.0) = 0.0;  // D17c: 0 = el relieve solo oscurece (hoy); 1 = inclina la normal
+uniform sampler2D pattern_relief : hint_default_black, filter_linear_mipmap, repeat_disable;  // D19b: altura del dibujo de la piel (SkinPattern.relief)
+uniform float pattern_bump : hint_range(0.0, 1.0) = 0.0;  // D19b: «Relieve» del dibujo (0 = plano)
 uniform sampler2D tattoo_layer : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;  // PO.3a: tatuajes (tattoo_paint.gd)
 // M24a: pintura facial (face_paint.gd). Trazos en unidades de la cara: paint_frame.xy el centro entre los ojos (UV),
 // .zw hacia la barbilla con largo = media distancia entre ojos; x hacia la izquierda del personaje. Dos vec4 por trazo:
@@ -499,6 +501,14 @@ vec3 relief_normal(vec3 n, vec3 dpdx, vec3 dpdy, float dhx, float dhy) {
 	return normalize(abs(det) * n - grad);
 }
 
+// D19b: altura del dibujo de la piel aquí (1 = centro de la escama o de la mancha, 0 = surco), en unidades de
+// relief_depth: sube la superficie. Solo entra en el bloque de relief_bump (anime y clásico, igual). 0 sin dibujo.
+const float PATTERN_HEIGHT = 0.25;  // × RELIEF_HEIGHT: 1 mm de escama con «Relieve» 1 (por revisar en la revisión visual)
+float pattern_height(vec2 uv, float skin) {
+	if (pattern_bump <= 0.0) { return 0.0; }
+	return PATTERN_HEIGHT * pattern_bump * texture(pattern_relief, uv).r * skin;
+}
+
 float relief_darkness(vec2 uv, float skin) {
 	if (fold_amount <= 0.0 || skin <= 0.0) {
 		return 0.0;
@@ -532,7 +542,7 @@ void fragment() {
 	float depth = relief_depth(UV, skin);  // M69b: antes del maquillaje y del tatuaje (el tatuaje no se hunde)
 	float dark = relief_dark * relief_darkness(UV, skin);  // M69e: oscuridad natural, hacia la misma sombra
 	if (relief_bump > 0.0) {  // D17c: uniforme en todo el dibujo (las derivadas valen); la hondura baja la superficie
-		float height = -RELIEF_HEIGHT * relief_bump * depth;
+		float height = -RELIEF_HEIGHT * relief_bump * (depth - pattern_height(UV, skin));  // D19b: el dibujo sube
 		NORMAL = relief_normal(NORMAL, dFdx(VERTEX), dFdy(VERTEX), dFdx(height), dFdy(height));
 	}
 	if (depth + dark > 0.0) {
