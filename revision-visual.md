@@ -1257,6 +1257,16 @@ luz los aclara por el lado que la mira y los sombrea por el otro. Anime y Clási
 - [ ] Surcos (bajo el pecho, nalgas, axilas): ¿bien o demasiado marcados?
 - [ ] El `.glb` exportado lleva el relieve pintado como antes (oscurecido fijo, sin luz): ¿te vale así?
 
+## D29 — Cabeza en el juego (rama `trabajo-b`)
+
+Exporta un personaje en estilo Anime con **Cara limpia** a 1 (Estilo › Sombreado › Luz) y abre `heroe.tscn` en un
+proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
+
+- [ ] Con la animación sonando, ¿la sombra de la cara se mueve con la cabeza (no se queda fija)?
+- [ ] Gira el personaje entero (su nodo raíz): ¿la sombra sigue bien?
+- [ ] Con el BoneMap humanoide al importar: ¿igual?
+- [ ] Con «Cara limpia» a 0: ¿el personaje se ve como antes?
+
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
@@ -1308,3 +1318,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D23 — Sombra de cara limpia: D23a (`probar_cara_sombra.py`) `MAX_MIRROR` 0,01 (medido 0,0036), `MIN_FRONT` 0,03 (medido 0,067), `MIN_FAR` 0,95 (medido 1,000), `MIN_NOSE` 300 px (medido 594), `MAX_ISLANDS` 1 (medido 1); D23b (`probar_cara_sombra_shader.gd`) `FRONT_LIT` 0,99, `FAR_DARK` 0,95 y `NEAR_LIT` 0,95 (medidos 1,000), `HEIGHT_SAME` 0,001 (medido 0,00008); D23c sin límites; borde de serie `face_sdf_soft` 0,02.
 - [ ] D17a — Luz continua: `MAX_STEP` 0,02 de `probar_luz_continua.gd` (mayor cambio de luz entre dos de 200 ángulos seguidos; medido 0,0099–0,0116 con luz continua, 0,131 en el anime).
 - [ ] D17c — Relieve de verdad: `MIN_DIFF` 0,02 de `probar_relieve_bump.gd` (diferencia mínima de N·L entre una pared del surco y lo plano; medido 0,14–0,21); `RELIEF_HEIGHT` 0,004 m en `toon_soft`.
+- [ ] D29 — Cabeza en el juego: `ROT_MAX_DEG` 0,5°, `POS_MAX_MM` 1 mm y `TURN_TOL_DEG` 1° de `probar_cabeza_juego.gd` (medido 0,04°, 0,0002 mm y 90,000°).

@@ -440,7 +440,8 @@ func finish_export_begin(job: Dictionary) -> Dictionary:
 		return ctx
 	ctx["hair"] = HairScene.measure(job["hair"], character) if job["hair"] else null
 	ctx["fisica"] = job.get("fisica", []).map(func(data: Dictionary) -> SpringBoneSimulator3D: return HairScene.measure(data, character))
-	ctx["scene"] = ExportScene.read(character, animations, retarget.limits if retarget else {})
+	ctx["scene"] = ExportScene.read(character, animations, retarget.limits if retarget else {}, species.skeleton,
+		HEAD_CENTER_UP)  # D29: los ejes y el centro de la cabeza
 	return ctx
 
 

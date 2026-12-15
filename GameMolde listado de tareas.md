@@ -224,7 +224,8 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 | D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
 | D22 | Ropa holgada | Que no copie cada bulto de la piel. |
 | D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |
-| D29 | Cabeza en el juego (después de D17) | Visto en la ficha D23 (§7): fuera del editor nadie pone `hair_head` cada fotograma, así que la sombra de cara limpia (D23) y el brillo del pelo se quedan fijos al girar la cabeza. Un script pequeño que viaje con el personaje exportado y lo haga. Orden del usuario (2026-12-14): D23, luego D17 (semirrealista Quaternius), luego esta. |
+| D29 | Cabeza en el juego (ficha `ruta/pasos/D29_cabeza_en_el_juego.md`, aprobada 2026-12-15: 1a, 2b, 3a; listo, falta revisión visual) | Visto en la ficha D23 (§7): fuera del editor nadie pone `hair_head` cada fotograma, así que la sombra de cara limpia (D23) y el brillo del pelo se quedan fijos al girar la cabeza. Un script pequeño que viaje con el personaje exportado y lo haga. Orden del usuario (2026-12-14): D23, luego D17 (semirrealista Quaternius), luego esta. |
+| D29b | Pelo toon en el juego | Visto en D29 (decisión 3a): el pelo del `.glb` lleva un material estándar y en el juego no tiene banda de brillo; exportar también su material toon (como el `.tres` del cuerpo) y que siga a la cabeza. Idea, sin ficha. |
 | D25 | Armaduras por piezas | Placas que siguen al cuerpo, y capas con física. |
 | D26 | Ojos extra y cuatro brazos | Ojos y extremidades extra, con física. |
 | D27 | Genitales | Aprobado | seleccionador (no solo por el genenero del personaje | deslizador par tamaño: pieza aparte, apagada por defecto

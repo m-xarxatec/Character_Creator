@@ -14,6 +14,9 @@ extends RefCounted
 ## la animación al esqueleto que haya (con BoneMap, Godot lo renombra a GeneralSkeleton). En el editor de Godot, sin
 ## jugar, el cuerpo se ve sin el toon (no es @tool). Solo giros: la cadera no se desplaza (con BoneMap, Godot
 ## multiplicaría la posición por motion_scale).
+## D29 (ficha `ruta/pasos/D29_cabeza_en_el_juego.md`): si el .tres tiene la sombra de cara limpia (face_sdf > 0), SETUP
+## pone cada fotograma hair_head desde el hueso Head, con la cuenta de BodyView.head_of copiada y los ejes de la cabeza
+## del editor (head_axes, de read con el esqueleto del editor).
 
 const PoseRetarget := preload("pose_retarget.gd")
 const TEMP := "user://escena_exportada.tscn"
@@ -24,6 +27,11 @@ const SETUP := """extends AnimationPlayer
 
 @export var material: Material
 @export var body := ''
+@export var head_axes := Basis()  # D29: ejes de la cabeza del editor respecto al hueso Head
+@export var head_up := 0.075  # D29: centro de la cabeza, en metros a lo largo del hueso Head
+
+var _skeleton: Skeleton3D
+var _head := -1
 
 
 func _ready() -> void:
@@ -33,14 +41,28 @@ func _ready() -> void:
 	var skeletons := get_parent().find_children('*', 'Skeleton3D', true, false)
 	if not skeletons.is_empty():
 		root_node = get_path_to(skeletons[0])
+		_skeleton = skeletons[0]
+		_head = _skeleton.find_bone('Head')
+
+
+## D29: la sombra de cara limpia sigue a la cabeza (como en el editor): mundo → cabeza, con origen en su centro.
+func _process(_delta: float) -> void:
+	var shader := material as ShaderMaterial
+	if _head < 0 or shader == null or not shader.get_shader_parameter('face_sdf') is float \
+			or shader.get_shader_parameter('face_sdf') <= 0.0:
+		return
+	var pose := _skeleton.global_transform * _skeleton.get_bone_global_pose(_head) * Transform3D(head_axes)
+	shader.set_shader_parameter('hair_head', pose.translated_local(Vector3(0, head_up, 0)).affine_inverse())
 """
 
 
 ## Lo que la escena necesita del personaje exportado: el nombre del cuerpo (primer hijo del esqueleto), el del esqueleto
 ## y el primer clip horneado (null sin juego de animaciones). No toca el personaje; el juego de animaciones queda como estaba.
-static func read(character: Node3D, animations, limits: Dictionary) -> Dictionary:
+## D29: live, el esqueleto del editor (sus ejes de la cabeza van en la escena; sin él, la identidad); head_up, el centro.
+static func read(character: Node3D, animations, limits: Dictionary, live: Skeleton3D = null, head_up := 0.075) -> Dictionary:
 	var skeleton: Skeleton3D = character.find_children("*", "Skeleton3D", true, false)[0]
-	var scene := {"body": String(skeleton.get_child(0).name), "skeleton": String(skeleton.name), "animation": null}
+	var scene := {"body": String(skeleton.get_child(0).name), "skeleton": String(skeleton.name), "animation": null,
+		"head_axes": head_axes(live, skeleton, character) if live != null else Basis(), "head_up": head_up}
 	if animations != null and not animations.clips.is_empty():
 		var copy := skeleton.duplicate() as Skeleton3D  # el personaje no entra en el árbol: si entra, el .glb cambia
 		for child in copy.get_children():
@@ -50,6 +72,23 @@ static func read(character: Node3D, animations, limits: Dictionary) -> Dictionar
 		scene["animation"] = _bake(copy, animations, limits)
 		copy.free()
 	return scene
+
+
+## D29: los ejes del hueso Head del editor (con la escala de sus Proporciones, en el mundo) respecto a los del horneado
+## (en reposo, dentro de su personaje top, que no está en el árbol), como StudioView.head_axes_of.
+static func head_axes(live: Skeleton3D, baked: Skeleton3D, top: Node3D) -> Basis:
+	var basis := Basis.IDENTITY
+	var bone := live.find_bone("Head")
+	while bone >= 0:
+		basis = live.get_bone_rest(bone).basis.scaled_local(live.get_bone_pose_scale(bone)) * basis
+		bone = live.get_bone_parent(bone)
+	var inside := Basis.IDENTITY  # el esqueleto horneado dentro de su personaje
+	var node: Node = baked
+	while node != null and node != top:
+		inside = (node as Node3D).basis * inside if node is Node3D else inside
+		node = node.get_parent()
+	var head := inside * baked.get_bone_global_rest(baked.find_bone("Head")).basis
+	return head.inverse() * live.global_basis * basis
 
 
 ## El primer clip, pasado al esqueleto (una copia, en pose T) fotograma a fotograma: una pista de giro por hueso con pareja.
@@ -140,6 +179,8 @@ static func _player(scene: Dictionary) -> AnimationPlayer:
 	setup.reload()
 	player.set_script(setup)
 	player.set("body", scene["body"])
+	player.set("head_axes", scene.get("head_axes", Basis()))  # D29
+	player.set("head_up", scene.get("head_up", 0.075))
 	return player
 
 
