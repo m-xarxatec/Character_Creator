@@ -215,7 +215,7 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 | D14 | Huesos largos y gruesos | Brazos o piernas más largos o más gruesos, y un lado distinto del otro. |
 | D15 | Especies sencillas | Elfo, orco, enano y gigante con presets y piezas. Necesita D14. |
 | D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
-| D17 | Grado de realismo | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
+| D17 | Grado de realismo (ficha `ruta/pasos/D17_estilo_semirrealista.md`, aprobada 2026-12-14: 1a, 2a, 3a) | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
 | D18 | Taller desde imagen | Varios contornos, bisel, relieve y volumen abombado. |
 | D19 | Manchas, rayas y escamas en la piel | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
 | D20 | Pieles especiales | Piedra, metal, cristal, fantasma, y runas o venas que brillan. |
