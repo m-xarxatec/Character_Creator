@@ -4,12 +4,18 @@
 Uso: blender -b --disable-autoexec -P blender/exportar_quaternius.py -- godot/datos/humana godot/packs/quaternius \
      "recursos_externos/QU01_quaternius_ubc/extraido/Universal Base Characters[Standard]"
 Escribe en <pack> un .glb por peinado (con su .import) y pack.json. Si una medida se pasa de su límite, no escribe nada.
+M63: con «--texturas» delante (… -- --texturas <pack> <paquete>) solo escribe las texturas y su entrada en pack.json,
+sin tocar los .glb.
 
 Cada peinado se coloca sobre nuestra cabeza con una escala y un desplazamiento (HAIRS). Cada vértice se liga al
 triángulo de piel más cercano: de él saca, por baricéntricas, los pesos y las formas (mismos nombres que cuerpo.glb).
-Sin materiales ni texturas: el color lo pone el programa. Todo en pose A, como cuerpo.glb.
+Sin materiales: el color lo pone el programa. Todo en pose A, como cuerpo.glb.
+M63 (ruta/pasos/M63_texturas_pelo_quaternius.md): la textura de color de cada peinado va aparte (PNG en gris, aclarada,
+la tiñe el color elegido) y pack.json la declara en «textura». Sin el mapa de normales (el toon no lo usa).
 """
+import json
 import os
+import zlib
 import sys
 
 import bpy
@@ -50,6 +56,9 @@ UNDER = 0.001  # metros: más hundido que esto cuenta como «bajo la piel»
 MAX_RMS = 0.003  # PROVISIONAL: metros; medido entre 1,6 y 2,2 mm
 MAX_UNDER_EXTRA = 5.0  # PROVISIONAL: puntos de % bajo la piel por encima del peinado sobre su cuerpo original
 WEIGHT_SUM_TOLERANCE = 1e-4  # PROVISIONAL
+TEXTURE_SIZE = 1024  # px de lado (el original, 2048): medido, se pierde ≤ 1 % de la variación (a 512, 1-2 %)
+TOP_PERCENTILE = 99  # este gris pasa a blanco (el color elegido); lo que queda por encima, también blanco
+CONTRAST = 0.5  # parte del contraste original que queda (1: el de Quaternius, con la media a 0,62 del color elegido)
 
 
 def world_coords(obj):
@@ -217,6 +226,80 @@ def write_piece(hair, shapes, pack_folder, piece_id, label):
             "colores": ["principal"], "color": COLOR}
 
 
+def texture_file(gltf):
+    """La PNG de color del material del peinado (leída del .gltf como datos, sin importarlo)."""
+    with open(gltf, encoding="utf-8") as file:
+        data = json.load(file)
+    index = data["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+    return os.path.join(os.path.dirname(gltf), data["images"][data["textures"][index]["source"]]["uri"])
+
+
+def srgb_to_linear(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def linear_to_srgb(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+
+
+def hair_texture(path):
+    """La textura de Quaternius en gris sRGB de 8 bits, TEXTURE_SIZE de lado, aclarada y con CONTRAST (en lineal)."""
+    image = bpy.data.images.load(path, check_existing=False)
+    width, height = image.size
+    pixels = np.empty(width * height * 4, dtype=np.float32)
+    image.pixels.foreach_get(pixels)  # los valores del archivo (sRGB), de abajo arriba
+    bpy.data.images.remove(image)
+    gray = srgb_to_linear(pixels.reshape(height, width, 4)[::-1, :, :3].astype(np.float64)).mean(axis=2)
+    step = width // TEXTURE_SIZE
+    gray = gray.reshape(TEXTURE_SIZE, step, TEXTURE_SIZE, step).mean(axis=(1, 3))
+    tone = np.clip(1 - CONTRAST * (1 - gray / np.percentile(gray, TOP_PERCENTILE)), 0, 1)
+    return np.round(linear_to_srgb(tone) * 255).astype(np.uint8)
+
+
+def write_gray_png(path, gray):
+    """PNG en gris de 8 bits (filtro «Up» en cada fila: la textura es suave)."""
+    height, width = gray.shape
+    up = np.diff(gray.astype(np.int16), axis=0, prepend=0).astype(np.uint8)
+    raw = np.hstack([np.full((height, 1), 2, np.uint8), up]).tobytes()
+
+    def chunk(kind, data):
+        return len(data).to_bytes(4, "big") + kind + data + zlib.crc32(kind + data).to_bytes(4, "big")
+    header = width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, 0, 0, 0, 0])
+    with open(path, "wb") as file:
+        file.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9))
+                   + chunk(b"IEND", b""))
+
+
+def write_textures(pack_folder, source):
+    """Escribe en el pack la textura de cada peinado (una por PNG de Quaternius) → {id: {"archivo", "sha256"}}."""
+    done, entries = {}, {}
+    for piece_id, (file, *_rest) in HAIRS.items():
+        png = texture_file(os.path.join(source, HAIR_FOLDER, file + ".gltf"))
+        if png not in done:
+            name = os.path.basename(png).lower().replace("_basecolor", "")
+            gray = hair_texture(png)
+            write_gray_png(os.path.join(pack_folder, name), gray)
+            with open(os.path.join(pack_folder, name) + ".import", "w", encoding="utf-8") as file:
+                file.write(eh.KEEP_IMPORT)  # viaja tal cual en el .pck (la lee PackLibrary.texture)
+            print(f"TEXTURA: {name}: {gray.shape[1]}x{gray.shape[0]}, media lineal "
+                  f"{srgb_to_linear(gray / 255).mean():.3f}, {os.path.getsize(os.path.join(pack_folder, name)) / 1e6:.2f} MB")
+            done[png] = {"archivo": name, "sha256": eh.sha256(os.path.join(pack_folder, name))}
+        entries[piece_id] = done[png]
+    return entries
+
+
+def add_textures(pack_folder, source):
+    """M63: solo las texturas y su entrada «textura» en el pack.json que ya hay (los .glb no cambian)."""
+    textures = write_textures(pack_folder, source)
+    path = os.path.join(pack_folder, "pack.json")
+    with open(path, encoding="utf-8") as file:
+        pack = json.load(file)
+    for card in pack["piezas"]:
+        card["textura"] = textures[card["id"]]
+    ed.write_json(path, pack)
+    print("RESULTADO: TODO BIEN")
+
+
 def prepare_body(data_folder):
     """(cuerpo neutro con rig y nombres humanoides, nombres de las formas, sus desplazamientos, vértices de piel)."""
     rows = ed.read_sliders(data_folder)
@@ -264,13 +347,19 @@ def export_hairs(data_folder, pack_folder, source):
         return
     os.makedirs(pack_folder, exist_ok=True)
     cards = [write_piece(hair, shapes, pack_folder, piece_id, label) for piece_id, label, hair, shapes in hairs]
+    textures = write_textures(pack_folder, source)  # M63
+    for card in cards:
+        card["textura"] = textures[card["id"]]
     ed.write_json(os.path.join(pack_folder, "pack.json"), dict(PACK, piezas=cards))
     print("RESULTADO: TODO BIEN")
 
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
-    export_hairs(args[0], args[1], args[2])
+    if args[0] == "--texturas":
+        add_textures(args[1], args[2])
+    else:
+        export_hairs(args[0], args[1], args[2])
 
 
 if __name__ == "__main__":

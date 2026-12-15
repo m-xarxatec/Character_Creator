@@ -8,6 +8,9 @@ extends SceneTree
 # -> fallan «mapa con corte» y «mapa con derivada o generador».
 # Paso MZ.2: el campo «zonas» (bien, con lo que falta por defecto; código repetido, código que no es 0/1, más de 8 y
 # color mal: rechazados). Que detecta el fallo: en PackLibrary._check_zones, no mirar `seen` -> falla «zonas rotas».
+# M63: las texturas del pack quaternius (2 PNG en gris de 1024², cada peinado con la suya) y el campo «textura» (válido,
+# sha256 que no coincide, sin archivo, con corte). Que detecta el fallo: en PackLibrary.texture, no mirar el sha256 ->
+# falla «textura con sha256 que no coincide».
 
 const BASE_PIECES := ["tights", "hair", "casquete", "melena", "cuernos", "halo"]
 
@@ -30,7 +33,10 @@ const MH_MAX_BYTES := 44000000  # PROVISIONAL: era 30 MB; medido 43,99 MB; lo au
 
 ## Paso RE.1b: los 5 peinados de Quaternius.
 const QU_PIECES := ["hair_buns", "hair_buzzed", "hair_buzzed_female", "hair_long", "hair_simple_parted"]
-const QU_MAX_BYTES := 8000000  # PROVISIONAL: medido 2,42 MB
+const QU_MAX_BYTES := 8000000  # PROVISIONAL: medido 2,42 MB; M63: 2,81 MB con las 2 texturas
+const QU_TEXTURES := {"hair_buns": "t_hair_2.png", "hair_long": "t_hair_2.png", "hair_buzzed": "t_hair_1.png",
+	"hair_buzzed_female": "t_hair_1.png", "hair_simple_parted": "t_hair_1.png"}  # M63: MI_Hair_1 y MI_Hair_2
+const QU_TEXTURE_SIZE := 1024  # M63: px de lado (exportar_quaternius.TEXTURE_SIZE)
 
 ## Paso RE.1c: las prendas de OverScore que pasan todos los límites, con su ranura.
 const OS_SLOTS := {"os_golf_shorts": "ropa_piernas", "os_short_shorts": "ropa_piernas", "os_vneck_top": "ropa_torso", "os_scrubs_top": "ropa_torso",
@@ -72,6 +78,7 @@ const CLAUDE_MAX_BYTES := {
 	"claude_leotardo_mangas": 4909784,
 	"claude_leotardos": 1852308,
 	"claude_luces": 64496,  # M39: medida real 2026-12-09 (antorcha, linterna y orbe)
+	"claude_dientes": 4304328,  # M68: medida real 2026-12-14 (dientes y dientes_anime)
 	"claude_medias_danza": 4583336,
 	"claude_mono": 8803092,
 	"claude_objetos": 90980,  # M20c: medida real 2026-12-08 (bastón, hacha y maza)
@@ -111,6 +118,7 @@ func _initialize() -> void:
 	_check_rejected()
 	_check_map()
 	_check_zones()
+	_check_texture_field()
 	_clean()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -281,6 +289,15 @@ func _check_quaternius() -> void:
 			node.free()
 		total += FileAccess.get_file_as_bytes(root_dir.path_join("godot/packs/quaternius").path_join(card["archivo"])).size()
 	check("Quaternius: load_piece abre los %d (sha256 bien) con piel y formas" % QU_PIECES.size(), loaded)
+	var textured := true  # M63
+	for card: Dictionary in cards:
+		var image: Image = library.texture("quaternius", card["id"])
+		textured = textured and card.get("textura", {}).get("archivo") == QU_TEXTURES[card["id"]] and image != null \
+			and image.get_width() == QU_TEXTURE_SIZE and image.get_height() == QU_TEXTURE_SIZE \
+			and image.get_format() == Image.FORMAT_RGB8
+	check("Quaternius: cada peinado con su textura (%d², RGB8, sha256 bien)" % QU_TEXTURE_SIZE, textured)
+	for file: String in ["t_hair_1.png", "t_hair_2.png"]:
+		total += FileAccess.get_file_as_bytes(root_dir.path_join("godot/packs/quaternius").path_join(file)).size()
 	print("  MEDIDA pack quaternius: %.2f MB" % (total / 1e6))
 	check("Quaternius: el pack pesa menos de %d MB" % (QU_MAX_BYTES / 1000000), total < QU_MAX_BYTES)
 
@@ -423,6 +440,39 @@ func _check_map() -> void:
 	check("mapa con derivada o generador: rechazados y el aviso lo dice", not has.call("con derivada")
 		and not has.call("con generador") and said.call("no vale con «derivada»") and said.call("no vale con «generador»"))
 	check("una pieza sin mapa: map_file da \"\"", library.map_file("no_existe", "falda") == "")
+
+
+## M63: el campo «textura» (usa la PNG de 2×1 que escribe _write_pack).
+func _check_texture_field() -> void:
+	_clean()
+	var glb := FileAccess.get_file_as_bytes(root_dir.path_join("godot/packs/base/hair.glb"))
+	var png := "falda_oculta.png"
+	var cases := {"válido": {}, "sha256 que no coincide": {"sha256": "0".repeat(64)}, "sin archivo": {"archivo": "no.png"},
+		"con corte": {"corte": {"de": "falda"}}}
+	var folders := {}
+	for label: String in cases:
+		folders[label] = "t%d" % folders.size()
+		_write_pack(folders[label], {}, glb)
+		var card := {"id": "falda", "tipo": "pelo", "ranura": "pelo", "archivo": "falda.glb", "sigue_al_cuerpo": true,
+			"textura": {"archivo": png, "sha256": FileAccess.get_sha256(test_root.path_join(folders[label]).path_join(png))}}
+		if cases[label].has("corte"):
+			card["corte"] = cases[label]["corte"]
+		else:
+			card["textura"].merge(cases[label], true)
+		_write_pack(folders[label], _pack(folders[label], card), glb)
+	var library = library_script.new()
+	var warnings: Array = library.scan(PackedStringArray([test_root]))
+	var has := func(label: String) -> bool: return library.packs.has(folders[label])
+	var said := func(text: String) -> bool: return warnings.any(func(w: String) -> bool: return w.contains(text))
+	var image: Image = library.texture(folders["válido"], "falda") if has.call("válido") else null
+	check("textura válida: texture da la imagen en RGB8", image != null and image.get_format() == Image.FORMAT_RGB8
+		and image.get_size() == Vector2i(2, 1))
+	check("textura con sha256 que no coincide: texture da null", has.call("sha256 que no coincide")
+		and library.texture(folders["sha256 que no coincide"], "falda") == null)
+	check("textura sin archivo o con corte: rechazadas y el aviso lo dice", not has.call("sin archivo")
+		and not has.call("con corte") and said.call("«textura» no es válida") and said.call("«textura» no vale con «corte»"),
+		str(warnings))
+	check("una pieza sin textura: texture da null", library.texture(folders["válido"], "no_existe") == null)
 
 
 static func _sha(bytes: PackedByteArray) -> String:

@@ -128,6 +128,7 @@ Ejemplos: `generar_zapatillas_futuristas.py` (todo desde cero), `generar_zapatil
 | Hacha y maza (M20c) | Hecho (falta revisión visual) | `claude_objetos/` (junto al bastón); sin plano: formas genéricas de muestra para probar el agarre. Rígidas, colgadas de `socket_hand_r`; agarre (cuero) en el origen y largo por +Y. Hacha de una mano de 66 cm (hoja de metal por +Z, 272 triángulos, 21 KB); maza de 64 cm (cabeza facetada de metal, 544 triángulos, 36 KB). Zonas en `COLOR_0`: (0,0,0) madera, r = 1 metal, g = 1 cuero. Pack completo 91 KB. El resto de armas lo hace el usuario con sus assets |
 | Piezas que crecen (M33) | Hecho (falta revisión visual) | `claude_piezas_crecen/`; sin plano: formas genéricas de muestra (el usuario hará las suyas). Rígidas (100 % un hueso), con «categoria» (`cuernos`, `puas`, `placas`, `cristales`) que da el deslizador «Largo» y «Tamaño». Cuernos en pareja (Head, 18 cm), púas en abanico de cinco en la nuca (UpperChest), placas planas en pareja sobre los hombros (UpperChest) y racimo de cinco cristales hexagonales en la espalda baja (Spine). 400 KB. Zona única (0,0,0), material piedra |
 | Luces: antorcha, linterna y orbe (M39) | Hecho (falta revisión visual) | `claude_luces/`; sin plano: formas genéricas de muestra. Rígidas, en `socket_hand_r`; agarre en el origen y largo por +Y. Antorcha de 73 cm (mango, cuenco de metal y llama), linterna de 30 cm (cuerpo, agarre de cuero, cabeza y cristal) y orbe (peana y esfera). Zonas en `COLOR_0`: (0,0,0) madera, r = 1 metal, g = 1 cuero, b = 1 luz. Pack 64 KB. La luz NO va en el `.glb`: la da la categoría (`agarres.json` → `luces`) |
+| Dientes (M68) | Hecho (falta revisión visual) | `claude_dientes/`; sin plano: sobre la bolsa de la boca del cuerpo. 1 pieza de Accesorios, «Dientes»: arcada de arriba 100 % `Head` y de abajo 100 % `Jaw`; en anime una banda lisa por arcada, en los demás estilos 14 dientes separados por arcada (`por_estilo`). Tapados con la boca cerrada. 134 formas propias (las del cuerpo que mueven la boca: siguen la bolsa). 4,3 MB. Zona única, material porcelana. Los colmillos se quitaron (usuario, 2026-12-14: no quedaron bien; los hará de otra manera) |
 | (siguiente) | — | — |
 
 ## Pendiente: se hace en el propio asset (sin tocar el núcleo)
@@ -399,6 +400,7 @@ Antes vivían fuera del repo. Meterlos es un **paso del PLAN con su ficha en `ru
 | Coraza de acero | `claude_coraza/generar_coraza.py` (capturas: `capturar_coraza.gd`) | `claude_corazas` | `coraza_acero` | ropa / ropa_exterior | 11,5 MB | de la piel, solo `Hips`, `Spine`, `Chest`, `UpperChest` y hombros (4 influencias, suman 1) | 137 (envolvente por forma; densas las macro) |
 | Tentáculos de la espalda | `claude_tentaculos/generar_tentaculos.py` (capturas: `capturar_tentaculos.gd`) | `claude_tentaculos` | `tentaculos_espalda` | accesorio / accesorio | 10,9 MB | 100 % `UpperChest` | 42 (cada tentáculo, rígido con su raíz) |
 | Orejas de gato | `claude_orejas/generar_orejas.py` (capturas: `capturar_orejas.gd`) | `claude_orejas` | `orejas_gato`, `orejas_gato_interior` | accesorio / accesorio | 0,64 + 0,48 MB | 100 % `Head` | 15 (cada oreja, rígida con su base) |
+| Dientes | `claude_dientes/generar_dientes.py` (Python de Blender, numpy) | `claude_dientes` | `dientes` (+ `dientes_anime`, por estilo) | accesorio / accesorio | 1,91 + 2,39 MB | 100 % `Head` (arriba) o `Jaw` (abajo) | 134 (las del cuerpo que mueven la boca) |
 | Casco de astronauta | `claude_casco/generar_casco.py` (capturas: `capturar_casco.gd`) | `claude_cascos` | `casco_astronauta` (pelo), `_metal`, `_acolchado`, `_visor` (accesorio) | accesorio | 3,8 + 2,0 + 1,6 + 0,9 MB | 100 % `Head` | 32, afines (densas) |
 
 Todos: licencia `CC0-1.0` (antes `propia`), autor «GameMolde», color plano (un color por pieza), mismo esqueleto que
@@ -500,9 +502,10 @@ con `python generar_<asset>.py` desde su carpeta.
     pompones. Con G: «Pijama», «Puños», «Franjas», «Cremallera» y «Pompones».
   - Lleva `cubre: ["pelo"]` (la capucha va puesta): quita el peinado mientras se lleva.
 
-## Armas CC0 descargadas (F32, 2026-12-07): pendiente de integrar
+## Armas CC0 descargadas (F32, 2026-12-07): integradas en M66 (2026-12-14, falta revisión visual)
 
 Copia local en `recursos_externos/armas_cc0/` (ignorada por git); licencias en cada `LICENCIA.txt`; descartados en `DESCARTADOS.txt`.
-- Quaternius, LowPoly Medieval Weapons (22 armas, FBX/OBJ/Blend, 3,5 MB): descargado, pendiente de integrar. Ver M66.
-- KayKit (Kay Lousberg), Mini-Game Variety Pack 1.2 (mixto; armas en glb/fbx/obj, 15 MB): descargado, pendiente de integrar solo las armas. Ver M66.
+Conversión: `scripts/exportar_armas_cc0.py` (de los OBJ+MTL, sin Blender; ficha `ruta/pasos/M66_armas_cc0.md`). Rígidas, agarre en el origen, largo por +Y y filo hacia +Z; escudos y arcos en `socket_hand_l`, el resto en `socket_hand_r`. Una zona por material del original (color del MTL en sRGB).
+- Quaternius, LowPoly Medieval Weapons: las 24 armas (la página dice 22; el zip trae 24) en `godot/packs/quaternius_armas/` (escala ×0,2: espada de 1,09 m, lanza de 1,94 m, escudos de 40–86 cm), 224–1918 triángulos, 2,13 MB en total.
+- KayKit (Kay Lousberg), Mini-Game Variety Pack 1.2: sus 6 armas (espada, arco, flecha, blaster, bomba, tirachinas; versión azul, el color de equipo es una zona) en `godot/packs/kaykit_armas/` (escala por arma, de 0,21 a 0,93 m), 166–1748 triángulos, 0,26 MB. Escenario y personajes, no.
 - Micket: no descargado (sin pack de armas verificado).

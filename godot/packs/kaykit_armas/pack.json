@@ -1,0 +1,455 @@
+{
+ "formato": "gamemolde-pack",
+ "version": 1,
+ "id": "kaykit_armas",
+ "nombre": "Armas de minijuego (KayKit)",
+ "autor": "Kay Lousberg (KayKit)",
+ "licencia": "CC0-1.0",
+ "origen": "https://kaylousberg.itch.io/kay-kit-mini-game-variety-pack",
+ "piezas": [
+  {
+   "id": "espada_kaykit",
+   "nombre": "Espada (KayKit)",
+   "archivo": "espada_kaykit.glb",
+   "sha256": "b3bd4824c8135771be5498587ea55b484774384762fcf84c1d2156fc8a316bbe",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "espada",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.666,
+    0.721,
+    0.747
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.666,
+      0.721,
+      0.747
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Color de equipo",
+     "material": "plastico",
+     "color": [
+      0.391,
+      0.708,
+      1.0
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "arco_kaykit",
+   "nombre": "Arco (KayKit)",
+   "archivo": "arco_kaykit.glb",
+   "sha256": "06f18c3deff4a323d9e4b16efedfb1e2c3bfaae75c47a27e304ce67f0bf0dbc0",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "arco",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.784,
+    0.52,
+    0.374
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_l",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera",
+     "material": "satinado",
+     "color": [
+      0.784,
+      0.52,
+      0.374
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Cuerda",
+     "material": "tela",
+     "color": [
+      0.906,
+      0.906,
+      0.906
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Color de equipo",
+     "material": "plastico",
+     "color": [
+      0.391,
+      0.708,
+      1.0
+     ]
+    }
+   ],
+   "postura": "puno_ancho"
+  },
+  {
+   "id": "flecha_kaykit",
+   "nombre": "Flecha (KayKit)",
+   "archivo": "flecha_kaykit.glb",
+   "sha256": "0176d18fd89d988681ede4d5a21a35aa29c51eea17af80bb414fce4a4411cdc0",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "flecha",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.607,
+    0.352,
+    0.27
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Madera oscura",
+     "material": "satinado",
+     "color": [
+      0.607,
+      0.352,
+      0.27
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Color de equipo",
+     "material": "plastico",
+     "color": [
+      0.391,
+      0.708,
+      1.0
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.666,
+      0.721,
+      0.747
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "blaster_kaykit",
+   "nombre": "Blaster (KayKit)",
+   "archivo": "blaster_kaykit.glb",
+   "sha256": "2ae4535b9073c40fd0251664675af6d18cf95c61821531a9dfa62da6a0c5859e",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "blaster",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.666,
+    0.721,
+    0.747
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.666,
+      0.721,
+      0.747
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Color de equipo",
+     "material": "plastico",
+     "color": [
+      0.391,
+      0.708,
+      1.0
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  },
+  {
+   "id": "bomba_kaykit",
+   "nombre": "Bomba (KayKit)",
+   "archivo": "bomba_kaykit.glb",
+   "sha256": "44362bd14382aba004afa5832df6aa098f192e22114a76b43394228d4320a402",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "bomba",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.151,
+    0.197,
+    0.213
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Negro",
+     "material": "metal",
+     "color": [
+      0.151,
+      0.197,
+      0.213
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Mecha",
+     "material": "tela",
+     "color": [
+      0.856,
+      0.684,
+      0.492
+     ]
+    },
+    {
+     "codigo": [
+      0,
+      1,
+      0
+     ],
+     "nombre": "Color de equipo",
+     "material": "plastico",
+     "color": [
+      0.391,
+      0.708,
+      1.0
+     ]
+    }
+   ],
+   "postura": "bola"
+  },
+  {
+   "id": "tirachinas_kaykit",
+   "nombre": "Tirachinas (KayKit)",
+   "archivo": "tirachinas_kaykit.glb",
+   "sha256": "b9b1cf23cf8430ae82a3be1eb1f1be49d618863dc62b3cc49b1f57d35ca86ba0",
+   "tipo": "accesorio",
+   "ranura": "accesorio",
+   "categoria": "tirachinas",
+   "especies": [
+    "humana"
+   ],
+   "colores": [
+    "principal"
+   ],
+   "color": [
+    0.666,
+    0.721,
+    0.747
+   ],
+   "sigue_al_cuerpo": false,
+   "fisica": [],
+   "miniatura": "",
+   "anclaje": {
+    "hueso": "socket_hand_r",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "zonas": [
+    {
+     "codigo": [
+      0,
+      0,
+      0
+     ],
+     "nombre": "Metal",
+     "material": "metal",
+     "color": [
+      0.666,
+      0.721,
+      0.747
+     ]
+    },
+    {
+     "codigo": [
+      1,
+      0,
+      0
+     ],
+     "nombre": "Color de equipo",
+     "material": "plastico",
+     "color": [
+      0.391,
+      0.708,
+      1.0
+     ]
+    }
+   ],
+   "postura": "puno_medio"
+  }
+ ]
+}

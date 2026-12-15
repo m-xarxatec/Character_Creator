@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 58.
+Cada una cabe en un paso corto. Hay 60.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -77,6 +77,8 @@ Cada una cabe en un paso corto. Hay 58.
 | F113 | Idea: UV de una pieza con mapa de zonas al recortarla (listo; ficha `ruta/pasos/F113_uv_al_recortar.md`) | Visto en M61b3 (2026-12-12): los largos (`GarmentLength`) y las cadenas del pelo (`HairChains`) rehacen la malla; comprobar con una prueba que conservan las UV, para que el mapa de zonas no se descoloque (hoy ninguna prenda con largos lleva mapa). |
 | F114 (listo) | Quitar la ropa del Taller (ficha `ruta/pasos/F114_taller_sin_ropa.md`) | Decisión del usuario (2026-12-13, D80): el Taller solo hace armas; la edición de ropa vendrá en la v3. Quitar el modo «Camiseta» vacío (`workshop_page.gd`), el modo `camiseta_basica` de la receta y sus comprobaciones en las pruebas. |
 | F115 | Contorno elegido en las piezas puestas después (listo, falta revisión visual; ficha `ruta/pasos/F115_contorno_piezas_puestas_despues.md`) | Visto al escribir la ficha D2c (2026-12-14): una prenda o un accesorio que se pone después de elegir los colores de contorno (M70) sale con los del estilo; pasa al ponerlos a mano, al abrir un `.gmolde` y en los traídos al Estudio. El pelo sí sale bien. |
+| F116 | Idea: exportación completa de `exportar_quaternius.py` rota | Visto en M63 (2026-12-14): `blender/exportar_quaternius.py` sin `--texturas` falla con `KeyError: 'cuenca_plana*gender_decr'` en `full_deltas` (las formas del cuerpo cambiaron desde RE.1b). Hoy no hace falta (los `.glb` del pack están bien); arreglarlo si hay que regenerar los peinados. También: ajustar `CONTRAST` (0,5) de la textura del pelo tras la revisión visual. |
+| F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
 
 ## Medias
 
@@ -172,11 +174,11 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M61b3 (listo, falta revisión visual; ficha `ruta/pasos/M61b_mas_zonas.md` §M61b3) | Mapa de zonas en los packs y en el proyecto | `pack.json`: `"mapa_zonas"` opcional por pieza (aprobado) y zonas 8–31; editor de zonas con más de 8. Cambio de `.gmolde` aprobado por el usuario (2026-12-11): `zonas` hasta 32, código entero 0–31 (aditivo); `"codigo"` del `pack.json` 8–31. |
 | M61c | Zonas pintadas por el usuario | De la ficha mz: que el usuario pinte sus propias zonas. |
 | M62 | Pelo y ropa de MakeHuman y OverScore con mapa (pospuesto con M76: decisión del usuario 2026-12-11, opción C de la ficha M62_mapa_mhclo.md; fuentes .mhclo recuperadas a recursos_externos/) | Sacar el mapa de sus `.mhclo` en Blender para que sigan al cuerpo (de la ficha mp). |
-| M63 | Texturas de los peinados Quaternius (pospuesto con M76: pack gratuito que se quitará) | Hoy se ven lisos; el responsable las quiere como acabado final (de la ficha RE.1b). |
+| M63 | Texturas de los peinados Quaternius (listo, falta revisión visual; ficha `ruta/pasos/M63_texturas_pelo_quaternius.md`; hecho el 2026-12-14 a petición del usuario, sin esperar a M76) | Hoy se ven lisos; el responsable las quiere como acabado final (de la ficha RE.1b). |
 | M65 | Más peinados para el pack por defecto | Añadir peinados nuevos (y quitar alguno de los actuales si hace falta), cada uno con su física propia (F12). |
-| M66 | Integrar las armas CC0 descargadas | Convertir a pack las armas bajadas en F32, con sus créditos. |
+| M66 | Integrar las armas CC0 descargadas (listo, falta revisión visual; el usuario se queda con todas de momento (2026-12-14); M66b: la mano se abre según el grosor del mango; ficha `ruta/pasos/M66_armas_cc0.md`) | Convertir a pack las armas bajadas en F32, con sus créditos. |
 | M67 | Ojo plano también en el .glb (listo, falta revisión visual) | F35 arregló el iris que se curvaba hacia dentro en ¾ solo en el editor (shader). En el `.glb` sigue curvado: hay que aplanar la membrana del ojo en `blender/cara_anime.py` y regenerar los datos. |
-| M68 | Dientes y colmillos | Idea del usuario (2026-12-08): pieza de dientes (aparte, como dijo M6) con colmillos de tamaño ajustable: arriba, abajo o ambos, cada uno con su propio selector, y que puedan crecer hasta salir de la boca (vampiro, orco, bestia). Que sigan a `Jaw` y no atraviesen los labios con la boca cerrada ni en las visemas. |
+| M68 | Dientes y colmillos (dientes listos, falta revisión visual; **colmillos pendientes**: los de gancho se quitaron el 2026-12-14, no quedaron bien; el usuario buscará otra manera; lo probado, en la ficha `ruta/pasos/M68_dientes_colmillos.md` §6) | Idea del usuario (2026-12-08): pieza de dientes (aparte, como dijo M6) con colmillos de tamaño ajustable: arriba, abajo o ambos, cada uno con su propio selector, y que puedan crecer hasta salir de la boca (vampiro, orco, bestia). Que sigan a `Jaw` y no atraviesen los labios con la boca cerrada ni en las visemas. |
 | M69 | Definición muscular y surcos en la piel (ficha `ruta/pasos/M69_definicion_muscular.md`, aprobada 2026-12-14; M69a a M69d listos y aprobados (revisión visual 2026-12-14); M69e listo, falta revisión visual) | Idea del usuario (2026-12-08): que la piel no se vea plana: músculos que se notan sobre la piel con sombras o pintado (no músculos rojos, sino sombras naturales), con un deslizador de cuánto se ven. Elegir lo que mejor vaya (mapa de normales, oclusión pintada o sombra en el shader) y que salga también en el .glb si se puede. 2026-12-14: también los surcos (bajo el pecho, nalgas, axilas…), con un deslizador general y otro por zona. |
 | M70 | Color del contorno en Acabado (listo, falta revisión visual) | Visto en M9: el color propio del contorno por zona hoy se elige en el archivo del estilo. Poder elegirlo en Acabado exige guardarlo en el preset (cambia el formato). |
 | M70b | Color del contorno por personaje en el Estudio (listo, falta revisión visual; ficha `ruta/pasos/M70b_contorno_por_personaje.md`) | Visto en M70: `BodyMaterial.line_colors` es global (como `soft_enabled`); con varios personajes en el Estudio (`studio_cast`) todos comparten los colores del contorno. Pasarlo a cada material. |
