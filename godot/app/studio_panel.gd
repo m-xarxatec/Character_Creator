@@ -566,8 +566,7 @@ func _build_m12() -> void:
 	add_child(blend_slider)
 	sliders.append(blend_slider)
 	_subtitle("Bloquear partes (no cambian al poner, espejar, mezclar ni con gestos)")
-	var grid := GridContainer.new()
-	grid.columns = 2
+	var grid := HFlowContainer.new()  # 2 columnas fijas no cabían en el panel
 	add_child(grid)
 	for zone: String in PoseTools.ZONES:
 		var box := CheckBox.new()

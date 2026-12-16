@@ -77,6 +77,7 @@ func setup(materials: MaterialLibrary, pack_library) -> void:
 	column.add_child(row)
 	mode_label = Label.new()
 	mode_label.theme_type_variation = "Pista"
+	mode_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # la frase larga ensanchaba el panel
 	column.add_child(mode_label)
 	buttons_row = _buttons()
 	column.add_child(buttons_row)
