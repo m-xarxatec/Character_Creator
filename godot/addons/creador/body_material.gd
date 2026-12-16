@@ -64,8 +64,9 @@ const DEFAULTS := {
 const OUTLINE_DEFAULTS := {"outline_color": Color(0.07, 0.05, 0.06), "width_px": 2.5, "outline_tint": 0.0, "face_line": 1.0,
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true,
 	"base_scale": 1.0, "base_max_mm": 0.0, "face_scale": 1.0, "face_max_mm": 0.0, "face_color": Color(0.07, 0.05, 0.06),  # M9
-	"hand_scale": 1.0, "hand_max_mm": 0.0, "hand_color": Color(0.07, 0.05, 0.06), "has_zone_map": false}  # F120
-const OUTLINE_SYNC := ["skin_color", "garment_color", "show_garment", "skin_zones", "hide_mask", "base_tex", "skin_regions"]  # SH.4b: los lee también el contorno; M9: las regiones (manos)
+	"hand_scale": 1.0, "hand_max_mm": 0.0, "hand_color": Color(0.07, 0.05, 0.06), "has_zone_map": false,  # F120
+	"depth_pull": 0.0}  # D8: el de la pieza (set_depth_pull)
+const OUTLINE_SYNC := ["skin_color", "garment_color", "show_garment", "skin_zones", "hide_mask", "base_tex", "skin_regions", "depth_pull"]  # SH.4b: los lee también el contorno; M9: las regiones (manos); D8
 ## M9 (ruta/pasos/M9_contorno_zona.md): contorno por zona. Cada zona: {"grosor": × width_px, "max_mm": máximo en mm del
 ## mundo (0: sin máximo), "color"}. En el shader: cara y manos con su uniform; la base es el cuerpo o la pieza entera.
 const LINE_ZONES := {"cuerpo": "base", "cara": "face", "manos": "hand", "pelo": "base", "piezas": "base"}
@@ -227,18 +228,25 @@ static func apply(mesh: MeshInstance3D, piece := false, soft := soft_enabled) ->
 	for name: String in defaults:
 		material.set_shader_parameter(name, defaults[name])
 	if piece:
-		material.set_shader_parameter("depth_pull", PIECE_PULL)
 		PieceShader.init_zones(material, defaults["skin_color"])  # MZ.2: una sola zona, como antes
 	var outline := ShaderMaterial.new()
 	outline.shader = OUTLINE_SHADER
 	for name: String in OUTLINE_DEFAULTS:
 		outline.set_shader_parameter(name, OUTLINE_DEFAULTS[name])
 	for name: String in OUTLINE_SYNC:
-		outline.set_shader_parameter(name, defaults.get(name))
+		outline.set_shader_parameter(name, defaults.get(name, outline.get_shader_parameter(name)))  # D8: depth_pull no está en defaults
 	material.next_pass = outline
 	material.set_meta("outline", outline)  # para devolver el contorno al salir de unlit
 	mesh.material_override = material
+	if piece:
+		set_depth_pull(mesh, PIECE_PULL)
 	return material
+
+
+## D8: adelanto de una pieza hacia la cámara (metros; AB.6), en el material, sus pasadas y su contorno: la línea de una
+## prenda pegada se adelanta como la prenda (sin él, pelea en profundidad con la piel y con la línea del cuerpo).
+static func set_depth_pull(mesh: MeshInstance3D, meters: float) -> void:
+	_set_both(mesh, "depth_pull", meters)
 
 
 ## SH.4b: un parámetro en el material y, si lo lee también el contorno (OUTLINE_SYNC), en el contorno.

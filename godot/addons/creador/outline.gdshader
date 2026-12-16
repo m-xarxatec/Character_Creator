@@ -12,6 +12,9 @@
 // M19 (ruta/pasos/M19_visor_transparente.md): en una pieza, sin contorno en sus zonas de cristal (bit z de glass_zones,
 // zona del color por vértice como PieceShader; lo pone PieceShader.sync_glass). El cuerpo deja 0: igual que antes.
 // M61b1: con has_zone_map, la zona sale del mapa de zonas (como PieceShader).
+// D8 (ruta/pasos/D8_contorno_ropa_pegada.md): depth_pull, como el material de la pieza (AB.6): la línea de una prenda
+// pegada se adelanta lo mismo que la prenda y no pelea en profundidad con la piel ni con la línea del cuerpo. Y la
+// prenda base corta con step(0,5), como el relleno. El cuerpo deja depth_pull a 0: igual que antes.
 shader_type spatial;
 render_mode unshaded, cull_front;
 
@@ -38,6 +41,7 @@ uniform bool has_zones = false;  // M19
 uniform int glass_zones = 0;  // M19: bit z = zona z transparente
 uniform bool has_zone_map = false;  // M61b1: la zona sale del mapa de zonas (PieceShader)
 uniform sampler2D zone_map : hint_default_black, filter_nearest, repeat_disable;  // M61b1: R8, id = rojo × 255
+uniform float depth_pull = 0.0;  // D8: metros hacia la cámara (los de la pieza)
 
 varying vec2 zone;  // M9: x = cara, y = manos (base = el resto)
 
@@ -71,7 +75,9 @@ float capped(float px, float max_mm, float px_per_m) {
 }
 
 void vertex() {
-	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	view.xyz -= normalize(view.xyz) * depth_pull;  // D8
+	vec4 clip = PROJECTION_MATRIX * view;
 	vec3 normal = (PROJECTION_MATRIX * vec4(MODELVIEW_NORMAL_MATRIX * NORMAL, 0.0)).xyz;
 	vec2 direction = normalize(normal.xy + vec2(1e-6));
 	float face = 1.0 - textureLod(skin_zones, UV, 0.0).a;  // SH.4b: A = 0 en la cara
@@ -95,7 +101,7 @@ void fragment() {
 	int zone_id = has_zones ? int(round(COLOR.r)) + 2 * int(round(COLOR.g)) + 4 * int(round(COLOR.b)) : 0;  // M19
 	if (has_zone_map) { zone_id = min(int(round(texture(zone_map, UV).r * 255.0)), 31); }  // M61b1
 	if (((glass_zones >> zone_id) & 1) != 0) { discard; }
-	float garment = show_garment ? min(COLOR.r, COLOR.a) : 0.0;
+	float garment = show_garment ? step(0.5, min(COLOR.r, COLOR.a)) : 0.0;  // D8: el corte del relleno
 	vec3 hsv = rgb_to_hsv(to_srgb(clamp(mix(skin_color, garment_color, garment) * texture(base_tex, UV).rgb, 0.0, 1.0)));
 	vec3 tinted = to_linear(hsv_to_rgb(vec3(hsv.x, min(hsv.y * LINE_SATURATION, 1.0), hsv.z * LINE_VALUE)));
 	vec3 line = outline_color * (1.0 - zone.x - zone.y) + face_color * zone.x + hand_color * zone.y;  // M9

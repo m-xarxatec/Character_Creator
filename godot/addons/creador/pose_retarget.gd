@@ -13,12 +13,19 @@ extends RefCounted
 ## Solo cambia giros (y la posición de `hips`): la escala de Proporción no se toca. Los huesos sin pareja
 ## (anclajes, o los que falten en otra especie) siguen a su padre. PE.4b: solo mueve los huesos que había al crearlo;
 ## los que se añadan después (cadenas de pelo, al final) se quedan con su pose.
+## D9 (ruta/pasos/D9_pies_al_suelo.md): cuando la fuente apoya un pie (su pie más bajo a menos de PLANTED de su reposo),
+## `hips` sube o baja para que el pie más bajo del personaje quede a la misma altura sobre su suelo (la de su pose T),
+## por hips_ratio. Así las piernas de otra medida no flotan ni se hunden con las rodillas dobladas. Entre PLANTED y
+## RELEASED la corrección se apaga poco a poco (saltos y carrera, sin tirón). Pies: los huesos *Foot y *Toes con pareja.
 ## F22: con `limits` (JointLimits.load_file), apply recorta cada articulación a su rango; {} = sin recorte.
 ## F49: `retarget.start_blend()` al cambiar de clip y `retarget.apply(delta)` en cada fotograma: la pose pasa de la de
 ## antes a la nueva en BLEND s (sin `delta`, apply no avanza la mezcla). `stop_blend()` la corta.
 
 const JointLimits := preload("joint_limits.gd")
 const BLEND := 0.25  # F49, PROVISIONAL: segundos de mezcla al cambiar de clip
+const FOOT_BONES := ["Foot", "Toes"]  # D9: sufijos de los huesos que se apoyan (como FootGround)
+const PLANTED := 0.02  # D9, PROVISIONAL: m de la fuente sobre su reposo: hasta aquí, el pie está apoyado
+const RELEASED := 0.06  # D9, PROVISIONAL: desde aquí, sin corrección (el pie está en el aire)
 
 var source: Skeleton3D
 var target: Skeleton3D
@@ -28,6 +35,9 @@ var source_ref: Array[Quaternion]  ## giro global de cada hueso de la fuente en 
 var target_ref: Array[Quaternion]  ## giro global de cada hueso del personaje al llamar a capture()
 var target_hips: Vector3
 var hips_ratio := 1.0
+var feet: PackedInt32Array  ## D9: pies del personaje con pareja en la fuente
+var source_floor := 0.0  ## D9: pie más bajo de la fuente en su reposo
+var target_floor := 0.0  ## D9: pie más bajo del personaje al llamar a capture()
 var limits := {}  ## F22: rangos por hueso
 var limits_ref: Array[Quaternion]  ## F22: la pose T de capture, encadenada desde la pose (no va por detrás)
 var blend_from: Array[Quaternion] = []  ## F49: giros locales del personaje al empezar la mezcla
@@ -47,6 +57,11 @@ func _init(source_skeleton: Skeleton3D, target_skeleton: Skeleton3D, bones: Dict
 	hips = target.find_bone(hips_bone)
 	for bone in source.get_bone_count():
 		source_ref.append(_rotation(source.get_bone_global_rest(bone)))
+	for bone in pairs.size():
+		var name := target.get_bone_name(bone)
+		if pairs[bone] >= 0 and FOOT_BONES.any(func(suffix: String) -> bool: return name.ends_with(suffix)):
+			feet.append(bone)
+	source_floor = _lowest_foot(true)
 
 
 ## Guarda la pose actual del personaje como referencia (debe estar en pose T).
@@ -58,6 +73,7 @@ func capture() -> void:
 	if hips >= 0 and pairs[hips] >= 0:
 		target_hips = target.get_bone_global_pose(hips).origin
 		hips_ratio = target_hips.y / source.get_bone_global_rest(pairs[hips]).origin.y
+	target_floor = _lowest_foot(false)
 
 
 ## F49: guarda la pose actual del personaje para mezclar desde ella.
@@ -89,6 +105,7 @@ func apply(delta := 0.0) -> void:
 			_move_hips(pair, parent)
 	if not limits.is_empty():
 		JointLimits.apply(target, limits_ref, limits)
+	_plant_feet()
 	if blend_left > 0.0:
 		_blend(delta)
 
@@ -109,6 +126,34 @@ func _move_hips(pair: int, parent: int) -> void:
 	var wanted := target_hips + moved * hips_ratio
 	var parent_pose := Transform3D.IDENTITY if parent < 0 else target.get_bone_global_pose(parent)
 	target.set_bone_pose_position(hips, parent_pose.affine_inverse() * wanted)
+
+
+## D9: sube o baja `hips` para que el pie más bajo del personaje quede sobre su suelo lo que el de la fuente sobre el
+## suyo (por hips_ratio), con todo el peso si la fuente apoya el pie y nada si lo tiene en el aire.
+func _plant_feet() -> void:
+	if hips < 0 or pairs[hips] < 0 or feet.is_empty():
+		return
+	var lift := _lowest_foot(true, true) - source_floor
+	var weight := 1.0 - smoothstep(PLANTED, RELEASED, lift)
+	if weight <= 0.0:
+		return
+	var rise := (target_floor + lift * hips_ratio - _lowest_foot(false)) * weight
+	var parent := target.get_bone_parent(hips)
+	var parent_pose := Transform3D.IDENTITY if parent < 0 else target.get_bone_global_pose(parent)
+	var wanted := target.get_bone_global_pose(hips).origin + Vector3.UP * rise
+	target.set_bone_pose_position(hips, parent_pose.affine_inverse() * wanted)
+
+
+## D9: altura del pie más bajo; in_source: el de la fuente (posed: en su pose; si no, en su reposo), o el del personaje.
+func _lowest_foot(in_source: bool, posed := false) -> float:
+	var low := INF
+	for bone in feet:
+		var y := target.get_bone_global_pose(bone).origin.y
+		if in_source:
+			var pair := pairs[bone]
+			y = (source.get_bone_global_pose(pair) if posed else source.get_bone_global_rest(pair)).origin.y
+		low = minf(low, y)
+	return low
 
 
 static func _rotation(transform: Transform3D) -> Quaternion:

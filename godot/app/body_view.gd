@@ -925,8 +925,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 				set_piece(other.get_base_dir(), other.get_file(), false)
 	BodyMaterial.apply(mesh, true, BodyMaterial.is_soft(species.mesh))  # AB.6: se adelanta y tapa la piel que asoma
 	StyleLibrary.use(mesh, BodyMaterial.style_id(species.mesh), true)  # M8: el estilo del cuerpo (anime o clásico: nada)
-	(mesh.material_override as ShaderMaterial).set_shader_parameter("depth_pull",
-		BodyMaterial.PIECE_PULL * LAYERS.get(card["ranura"], 1))
+	BodyMaterial.set_depth_pull(mesh, BodyMaterial.PIECE_PULL * LAYERS.get(card["ranura"], 1))  # D8: también su contorno
 	var color: Color = library.color_of(card)  # el de partida, de pack.json
 	BodyMaterial.set_color(mesh, "skin_color", color)
 	BodyMaterial.set_color(mesh, "garment_color", color)

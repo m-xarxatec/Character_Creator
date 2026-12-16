@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 45.
+Cada una cabe en un paso corto. Hay 47.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -63,6 +63,8 @@ Cada una cabe en un paso corto. Hay 45.
 | F115 | Contorno elegido en las piezas puestas después (listo, falta revisión visual; ficha `ruta/pasos/F115_contorno_piezas_puestas_despues.md`) | Visto al escribir la ficha D2c (2026-12-14): una prenda o un accesorio que se pone después de elegir los colores de contorno (M70) sale con los del estilo; pasa al ponerlos a mano, al abrir un `.gmolde` y en los traídos al Estudio. El pelo sí sale bien. |
 | F116 | Exportación completa de `exportar_quaternius.py` rota (listo; ficha `ruta/pasos/F116_exportar_quaternius.md`) | Visto en M63 (2026-12-14): `blender/exportar_quaternius.py` sin `--texturas` fallaba con `KeyError: 'cuenca_plana*gender_decr'` en `full_deltas` (las formas del cuerpo cambiaron desde RE.1b). Nota pendiente: ajustar `CONTRAST` (0,5) de la textura del pelo tras la revisión visual. |
 | F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
+| F122 | Idea: píxeles de piel en la silueta del leotardo | Visto en D8 (2026-12-16): quedan unos 17 px sueltos de la línea del cuerpo, color piel, en la silueta del leotardo (igual antes y después). Taparlos exige adelantar la línea de la pieza 2 cm o más, y entonces pinta sobre brazos y manos (ficha D8 §2.3). |
+| F123 | Idea: la cadera se mueve en el clip exportado | Visto en D9 (2026-12-16): `ExportScene._bake` solo guarda giros, así que en el juego la cadera no sube ni baja (sentarse, rodillas dobladas) y D9 no llega al `.glb`. Añadir la pista de posición de `Hips`. |
 
 ## Medias
 
@@ -185,8 +187,8 @@ Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
 | D6c | Física: orejas largas, cintas, pompones, mangas y capas (listo, falta revisión visual) | Las orejas de conejo (y su interior, con las mismas cadenas) llevan una cadena de 4 huesos por oreja desde `Head`; las de gato son cortas y no cuelgan, y no hay capas. |
 | D6d | Física en las partes que cuelgan dentro de una prenda | Mangas sueltas del leotardo y de los vestidos 1, 2 y 4, cordones, pompones y orejas del kigurumi y cintas de la chaqueta negra: van en la misma malla que la prenda y el núcleo da la cadena a toda la malla (el cuerpo que cae a la altura del eje se iría con ella); hace falta que una entrada limite sus vértices (por distancia al eje o por zona). |
 | D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. Hacerlo con física cuando entren los cascos y demás assets: que aplasten el pelo e interactúen con él (hoy la gorra no oculta ni aplasta el pelo, visto en F15). |
-| D8 | Contorno en el borde de la ropa pegada | Hoy sale dentado o se cuela el color de la piel. |
-| D9 | Pies al suelo | Que los pies no floten al animar con las rodillas dobladas. |
+| D8 | Contorno en el borde de la ropa pegada (listo, falta revisión visual; ficha `ruta/pasos/D8_contorno_ropa_pegada.md`) | Hoy sale dentado o se cuela el color de la piel. |
+| D9 | Pies al suelo (listo, falta revisión visual; ficha `ruta/pasos/D9_pies_al_suelo.md`) | Que los pies no floten al animar con las rodillas dobladas. |
 | D10 | Posar arrastrando manos y pies | En el estudio, mover la mano y que el brazo la siga. |
 | D11 | Hombro con el brazo arriba | La piel se hunde. Hace falta una forma que lo corrija. |
 | D12 | Peinados propios | La solución de verdad para que el pelo largo no atraviese la espalda. |

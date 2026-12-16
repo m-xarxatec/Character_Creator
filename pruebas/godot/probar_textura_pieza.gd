@@ -170,6 +170,7 @@ func _check_untouched(soft: bool, label: String) -> void:
 		expected[name] = zeros
 	for name: String in BodyMaterial.OUTLINE_DEFAULTS:
 		expected["contorno/" + name] = BodyMaterial.OUTLINE_DEFAULTS[name]
+	expected["contorno/depth_pull"] = BodyMaterial.PIECE_PULL  # D8: el contorno se adelanta como la pieza
 	var wrong: Array[String] = []
 	for name: String in values:
 		if values[name] != expected.get(name):
