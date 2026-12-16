@@ -114,6 +114,10 @@ func _max_diff(a: Variant, b: Variant) -> float:
 func _check_gm2(main: Control, actions, Code: GDScript) -> void:
 	var names: Array = main.editor.values.keys()
 	var defaults: Dictionary = JSON.parse_string(Code.Default.GM2_JSON)["personaje"]["preset"]["valores"]
+	for row: Dictionary in main.editor.rows:  # F124: los deslizadores posteriores a GM2 (D14…), en su neutro del CSV
+		for side: String in (["_l", "_r"] if row["lados"] == "2" else [""]):
+			if not defaults.has(row["id"] + side):
+				defaults[row["id"] + side] = float(row["neutro"])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 64
 	var cases := {"neutro, sin piezas": 0, "3 deslizadores y 1 pieza con color": 3, "49 deslizadores y 1 pieza": 49, "todos al azar y 2 piezas": 999}

@@ -459,7 +459,9 @@ func _use(use_current: bool) -> void:
 		for key: String in body_material.SOFT_DEFAULTS:  # SH.7: la vista arranca con la piel anime; aquí, la base de SH.2
 			if not key in ["skin_color", "garment_color", "show_garment", "unlit"]:
 				material.set_shader_parameter(key, body_material.SOFT_DEFAULTS[key])
+		material.set_shader_parameter("base_tex", null)  # F124: SH.2 no tiene textura de pieza (el pelo de Quaternius, M63)
 		var outline := material.get_meta("outline") as ShaderMaterial
+		outline.set_shader_parameter("base_tex", null)
 		outline.set_shader_parameter("width_px", 1.25)
 		outline.set_shader_parameter("outline_tint", 0.0)
 		outline.set_shader_parameter("face_line", 1.0)

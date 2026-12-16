@@ -22,7 +22,7 @@ const SIZE := 256  # lado del mapa
 const STRIPES := [[0, 0.0, "Carcasa", "tela"], [3, 0.1, "Franja", "tela"], [12, 0.2, "Orejas", "tela"],
 	[9, 1.0 / 3.0, "Visera", "cristal"], [20, 2.0 / 3.0, "Neón", "neon"], [31, 0.85, "Metal", "metal"]]  # id, u inicial…
 const REF_GLB := "b0c55f5f07c2d9e1cc27a2f9f85382ed14036789a1dd06460f3e0b3d5ad6e8fb"  # medidos antes de M61b3
-const REF_GMOLDE := "940d9c020981051465e2d4105decdc06d20b90781dbd83e35864e864aa8d83e0"
+const REF_GMOLDE := "a7df7628e97ea4fc322f90999c75c2e6d401423a8d1c8bf71826bde5edfffaf8"  # F124: la entrada del casco en el .gmolde (7 zonas, sin mapa; 2026-12-16)
 const CHECKS := 12
 
 var failures := 0
@@ -114,7 +114,8 @@ func _check_same(main: Control, view) -> void:
 	var project: Dictionary = ProjectIO.build("user://ref.gmolde", view, main.editor.values, {})
 	project["miniatura"] = ""
 	project["programa"] = ""
-	check("el .gmolde del casco de serie, igual que antes", ProjectFile.to_text(project).sha256_text() == REF_GMOLDE)
+	var piece_text := JSON.stringify(project["personajes"][0]["piezas"], "", true, true)  # F124: solo la pieza (el resto crece con cada deslizador)
+	check("el .gmolde del casco de serie, igual que antes", piece_text.sha256_text() == REF_GMOLDE, piece_text.sha256_text())
 	view.set_piece(SERIES.get_base_dir(), SERIES.get_file(), false)
 
 

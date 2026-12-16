@@ -11,7 +11,8 @@ extends "res://probar_fisica_piezas.gd"
 # (3) Con Altura 0,65 y caderas al máximo: en reposo como sin cadenas y quieta.
 # (4) Con el editor: el vestido largo se pone con su simulador; acortar y alargar la falda (M15, M71b) la deja con las
 # cadenas (también la parte nueva); el .glb lleva los x_* y la .tscn su simulador. Sin ventana.
-# Uso: (ulimit -v 4000000; timeout 600 godot --headless --path pruebas/godot -s probar_fisica_faldas.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
+# Uso: (ulimit -v 8000000; timeout 600 godot --headless --path pruebas/godot -s probar_fisica_faldas.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
+# Con 4 GB de memoria virtual se queda sin memoria al alargar las faldas (pico de 3 GB reales; medido el 2026-12-16).
 # Después, el .glb exportado: godot --headless --path pruebas/godot -s probar_glb.gd -- salida/fisica_faldas --piezas=1 --rigidas=0
 # Que detecta el fallo: en PieceChains._reweight, en el anillo into = 0.0 (los pesos de las piernas no pasan a la
 # cadena) -> fallan «la falda va toda con las cadenas» y «sin pesos de las piernas»; en PieceChains.settings_of,
@@ -21,7 +22,7 @@ const SKIRTS := ["claude_faldas/falda_plisada", "claude_traje_sexy_neos/falda_ne
 	"claude_vestido_mangas_2/vestido_mangas_2", "claude_vestido_mangas_4/vestido_mangas_4"]
 const MOTIONS := ["caminar", "correr", "atacar", "sentarse"]
 const DEEP_MM := 20.0  # la tela que entra en la piel de las piernas más que esto (y más que al empezar) cuenta
-const SKIRT_SHARE := {"caminar": 4.0, "correr": 6.0, "atacar": 5.0, "sentarse": 6.5}  # PROVISIONAL: % de la tela, como mucho
+const SKIRT_SHARE := {"caminar": 4.0, "correr": 6.0, "atacar": 6.5, "sentarse": 6.5}  # PROVISIONAL: % de la tela, como mucho (atacar: 6,5 aprobado el 2026-12-16 tras D9, medido 5,92 en vestido_mangas_2)
 # (medido el 2026-12-13, lo peor de las cinco: 3,61 / 5,44 / 4,47 / 5,81 %; sin choques en los muslos, al andar, 2,9–12,9 %)
 const STEP_MM := 30.0  # PROVISIONAL: lo que más se estira una arista que cruza el anillo (medido: 22,6 mm)
 const SKIRT_EVERY := 6

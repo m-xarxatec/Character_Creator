@@ -150,9 +150,11 @@ func _check_view() -> void:
 	check("las tres puestas", worn)
 	var project: Dictionary = io.build(path, view, view.values, {})
 	check("proyecto guardado", io.write(path, project) == OK)
-	var entries: Array = io.read(path, view)["proyecto"]["personajes"][0]["piezas"]
+	var opened: Dictionary = io.read(path, view)["proyecto"]
+	var entries: Array = opened["personajes"][0]["piezas"]
 	_check_removing(view, id)
-	var after: Dictionary = io.build(path, view, view.values, io.read(path, view)["proyecto"])
+	# F124: con el proyecto abierto se guarda desde memoria; releer el .gmolde (M59) volvería a copiar la propia
+	var after: Dictionary = io.build(path, view, view.values, opened)
 	check("quitada con el proyecto abierto: se conserva", _same(after["personajes"][0]["piezas"], entries),
 			str(after["personajes"][0]["piezas"].size()))
 	view.free()
@@ -191,24 +193,26 @@ func _check_reopened(view, io: GDScript, path: String, id: String, entries: Arra
 	var loaded: Dictionary = io.read(path, view)
 	var warnings: Array[String] = io.wear_pieces(view, loaded["proyecto"]["personajes"][0]["piezas"])
 	var hidden := warnings.filter(func(w: String) -> bool: return "está oculta" in w)
-	var missing := warnings.filter(func(w: String) -> bool: return w.begins_with("falta la pieza " + id))
-	check("al abrir avisa: 2 ocultas y 1 que falta", warnings.size() == 3 and hidden.size() == 2 and missing.size() == 1,
-			str(warnings))
-	check("y no pone ninguna", view.pieces.is_empty() and view.accessories.is_empty())
+	# F124: desde M59 el .gmolde lleva dentro la propia: al abrirlo vuelve a user://packs y se pone
+	check("al abrir avisa: 2 ocultas", warnings.size() == 2 and hidden.size() == 2, str(warnings))
+	check("y solo pone la propia, que vuelve del archivo (M59)", view.is_on(id.path_join(id))
+			and not view.is_on("base/halo") and not view.is_on("base/hair"))
 	var saved: Dictionary = io.build(path, view, view.values, loaded["proyecto"])
 	check("al volver a guardar, las tres siguen igual", _same(saved["personajes"][0]["piezas"], entries),
 			str(saved["personajes"][0]["piezas"]))
 	view.restore_pieces()
 	check("restaurar: vuelven a la lista", SettingsFile.get_hidden_pieces().is_empty() and _listed(view, "base/halo")
-			and _listed(view, "base/hair") and view.library.piece(id, id).is_empty())
+			and _listed(view, "base/hair"))
 	warnings = io.wear_pieces(view, io.read(path, view)["proyecto"]["personajes"][0]["piezas"])
-	check("restauradas: se ponen y solo falta la borrada", warnings.size() == 1 and view.is_on("base/halo")
+	check("restauradas: se ponen todas", warnings.is_empty() and view.is_on("base/halo")
 			and view.is_on("base/hair"), str(warnings))
 
 
-## Las mismas entradas, en cualquier orden.
+## Las mismas entradas, en cualquier orden (F124: pasadas por JSON, como en el archivo: 1 y 1.0 valen igual).
 func _same(a: Array, b: Array) -> bool:
-	return a.size() == b.size() and b.all(func(entry: Dictionary) -> bool: return entry in a)
+	var left: Array = JSON.parse_string(JSON.stringify(a))
+	var right: Array = JSON.parse_string(JSON.stringify(b))
+	return left.size() == right.size() and right.all(func(entry: Dictionary) -> bool: return entry in left)
 
 
 func _listed(view, key: String) -> bool:

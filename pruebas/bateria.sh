@@ -40,6 +40,8 @@ CON_VENTANA=" probar_base_ojo probar_brillo_translucidez probar_capas_estudio pr
  probar_pelo probar_pelo_ventana probar_piel probar_piel_mojada probar_piel_transparente_vista probar_pintura_cara probar_prenda_exportada probar_prenda
  probar_referencia_estudio probar_rejilla_estudio probar_semirrealista_pixel probar_tatuajes probar_tela_oscura
  probar_toon_soft probar_valores_estilo probar_variante_t "
+# Pruebas de Godot sin ventana que necesitan 8 GB (con 4 GB se quedan sin memoria; F124, 2026-12-16)
+MUCHA_MEMORIA=" probar_fisica_faldas "
 # Tiempo de una prueba de Godot: el «timeout N» de su cabecera (Uso), o 120 s (300 s con ventana)
 tiempo_godot() { local t; t=$(sed -n '1,25{/^#/p}' "$1" | grep -oE 'timeout [0-9]+' | head -1 | cut -d' ' -f2); echo "${t:-$2}"; }
 limite_blender() { case "$1" in */probar_exportar_datos.py) echo 1500 ;; *) echo 600 ;; esac; }
@@ -69,6 +71,7 @@ correr() {  # nombre tiempo comando...
 
 for f in pruebas/fase_*/probar_*.py; do
   [[ -n $filtro && $f != *$filtro* ]] && continue
+  [[ $f == */probar_glb_en_blender.py ]] && continue  # F124: lee los .glb de las de Godot: va después de ellas
   # shellcheck disable=SC2046
   correr "blender_$(basename "$(dirname "$f")")_$(basename "$f" .py)" "$(limite_blender "$f")" blender -b -P "$f" $(args_blender "$f")
 done
@@ -87,10 +90,14 @@ for f in pruebas/godot/probar_*.gd; do
   elif sed -n '1,25{/^#/p}' "$f" | grep -q -- '--path godot'; then  # usan res:// del programa: su cabecera dice --path godot
     correr "$n" "${t:-$(tiempo_godot "$f" 120)}" godot --headless --path godot -s "$raiz/$f"
   else
+    m=4000000; [[ $MUCHA_MEMORIA == *" $n "* ]] && m=8000000
     # shellcheck disable=SC2086
-    correr "$n" "${t:-$(tiempo_godot "$f" 120)}" godot --headless --path pruebas/godot -s "$n.gd" $a
+    MEM=$m correr "$n" "${t:-$(tiempo_godot "$f" 120)}" godot --headless --path pruebas/godot -s "$n.gd" $a
   fi
 done
+if [[ -z $filtro || pruebas/fase_3/probar_glb_en_blender.py == *$filtro* ]]; then  # F124: tras probar_exportar y probar_prenda_exportada
+  correr blender_fase_3_probar_glb_en_blender 600 blender -b -P pruebas/fase_3/probar_glb_en_blender.py
+fi
 # Pruebas con ventana (DISPLAY=:1, 8 GB): el driver reserva ~3,5 GB. Miran «free -m» antes si hay otra prueba larga.
 if [[ -z $filtro || probar_cara_anime == *$filtro* ]]; then
   MEM=8000000 DISPLAY=:1 correr probar_cara_anime 600 godot --path pruebas/godot -s probar_cara_anime.gd

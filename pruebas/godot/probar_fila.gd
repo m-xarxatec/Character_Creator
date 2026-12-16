@@ -19,7 +19,8 @@ func _initialize() -> void:
 	for table_row: Dictionary in editor.rows:
 		rows[table_row["id"]] = table_row
 	var help: Dictionary = Row.load_help()
-	check("ayudas leídas para las %d filas visibles" % help.size(), help.size() == 73 and help["gender"]["ayuda"] != "",
+	# F124: 77 = las 73 de antes + las 4 de D14 (hueso largo y grueso de brazos y piernas)
+	check("ayudas leídas para las %d filas visibles" % help.size(), help.size() == 77 and help["gender"]["ayuda"] != "",
 		str(help.size()))
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 340

@@ -1,7 +1,7 @@
 extends SceneTree
 # Paso PO.4b (ruta/pasos/PO4_piercings.md §5.10): la sección «Piercings» de Acabado (godot/app/piercing_panel.gd), a
 # través del panel real de la ventana (main.gd). Sin ventana.
-# - Va justo tras «Tatuajes», empieza vacía y cada control tiene su ayuda.
+# - Va tras «Tatuajes» y «Dibujo» (D19; F124), empieza vacía y cada control tiene su ayuda.
 # - Añadir pone un piercing (su malla); arrastrar una barra NO lo rehace hasta soltarla y es UN paso de Deshacer.
 # - Tipo, Punto (nombres en español), color (al cerrar el selector), «Espejo» y Quitar cambian la lista; deshacer y
 #   rehacer la devuelven. Hasta 12. Guardar y abrir (.json y .gmolde) devuelve la lista y el panel la muestra.
@@ -33,9 +33,10 @@ func _initialize() -> void:
 	if panel != null:
 		var tattoos: Control = main.finish_panel.tattoos
 		var parts: Array = main.Tools.sections("cuerpo", "Piel")  # IB.4: cada uno en su sección de Cuerpo › Piel
-		check("va justo tras «Tatuajes»", main.contents["cuerpo/Piel/piercings"].is_ancestor_of(panel)
+		check("va tras «Tatuajes» y «Dibujo» (D19)", main.contents["cuerpo/Piel/piercings"].is_ancestor_of(panel)
 			and main.contents["cuerpo/Piel/tatuajes"].is_ancestor_of(tattoos)
-			and parts.find("piercings") == parts.find("tatuajes") + 1, str(parts))
+			and parts.find("dibujo") == parts.find("tatuajes") + 1 and parts.find("piercings") == parts.find("dibujo") + 1,
+			str(parts))
 		_check_help()
 		_check_add_and_drag()
 		_check_controls()

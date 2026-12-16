@@ -49,6 +49,7 @@ FILES = ("cuerpo.glb", "articulaciones.json", "deslizadores.csv") + tuple(f"pres
 EYES_FILE = "ojos.json"  # opcional: una especie sin este archivo no tiene capas de ojo (AC.3b)
 SKIN_FILE = "piel.png"  # opcional (SH.8): lo escribe generar_zonas_piel.py; hay que volver a lanzarlo tras exportar
 EXTRA_SKIN_FILES = ("regiones.png", "maquillaje.png", "grosor.png")  # F78: también los escribe generar_zonas_piel.py
+EXTRA_SKIN_FILES += ("relieve.png", "cara_sombra.png")  # F124: los escriben generar_relieve.py (M69) y generar_cara_sombra.py (D23)
 PC_ONLY_ZONES = ("Ojos", "Nariz", "Boca", "Mandíbula", "Orejas")  # paso 9.2: Android no carga sus formas
 
 

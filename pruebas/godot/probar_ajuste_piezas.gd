@@ -90,7 +90,7 @@ func _check_piece(view, editor, panel: Node, key: String) -> void:
 	sliders[0].value = WANTED["tamano"]
 	check(key + ": tamaño cambia la malla", is_equal_approx(view.adjust_of(key)["tamano"], WANTED["tamano"]) and mesh.mesh != whole)
 	editor.undo()
-	check(key + ": deshacer tamaño, la misma malla", mesh.mesh == whole and ProjectIO.undo_state(view) == before)
+	check(key + ": deshacer tamaño, la misma malla", _same_mesh(mesh.mesh, whole) and ProjectIO.undo_state(view) == before)
 	editor.redo()
 	check(key + ": rehacer tamaño", is_equal_approx(view.adjust_of(key)["tamano"], WANTED["tamano"]))
 	sliders = panel.adjust_boxes[key].find_children("*", "HSlider", true, false)
@@ -189,3 +189,9 @@ func _exported_width(view, key: String, file: String) -> float:
 			width = aabb.size.x
 	scene.free()
 	return width
+
+
+## F124: la misma malla o una igual (las piezas con cadenas de física la rehacen al deshacer: otro objeto, mismo contenido).
+func _same_mesh(a: ArrayMesh, b: ArrayMesh) -> bool:
+	return a == b or (a.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] == b.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			and a.surface_get_blend_shape_arrays(0) == b.surface_get_blend_shape_arrays(0))
