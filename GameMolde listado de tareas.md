@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 47.
+Cada una cabe en un paso corto. Hay 48.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -63,8 +63,9 @@ Cada una cabe en un paso corto. Hay 47.
 | F115 | Contorno elegido en las piezas puestas después (listo, falta revisión visual; ficha `ruta/pasos/F115_contorno_piezas_puestas_despues.md`) | Visto al escribir la ficha D2c (2026-12-14): una prenda o un accesorio que se pone después de elegir los colores de contorno (M70) sale con los del estilo; pasa al ponerlos a mano, al abrir un `.gmolde` y en los traídos al Estudio. El pelo sí sale bien. |
 | F116 | Exportación completa de `exportar_quaternius.py` rota (listo; ficha `ruta/pasos/F116_exportar_quaternius.md`) | Visto en M63 (2026-12-14): `blender/exportar_quaternius.py` sin `--texturas` fallaba con `KeyError: 'cuenca_plana*gender_decr'` en `full_deltas` (las formas del cuerpo cambiaron desde RE.1b). Nota pendiente: ajustar `CONTRAST` (0,5) de la textura del pelo tras la revisión visual. |
 | F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
-| F119 | Idea: el `.glb` con pelo no sale igual dos veces | Visto en D29b (2026-12-16): `HairScene.measure` deja en la escena un nodo `_PhysicalBoneSimulator3D_<id>` cuyo número cambia en cada exportación, así que dos exportaciones iguales dan distinto sha256 (las pruebas lo quitan para comparar). Que salga siempre igual. |
-| F120 | `probar_material` en rojo | Visto en D20 (2026-12-16): 2 fallos que vienen de M61b1 (commit 69439e0), no de D20: el uniform `has_zone_map` de `outline.gdshader` no está en `OUTLINE_DEFAULTS`, y la comprobación de la máscara espera el `discard` al empezar `fragment()` (ahora va primero el de `width_px`). Arreglar el código o pedir aprobación para la prueba. |
+| F119 | El `.glb` con pelo no sale igual dos veces (listo; ficha `ruta/pasos/F119_glb_igual.md`) | Visto en D29b (2026-12-16): `HairScene.measure` deja en la escena un nodo `_PhysicalBoneSimulator3D_<id>` cuyo número cambia en cada exportación, así que dos exportaciones iguales dan distinto sha256 (las pruebas lo quitan para comparar). Que salga siempre igual. |
+| F120 | `probar_material` en rojo (listo; ficha `ruta/pasos/F120_probar_material.md`) | Visto en D20 (2026-12-16): 2 fallos que vienen de M61b1 (commit 69439e0), no de D20: el uniform `has_zone_map` de `outline.gdshader` no está en `OUTLINE_DEFAULTS`, y la comprobación de la máscara espera el `discard` al empezar `fragment()` (ahora va primero el de `width_px`). Arreglar el código o pedir aprobación para la prueba. |
+| F121 | `probar_toon_soft` en rojo | Visto en F120 (2026-12-16, con ventana): 1 fallo, el uniform `pattern_bump` de `toon_soft.gdshader` (D19b) no está en `SOFT_DEFAULTS`. Arreglar el código o pedir aprobación para la prueba. |
 
 ## Medias
 

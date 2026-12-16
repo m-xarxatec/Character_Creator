@@ -64,7 +64,7 @@ const DEFAULTS := {
 const OUTLINE_DEFAULTS := {"outline_color": Color(0.07, 0.05, 0.06), "width_px": 2.5, "outline_tint": 0.0, "face_line": 1.0,
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true,
 	"base_scale": 1.0, "base_max_mm": 0.0, "face_scale": 1.0, "face_max_mm": 0.0, "face_color": Color(0.07, 0.05, 0.06),  # M9
-	"hand_scale": 1.0, "hand_max_mm": 0.0, "hand_color": Color(0.07, 0.05, 0.06)}
+	"hand_scale": 1.0, "hand_max_mm": 0.0, "hand_color": Color(0.07, 0.05, 0.06), "has_zone_map": false}  # F120
 const OUTLINE_SYNC := ["skin_color", "garment_color", "show_garment", "skin_zones", "hide_mask", "base_tex", "skin_regions"]  # SH.4b: los lee también el contorno; M9: las regiones (manos)
 ## M9 (ruta/pasos/M9_contorno_zona.md): contorno por zona. Cada zona: {"grosor": × width_px, "max_mm": máximo en mm del
 ## mundo (0: sin máximo), "color"}. En el shader: cara y manos con su uniform; la base es el cuerpo o la pieza entera.

@@ -527,11 +527,22 @@ static func partial_path(path: String) -> String:
 ## M43: monta el documento glTF desde el personaje. Hilo principal (en un hilo se cuelga o bloquea el principal).
 ## Devuelve lo que necesita write_part: {"document", "state", "error"}.
 static func write_prepare(character: Node3D) -> Dictionary:
+	_drop_empty_simulators(character)
 	_add_armature_node(character)
 	_set_owner(character, character)
 	var document := GLTFDocument.new()
 	var state := GLTFState.new()
 	return {"document": document, "state": state, "error": document.append_from_scene(character, state)}
+
+
+## F119: el Skeleton3D crea un PhysicalBoneSimulator3D interno al entrar en el árbol (HairScene.measure), con un número
+## que cambia en cada exportación; sin huesos físicos no hace nada: fuera, para que el .glb salga igual cada vez.
+static func _drop_empty_simulators(character: Node3D) -> void:
+	for skeleton: Node in character.find_children("*", "Skeleton3D", true, false):
+		for child: Node in skeleton.get_children(true):
+			if child is PhysicalBoneSimulator3D and child.get_child_count(true) == 0:
+				skeleton.remove_child(child)
+				child.free()
 
 
 ## M43: la parte lenta de write (serializa y escribe el .glb), apta para un hilo mientras el principal sigue dibujando

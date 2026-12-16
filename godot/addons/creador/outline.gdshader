@@ -89,8 +89,8 @@ void vertex() {
 }
 
 void fragment() {
-	if (width_px <= 0.0) { discard; }  // D17a: con 0 px no hay contorno (sin capa pegada a la piel que parpadee)
 	if (texture(hide_mask, UV).a > 0.5) { discard; }
+	if (width_px <= 0.0) { discard; }  // D17a: con 0 px no hay contorno (sin capa pegada a la piel que parpadee)
 	if (texture(base_tex, UV).a < 0.5) { discard; }  // M60b: el recorte de la textura de la pieza (PieceShader)
 	int zone_id = has_zones ? int(round(COLOR.r)) + 2 * int(round(COLOR.g)) + 4 * int(round(COLOR.b)) : 0;  // M19
 	if (has_zone_map) { zone_id = min(int(round(texture(zone_map, UV).r * 255.0)), 31); }  // M61b1
