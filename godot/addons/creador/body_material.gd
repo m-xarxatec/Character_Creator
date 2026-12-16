@@ -44,7 +44,7 @@ const StyleNormals := preload("style_normals.gd")  # D17b: las normales que pide
 const TattooLibrary := preload("tattoo_library.gd")
 const SkinPattern := preload("skin_pattern.gd")  # D19a: el dibujo de la piel, en la misma capa que los tatuajes
 const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la piel
-const SKIN_MATERIALS := 12  # M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
+const SKIN_MATERIALS := 13  # D20b: con «Fantasma»; M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
 const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
 	"skin_mat_emission": "zone_emission"}  # M26: uniform de toon_soft → valor de MaterialLibrary.to_shader
 static var _skin_library: MaterialLibrary  # M26: los de serie, leídos una vez; M75: o la de use_skin_library
@@ -149,7 +149,7 @@ const SKIN := {"edge_strength": [0.0, 1.0], "gloss_strength": [0.0, 1.0], "blush
 	"paint_design": [0.0, 12.0], "paint_variant": [0.0, 9.0], "paint_amount": [0.0, 1.0], "paint_width": [0.5, 2.5],  # M24a
 	"paint_soft": [0.0, 1.0], "paint_side": [0.0, 2.0],
 	"wet_amount": [0.0, 1.0], "wet_mode": [0.0, 1.0],  # M25: piel mojada (0: seca); tipo 0 sudor, 1 mojada
-	"skin_material": [0.0, 12.0],  # M26: 0 piel normal; n, el n-ésimo de serie de materiales.json (SKIN_MATERIALS)
+	"skin_material": [0.0, 13.0],  # D20b: 13; M26: 0 piel normal; n, el n-ésimo de serie de materiales.json (SKIN_MATERIALS)
 	"muscle_definition": [0.0, 1.0], "fold_amount": [0.0, 1.0],  # M69b: relieve (generales) y por zona (RELIEF_ZONES)
 	"def_chest": [0.0, 2.0], "def_abs": [0.0, 2.0], "def_back": [0.0, 2.0], "def_shoulders": [0.0, 2.0], "def_arms": [0.0, 2.0],
 	"def_glutes": [0.0, 2.0], "def_thighs": [0.0, 2.0], "def_calves": [0.0, 2.0], "fold_breast": [0.0, 2.0],

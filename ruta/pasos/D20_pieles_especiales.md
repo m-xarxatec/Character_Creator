@@ -8,8 +8,8 @@
 > Pedido del usuario (2026-12-16): las pieles translúcidas tienen que serlo de verdad (se ve a través, como el visor de
 > M19) y con el nivel de transparencia regulable.
 
-Partes: **D20a** transparencia de la piel (hecha); **D20b** pieles especiales de serie (parada, §8); **D20c** runas o
-venas que brillan (pendiente, §8).
+Partes: **D20a** transparencia de la piel (hecha); **D20b** «Fantasma» de serie (hecha, §8); **D20c** runas o venas
+que brillan (pendiente, §8).
 
 ## 1. Objetivo y «Hecho cuando» (D20a)
 
@@ -48,7 +48,7 @@ venas que brillan (pendiente, §8).
 ## 4. No se tocan
 
 `toon_soft.gdshader`, `toon.gdshader`, `outline.gdshader` (las copias se hacen con reemplazos de texto, como
-PieceShader), `materiales.json`, `material_library.gd`, `Preset.VERSION`, `ProjectFile.VERSION`, malla, huesos,
+PieceShader), `materiales.json` (solo en D20b: «Fantasma» al final), `material_library.gd`, `Preset.VERSION`, `ProjectFile.VERSION`, malla, huesos,
 renderizador, pruebas viejas y sus límites.
 
 ## 5. Diseño (una frase cada decisión)
@@ -95,15 +95,18 @@ renderizador, pruebas viejas y sus límites.
 
 ## 8. D20b y D20c (pendientes)
 
-- **D20b — Pieles especiales de serie: parada.** Cristal y Metal ya existen y ya sirven como piel (Cristal, con D20a,
-  se ve a través). Falta «Fantasma» (transparente y con emisión suave de borde). Añadirlo al final de
-  `materiales.json` rompe dos pruebas viejas que fijan la lista: `probar_materiales.gd` («los 12 de serie, en orden»,
-  `item_count == 12` y `== 13`, aprobado por el usuario el 2026-12-09) y `probar_materiales_piel_nuevos.gd`
-  (`ids.slice(-2) == ["porcelana", "piedra"]`). Necesita el OK del usuario para cambiarlas (pasar a 13 y a «Porcelana y
-  Piedra antes de Fantasma»).
-- **D20c — Runas o venas que brillan:** dibujos nuevos de `SkinPattern` (D19) con emisión y color elegible; con un
-  uniform de emisión en la capa del dibujo de `toon_soft` (o un mapa de brillo aparte) y su paso al `.glb` (emisión).
-  Sin empezar: va después de D20b.
+- **D20b — «Fantasma» de serie (hecho).** Cristal y Metal ya existían y sirven como piel. «Fantasma», al final de
+  `materiales.json` (para no mover los números guardados): color azul muy claro, transparencia 0,6, borde 0,8,
+  emisión 0,2 y suavidad 0,5 (valores PROVISIONALES, los juzga el usuario). Elegirlo pone la barra en 0,6 (D20a).
+  `SKIN_MATERIALS` y el rango de «skin_material» pasan a 13. El usuario aprobó (2026-12-16) cambiar
+  `probar_materiales.gd` (13 de serie, 14 con la copia) y `probar_materiales_piel_nuevos.gd` (Porcelana y Piedra justo
+  antes de Fantasma). Prueba: ampliada `probar_piel_transparente.gd` (último de serie, borde y emisión, pone 0,6, piel
+  normal tras él → 0); control negativo: sin «transparencia» en Fantasma → 2 FALLOS.
+- **D20c — Runas o venas que brillan: sin empezar (grande).** Hace falta: tipos nuevos de `SkinPattern` (venas: un
+  campo ramificado como las rayas; runas: glifos repartidos por la piel, cuenta nueva en 3D), un campo «brillo» en el
+  dibujo, una capa de brillo aparte de `tattoo_layer` (si no, los tatuajes también brillarían) con su uniform en
+  `toon_soft` (toca el shader del cuerpo y todas sus pruebas de imagen), la barra en el panel D19c y la emisión en el
+  `.glb` (`emissive_texture`) y en el `.tres`. Necesita su propia ficha (D20c) antes de empezar.
 
 ## 9. Juicio visual
 
@@ -111,4 +114,4 @@ Sí: lo juzga el usuario (`revision-visual.md`, sección D20a).
 
 ## Estado
 
-D20a hecho el 2026-12-16 (falta revisión visual). D20b parada (pruebas viejas, §8). D20c sin empezar.
+D20a y D20b hechos el 2026-12-16 (falta revisión visual). D20c sin empezar (necesita su ficha, §8).

@@ -40,7 +40,7 @@ func _check_species(species) -> void:
 	check("%d formas (213 + 5 de cara + 9 propias + 115 correcciones de alisado + 9 de cuenca plana (F62) + %d de expresión)" % [351 + expressions, expressions],
 		mesh.get_blend_shape_count() == 351 + expressions, str(mesh.get_blend_shape_count()))  # aprobado por el usuario 2026-12-09 (M30b, medida real 412)
 	check("articulaciones.json: 60 huesos (56 + 4 anclajes; paso 9.3)", species.joints.size() == 60, str(species.joints.size()))
-	check("deslizadores.csv: 74 filas (M30: +thumb_size, +toe_size; M30b: +3 de pies, +3 de orejas)", species.sliders.size() == 74, str(species.sliders.size()))  # aprobado por el usuario 2026-12-09 (M30b, medida real 74)
+	check("deslizadores.csv: 78 filas (M30: +thumb_size, +toe_size; M30b: +3 de pies, +3 de orejas; D14: +4 de hueso largo y grueso)", species.sliders.size() == 78, str(species.sliders.size()))  # aprobado por el usuario el 2026-12-16 (D14, medida real 78)
 	var arrays := mesh.surface_get_arrays(0)
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] else PackedColorArray()
 	var reds := Array(colors).map(func(c: Color) -> float: return c.r)

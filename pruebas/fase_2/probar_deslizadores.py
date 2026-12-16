@@ -59,11 +59,13 @@ def shape_ok(row, value):
 
 
 def scale_of(row, value):
-    """Proporción: 'escala:Hueso=valor' -> valor, o None si el hueso no es humanoide."""
-    match = re.fullmatch(r"escala:(\w+)=([\d.]+)", value)
-    if not match:
+    """Proporción: 'escala:Hueso=valor' (o, D14, 'largo:' / 'grosor:' con huesos unidos por '+') -> valor, o None si
+    algún hueso no es humanoide. D14 (largo: y grosor:) aprobado por el usuario el 2026-12-16."""
+    match = re.fullmatch(r"(?:escala|largo|grosor):(\w+(?:\+\w+)*)=([\d.]+)", value)
+    if not match or (value.startswith("escala:") and "+" in match[1]):
         return None
-    bones = [match[1]] if row["lados"] == "1" else ["Left" + match[1], "Right" + match[1]]
+    names = match[1].split("+")
+    bones = names if row["lados"] == "1" else [s + n for n in names for s in ("Left", "Right")]
     known = set(exportar_glb.humanoid_names().values())
     return float(match[2]) if all(b in known for b in bones) else None
 

@@ -7,7 +7,7 @@ extends SceneTree
 
 const ZONES := ["Global", "Cabeza", "Cuello", "Hombros", "Torso", "Pecho", "Cintura", "Caderas", "Glúteos", "Brazos",
 		"Manos", "Dedos", "Piernas", "Pies", "Cara", "Ojos", "Nariz", "Boca", "Mandíbula", "Orejas"]  # las de deslizadores.csv, en su orden (Cara desde el paso 9.1; rasgos, 9.2)
-const ROWS := 85  # 73 deslizadores (5 de Cara y 23 de rasgos), 12 de ellos con dos lados (M30: pulgar y dedos de los pies; M30b: ancho y largo del pie)  # aprobado por el usuario 2026-12-09 (M30b, medida real 85)
+const ROWS := 93  # 77 deslizadores (5 de Cara y 23 de rasgos), 16 de ellos con dos lados (M30: pulgar y dedos de los pies; M30b: ancho y largo del pie; D14: hueso largo y grueso de brazos y piernas)  # aprobado por el usuario el 2026-12-16 (D14, medida real 93)
 const TO_CREATE := []  # desde el 6.2 no queda ningún Por crear
 const TYPES := {"height": "Proporción", "gender": "Forma", "shoulder_height": "Forma", "hand_size_l": "Proporción",
 		"finger_spread_r": "Forma"}

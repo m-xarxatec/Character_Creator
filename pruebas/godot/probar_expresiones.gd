@@ -180,7 +180,8 @@ func _states() -> Array:
 	for i in RANDOM_BODIES:
 		var state := values.duplicate()
 		for key: String in state:
-			state[key] = rng.randf()
+			if not "_bone_" in key:  # D14: largo y grosor de hueso no tocan la cabeza; aprobado por el usuario el 2026-12-16
+				state[key] = rng.randf()
 		out.append(["azar_%d" % i, state])
 	return out
 

@@ -1,7 +1,7 @@
 class_name CharacterUpdater
 extends RefCounted
 ## update_character: lo único que cambia el personaje del editor. Aplica siempre, en este orden:
-## formas → reajuste del esqueleto → escala de Proporción → pose base.
+## formas → reajuste del esqueleto → largo y grosor de hueso (D14) → escala de Proporción → pose base → pies al suelo (D14b).
 ##
 ## Uso:
 ##   var updater := CharacterUpdater.new(species)           # justo después de cargar la especie (guarda el reposo original)
@@ -15,12 +15,16 @@ extends RefCounted
 ## Paso AB.4: las piezas de pieces (BodyPiece.attach) reciben después los pesos de forma y las bind poses del cuerpo.
 ## Paso 9.7.2: expressions = {nombre VRM: valor} (happy, angry, sad, surprised, blink, blinkLeft, blinkRight), encima de
 ## la cara; lo que falta vale 0. Las piezas (ojos, cejas) las copian con el resto de formas. Lo no válido va a la lista.
+## D14: LimbBones va tras el reajuste (parte de sus reposos y binds recién hechos). D14b: FootGround, al final, apoya el
+## punto más bajo del cuerpo en y = 0 como el .glb (mueve la pose de Root; el horneado parte del reposo y no lo ve).
 
 const Proportions := preload("proportions.gd")
 const BodyPiece := preload("body_piece.gd")
 const ShapeWeights := preload("shape_weights.gd")
 const SkeletonRefit := preload("skeleton_refit.gd")
 const TPose := preload("t_pose.gd")
+const LimbBones := preload("limb_bones.gd")  # D14
+const FootGround := preload("foot_ground.gd")  # D14b
 
 var species  # SpeciesData
 var base: Dictionary
@@ -47,9 +51,11 @@ func update(values: Dictionary, pose_t: bool, expressions := {}) -> Array[String
 	var weights: Dictionary = ShapeWeights.weights(shape_values, names, neutrals, faces)
 	ShapeWeights.apply(species.mesh, weights)
 	SkeletonRefit.apply(species.skeleton, species.mesh.skin, species.joints, weights, base)
+	LimbBones.apply(species.skeleton, species.mesh.skin, LimbBones.factors(scale_values, species.sliders))
 	Proportions.apply(species.skeleton, Proportions.scales(scale_values, species.sliders))
 	if pose_t:
 		TPose.apply(species.skeleton)
+	FootGround.apply(species.mesh, species.skeleton)
 	for piece in pieces:
 		BodyPiece.follow(piece, species.mesh)
 	return rejected

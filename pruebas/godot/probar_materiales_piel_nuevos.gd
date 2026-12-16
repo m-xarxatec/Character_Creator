@@ -1,5 +1,6 @@
 extends SceneTree
 # M74 (ruta/pasos/M74_mas_materiales.md): «Porcelana» y «Piedra» como materiales de piel.
+# D20b (aprobado por el usuario el 2026-12-16): «Fantasma» va detrás; Porcelana y Piedra, justo antes.
 # Sin imágenes. Uso: godot --headless --path pruebas/godot -s probar_materiales_piel_nuevos.gd
 const NEW := ["porcelana", "piedra"]
 const GLOSS_PORCELAIN_MIN := 0.5  # PROVISIONAL (M74): medido 0,7 (brillo_fuerza de Porcelana)
@@ -15,7 +16,7 @@ func _initialize() -> void:
 	body_material = load(repo.path_join("godot/addons/creador/body_material.gd"))
 	var ids: Array = body_material.skin_material_ids()
 	var names: Array = body_material.skin_material_names()
-	check("Porcelana y Piedra al final de la lista de serie", ids.slice(-2) == NEW, str(ids))
+	check("Porcelana y Piedra antes de Fantasma", ids.slice(-3, -1) == NEW, str(ids))  # D20b: antes de «Fantasma»
 	check("el rango de la barra es el de serie", body_material.SKIN["skin_material"] == [0.0, float(ids.size())]
 		and body_material.SKIN_MATERIALS == ids.size())
 	check("nombres con tilde y mayúscula", names.has("Porcelana") and names.has("Piedra"))

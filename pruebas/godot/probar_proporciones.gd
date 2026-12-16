@@ -51,7 +51,7 @@ func _scales(changes: Dictionary) -> Dictionary:
 
 func _check_formula() -> void:
 	var values: Dictionary = proportions.neutral_values(species.sliders)
-	check("10 valores de Proporción (M30: pulgar y dedos de los pies)", values.size() == 10, str(values.keys()))
+	check("18 valores de Proporción (M30: pulgar y dedos de los pies; D14: 8 de hueso largo y grueso)", values.size() == 18, str(values.keys()))  # aprobado por el usuario el 2026-12-16 (D14, medida real 18)
 	var expected := {"Root": [0.65, 1.15], "Head": [0.8, 2.5], "LeftHand": [0.8, 1.2], "RightHand": [0.8, 1.2],
 		"LeftFoot": [0.8, 1.2], "RightFoot": [0.8, 1.2], "LeftToes": [0.8, 1.2], "RightToes": [0.8, 1.2],
 		"LeftThumbMetacarpal": [0.8, 1.2], "RightThumbMetacarpal": [0.8, 1.2]}

@@ -365,6 +365,15 @@ Ponte una prenda y un peinado largo para ver lo de detrás.
 - [ ] Guarda el personaje, abre otro y reabre el guardado: ¿sigue igual de transparente?
 - [ ] Exporta el `.glb` y míralo en otro programa (Blender o un visor web): ¿la piel se ve transparente y la ropa opaca?
 
+### D20b — Piel «Fantasma» (rama `trabajo-b`)
+
+En **Cuerpo › Piel › Material**, el último es **«Fantasma»**.
+
+- [ ] Elígelo: ¿la barra «Transparencia» salta a 0,6 y el cuerpo parece un fantasma (azulado, con el borde claro y un brillo suave)?
+- [ ] Con piel clara y oscura, con ropa y pelo: ¿te gusta? (Color, borde y brillo se pueden ajustar.)
+- [ ] Como material de una prenda o pieza: ¿se ve bien?
+- [ ] Vuelve a «Piel normal»: ¿el cuerpo vuelve a ser opaco?
+
 ### D2 — Piercings (PO.4a y PO.4b)
 
 Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
@@ -588,6 +597,23 @@ Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y po
 
 - [ ] La prenda sigue al cuerpo como antes al mover deslizadores.
 - [ ] No hay avisos nuevos en la consola al ponerla.
+
+### D14 — Hueso largo y hueso grueso (rama `trabajo-b`)
+
+En **Cuerpo › Brazos** y **Cuerpo › Piernas** hay dos barras nuevas: **«Hueso largo»** y **«Hueso grueso»**, una por lado.
+
+- [ ] «Hueso largo» a tope y a cero en brazos y piernas: ¿el brazo o la pierna se alarga o se acorta sin que la mano o el pie cambien de tamaño, y se ve bien?
+- [ ] «Hueso grueso» a tope y a cero: ¿el brazo o la pierna engorda o adelgaza con buena forma (hombro, codo, rodilla, entrepierna)?
+- [ ] Sin Simetría, un brazo largo y el otro corto (o una pierna): ¿se ve como esperas?
+- [ ] Con ropa ceñida puesta: ¿la ropa sigue al brazo y a la pierna?
+- [ ] Prueba una animación (caminar, atacar) con brazos y piernas extremos: ¿se mueve bien, sin deformarse?
+- [ ] Exporta el `.glb` con valores extremos y ábrelo en otro programa: ¿sale igual que en el editor?
+- [ ] ¿Los recorridos te parecen bien? (largo de ×0,7 a ×1,3; grosor de brazos de ×0,7 a ×1,6 y de piernas de ×0,75 a ×1,4)
+
+### D14b — Pies en el suelo en el editor (rama `trabajo-b`)
+
+- [ ] Piernas › «Largo» a tope y a cero, Altura a tope y a cero, y las barras nuevas: ¿los pies se quedan siempre en el suelo (ni hundidos ni en el aire)?
+- [ ] Con una pierna más larga que la otra: ¿apoya la larga y la corta queda un poco en el aire?
 
 ## Bloque 4 — Pelo
 
@@ -1418,6 +1444,9 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D19a — Dibujo de la piel: recalcular ≤ 2 s (`MAX_MS`; medido 0,36–1,6 s), al menos 100 000 texels por dibujo (`MIN_PAINTED`), costuras: `SEAM_STEP` 32/255 y `SEAM_SHARE` 3 % (medido: 0, 0 y 3 de 1133).
 - [ ] D19b — Relieve del dibujo: escama ≥ 0,3 mm más alta que su surco (`MIN_STEP`; medido 1 mm) y surco del `.glb` ≥ 8/255 más oscuro (`MIN_DARK`; medido 14).
 - [ ] D20a — Piel transparente: transparencia máxima 0,95 (`SkinClear.MAX`), prepasada 2 mm hacia el fondo (`PUSH`); en `probar_piel_transparente_vista.gd`, `BLUE_SEEN` 0,25 (medido 0,53) y `PREPASS_GAIN` 0,1 (medido 0,29–0,33); alfa del `.glb` ±0,01.
+- [ ] D20b — «Fantasma»: transparencia 0,6, borde 0,8, emisión 0,2, suavidad 0,5 (`materiales.json`).
+- [ ] D14 — Huesos largos y gruesos: recorridos de las 4 barras (`deslizadores.csv`); grosor medio ±3 % (`GIRTH_TOLERANCE`; medido hasta 0,6 %) y como mucho 10 triángulos dados la vuelta en los extremos (`FLIP_EXTRA`; medido 3 y 4) en `probar_huesos_largos_gruesos.gd`.
+- [ ] D14b — Pies en el suelo: a menos de 5 mm (`FLOOR_MM`; medido < 0,1 mm) en `probar_pies_en_el_suelo.gd`; a menos de 0,1 mm el editor no lo mueve (`FootGround.GROUNDED`).
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
 - [ ] M45 — Hombros: `UNTANGLE_MM` 3,0 mm en `probar_formas_propias.py` (lo que desenredar mueve un vértice; medido 2,64 mm).
 - [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).

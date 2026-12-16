@@ -29,6 +29,7 @@
 		{"id": "neon", "nombre": "Neón", "valores": {"color": [0.2, 0.9, 1.0], "emision": 1.0}},
 		{"id": "peluche", "nombre": "Peluche", "valores": {"color": [0.95, 0.93, 0.9], "suavidad": 1.0, "borde": 0.4, "pelo_largo": 0.5, "pelo_densidad": 0.5, "capas": 8}},
 		{"id": "porcelana", "nombre": "Porcelana", "valores": {"color": [0.96, 0.95, 0.93], "brillo_tamano": 0.12, "brillo_fuerza": 0.7, "borde": 0.1}},
-		{"id": "piedra", "nombre": "Piedra", "valores": {"color": [0.5, 0.49, 0.47], "brillo_tamano": 0.5, "brillo_fuerza": 0.05, "borde": 0.15}}
+		{"id": "piedra", "nombre": "Piedra", "valores": {"color": [0.5, 0.49, 0.47], "brillo_tamano": 0.5, "brillo_fuerza": 0.05, "borde": 0.15}},
+		{"id": "fantasma", "nombre": "Fantasma", "valores": {"color": [0.78, 0.9, 1.0], "transparencia": 0.6, "borde": 0.8, "emision": 0.2, "suavidad": 0.5}}
 	]
 }

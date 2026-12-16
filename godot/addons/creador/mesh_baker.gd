@@ -9,7 +9,8 @@ extends RefCounted
 ## - Esqueleto: 4 huesos por vértice; matriz de cada hueso = pose global × bind pose. Los pesos se dividen por su suma.
 ## - Las poses globales se encadenan aquí desde las locales: get_bone_global_pose() puede dar un valor viejo
 ##   si se lee en el fotograma en que la escena entra en el árbol.
-## - Normales: valen con escala uniforme (la de Proporción); con otra escala habría que usar la inversa traspuesta.
+## - Normales: con la matriz del hueso; si no es conforme (D14: largo y grosor de hueso en la bind pose), con su inversa
+##   traspuesta. Con giro o escala uniforme (Proporción) la dirección es la misma y no se calcula.
 ## - No se calculan tangentes: en el MVP no hay mapas de normales.
 
 
@@ -275,6 +276,9 @@ static func with_morphs(arrays: Array, morphs: Dictionary) -> ArrayMesh:
 
 static func _skin(matrices: Array[Transform3D], bones: PackedInt32Array, weights: PackedFloat32Array,
 		vertices: PackedVector3Array, normals: PackedVector3Array) -> void:
+	var normal_bases: Array[Basis] = []  # D14
+	for matrix in matrices:
+		normal_bases.append(matrix.basis if matrix.basis.is_conformal() else matrix.basis.inverse().transposed())
 	for i in vertices.size():
 		var position := Vector3.ZERO
 		var normal := Vector3.ZERO
@@ -284,7 +288,7 @@ static func _skin(matrices: Array[Transform3D], bones: PackedInt32Array, weights
 			if weight > 0.0:
 				var matrix := matrices[bones[k]]
 				position += weight * (matrix * vertices[i])
-				normal += weight * (matrix.basis * normals[i])
+				normal += weight * (normal_bases[bones[k]] * normals[i])
 				total += weight
 		vertices[i] = position / total
 		normals[i] = normal.normalized()

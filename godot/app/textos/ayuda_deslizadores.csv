@@ -30,6 +30,8 @@ buttocks_roundness,Glúteos más planos o más redondos,Planos,Redondos
 arm_length,Largo de los brazos,,
 arm_thickness,Grosor de los brazos,,
 arm_muscle,Músculo de los brazos,,
+arm_bone_length,Largo del brazo y del antebrazo de cada lado (la mano no cambia),Más corto,Más largo
+arm_bone_girth,Grosor del brazo y del antebrazo de cada lado,Más fino,Más grueso
 hand_size,Tamaño de las manos,,
 hand_position,Manos más hacia dentro o hacia fuera,Dentro,Fuera
 finger_length,Largo de los dedos,,
@@ -39,6 +41,8 @@ thumb_size,Tamaño del pulgar,Pequeño,Grande
 leg_length,Largo de las piernas,,
 thigh,Grosor del muslo,,
 calf,Grosor de la pantorrilla,,
+leg_bone_length,Largo del muslo y de la pierna de cada lado (el pie no cambia),Más corta,Más larga
+leg_bone_girth,Grosor del muslo y de la pierna de cada lado,Más fina,Más gruesa
 foot_size,Tamaño de los pies,,
 toe_size,Tamaño de los dedos de los pies,Pequeños,Grandes
 foot_width,Ancho de los pies,Estrechos,Anchos

@@ -155,8 +155,11 @@ func _check_pose_back_to_rest() -> void:
 	var mm := []
 	for bone in skeleton.get_bone_count():
 		deg.append(Compare.angle(Basis(skeleton.get_bone_pose_rotation(bone)), skeleton.get_bone_rest(bone).basis))
-		mm.append(1000.0 * skeleton.get_bone_pose_position(bone).distance_to(skeleton.get_bone_rest(bone).origin))
-	check("pose A tras la pose T: todos los huesos en su reposo (< %s mm)" % SAME_MM, Compare.stats(mm).x < SAME_MM,
+		var rest_position := skeleton.get_bone_rest(bone).origin
+		if skeleton.get_bone_parent(bone) < 0:  # D14b: Root sube o baja (solo en y) para apoyar los pies (FootGround)
+			rest_position.y = skeleton.get_bone_pose_position(bone).y  # aprobado por el usuario el 2026-12-16
+		mm.append(1000.0 * skeleton.get_bone_pose_position(bone).distance_to(rest_position))
+	check("pose A tras la pose T: todos los huesos en su reposo, salvo la subida de Root (D14b) (< %s mm)" % SAME_MM, Compare.stats(mm).x < SAME_MM,
 		"posición máx. %.6f mm, giro máx. %.6f°" % [Compare.stats(mm).x, Compare.stats(deg).x])
 
 

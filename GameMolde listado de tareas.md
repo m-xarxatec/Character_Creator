@@ -193,14 +193,14 @@ Cada una es una fase entera. Hay 32. D1 y D2 son de la Fase PO.
 | D10 | Posar arrastrando manos y pies | En el estudio, mover la mano y que el brazo la siga. |
 | D11 | Hombro con el brazo arriba | La piel se hunde. Hace falta una forma que lo corrija. |
 | D12 | Peinados propios | La solución de verdad para que el pelo largo no atraviese la espalda. |
-| D14 | Huesos largos y gruesos | Brazos o piernas más largos o más gruesos, y un lado distinto del otro. |
+| D14 | Huesos largos y gruesos (ficha `ruta/pasos/D14_huesos_largos_gruesos.md`, opción a) aprobada 2026-12-16; D14 y D14b, pies en el suelo, listos, falta revisión visual) | Brazos o piernas más largos o más gruesos, y un lado distinto del otro. D14b (pedido del usuario): el editor apoya los pies en el suelo como el `.glb`. |
 | D15 | Especies sencillas | Elfo, orco, enano y gigante con presets y piezas. Necesita D14. |
 | D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
 | D17 | Grado de realismo (ficha `ruta/pasos/D17_estilo_semirrealista.md`, aprobada 2026-12-14: 1a, 2a, 3a; D17a, D17b y D17c listos, falta revisión visual) | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
 | D19 | Manchas, rayas y escamas en la piel (ficha `ruta/pasos/D19_manchas_rayas_escamas.md`, aprobada 2026-12-15: 1a, 2a, 3b; listo, falta revisión visual) | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
 | D20 | Pieles especiales (ficha `ruta/pasos/D20_pieles_especiales.md`; D20a listo, falta revisión visual) | Piedra, metal, cristal, fantasma, y runas o venas que brillan. 2026-12-16, pedido del usuario: las translúcidas, de verdad (se ve a través, como el visor de M19) y con el nivel regulable. D20a: barra «Transparencia» de la piel (preset `transparencia_piel`, `.glb` BLEND). |
-| D20b | Pieles especiales de serie (parada: necesita OK para cambiar pruebas viejas, ficha D20 §8) | «Fantasma» en `materiales.json` (Cristal y Metal ya existen). Fijan la lista `probar_materiales.gd` (12 de serie) y `probar_materiales_piel_nuevos.gd` (Porcelana y Piedra al final). |
-| D20c | Runas o venas que brillan (ficha D20 §8) | Dibujos de serie sobre D19 con emisión y color elegible, también en el `.glb`. Después de D20b. |
+| D20b | Pieles especiales de serie (listo, falta revisión visual; ficha D20 §8) | «Fantasma» al final de `materiales.json` (Cristal y Metal ya existían): transparente (0,6), con borde y emisión suave. 13 de serie; pruebas viejas cambiadas con el OK del usuario (2026-12-16). |
+| D20c | Runas o venas que brillan (sin ficha propia; esbozo en ficha D20 §8) | Dibujos de serie sobre D19 con emisión y color elegible, también en el `.glb`. Grande: capa de brillo aparte y cambio en `toon_soft`; necesita su ficha. |
 | D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
 | D22 | Ropa holgada | Que no copie cada bulto de la piel. |
 | D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |

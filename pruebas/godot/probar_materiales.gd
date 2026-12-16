@@ -1,6 +1,6 @@
 extends SceneTree
 # Paso MZ.1: biblioteca de materiales (MaterialLibrary) y shader de pieza con zonas (PieceShader).
-# - Biblioteca: los 12 de serie; parámetros que faltan, por defecto; fuera de rango, recortados; desconocidos, con aviso;
+# - Biblioteca: los 13 de serie (D20b: «Fantasma» al final, aprobado por el usuario el 2026-12-16); parámetros que faltan, por defecto; fuera de rango, recortados; desconocidos, con aviso;
 #   duplicar, cambiar (uno de serie se copia), renombrar y borrar los propios (en una carpeta de prueba de user://).
 # - Shader: todos los reemplazos entran en los dos estilos (anime y clásico), opaco y transparente.
 # - Con ventana (--ventana): la zona sale del color por vértice (r + 2g + 4b) y, con has_zones = false, todo es la 0.
@@ -14,7 +14,7 @@ extends SceneTree
 # ventana, «zona 1: su color».
 
 const TEST_DIR := "user://prueba_materiales"
-const NAMES := ["tela", "satinado", "cuero", "metal", "plastico", "latex", "gasa", "cristal", "neon", "peluche", "porcelana", "piedra"]
+const NAMES := ["tela", "satinado", "cuero", "metal", "plastico", "latex", "gasa", "cristal", "neon", "peluche", "porcelana", "piedra", "fantasma"]
 
 var repo: String
 var failures := 0
@@ -45,7 +45,7 @@ func _check_library() -> void:
 	var library = _library()
 	var warnings: Array = library.load_all()
 	_check(warnings.is_empty(), "los de serie se leen sin avisos", str(warnings))
-	_check(library.ids() == NAMES, "los 12 de serie, en orden (D61)", str(library.ids()))
+	_check(library.ids() == NAMES, "los 13 de serie, en orden (D61)", str(library.ids()))
 	var tela: Dictionary = library.values("tela")
 	_check(tela.keys().size() == 14 and tela["metal"] == 0.0 and tela["capas"] == 0.0 and tela["color"] is Color, "tela: los 14 parámetros por defecto (MZ.7: con los del pelaje, a 0; M27: y los de la textura)", str(tela))
 	_check(library.values("metal")["metal"] == 0.9, "metal: su valor")
@@ -239,12 +239,12 @@ func _check_editor() -> void:
 	editor.setup(library, null)
 	editor.open()
 	await process_frame
-	_check(editor.list.item_count == 12 and editor.current == "tela", "editor: los 12 de serie, con la tela elegida")  # aprobado por el usuario 2026-12-09 (M74: 12 de serie)
+	_check(editor.list.item_count == 13 and editor.current == "tela", "editor: los 13 de serie, con la tela elegida")  # aprobado por el usuario 2026-12-16 (D20b: 13 de serie)
 	editor.select("metal")
 	editor.controls["metal"].value = 0.3
 	_check(is_equal_approx(editor.working["metal"], 0.3), "editor: la barra cambia el valor que se edita")
 	var saved: String = editor.save()
-	_check(saved != "metal" and library.is_own(saved) and editor.list.item_count == 13 and library.values("metal")["metal"] == 0.9,  # aprobado por el usuario 2026-12-09 (M74: 12 de serie + la copia)
+	_check(saved != "metal" and library.is_own(saved) and editor.list.item_count == 14 and library.values("metal")["metal"] == 0.9,  # aprobado por el usuario 2026-12-16 (D20b: 13 de serie + la copia)
 		"editor: guardar el metal crea «Metal (mío)» y el de serie no cambia", saved)
 	editor.restore()
 	_check(editor.working["metal"] == 0.9 and is_equal_approx(editor.controls["metal"].value, 0.9), "editor: volver al de serie")

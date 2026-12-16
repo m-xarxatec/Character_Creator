@@ -76,7 +76,7 @@
    "sha256": "79a0cb0cd5afaa88d4988e49f9d62ae769d08b44808d9eb1043fd70adea862fe"
   },
   "deslizadores.csv": {
-   "sha256": "1a97dec6e81dfb7414a162c1f1f5484e177c6916a626a6196b59c32deb83e82c"
+   "sha256": "d29ac240b0853f05555955ce6a806af67d685e8a8b1f0a2fbf2d91c6331fd441"
   },
   "grosor.png": {
    "sha256": "dd217c2c148ffe67ec43ed59aae86c978a9dec46218ef0e13bbb6f82052246fb"
@@ -91,13 +91,13 @@
    "sha256": "87c8f2f44a825c6f21358e431317c94e1c38bb56a3fce1f8dce1aa6c466b0b33"
   },
   "presets/anime.json": {
-   "sha256": "79bcf8ab004eb6e78880bca3d5af1a7b47aa99772e57ac26e3cfa322a201b979"
+   "sha256": "21d45e4d580f47593c00a286c5fd6d5b5d9cc7a2a68fce2f805151ccbddb8612"
   },
   "presets/femenino.json": {
-   "sha256": "60080c35bebf02b6b64c9086fb914b18c6f63b3be9219b06df507ecfa0256563"
+   "sha256": "561dbde17fd7f45f699c061a047838f71177e39903d5e76c059b020b09a8f5ba"
   },
   "presets/masculino.json": {
-   "sha256": "7695e01788a8d88913ba62c3e5cd1445f5e2d039f75d1cc664448a219f42c3bf"
+   "sha256": "a276a379e98ee77f842c869ef96a49d7753fa5eb7d460a6307aeed095358eaff"
   },
   "regiones.png": {
    "sha256": "b1f04ecdb89f35334a6c797ffcf98943e6e870525733ee35d3e1fc64d39bf7c7"

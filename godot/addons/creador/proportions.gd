@@ -9,6 +9,9 @@ extends RefCounted
 ## En el CSV, decr e incr son "escala:Hueso=x". Valor 0 → x de decr, el neutro (columna neutro) → 1, 1 → x de incr
 ## (en línea recta por tramos).
 ## Con dos lados, _l es el hueso Left… y _r el Right…. La escala va en la pose, no en el reposo.
+## D14: las filas Proporción de "largo:" y "grosor:" tienen valor aquí (neutral_values), pero las aplica limb_bones.gd.
+
+const LimbBones := preload("limb_bones.gd")  # D14
 
 
 ## Todos los deslizadores Proporción en su valor neutro (columna neutro del CSV).
@@ -25,7 +28,7 @@ static func neutral_values(sliders: Array) -> Dictionary:
 static func scales(values: Dictionary, sliders: Array) -> Dictionary:
 	var result := {}
 	for row: Dictionary in sliders:
-		if row["tipo"] != "Proporción":
+		if row["tipo"] != "Proporción" or LimbBones.is_limb_row(row):
 			continue
 		var low := _parse(row["decr"])
 		var high := _parse(row["incr"])

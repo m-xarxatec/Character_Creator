@@ -7,9 +7,10 @@ extends SceneTree
 # - Material de piel: Cristal pone su transparencia; uno opaco tras él, 0; entre opacos no cambia.
 # - .tres: los shaders transparentes incrustados y las pasadas; .glb: BLEND y alfa del vértice (piel 1 − t, prenda 1);
 #   con 0 tras volver de > 0, el mismo archivo (sha256). Deshacer en Acabado.
+# - D20b: «Fantasma», el último de serie: transparente (pone 0,6 en la barra), con borde y emisión.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_piel_transparente.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
 # Que detecta el fallo: en skin_clear.gd, put() sin «link(material)» -> fallan las de la cadena; en glb_exporter.gd,
-# _material sin TRANSPARENCY_ALPHA -> falla «BLEND».
+# _material sin TRANSPARENCY_ALPHA -> falla «BLEND»; D20b: Fantasma sin «transparencia» en materiales.json -> falla «Fantasma».
 
 const CLEAR := 0.5
 const ALPHA_TOLERANCE := 0.01  # PROVISIONAL (D20a): el alfa del vértice del .glb releído (8 bits o float)
@@ -131,7 +132,13 @@ func _check_choice() -> void:
 	bm.set_skin_clear(mesh, 0.3)
 	bm.set_skin_choice(mesh, ids.find("metal") + 1)
 	check("entre opacos no cambia", is_equal_approx(bm.skin_clear(mesh), 0.3))
+	var ghost: Dictionary = bm.skin_material_values(ids.find("fantasma") + 1)
+	check("Fantasma: el último de serie, con borde y emisión", ids.back() == "fantasma" and ghost["zone_rim"] > 0.0
+		and ghost["zone_emission"] > 0.0, str(ghost))
+	bm.set_skin_choice(mesh, ids.find("fantasma") + 1)
+	check("Fantasma pone su transparencia (0,6)", is_equal_approx(bm.skin_clear(mesh), 0.6), str(bm.skin_clear(mesh)))
 	bm.set_skin_choice(mesh, 0)
+	check("piel normal tras Fantasma: opaca", bm.skin_clear(mesh) == 0.0)
 	bm.set_skin_clear(mesh, 0.0)
 
 
