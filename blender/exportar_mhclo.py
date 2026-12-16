@@ -8,7 +8,8 @@ Escribe en <pack> un <id>.glb por asset (con su .import) y pack.json (lo rehace 
 Cada asset lo encaja MPFB (HumanService.add_mhclo_asset: posición y pesos interpolados del cuerpo) sobre el cuerpo
 neutro. Sus formas, con los mismos nombres que cuerpo.glb: para cada forma se pone el cuerpo neutro + esa forma
 (todos los vértices, helpers incluidos; medida como en exportar_helpers.py) y se vuelve a encajar el asset con
-ClothesService.fit_clothes_to_human; la forma es lo que se ha movido. Se quitan las que lo mueven menos de MIN_DELTA.
+ClothesService.fit_clothes_to_human; la forma es lo que se ha movido. Las que solo existen en la piel (cara, propias,
+cuenca_plana*, expr_*: exportar_helpers.skin_shapes, F116) se copian del vertice de piel mas cercano. Se quitan las que lo mueven menos de MIN_DELTA.
 Sin materiales ni texturas: el color lo pone el programa (estilo ilustración). Todo en pose A, como cuerpo.glb.
 """
 import hashlib
@@ -38,7 +39,7 @@ COLORS = {"pelo": [0.24, 0.16, 0.12], "ropa": [0.3, 0.32, 0.4], "accesorio": [0.
 
 
 def full_deltas(names, measured, skin_only, coords, skin):
-    """{forma: desplazamiento de todos los vértices}: las de MakeHuman, medidas; las de cara y propias (solo piel),
+    """{forma: desplazamiento de todos los vértices}: las de MakeHuman, medidas; las de solo piel (eh.skin_shapes),
     copiadas en los helpers del vértice de piel más cercano."""
     nearest = eh.nearest_skin(coords, skin, list(range(skin, len(coords))))
     deltas = {}
@@ -88,7 +89,7 @@ def export_assets(data_folder, pack_folder, specs):
     rows = ed.read_sliders(data_folder)
     names = ed.target_names(os.path.join(data_folder, "cuerpo.glb"))
     measured, bodies = eh.measure(rows)
-    skin_only, skin = eh.skin_shapes(rows, bodies)
+    skin_only, skin = eh.skin_shapes(rows, bodies, measured)
     ed.keep_small_macro_weights()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     basemesh = gc.create_body(gc.validate_spec({"version": gc.FORMAT_VERSION}))

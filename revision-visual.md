@@ -632,6 +632,32 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña P
 - [ ] Durante el golpe el pelo largo aún puede entrar en la piel (medido: long01 27 mm). Anoto si se nota mucho: es lo que falta decidir.
 - [ ] De un clip a una pose fija o a «Sin animación» cambia al momento, como antes. Fallo: algo raro al cambiar.
 
+### M65 — Peinados de OverScore (rama `trabajo-b`)
+
+Qué es: 16 peinados nuevos (pack «Peinados OverScore»), para que elijas con cuáles te quedas; los que no, se quitan.
+Cómo abrirlo: `(ulimit -v 8000000; godot --path godot)`, pestaña Pelo. En cada uno mira: que gire la cabeza (y la
+cámara alrededor) sin que la piel asome a través del pelo ni el pelo flote; que se vean mechones; que se mueva bien con
+la animación de correr o atacar (los cortos casi quietos; coletas y trenza más sueltas), y con otro color.
+
+- [ ] Flequillo sobre los ojos: ¿te lo quedas? (y al parpadear, ¿el flequillo se queda quieto?)
+- [ ] Flequillo cortina: ¿te lo quedas?
+- [ ] Flequillo tapando un ojo: ¿te lo quedas?
+- [ ] Dos moños: ¿te lo quedas?
+- [ ] Medio recogido con moño: ¿te lo quedas?
+- [ ] Moño pulido: ¿te lo quedas?
+- [ ] Coleta alta: ¿te lo quedas?
+- [ ] Coleta larga: ¿te lo quedas?
+- [ ] Coleta baja: ¿te lo quedas?
+- [ ] Coletas: ¿te lo quedas?
+- [ ] Corte pixie: ¿te lo quedas?
+- [ ] Corto a capas: ¿te lo quedas?
+- [ ] Melena bob recta: ¿te lo quedas?
+- [ ] Largo liso a capas: ¿te lo quedas?
+- [ ] Largo ondulado: ¿te lo quedas?
+- [ ] Trenza: ¿te lo quedas?
+- [ ] Mechones: ¿se ven poco, bien o demasiado? En la coronilla se juntan en un remolino: ¿queda bien?
+- [ ] Orejas › Altura al máximo con un peinado que las tape: ¿el pelo se deforma raro?
+
 ## Bloque 5 — Ropa, piezas y física
 
 ### M14 — Borrar la piel tapada al exportar

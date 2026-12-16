@@ -9,8 +9,9 @@ Cada pieza es un helper de la malla base (CC0, como el cuerpo: viene en la misma
 (4 influencias que suman 1) y las formas de cuerpo.glb con los mismos nombres, para que ShapeWeights.apply la mueva
 igual que al cuerpo:
 - las de MakeHuman (targets, macros y sus correcciones) se miden como en exportar_datos.py, en los vertices del helper;
-- las de cara y las propias (alisado incluido) solo existen en la piel: cada vertice del helper copia la del vertice de
-  piel mas cercano.
+- las de cara, las propias (alisado incluido), las cuenca_plana*<forma> (F62) y las expr_* (con sus correcciones) solo
+  existen en la piel (skin_shapes, como export_species; F116): cada vertice del helper copia la del vertice de piel mas
+  cercano.
 Se quitan las formas que no mueven el helper (< MIN_DELTA). Todo en pose A, como cuerpo.glb.
 Comprobado antes (2026-11-21): los targets y las macros mueven los tres helpers, y el rig Game engine da pesos a todos
 sus vertices (tights 2674, skirt 720, hair 428).
@@ -89,13 +90,25 @@ def measure(rows):
     return {name: verts for name, (verts, _) in shapes.items()}, bodies
 
 
-def skin_shapes(rows, bodies):
-    """{forma: desplazamiento de la piel} de las formas de cara y las propias, como en exportar_datos.export_species."""
+def skin_shapes(rows, bodies, measured):
+    """{forma: desplazamiento de la piel} de las formas que no son de MakeHuman, como en exportar_datos.export_species:
+    cara, propias, correcciones cuenca_plana*<forma> (F62) y expresiones expr_* con sus correcciones (F81, M5).
+    Las dos ultimas salen de las de MakeHuman (measured, en la piel). Las de ojo de measured se corrigen aqui en la
+    piel, como en el cuerpo (EyeFit.fix_eye_shapes)."""
+    import cara_anime  # aqui y no arriba: cara_anime importa exportar_datos
+    import expresiones
     basemesh, _ = ed.build_base()
     skin = len(basemesh.data.vertices)
     skin_bodies = {corner: (verts[:skin], joints) for corner, (verts, joints) in bodies.items()}
-    shapes = ed.face_shapes(basemesh, rows)
+    fit = cara_anime.EyeFit(basemesh)
+    mpfb = {name: (verts[:skin], {}) for name, verts in measured.items()}
+    fit.fix_eye_shapes(mpfb)
+    for name, (delta, _) in mpfb.items():
+        measured[name][:skin] = delta
+    shapes = ed.face_shapes(basemesh, rows, fit)
     shapes.update(ed.own_shapes(basemesh, rows, skin_bodies))
+    shapes.update(fit.socket_fixes(mpfb))  # F62
+    shapes.update(expresiones.expression_shapes(basemesh, fit, {**mpfb, **shapes}))
     return {name: verts for name, (verts, _) in shapes.items()}, skin
 
 
@@ -166,7 +179,7 @@ def export_pieces(data_folder, pack_folder):
     rows = ed.read_sliders(data_folder)
     names = ed.target_names(os.path.join(data_folder, "cuerpo.glb"))
     measured, bodies = measure(rows)
-    skin_only, skin = skin_shapes(rows, bodies)
+    skin_only, skin = skin_shapes(rows, bodies, measured)
     basemesh = build_with_helpers()
     coords = np.empty(len(basemesh.data.vertices) * 3)
     basemesh.data.vertices.foreach_get("co", coords)

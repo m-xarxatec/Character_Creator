@@ -1,0 +1,747 @@
+{
+ "autor": "overscore_media",
+ "formato": "gamemolde-pack",
+ "id": "overscore_pelo",
+ "licencia": "CC0-1.0",
+ "nombre": "Peinados OverScore",
+ "origen": "https://opengameart.org/content/overscore-proxy-modular-low-poly-female-character-creation-set",
+ "piezas": [
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_bangs_over_eyes.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.5,
+     "gravedad": 0.0,
+     "rigidez": 1.4,
+     "rigidez_punta": 0.8
+    }
+   ],
+   "id": "os_bangs_over_eyes",
+   "miniatura": "",
+   "nombre": "Flequillo sobre los ojos",
+   "ranura": "pelo",
+   "sha256": "8e4b781349f907326cf7de8e5ef105e4771a9fdf6c695b2160340f7661749b67",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_curtain_bangs.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.5,
+     "gravedad": 0.0,
+     "rigidez": 1.4,
+     "rigidez_punta": 0.8
+    }
+   ],
+   "id": "os_curtain_bangs",
+   "miniatura": "",
+   "nombre": "Flequillo cortina",
+   "ranura": "pelo",
+   "sha256": "a18175b764490c2c665dadb474a0c518f77dcc02fcdbb920ed14edab05e7b062",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_peekaboo_bangs.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.5,
+     "gravedad": 0.0,
+     "rigidez": 1.4,
+     "rigidez_punta": 0.8
+    }
+   ],
+   "id": "os_peekaboo_bangs",
+   "miniatura": "",
+   "nombre": "Flequillo tapando un ojo",
+   "ranura": "pelo",
+   "sha256": "19e8e974a4f8d5f2927ceb2eb0f5e102ce2466b2034800d84fdcf169b2a0aa95",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_double_buns.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.0,
+     "rigidez": 2.0,
+     "rigidez_punta": 1.5
+    }
+   ],
+   "id": "os_double_buns",
+   "miniatura": "",
+   "nombre": "Dos moños",
+   "ranura": "pelo",
+   "sha256": "e200d24719ef9a457f7904d87a6cf43efa3b1ccccf88299ac4717f4b19f7a247",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_half_top_knot.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.4,
+     "gravedad": 0.01,
+     "rigidez": 1.0,
+     "rigidez_punta": 0.4
+    }
+   ],
+   "id": "os_half_top_knot",
+   "miniatura": "",
+   "nombre": "Medio recogido con moño",
+   "ranura": "pelo",
+   "sha256": "b177ef2babcb819e6b9917ede7cab9cf962a78b9c9dec8363db9f47678fae6a2",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_sleek_bun.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.0,
+     "rigidez": 2.0,
+     "rigidez_punta": 1.5
+    }
+   ],
+   "id": "os_sleek_bun",
+   "miniatura": "",
+   "nombre": "Moño pulido",
+   "ranura": "pelo",
+   "sha256": "6ce51279a98ef44e40dda63595586fb0392ac6c11e37284420e8256187b9d6d8",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_high_ponytail.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.02,
+     "rigidez": 0.6,
+     "rigidez_punta": 0.2
+    }
+   ],
+   "id": "os_high_ponytail",
+   "miniatura": "",
+   "nombre": "Coleta alta",
+   "ranura": "pelo",
+   "sha256": "630e9efd0991a76a0e0bf2c55453ab7fdafe5571730c1faf9bfa6079fb9b50eb",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_long_mid_ponytail.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.02,
+     "rigidez": 0.6,
+     "rigidez_punta": 0.2
+    }
+   ],
+   "id": "os_long_mid_ponytail",
+   "miniatura": "",
+   "nombre": "Coleta larga",
+   "ranura": "pelo",
+   "sha256": "efff9c6a4c7e059dadba6af2729c90d5cd852caeb41971adaea97487b1f69b07",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_low_ponytail.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.02,
+     "rigidez": 0.6,
+     "rigidez_punta": 0.2
+    }
+   ],
+   "id": "os_low_ponytail",
+   "miniatura": "",
+   "nombre": "Coleta baja",
+   "ranura": "pelo",
+   "sha256": "37fc60f6abd06b02c32028c1c8eb3d3cc45d9057dbc5a9ae25533eaa7d533c4d",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_pigtails.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.02,
+     "rigidez": 0.6,
+     "rigidez_punta": 0.2
+    }
+   ],
+   "id": "os_pigtails",
+   "miniatura": "",
+   "nombre": "Coletas",
+   "ranura": "pelo",
+   "sha256": "f84c18f38d24c7d2dc008d07064328b7f13b6728c62f0ff7d9c53444843cc964",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_pixie_cut.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.0,
+     "rigidez": 2.0,
+     "rigidez_punta": 1.5
+    }
+   ],
+   "id": "os_pixie_cut",
+   "miniatura": "",
+   "nombre": "Corte pixie",
+   "ranura": "pelo",
+   "sha256": "9b011c401be48b524ec8f5d436b7811ddaf06cc0e8e9f636a0c5b86839a32f96",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_feathered_short_cut.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.5,
+     "gravedad": 0.0,
+     "rigidez": 1.4,
+     "rigidez_punta": 0.8
+    }
+   ],
+   "id": "os_feathered_short_cut",
+   "miniatura": "",
+   "nombre": "Corto a capas",
+   "ranura": "pelo",
+   "sha256": "e177a3117ab42d3658bc513e63fe80465d2490f197a413c6b47776968edbd636",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_blunt_bob.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.5,
+     "gravedad": 0.0,
+     "rigidez": 1.4,
+     "rigidez_punta": 0.8
+    }
+   ],
+   "id": "os_blunt_bob",
+   "miniatura": "",
+   "nombre": "Melena bob recta",
+   "ranura": "pelo",
+   "sha256": "12e0874c737730051bdbb2c4b5ef0d014b0739671990166df168317f41513a1a",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_layered_straight_hair.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.4,
+     "gravedad": 0.01,
+     "rigidez": 1.0,
+     "rigidez_punta": 0.4
+    }
+   ],
+   "id": "os_layered_straight_hair",
+   "miniatura": "",
+   "nombre": "Largo liso a capas",
+   "ranura": "pelo",
+   "sha256": "89b5e586507625dfab188c49824f895b222cbc93df8c55bb297321c8af404acf",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_long_wavy_hair.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.4,
+     "gravedad": 0.01,
+     "rigidez": 1.0,
+     "rigidez_punta": 0.4
+    }
+   ],
+   "id": "os_long_wavy_hair",
+   "miniatura": "",
+   "nombre": "Largo ondulado",
+   "ranura": "pelo",
+   "sha256": "d97eb6a869d31c88c26c0ebb2c3e65af84b59cb0fffd6b4cf7cd6c7057621cd7",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  },
+  {
+   "anclaje": {
+    "hueso": "",
+    "transform": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "archivo": "os_braid.glb",
+   "color": [
+    0.24,
+    0.16,
+    0.12
+   ],
+   "colores": [
+    "principal"
+   ],
+   "especies": [
+    "humana"
+   ],
+   "fisica": [
+    {
+     "arrastre": 0.6,
+     "gravedad": 0.02,
+     "rigidez": 0.6,
+     "rigidez_punta": 0.2
+    }
+   ],
+   "id": "os_braid",
+   "miniatura": "",
+   "nombre": "Trenza",
+   "ranura": "pelo",
+   "sha256": "e1daa4eb02cbc5cde34271915364b5e17b6d45e37bfbeee827f7e3ea6ffd5b59",
+   "sigue_al_cuerpo": true,
+   "textura": {
+    "archivo": "t_hair_1.png",
+    "sha256": "62c5dd22c785838d94da6a175f309e619116eb4a2f20ef3341cbc640d1eea4fd"
+   },
+   "tipo": "pelo"
+  }
+ ],
+ "version": 1
+}

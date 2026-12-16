@@ -8,7 +8,8 @@ M63: con «--texturas» delante (… -- --texturas <pack> <paquete>) solo escrib
 sin tocar los .glb.
 
 Cada peinado se coloca sobre nuestra cabeza con una escala y un desplazamiento (HAIRS). Cada vértice se liga al
-triángulo de piel más cercano: de él saca, por baricéntricas, los pesos y las formas (mismos nombres que cuerpo.glb).
+triángulo de piel más cercano: de él saca, por baricéntricas, los pesos y las formas (mismos nombres que cuerpo.glb;
+F116: también cuenca_plana*<forma> y expr_*, de exportar_helpers.skin_shapes).
 Sin materiales: el color lo pone el programa. Todo en pose A, como cuerpo.glb.
 M63 (ruta/pasos/M63_texturas_pelo_quaternius.md): la textura de color de cada peinado va aparte (PNG en gris, aclarada,
 la tiñe el color elegido) y pack.json la declara en «textura». Sin el mapa de normales (el toon no lo usa).
@@ -305,7 +306,7 @@ def prepare_body(data_folder):
     rows = ed.read_sliders(data_folder)
     names = ed.target_names(os.path.join(data_folder, "cuerpo.glb"))
     measured, bodies = eh.measure(rows)
-    skin_only, skin = eh.skin_shapes(rows, bodies)
+    skin_only, skin = eh.skin_shapes(rows, bodies, measured)
     ed.keep_small_macro_weights()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     basemesh = gc.create_body(gc.validate_spec({"version": gc.FORMAT_VERSION}))
