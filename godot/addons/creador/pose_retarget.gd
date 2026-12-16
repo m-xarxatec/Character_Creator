@@ -139,8 +139,8 @@ func _plant_feet() -> void:
 		return
 	var rise := (target_floor + lift * hips_ratio - _lowest_foot(false)) * weight
 	var parent := target.get_bone_parent(hips)
-	var parent_pose := Transform3D.IDENTITY if parent < 0 else target.get_bone_global_pose(parent)
-	var wanted := target.get_bone_global_pose(hips).origin + Vector3.UP * rise
+	var parent_pose := Transform3D.IDENTITY if parent < 0 else _global(parent)
+	var wanted := _global(hips).origin + Vector3.UP * rise
 	target.set_bone_pose_position(hips, parent_pose.affine_inverse() * wanted)
 
 
@@ -148,12 +148,23 @@ func _plant_feet() -> void:
 func _lowest_foot(in_source: bool, posed := false) -> float:
 	var low := INF
 	for bone in feet:
-		var y := target.get_bone_global_pose(bone).origin.y
+		var y := _global(bone).origin.y if not in_source else 0.0
 		if in_source:
 			var pair := pairs[bone]
 			y = (source.get_bone_global_pose(pair) if posed else source.get_bone_global_rest(pair)).origin.y
 		low = minf(low, y)
 	return low
+
+
+## F123: pose global de un hueso del personaje, encadenando sus poses locales. get_bone_global_pose no se actualiza
+## con el esqueleto fuera del árbol (la copia que hornea ExportScene): con él, los pies se leían sin mover.
+func _global(bone: int) -> Transform3D:
+	var pose := target.get_bone_pose(bone)
+	var parent := target.get_bone_parent(bone)
+	while parent >= 0:
+		pose = target.get_bone_pose(parent) * pose
+		parent = target.get_bone_parent(parent)
+	return pose
 
 
 static func _rotation(transform: Transform3D) -> Quaternion:

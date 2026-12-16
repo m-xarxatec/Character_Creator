@@ -12,8 +12,10 @@ extends RefCounted
 ##   ExportScene.save("…/heroe.glb", scene, HairScene.prepare(copy) if copy else null)
 ## Script incrustado SETUP (como MOUNT: viaja en la .tscn, sin el addon): en _ready pone el material al cuerpo y apunta
 ## la animación al esqueleto que haya (con BoneMap, Godot lo renombra a GeneralSkeleton). En el editor de Godot, sin
-## jugar, el cuerpo se ve sin el toon (no es @tool). Solo giros: la cadera no se desplaza (con BoneMap, Godot
-## multiplicaría la posición por motion_scale).
+## jugar, el cuerpo se ve sin el toon (no es @tool).
+## F123 (ficha `ruta/pasos/F123_cadera_exportada.md`): el clip lleva también la posición de `Hips` (en metros, la de
+## PoseRetarget con los pies al suelo de D9). Godot multiplica las pistas de posición por Skeleton3D.motion_scale (con
+## BoneMap no es 1): SETUP las divide por él al empezar, una sola vez por animación (meta «gm_motion_scale»).
 ## D29 (ficha `ruta/pasos/D29_cabeza_en_el_juego.md`): si el .tres tiene la sombra de cara limpia (face_sdf > 0), SETUP
 ## pone cada fotograma hair_head desde el hueso Head, con la cuenta de BodyView.head_of copiada y los ejes de la cabeza
 ## del editor (head_axes, de read con el esqueleto del editor).
@@ -52,6 +54,24 @@ func _ready() -> void:
 		root_node = get_path_to(skeletons[0])
 		_skeleton = skeletons[0]
 		_head = _skeleton.find_bone('Head')
+		_undo_motion_scale(_skeleton.motion_scale)
+
+
+## F123: la posición de la cadera va en metros; Godot la multiplicará por motion_scale. Una vez por animación (compartida
+## entre las copias de la escena).
+func _undo_motion_scale(scale: float) -> void:
+	if scale <= 0.0:
+		return
+	for name in get_animation_list():
+		var animation := get_animation(name)
+		var done: float = animation.get_meta('gm_motion_scale', 1.0)
+		if is_equal_approx(done, scale):
+			continue
+		for track in animation.get_track_count():
+			if animation.track_get_type(track) == Animation.TYPE_POSITION_3D:
+				for key in animation.track_get_key_count(track):
+					animation.track_set_key_value(track, key, animation.track_get_key_value(track, key) * done / scale)
+		animation.set_meta('gm_motion_scale', scale)
 
 
 ## D29: la sombra de cara limpia sigue a la cabeza (como en el editor): mundo → cabeza, con origen en su centro.
@@ -140,7 +160,8 @@ static func head_axes(live: Skeleton3D, baked: Skeleton3D, top: Node3D) -> Basis
 	return head.inverse() * live.global_basis * basis
 
 
-## El primer clip, pasado al esqueleto (una copia, en pose T) fotograma a fotograma: una pista de giro por hueso con pareja.
+## El primer clip, pasado al esqueleto (una copia, en pose T) fotograma a fotograma: una pista de giro por hueso con pareja
+## y, F123, la de posición de la cadera.
 static func _bake(skeleton: Skeleton3D, animations, limits: Dictionary) -> Animation:
 	var playing: StringName = animations.player.current_animation
 	var at: float = animations.player.current_animation_position if playing != &"" else 0.0
@@ -158,6 +179,10 @@ static func _bake(skeleton: Skeleton3D, animations, limits: Dictionary) -> Anima
 		if retarget.pairs[bone] >= 0:
 			tracks[bone] = animation.add_track(Animation.TYPE_ROTATION_3D)
 			animation.track_set_path(tracks[bone], NodePath(".:" + skeleton.get_bone_name(bone)))
+	var hips := -1  # F123: y la posición de la cadera
+	if retarget.hips >= 0 and retarget.pairs[retarget.hips] >= 0:
+		hips = animation.add_track(Animation.TYPE_POSITION_3D)
+		animation.track_set_path(hips, NodePath(".:" + skeleton.get_bone_name(retarget.hips)))
 	var frames := ceili(animation.length * FPS)
 	for frame in frames + 1:
 		var time := minf(frame / FPS, animation.length)
@@ -165,6 +190,8 @@ static func _bake(skeleton: Skeleton3D, animations, limits: Dictionary) -> Anima
 		retarget.apply()
 		for bone: int in tracks:
 			animation.rotation_track_insert_key(tracks[bone], time, skeleton.get_bone_pose_rotation(bone))
+		if hips >= 0:
+			animation.position_track_insert_key(hips, time, skeleton.get_bone_pose_position(retarget.hips))
 	if playing != &"":
 		animations.player.play(playing)
 		animations.seek(at)
