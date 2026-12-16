@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 47.
+Cada una cabe en un paso corto. Hay 48.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -65,6 +65,7 @@ Cada una cabe en un paso corto. Hay 47.
 | F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
 | F122 | Idea: píxeles de piel en la silueta del leotardo | Visto en D8 (2026-12-16): quedan unos 17 px sueltos de la línea del cuerpo, color piel, en la silueta del leotardo (igual antes y después). Taparlos exige adelantar la línea de la pieza 2 cm o más, y entonces pinta sobre brazos y manos (ficha D8 §2.3). |
 | F123 | Idea: la cadera se mueve en el clip exportado | Visto en D9 (2026-12-16): `ExportScene._bake` solo guarda giros, así que en el juego la cadera no sube ni baja (sentarse, rodillas dobladas) y D9 no llega al `.glb`. Añadir la pista de posición de `Hips`. |
+| F124 | Batería: 11 pruebas en rojo de antes | Visto en la batería del 2026-12-16 (también con el código anterior a F121): `probar_ajuste_piezas` (deshacer tamaño en colas y tentáculos), `probar_codigo_personaje` (`arm_bone_length_l`, D14), `probar_fila`, `probar_inventario_b` y `probar_piercings_panel` (controles nuevos de D14, D19 y D20), `probar_linea_ojo`, `probar_luces`, `probar_mapa_zonas_programa`, `probar_plataforma`, `probar_quitar_piezas`, y en Blender `probar_glb_en_blender` y `probar_manifiesto_f78` (`cara_sombra.png`, `relieve.png`). Además, `probar_fisica_faldas` acaba con un error de memoria en `garment_length.gd:216`. Mirar cada una: arreglar el código o pedir aprobación para la prueba. |
 
 ## Medias
 

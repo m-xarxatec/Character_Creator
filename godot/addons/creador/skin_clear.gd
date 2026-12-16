@@ -145,7 +145,7 @@ static func outline_shader() -> Shader:
 		var code: String = OUTLINE_SHADER.code
 		code = _replace(code, "render_mode unshaded, cull_front;", "render_mode unshaded, cull_front, blend_mix, depth_draw_opaque;")
 		code = _replace(code, "uniform vec3 outline_color :", UNIFORMS + "uniform vec3 outline_color :")
-		code = _replace(code, "show_garment ? min(COLOR.r, COLOR.a) : 0.0;", "show_garment ? min(COLOR.r, clear_vertex_alpha(COLOR.a)) : 0.0;")
+		code = _replace(code, "show_garment ? step(0.5, min(COLOR.r, COLOR.a)) : 0.0;", "show_garment ? step(0.5, min(COLOR.r, clear_vertex_alpha(COLOR.a))) : 0.0;")  # D8: con el corte
 		code = _replace(code, "	ALBEDO = mix(line, tinted, outline_tint);\n}", "	ALBEDO = mix(line, tinted, outline_tint);\n\tALPHA = 1.0 - skin_clear;  // D20a\n}")
 		_cache["outline"] = _new_shader(code)
 	return _cache["outline"]
