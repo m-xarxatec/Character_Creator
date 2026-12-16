@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 46.
+Cada una cabe en un paso corto. Hay 47.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -64,6 +64,7 @@ Cada una cabe en un paso corto. Hay 46.
 | F116 | Exportación completa de `exportar_quaternius.py` rota (listo; ficha `ruta/pasos/F116_exportar_quaternius.md`) | Visto en M63 (2026-12-14): `blender/exportar_quaternius.py` sin `--texturas` fallaba con `KeyError: 'cuenca_plana*gender_decr'` en `full_deltas` (las formas del cuerpo cambiaron desde RE.1b). Nota pendiente: ajustar `CONTRAST` (0,5) de la textura del pelo tras la revisión visual. |
 | F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
 | F119 | Idea: el `.glb` con pelo no sale igual dos veces | Visto en D29b (2026-12-16): `HairScene.measure` deja en la escena un nodo `_PhysicalBoneSimulator3D_<id>` cuyo número cambia en cada exportación, así que dos exportaciones iguales dan distinto sha256 (las pruebas lo quitan para comparar). Que salga siempre igual. |
+| F120 | `probar_material` en rojo | Visto en D20 (2026-12-16): 2 fallos que vienen de M61b1 (commit 69439e0), no de D20: el uniform `has_zone_map` de `outline.gdshader` no está en `OUTLINE_DEFAULTS`, y la comprobación de la máscara espera el `discard` al empezar `fragment()` (ahora va primero el de `width_px`). Arreglar el código o pedir aprobación para la prueba. |
 
 ## Medias
 
@@ -197,7 +198,9 @@ Cada una es una fase entera. Hay 32. D1 y D2 son de la Fase PO.
 | D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
 | D17 | Grado de realismo (ficha `ruta/pasos/D17_estilo_semirrealista.md`, aprobada 2026-12-14: 1a, 2a, 3a; D17a, D17b y D17c listos, falta revisión visual) | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
 | D19 | Manchas, rayas y escamas en la piel (ficha `ruta/pasos/D19_manchas_rayas_escamas.md`, aprobada 2026-12-15: 1a, 2a, 3b; listo, falta revisión visual) | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
-| D20 | Pieles especiales | Piedra, metal, cristal, fantasma, y runas o venas que brillan. |
+| D20 | Pieles especiales (ficha `ruta/pasos/D20_pieles_especiales.md`; D20a listo, falta revisión visual) | Piedra, metal, cristal, fantasma, y runas o venas que brillan. 2026-12-16, pedido del usuario: las translúcidas, de verdad (se ve a través, como el visor de M19) y con el nivel regulable. D20a: barra «Transparencia» de la piel (preset `transparencia_piel`, `.glb` BLEND). |
+| D20b | Pieles especiales de serie (parada: necesita OK para cambiar pruebas viejas, ficha D20 §8) | «Fantasma» en `materiales.json` (Cristal y Metal ya existen). Fijan la lista `probar_materiales.gd` (12 de serie) y `probar_materiales_piel_nuevos.gd` (Porcelana y Piedra al final). |
+| D20c | Runas o venas que brillan (ficha D20 §8) | Dibujos de serie sobre D19 con emisión y color elegible, también en el `.glb`. Después de D20b. |
 | D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
 | D22 | Ropa holgada | Que no copie cada bulto de la piel. |
 | D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |

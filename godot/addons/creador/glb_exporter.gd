@@ -49,6 +49,10 @@ extends RefCounted
 ## al final de finish. Sin él, igual que antes.
 ## M39b (ruta/pasos/M39b_luces_en_glb.md): las luces de las piezas (PieceLight) salen como KHR_lights_punctual, hijas del
 ## nodo del anclaje o del hueso de su pieza (también con «game»). Sin piezas de luz, el archivo sale igual que antes.
+## D20a (ruta/pasos/D20_pieles_especiales.md): con la piel transparente (BodyMaterial.skin_clear > 0), el material del
+## cuerpo sale con alphaMode BLEND y el alfa del color por vértice es 1 en la prenda visible y en la boca y 1 − transparencia
+## en la piel (glTF multiplica el color base por COLOR_0, también el alfa; el .tres lo vuelve a leer con SkinClear). Con
+## «game» (M40), la piel sale opaca. Con 0, el archivo sale igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -138,7 +142,8 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 		cache), "for_blender": for_blender, "sockets": socket_names, "colors": colors, "textures": textures, "zones": piece_zones, "hair_colors": hair_colors, "patterns": patterns, "zone_maps": zone_maps, "eye_values": eye_values, "eye_data": eye_data,
 		"toon": BodyMaterial.standalone(mesh),
 		"skin": BodyMaterial.get_color(mesh, "skin_color"), "garment": BodyMaterial.get_color(mesh, "garment_color"),
-		"garment_visible": BodyMaterial.is_garment_visible(mesh), "damage": damage}
+		"garment_visible": BodyMaterial.is_garment_visible(mesh), "damage": damage,
+		"clear": BodyMaterial.skin_clear(mesh)}  # D20a
 	if BodyMaterial.is_soft(mesh):  # SH.8c: el rubor, los labios y las pecas van pintados en la textura del .glb
 		var zones: Texture2D = (mesh.material_override as ShaderMaterial).get_shader_parameter("skin_zones")
 		var image: Image = zones.get_image() if zones != null else null
@@ -299,9 +304,11 @@ static func compute(job: Dictionary) -> void:
 	if job.has("skin_pbr") and job["garment_visible"]:  # M26: metal y rugosidad solo en la piel (G rugosidad, B metal)
 		job["orm"] = GarmentTexture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], colors, arrays[Mesh.ARRAY_INDEX], TEXTURE_SIZE,
 			Color(1.0, job["skin_pbr"][1], job["skin_pbr"][0]), Color(1.0, 1.0, 0.0), null)
+	var clear: float = job.get("clear", 0.0)  # D20a
 	for i in colors.size():  # 9.8b: el RGB, blanco salvo en la boca (el verde de los datos es 0 en su bolsa)
 		var light := lerpf(MOUTH_DARK, 1.0, colors[i].g)
-		colors[i] = Color(light, light, light, colors[i].r)
+		var alpha := colors[i].r if clear <= 0.0 else _clear_alpha(colors[i], clear, job["garment_visible"])
+		colors[i] = Color(light, light, light, alpha)
 	arrays[Mesh.ARRAY_COLOR] = colors
 	if eye_task >= 0:
 		WorkerThreadPool.wait_for_group_task_completion(eye_task)
@@ -403,6 +410,12 @@ static func _finish_eyes(eyes: Array) -> void:
 			entry.erase(key)
 
 
+## D20a: el alfa del vértice con la piel transparente: 1 en la prenda visible y en la boca; 1 − clear en la piel.
+static func _clear_alpha(color: Color, clear: float, garment_visible: bool) -> float:
+	var opaque := (garment_visible and color.r >= 0.5) or color.g < 0.5
+	return 1.0 if opaque else 1.0 - clear
+
+
 ## finish: hilo principal. Crea la malla y el material; devuelve el personaje (null si no se pudo).
 static func finish(job: Dictionary) -> Node3D:
 	var character: Node3D = job["character"]
@@ -465,6 +478,9 @@ static func _material(job: Dictionary) -> StandardMaterial3D:
 		material.albedo_texture = ImageTexture.create_from_image(job["image"])
 	else:
 		material.albedo_color = job["skin"]
+	if job.get("clear", 0.0) > 0.0 and not job.get("game", false):  # D20a: glTF alphaMode BLEND (el alfa, en COLOR_0)
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.vertex_color_use_as_albedo = true
 	return material
 
 

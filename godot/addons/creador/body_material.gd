@@ -27,6 +27,7 @@ extends RefCounted
 ##   BodyMaterial.pattern_grooves(species.mesh)           # D19b: surcos del dibujo para el .glb (null si el estilo no tiene relieve)
 ##   BodyMaterial.use_skin_library(view.materials)        # M75: la biblioteca de materiales que ve la piel (la de la app)
 ##   BodyMaterial.set_own_skin_material(species.mesh, "metal_mio")  # M75: un material propio en la piel (false: no está)
+##   BodyMaterial.set_skin_clear(species.mesh, 0.5)       # D20a: piel transparente (0 opaca; SkinClear), en los dos estilos
 ## Paso AB.6: una pieza usa una copia del toon que se adelanta PIECE_PULL metros hacia la cámara: tapa la piel que
 ## asoma a menos de esa distancia al moverse (sin borrar nada). El shader del cuerpo no cambia.
 ## El interruptor de la prenda, los colores y el grosor son parámetros del material: el exportador (paso 3.6) lee
@@ -47,6 +48,7 @@ const SKIN_MATERIALS := 12  # M26: los de serie de materiales.json (el máximo d
 const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
 	"skin_mat_emission": "zone_emission"}  # M26: uniform de toon_soft → valor de MaterialLibrary.to_shader
 static var _skin_library: MaterialLibrary  # M26: los de serie, leídos una vez; M75: o la de use_skin_library
+const SkinClear := preload("skin_clear.gd")  # D20a: piel transparente
 const OWN_SKIN_META := "material_piel"  # M75: meta del material del cuerpo con el id del material propio de la piel
 const OUTLINE_SHADER := preload("outline.gdshader")
 const DEFAULTS := {
@@ -273,6 +275,7 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style :=
 	var material := mesh.material_override as ShaderMaterial
 	var kept := {}
 	var unlit: bool = material.get_shader_parameter("unlit") == true
+	var clear := SkinClear.value(material)  # D20a: la transparencia sigue en el estilo nuevo
 	for name: String in KEEP_ON_SWITCH:
 		var value: Variant = material.get_shader_parameter(name)
 		if value != null:
@@ -302,6 +305,8 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style :=
 		for name: String in skin:
 			set_skin(mesh, name, skin[name])
 	set_unlit(mesh, unlit)
+	if clear > 0.0:
+		SkinClear.put(material, clear)
 	if piece:
 		PieceShader.sync_glass(mesh)  # MZ.2: la pasada transparente, al estilo nuevo
 		PieceShader.sync_fur(mesh)  # MZ.7: y las capas de pelaje
@@ -390,8 +395,8 @@ static func style_id(mesh: MeshInstance3D) -> String:
 ## SH.7a: true si la malla lleva el estilo anime (toon_soft, del cuerpo o de pieza).
 static func is_soft(mesh: MeshInstance3D) -> bool:
 	var material := mesh.material_override as ShaderMaterial
-	return material != null and material.shader != null and (material.shader == SOFT_SHADER
-		or material.shader == _soft_piece_shader)
+	return material != null and material.shader != null and (SkinClear.base_of(material.shader) == SOFT_SHADER
+		or material.shader == _soft_piece_shader)  # D20a: también su copia transparente
 
 
 ## SH.7a: un valor de la piel anime (clave de SKIN), recortado a su rango; freckles, a entero. Rechaza la clave
@@ -513,12 +518,28 @@ static func skin_choice_names() -> Array:
 
 
 ## M75: elige en la barra entera: 0 piel normal; 1 a SKIN_MATERIALS, los de serie; luego, los propios.
+## D20a: un material transparente pone su transparencia en la piel; al dejarlo por uno opaco, la piel vuelve a 0.
 static func set_skin_choice(mesh: MeshInstance3D, index: int) -> void:
 	var ids := skin_choices()
+	var was_clear: bool = skin_values(mesh).get("zone_alpha", 0.0) > 0.0
 	if index > SKIN_MATERIALS and index <= ids.size():
 		set_own_skin_material(mesh, ids[index - 1])
 	else:
 		set_skin(mesh, "skin_material", index)
+	var alpha: float = skin_values(mesh).get("zone_alpha", 0.0)
+	if alpha > 0.0 or was_clear:
+		set_skin_clear(mesh, alpha)
+
+
+## D20a: la transparencia de la piel (0 opaca, por defecto; hasta SkinClear.MAX), en los dos estilos. false si la malla
+## no es un cuerpo (una pieza) o el valor no es un número.
+static func set_skin_clear(mesh: MeshInstance3D, value: float) -> bool:
+	return SkinClear.put(mesh.material_override as ShaderMaterial, value)
+
+
+## D20a: la transparencia de la piel (0 si es opaca).
+static func skin_clear(mesh: MeshInstance3D) -> float:
+	return SkinClear.value(mesh.material_override as ShaderMaterial)
 
 
 ## M75: la posición en la barra entera del material de la piel.
@@ -742,7 +763,7 @@ static func set_unlit(mesh: MeshInstance3D, unlit: bool) -> void:
 			extra.set_shader_parameter("unlit", unlit)
 		PieceShader.link(material)
 		return
-	material.next_pass = null if unlit else material.get_meta("outline")
+	SkinClear.link(material)  # D20a: sin unlit, material → contorno (→ prepasada si es transparente)
 
 
 static func is_unlit(mesh: MeshInstance3D) -> bool:
@@ -760,7 +781,8 @@ static func set_outline_width(mesh: MeshInstance3D, pixels: float) -> bool:
 
 static func get_outline_width(mesh: MeshInstance3D) -> float:
 	var material := mesh.material_override as ShaderMaterial
-	if material == null or (material.shader != SHADER and material.shader != SOFT_SHADER) or not material.has_meta("outline"):
+	var base := SkinClear.base_of(material.shader) if material != null else null  # D20a
+	if material == null or (base != SHADER and base != SOFT_SHADER) or not material.has_meta("outline"):
 		return OUTLINE_DEFAULTS["width_px"]
 	return (material.get_meta("outline") as ShaderMaterial).get_shader_parameter("width_px")
 
@@ -824,6 +846,7 @@ static func standalone(mesh: MeshInstance3D) -> ShaderMaterial:
 	_copy_line_zones(mesh, outline)  # M9
 	material.next_pass = outline
 	material.set_meta("outline", outline)  # como apply(): set_unlit la necesita para devolver el contorno
+	SkinClear.embed(material, skin_clear(mesh))  # D20a: con 0, nada
 	return material
 
 
@@ -939,8 +962,9 @@ static func _embedded(shader: Shader) -> Shader:
 
 static func _parameter(mesh: MeshInstance3D, name: String) -> Variant:
 	var material := mesh.material_override as ShaderMaterial
-	var ours := material != null and (material.shader == SHADER or material.shader == _piece_shader
-		or material.shader == SOFT_SHADER or material.shader == _soft_piece_shader)  # paso AB.6: piezas
+	var base := SkinClear.base_of(material.shader) if material != null else null  # D20a: la copia transparente vale
+	var ours := material != null and (base == SHADER or base == _piece_shader
+		or base == SOFT_SHADER or base == _soft_piece_shader)  # paso AB.6: piezas
 	var value: Variant = material.get_shader_parameter(name) if ours else null
 	if value != null:
 		return value

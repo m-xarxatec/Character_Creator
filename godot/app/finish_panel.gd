@@ -24,6 +24,8 @@ extends VBoxContainer
 # PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
 # D19c: tras «Tatuajes», la sección «Manchas y rayas» (pattern_panel.gd), con Deshacer si se le da el editor.
 # M69c (ruta/pasos/M69_definicion_muscular.md): sección «Relieve» (Definición muscular, Surcos y uno por zona: RELIEF_ZONES).
+# D20a (ruta/pasos/D20_pieles_especiales.md): tras «Material», «Transparencia» (BodyMaterial.set_skin_clear; 0 opaca), en
+# los dos estilos; elegir un material transparente la pone a su valor. Con Deshacer y Restablecer (vuelve a 0).
 # Uso: var panel := FinishPanel.new(); panel.setup(body_view, editor)
 
 const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
@@ -134,7 +136,7 @@ const NAME_WIDTH := 130.0
 ## color; "skin_color", "brow_color", "style", "line_<zona>", "tattoos", "pattern", "piercings".
 const PARTS := [
 	["cuerpo/Piel/color", [["skin_color", "Piel"], ["gloss_strength", "Brillo"], ["edge_strength", "Calidez"],
-		["translucency", "Translucidez"], ["skin_material", "Material"]]],
+		["translucency", "Translucidez"], ["skin_material", "Material"], ["skin_clear", "Transparencia"]]],  # D20a
 	["cuerpo/Piel/rubor", [["blush_amount", "Cantidad"], ["blush_pick", "Color"], ["blush_color", "Elegido"]]],
 	["cuerpo/Piel/pecas", [["freckles", "Cantidad"], ["freckle_size", "Tamaño"], ["freckle_density", "Densidad"],
 		["freckle_pick", "Color"], ["freckle_color", "Elegido"]]],
@@ -193,6 +195,7 @@ var tattoos: VBoxContainer  # PO.3b
 var piercings: VBoxContainer  # PO.4b
 var patterns: VBoxContainer  # D19c
 var editor  # F75: BodyEditor (o null): cada gesto del panel es un paso de Deshacer
+var clear_slider: HSlider  # D20a: «Transparencia» de la piel (fuera de la sección Piel: vale en los dos estilos)
 var anime_rows: Array[Control] = []  # IB.4: filas que antes iban en la sección Piel (solo se ven en estilo anime)
 
 
@@ -220,6 +223,7 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 	_add_row("Color de piel", skin_button)
 	for key: String in NAMES:
 		_add_slider(key)
+	_add_clear_slider()  # D20a
 	skin_box = VBoxContainer.new()
 	var skin_title := Label.new()
 	skin_title.text = "Piel"
@@ -312,6 +316,8 @@ func _row_of(key: String) -> Control:
 			return piercings
 		"pattern":
 			return patterns
+		"skin_clear":  # D20a
+			return clear_slider.get_parent()
 	if key.begins_with("line_") and line_buttons.has(key.trim_prefix("line_")):
 		return line_buttons[key.trim_prefix("line_")].get_parent()
 	for found: Dictionary in [sliders, skin_sliders, pick_buttons]:
@@ -348,6 +354,7 @@ func refresh() -> void:
 	skin["skin_material"] = BodyMaterial.skin_choice(mesh)
 	for key: String in skin_sliders:
 		skin_sliders[key].set_value_no_signal(skin[key])
+	clear_slider.set_value_no_signal(BodyMaterial.skin_clear(mesh))  # D20a
 	_show_names()
 
 
@@ -400,6 +407,7 @@ func _reset_values() -> void:
 		for key: String in skin:
 			BodyMaterial.set_skin(mesh, key, skin[key])
 	BodyMaterial.set_line_colors(mesh, {})  # M70: vuelven los colores de línea del estilo
+	BodyMaterial.set_skin_clear(mesh, 0.0)  # D20a: opaca
 	view.sync_lines()
 	view.sync_line_colors()  # AC.6c.4b: también en clásico, por el color de la ceja
 
@@ -488,6 +496,7 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 		_edit(func() -> void:
 			if key == "skin_material":  # M75: la barra entera (de serie y propios)
 				BodyMaterial.set_skin_choice(mesh, roundi(value))
+				clear_slider.set_value_no_signal(BodyMaterial.skin_clear(mesh))  # D20a: un material transparente la cambia
 			else:
 				BodyMaterial.set_skin(mesh, key, value)
 			if key in SYNC_KEYS or brow:  # PO.2: también el delineado (antes no llegaba a la línea del ojo)
@@ -503,6 +512,21 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 		label.custom_minimum_size.x = NAME_WIDTH
 		named_labels[key] = label
 		slider.get_parent().add_child(label)
+
+
+## D20a: la barra «Transparencia» de la piel (0 opaca, hasta SkinClear.MAX), con su paso de Deshacer.
+func _add_clear_slider() -> void:
+	clear_slider = HSlider.new()
+	clear_slider.max_value = BodyMaterial.SkinClear.MAX
+	clear_slider.step = BodyMaterial.SkinClear.MAX / STEPS
+	clear_slider.scrollable = false
+	clear_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clear_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	clear_slider.value_changed.connect(func(value: float) -> void:
+		_edit(func() -> void: BodyMaterial.set_skin_clear(mesh, value)))
+	_watch_slider(clear_slider)
+	clear_slider.tooltip_text = "0: piel opaca; más: se ve a través del cuerpo (ropa, pelo y fondo de detrás)"
+	_add_row("Transparencia", clear_slider)
 
 
 ## PO.1: el botón del color elegido (rubor, labios o pecas), debajo de su barra. PO.2: y los del maquillaje de ojos.
@@ -567,7 +591,8 @@ func _finish_state() -> Dictionary:
 		colors[name] = BodyMaterial.get_color(mesh, name)
 	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors, "contorno": BodyMaterial.line_colors_of(mesh),  # M70
 		"acabado": BodyMaterial.get_finish(mesh), "piel": BodyMaterial.get_skin(mesh),
-		"material_piel": BodyMaterial.own_skin_material(mesh)}  # M75
+		"material_piel": BodyMaterial.own_skin_material(mesh),  # M75
+		"transparencia": BodyMaterial.skin_clear(mesh)}  # D20a
 
 
 func _put_finish(state: Variant) -> void:
@@ -581,6 +606,7 @@ func _put_finish(state: Variant) -> void:
 		BodyMaterial.set_skin(mesh, key, state["piel"][key])
 	if state["material_piel"] != "":  # M75
 		BodyMaterial.set_own_skin_material(mesh, state["material_piel"])
+	BodyMaterial.set_skin_clear(mesh, state.get("transparencia", 0.0))  # D20a
 	BodyMaterial.set_line_colors(mesh, state["contorno"])  # M70
 	view.sync_lines()
 	view.sync_line_colors()

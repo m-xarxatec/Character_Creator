@@ -349,6 +349,22 @@ Semirrealista).
 - [ ] Ctrl+Z tras cada cambio: ¿vuelve atrás de uno en uno?
 - [ ] Guarda el personaje, ponlo en «Ninguno» y ábrelo: ¿vuelve el dibujo y los botones lo muestran?
 
+### D20a — Piel transparente (rama `trabajo-b`)
+
+Abre el editor y ve a **Cuerpo › Piel**: debajo de «Material» hay una barra nueva, **«Transparencia»** (a 0 de serie).
+Ponte una prenda y un peinado largo para ver lo de detrás.
+
+- [ ] Sube la barra poco a poco: ¿el cuerpo se va viendo a través (ropa, pelo y fondo de detrás) y a tope casi desaparece?
+- [ ] Mira de frente y de espaldas, con los tres estilos (Anime, Clásico, Semirrealista): ¿se ve bien en todos?
+- [ ] Cruza un brazo delante del cuerpo (pose): ¿el brazo se ve igual de claro que el resto, sin zonas más oscuras?
+- [ ] El contorno: ¿se desvanece con la piel y no salen rayas oscuras dentro del cuerpo? (Si lo prefieres siempre fuerte, dilo.)
+- [ ] Los ojos, el iris, las cejas y las pestañas: ¿siguen opacos y bien? La prenda base pintada y el interior de la boca, ¿opacos?
+- [ ] Con transparencia, el cuerpo no da sombra (ni en el suelo ni sobre la ropa): ¿te vale así?
+- [ ] Elige «Cristal» en «Material»: ¿la barra salta a 0,85? Elige luego «Piedra»: ¿vuelve a 0?
+- [ ] Ctrl+Z tras mover la barra: ¿vuelve atrás? «Restablecer acabado»: ¿vuelve a opaca?
+- [ ] Guarda el personaje, abre otro y reabre el guardado: ¿sigue igual de transparente?
+- [ ] Exporta el `.glb` y míralo en otro programa (Blender o un visor web): ¿la piel se ve transparente y la ropa opaca?
+
 ### D2 — Piercings (PO.4a y PO.4b)
 
 Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
@@ -1401,6 +1417,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M71a — Dobladillo: ancho `HEM_WIDTH` 0,03 m (`garment_length.gd`).
 - [ ] D19a — Dibujo de la piel: recalcular ≤ 2 s (`MAX_MS`; medido 0,36–1,6 s), al menos 100 000 texels por dibujo (`MIN_PAINTED`), costuras: `SEAM_STEP` 32/255 y `SEAM_SHARE` 3 % (medido: 0, 0 y 3 de 1133).
 - [ ] D19b — Relieve del dibujo: escama ≥ 0,3 mm más alta que su surco (`MIN_STEP`; medido 1 mm) y surco del `.glb` ≥ 8/255 más oscuro (`MIN_DARK`; medido 14).
+- [ ] D20a — Piel transparente: transparencia máxima 0,95 (`SkinClear.MAX`), prepasada 2 mm hacia el fondo (`PUSH`); en `probar_piel_transparente_vista.gd`, `BLUE_SEEN` 0,25 (medido 0,53) y `PREPASS_GAIN` 0,1 (medido 0,29–0,33); alfa del `.glb` ±0,01.
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
 - [ ] M45 — Hombros: `UNTANGLE_MM` 3,0 mm en `probar_formas_propias.py` (lo que desenredar mueve un vértice; medido 2,64 mm).
 - [ ] M36 — Zonas de daño: `INSIDE_MIN` 0,75 (parte de la zona dentro de su forma).
