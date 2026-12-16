@@ -1,12 +1,12 @@
 extends SceneTree
 # Pasos F33 y F33b (ficha `ruta/pasos/F33_pelo_proyecto_vacio.md`): el pelo exportado, en un proyecto de Godot vacío.
-# Exporta la trenza (`claude_pelo`) como el editor (GlbExporter + HairScene) a una carpeta temporal de user://, crea
+# Exporta el pelo largo (`makehuman/long01`) como el editor (GlbExporter + HairScene) a una carpeta temporal de user://, crea
 # allí un proyecto vacío, lo importa con `godot --headless --import` y lanza un hijo (este mismo script con `--hijo`)
 # que carga `heroe.tscn`, gira la cabeza y el tronco sobre el eje Y del mundo y mide. Compara con el editor.
 # Casos: (a) sin BoneMap; (b) con BoneMap humanoide (el esqueleto pasa a llamarse GeneralSkeleton): lo mismo y,
 # además, el mismo movimiento que sin BoneMap. Control negativo: la misma .tscn sin simulador tiene que NO pasar las
 # comprobaciones. Borra la carpeta temporal al terminar. Sin ventana, sin red.
-# F40 (ficha `ruta/pasos/F40_escena_godot.md`): exporta como el editor (ExportScene) la trenza y también sin pelo; en
+# F40 (ficha `ruta/pasos/F40_escena_godot.md`): exporta como el editor (ExportScene) el pelo y también sin pelo; en
 # los cuatro casos (con y sin pelo, con y sin BoneMap) la escena lleva el .tres en el cuerpo y «Animacion» en autoplay,
 # sonando, que mueve el esqueleto igual con y sin BoneMap; sin pelo, el .glb es idéntico al exportado sin la escena. El
 # hijo comprueba la escena con su autoplay y luego, en otra copia sin autoplay, el pelo. Control negativo: la .tscn
@@ -17,24 +17,24 @@ extends SceneTree
 # Que detecta el fallo: el control negativo (sin simulador); en HairScene.save, volver a colgar el simulador de la ruta
 # fija `Armature/Skeleton3D` -> falla «con BoneMap»; quitar el encogido de HairPhysics._inflate (F33b) -> falla «quieto»;
 # en ExportScene.read, no hornear la animación -> fallan las cuatro «Animacion en autoplay» (F40).
-# F52 (ficha `ruta/pasos/F52_tiras_pelo_pose_a.md`): exporta también long01 y, sin BoneMap, lo compara con el editor
-# (las tiras se miden en pose A). Detecta: en HairScene.measure, no pasar «pose_a» -> falla «long01: cabeza como el editor».
+# F52 (ficha `ruta/pasos/F52_tiras_pelo_pose_a.md`): las tiras del pelo se miden en pose A. Detecta: en
+# HairScene.measure, no pasar «pose_a» -> falla «sin BoneMap: cabeza como el editor».
+# F118: se quitó el peinado de muestra anterior; el pelo de la prueba es long01 (sin «fisica» en su pack: arrastre por defecto).
 
-const CELLS := 7  # cadenas de la trenza
-const SHAPES := 26  # choques que lleva la .tscn
-const DRAG := 0.6  # arrastre de la trenza (pack.json)
+const CELLS := 7  # cadenas de long01
+const SHAPES := 31  # choques que lleva la .tscn de long01 (medido 2026-12-16; el peinado anterior llevaba 26)
+const DRAG := 0.4  # arrastre de long01 (el de HairPhysics.DEFAULTS: su pack.json no trae «fisica»)
 const DT := 1.0 / 60.0
 const LAG_MIN_MM := 10.0  # como probar_pelo_exportado: al girar la cabeza la punta se queda atrás
-const STILL_MAX_MM := 2.0  # PROVISIONAL: quieto; el de PE.4 (F33 medía 8,8 mm en la trenza; tras F33b, 0)
+const STILL_MAX_MM := 2.0  # PROVISIONAL: quieto; el de PE.4 (F33 medía 8,8 mm en el peinado anterior; tras F33b, 0)
 const DIFF_MAX_MM := 5.0  # PROVISIONAL: retraso de la punta al girar la cabeza, proyecto vacío frente a editor (medido 0,0)
 const TORSO_DIFF_MAX_MM := 5.0  # PROVISIONAL: igual al girar el tronco (medido 0,8)
 const MAPPED_DIFF_MAX_MM := DIFF_MAX_MM  # PROVISIONAL (F33b): con BoneMap frente a sin BoneMap, cabeza y tronco
 const MIN_TRACKS := 53  # PROVISIONAL (F40): pistas de giro, una por hueso con pareja en humanoide.json (medido 53)
 const HAND_MIN_MM := 100.0  # PROVISIONAL (F40): la mano, lejos de la pose T al empezar la animación (medido 615,4)
 const MAPPED_HAND_MAX_MM := 5.0  # PROVISIONAL (F40): la mano con BoneMap donde sin BoneMap, a los 0,5 s (medido 0,00)
-const LONG_DIFF_MAX_MM := 5.0  # PROVISIONAL (F52): long01 frente al editor; medido cabeza 0,3 y tronco 0,2 (antes 30,6 y 0,6)
-const PACK := "claude_pelo"
-const PIECE := "cabello_trenza"
+const PACK := "makehuman"
+const PIECE := "long01"
 var failures := 0
 var quiet := false
 var root_dir: String
@@ -69,14 +69,13 @@ func check(label: String, ok: bool, detail := "") -> void:
 func _parent() -> void:
 	tmp = ProjectSettings.globalize_path("user://f33_vacio")
 	_remove(tmp)
-	for d in ["sin_bonemap", "con_bonemap", "negativo", "sin_pelo", "sin_pelo_bonemap", "long01"]:
+	for d in ["sin_bonemap", "con_bonemap", "negativo", "sin_pelo", "sin_pelo_bonemap"]:
 		DirAccess.make_dir_recursive_absolute(tmp.path_join(d))
 	var file := FileAccess.open(tmp.path_join("project.godot"), FileAccess.WRITE)
 	file.store_string("config_version=5\n\n[application]\n\nconfig/name=\"Pelo exportado vacio\"\nconfig/features=PackedStringArray(\"4.7\")\n")
 	file.close()
 	var editor: Dictionary = await _export(tmp.path_join("sin_bonemap/heroe.glb"), true)
 	await _export(tmp.path_join("sin_pelo/heroe.glb"), false)
-	var long_editor: Dictionary = await _export(tmp.path_join("long01/heroe.glb"), true, ["makehuman", "long01"])  # F52
 	for ext in ["glb", "tres", "tscn"]:
 		DirAccess.copy_absolute(tmp.path_join("sin_bonemap/heroe." + ext), tmp.path_join("con_bonemap/heroe." + ext))
 		DirAccess.copy_absolute(tmp.path_join("sin_bonemap/heroe." + ext), tmp.path_join("negativo/heroe." + ext))
@@ -91,7 +90,6 @@ func _parent() -> void:
 	var negative := _run_child("negativo")
 	var bare := _run_child("sin_pelo")
 	var bare_mapped := _run_child("sin_pelo_bonemap")
-	var long := _run_child("long01")
 	print("  MEDIDA editor: cabeza %.1f mm, tronco %.1f mm | sin BoneMap: %s, quieto %s mm | con BoneMap: %s, quieto %s mm, %s"
 		% [editor["lag_neck"], editor["lag_spine"], plain.get("MOV", "-"), plain.get("still", "-"), mapped.get("MOV", "-"),
 		mapped.get("still", "-"), mapped.get("INFO", "-")])
@@ -102,9 +100,8 @@ func _parent() -> void:
 		check("con BoneMap: %s como sin BoneMap" % key, absf(float(mapped.get(key, "999")) - float(plain.get(key, "0")))
 			<= MAPPED_DIFF_MAX_MM, "%s frente a %s mm" % [mapped.get(key, "?"), plain.get(key, "?")])
 	check("control negativo: sin simulador NO pasa las comprobaciones", not _passes(negative, editor))
-	_judge_long(long, long_editor)
 	for pair in [["sin_bonemap", plain], ["con_bonemap", mapped], ["negativo", negative], ["sin_pelo", bare],
-			["sin_pelo_bonemap", bare_mapped], ["long01", long]]:
+			["sin_pelo_bonemap", bare_mapped]]:
 		_judge_child(pair[0], pair[1])
 	print("  MEDIDA escena: %s | %s | %s | %s" % [plain.get("ESCENA", "-"), mapped.get("ESCENA", "-"), bare.get("ESCENA", "-"),
 		bare_mapped.get("ESCENA", "-")])
@@ -139,17 +136,6 @@ func _judge(tag: String, r: Dictionary, editor: Dictionary) -> void:
 		"%s frente a %.1f mm" % [r.get("lag_neck", "?"), editor["lag_neck"]])
 	check("%s: tronco como el editor" % tag, absf(float(r.get("lag_spine", "999")) - editor["lag_spine"]) <= TORSO_DIFF_MAX_MM,
 		"%s frente a %.1f mm" % [r.get("lag_spine", "?"), editor["lag_spine"]])
-
-
-## F52: long01 sin BoneMap, frente al editor (cabeza y tronco).
-func _judge_long(r: Dictionary, editor: Dictionary) -> void:
-	print("  MEDIDA long01 editor: cabeza %.1f mm, tronco %.1f mm | exportado: %s, quieto %s mm" % [editor["lag_neck"],
-		editor["lag_spine"], r.get("MOV", "-"), r.get("still", "-")])
-	check("long01: carga heroe.tscn sin errores ni avisos", r.get("load", "") == "1" and r.get("warn", "1") == "0", "avisos " + r.get("warn", "?"))
-	check("long01: quieto no se mueve", float(r.get("still", "999")) <= STILL_MAX_MM, "%s mm" % r.get("still", "?"))
-	for key in ["lag_neck", "lag_spine"]:
-		check("long01: %s como el editor" % ("cabeza" if key == "lag_neck" else "tronco"),
-			absf(float(r.get(key, "999")) - editor[key]) <= LONG_DIFF_MAX_MM, "%s frente a %.1f mm" % [r.get(key, "?"), editor[key]])
 
 
 ## F40: el .tres en el cuerpo y «Animacion» en autoplay, sonando, con sus pistas y moviendo la mano.
@@ -260,7 +246,7 @@ func _remove(path: String) -> void:
 		OS.execute("rm", ["-rf", path])
 
 
-## Exporta como el editor (con la trenza o sin pelo) y devuelve lo que el editor mide con el mismo movimiento.
+## Exporta como el editor (con el pelo o sin pelo) y devuelve lo que el editor mide con el mismo movimiento.
 ## F40: sin pelo, exporta otra vez sin ExportScene.read y compara el .glb byte a byte.
 func _export(glb: String, with_hair: bool, piece := [PACK, PIECE]) -> Dictionary:
 	var library = load(addon.path_join("pack_library.gd")).new()
@@ -361,7 +347,7 @@ func _scene_data(packed: PackedScene) -> void:
 	await process_frame
 	var skeleton: Skeleton3D = instance.find_children("*", "Skeleton3D", true, false)[0]
 	var meshes := instance.find_children("*", "MeshInstance3D", true, false)
-	var body := instance.find_child("Body", true, false) as MeshInstance3D  # F101: la trenza tiene más vértices que el cuerpo
+	var body := instance.find_child("Body", true, false) as MeshInstance3D  # F101: un peinado puede tener más vértices que el cuerpo
 	var tres := meshes.filter(func(m: MeshInstance3D) -> bool: return _is_tres(m.material_override))
 	var player := instance.get_node_or_null("Animacion") as AnimationPlayer
 	var hand := skeleton.find_bone("LeftHand")

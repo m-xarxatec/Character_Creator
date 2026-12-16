@@ -17,7 +17,7 @@ extends SceneTree
 const REST_MM := 0.1  # PROVISIONAL: en reposo, la malla con cadenas frente a sin ellas
 const STILL_MM := 2.0  # el de probar_fisica_pelo: quieta, cada articulación a esto como mucho
 const SWING_MM := 20.0  # PROVISIONAL (ficha §6): al andar, la punta de la malla se aparta de su raíz al menos esto
-const SKIN_MM := 30.0  # PROVISIONAL: el del pelo hoy (la trenza, probar_fisica_por_peinado): lo que entra en la piel
+const SKIN_MM := 30.0  # PROVISIONAL: antes igualaba al pelo más profundo (30 mm); long01 hoy entra 10 (probar_fisica_por_peinado): lo que entra en la piel
 const SINK_MM := 5.0  # el del pelo (probar_fisica_pelo): lo que entra en los choques del simulador
 const WEIGHT_TOL := 0.001
 const DT := 1.0 / 60.0

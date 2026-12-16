@@ -62,7 +62,7 @@ Al terminar, responde en pocas frases: la ruta, las piezas principales y lo que 
   - piel copiada, recortada e hinchada;
   - parches con grosor sobre una superficie (rejilla en ángulos o en uv, con el borde ajustado a su contorno);
   - tiras finas barridas sobre la superficie;
-  - barridos de un perfil por una curva (mechones, trenzas, cordones);
+  - barridos de un perfil por una curva (mechones, cordones);
   - torno;
   - tubos;
   - horma propia para el calzado.
@@ -82,7 +82,7 @@ piel cuelga y con qué peso, y el programa calcula las formas al ponerla. Pesa p
   - En el pelo, **solo el cuero cabelludo**, por encima de la línea del pelo, **nunca la frente ni la cara**. Si no,
     el flequillo se movería con las cejas en las expresiones.
   - En una manga, solo el brazo, no el torso.
-- **Partes que cuelgan o se separan** (trenzas, coletas, mechones largos, colas, cintas, faldones): mapa anclado a la
+- **Partes que cuelgan o se separan** (coletas, mechones largos, colas, cintas, faldones): mapa anclado a la
   piel de **su raíz**, con pesos iguales, como las alas. Se desplazan con la raíz sin estirarse.
 - **Formas afines por la caja de la cabeza** (como `claude_sombrero/`): solo para lo rígido que **no toca la piel**
   (sombreros, cascos, coronas). Avisa en el plano de que estas formas pesan más.
@@ -95,7 +95,7 @@ piel cuelga y con qué peso, y el programa calcula las formas al ponerla. Pesa p
     `pack.json`.
   - **Ropa:** la física de ropa aún no existe. Anota en el §8 qué partes colgarían (faldones, capas, cintas) para
     cuando llegue.
-- **Holguras con cuerpos extremos:** si una parte va cerca de la piel por fuera de su región (por ejemplo, una trenza a
+- **Holguras con cuerpos extremos:** si una parte va cerca de la piel por fuera de su región (por ejemplo, un mechón largo a
   15 mm de la espalda), anota en el §8 que con un cuerpo de Grasa o Músculo al máximo puede tocarla.
 
 ## Estructura obligatoria del plano
@@ -123,7 +123,7 @@ piel cuelga y con qué peso, y el programa calcula las formas al ponerla. Pesa p
 ## 4. Especificación de cada parte
    - Forma, medidas, posición (respecto al punto del cuerpo), orientación, método de construcción paso a paso con los
      métodos de arriba, altura sobre la superficie de debajo y si la cara de dentro se ve o no (si no se ve, no se hace).
-   - Los recuentos sacados de la imagen (mechones, cruces de una trenza, pliegues, botones) llevan «(contado en la
+   - Los recuentos sacados de la imagen (mechones, cruces, pliegues, botones) llevan «(contado en la
      hoja: N)». El modelador los ajusta en la fase de comparación.
 
 ## 5. Zonas de color

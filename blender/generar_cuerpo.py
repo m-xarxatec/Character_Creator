@@ -28,8 +28,10 @@ from pose_t import apply_t_pose  # noqa: E402
 from prenda_base import paint_base_garment  # noqa: E402
 
 FORMAT_VERSION = 1
-MIN_AGE = 0.5  # 0.5 = adulto joven en MakeHuman; el editor solo crea adultos
-FORBIDDEN_TARGET_DIRS = ("macrodetails", "genitals")
+# Carpetas de targets de MPFB que se pueden usar (las demás, no; las macros van por "macros").
+ALLOWED_TARGET_DIRS = ("arms", "asym", "breast", "buttocks", "cheek", "chin", "ears", "expression", "eyebrows", "eyes",
+                       "feet", "forehead", "hands", "head", "hip", "legs", "mouth", "neck", "nose", "pelvis", "stomach",
+                       "torso")
 
 
 class BodyError(ValueError):
@@ -69,8 +71,6 @@ def _validate_macros(raw):
             macros["race"] = _validate_race(value, macros["race"])
         else:
             macros[name] = _unit(value, f"macros.{name}")
-    if macros["age"] < MIN_AGE:
-        raise BodyError(f"macros.age debe ser >= {MIN_AGE} (solo adultos)")
     return _snap_out_of_gaps(macros)
 
 
@@ -88,7 +88,7 @@ def in_mpfb_gap(name, value, gaps=None):
 
 def _snap_out_of_gaps(macros):
     """Dentro de un hueco MPFB quita todas las formas de la macro (hasta 9 cm en el pecho): se usa 0,5.
-    Los huecos de un adulto estan todos junto a 0,5."""
+    Los huecos estan todos junto a 0,5."""
     gaps = mpfb_gaps()
     for name, value in macros.items():
         if name != "race" and value != 0.5 and in_mpfb_gap(name, value, gaps):
@@ -116,7 +116,7 @@ def _validate_targets(raw):
         stem = os.path.basename(path or "").split(".target")[0]
         if stem != name.lower():  # target_full_path tambien acepta prefijos; aqui exigimos el nombre exacto
             raise BodyError(f"Target desconocido: {name!r}")
-        if os.path.basename(os.path.dirname(path)) in FORBIDDEN_TARGET_DIRS:
+        if os.path.basename(os.path.dirname(path)) not in ALLOWED_TARGET_DIRS:
             raise BodyError(f"Target no permitido: {name!r}")
         targets[name] = (path, _unit(value, f"targets.{name}"))
     return targets

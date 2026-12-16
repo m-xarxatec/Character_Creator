@@ -8,7 +8,7 @@ extends RefCounted
 ## En el editor de Godot (sin jugar) se ve en la raíz y no se mueve; al jugar, sí.
 ## F52 (ficha `ruta/pasos/F52_tiras_pelo_pose_a.md`): las tiras se miden con el personaje exportado en la pose A del
 ## editor («pose_a»: con los brazos en T la piel de la espalda cambia y long01 se quedaba atrás 30 mm menos); los
-## choques, en pose T (todo en pose A dejaba la trenza quieta a 33 mm).
+## choques, en pose T (todo en pose A dejaba un peinado largo quieto a 33 mm).
 ## Uso (body_view.gd):
 ##   var hair := HairScene.read(simulator)                  # al empezar a exportar: cadenas, escalas y ajustes (F12)
 ##   var copy := HairScene.measure(hair, character)          # tras GlbExporter.finish y antes de GlbExporter.write

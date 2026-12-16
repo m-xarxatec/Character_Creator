@@ -1,17 +1,18 @@
 extends SceneTree
 # Paso F12 (ficha `ruta/pasos/F12_fisica_por_peinado.md`): física por peinado y pelo largo que no entra en el cuerpo.
-# (1) `HairPhysics.settings_of` lee «fisica» de pack.json (la trenza trae arrastre 0,6); sin valores da {}. (2) Sin valores,
+# (1) `HairPhysics.settings_of` lee «fisica» de pack.json (un «arrastre» de 0,6 da `freno` 0,6); sin valores da {}. (2) Sin valores,
 # el pelo se mueve igual que con `attach` sin ajustes (los de hoy). (3) Con otro arrastre, la punta se mueve distinto.
-# (4) Pelo largo (long01 y la trenza) al inclinar la cabeza y girar el tronco: lo que más entra una articulación de las
+# (4) Pelo largo (long01) al inclinar la cabeza y girar el tronco: lo que más entra una articulación de las
 # cadenas en la piel del cuerpo (de más que quieta) y en las colisiones del simulador. Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_fisica_por_peinado.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
-# Que detecta el fallo: en HairPhysics.refit, sin `_inflate` -> falla «entra en la piel» (long01 32,5 mm, trenza 33,9);
+# Que detecta el fallo: en HairPhysics.refit, sin `_inflate` -> falla «entra en la piel» (long01 32,5 mm);
 # en HairScene.measure, no pasar los «ajustes» -> falla «la .tscn exportada lleva el arrastre del peinado»;
-# `settings_of` que devuelve {} -> fallan «lee la trenza», «se mueve distinto» y la trenza «entra en la piel» (41,7).
+# `settings_of` que devuelve {} -> fallan «lee el arrastre» y «la .tscn exportada lleva el arrastre del peinado».
+# F118: se quitó el peinado de muestra con «fisica» (arrastre 0,6); el arrastre de la .tscn se prueba con un simulador de 0,6.
 
-## PROVISIONAL: lo que más entra en la piel una articulación al moverse. Medido el 2026-12-06: long01 7,0 mm (sin F12
-## 32,5); la trenza 27,3 mm (sin F12 33,9: le entran los mechones de los lados en lo alto del brazo, que no tiene choque).
-const SKIN_MM := {"long01": 10.0, "cabello_trenza": 30.0}
+## PROVISIONAL: lo que más entra en la piel una articulación al moverse. Medido el 2026-12-06: long01 7,0 mm (sin F12 32,5).
+const SKIN_MM := {"long01": 10.0}
+const EXPORT_DRAG := 0.6  # arrastre con el que se prueba la .tscn exportada (long01 no trae «fisica» en su pack)
 const SINK_MM := 5.0  # el de probar_fisica_pelo con la cabeza a ×1
 const SAME_MM := 0.01  # sin valores: la punta, igual que antes
 const DIFFERENT_MM := 5.0  # PROVISIONAL: con otro arrastre, la punta cambia al menos esto
@@ -36,8 +37,7 @@ func _initialize() -> void:
 		print("ERROR: ", warning)
 	await process_frame
 	_check_settings()
-	await _check_hair("makehuman", "long01", true)
-	await _check_hair("claude_pelo", "cabello_trenza", false)
+	await _check_hair("makehuman", "long01")
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
 
@@ -50,13 +50,13 @@ func check(label: String, ok: bool, detail := "") -> void:
 
 func _check_settings() -> void:
 	check("sin «fisica», sin valores", physics.settings_of({"fisica": []}).is_empty())
-	check("lee la trenza", physics.settings_of(library.piece("claude_pelo", "cabello_trenza")) == {"freno": 0.6},
-		str(physics.settings_of(library.piece("claude_pelo", "cabello_trenza"))))
+	var read: Dictionary = physics.settings_of({"fisica": [{"arrastre": EXPORT_DRAG}]})
+	check("lee el arrastre de «fisica»", read == {"freno": EXPORT_DRAG}, str(read))
 	var odd: Dictionary = physics.settings_of({"fisica": [{"raiz": "x", "rigidez": 3.0}, {"arrastre": 7, "gravedad": "a"}]})
 	check("salta la de una cadena, recorta y descarta lo que no es número", odd == {"freno": 1.0}, str(odd))
 
 
-func _check_hair(pack: String, id: String, compare: bool) -> void:
+func _check_hair(pack: String, id: String) -> void:
 	var species = load(addon.path_join("species_data.gd")).new()
 	if species.load_folder(root_dir.path_join("godot/datos/humana")):
 		print("ERROR: ", species.error)
@@ -79,21 +79,21 @@ func _check_hair(pack: String, id: String, compare: bool) -> void:
 	var expected: float = physics.settings_of(card).get("freno", physics.DEFAULTS["freno"])
 	check("%s: arrastre de su ficha" % id, is_equal_approx(simulator.get_joint_drag(0, 0), expected),
 		"%.2f" % simulator.get_joint_drag(0, 0))
-	if not compare:
-		_check_export(id, simulator, species, mesh, expected)
+	var custom: SpringBoneSimulator3D = physics.attach(skeleton, chains, species.mesh, {"freno": EXPORT_DRAG})
+	_check_export(id, custom, species, mesh, EXPORT_DRAG)
+	custom.free()
 	var run: Dictionary = await _move(skeleton, simulator, chains, species.mesh)
 	print("  MEDIDA %s: al moverse entra en la piel %.1f mm, en las colisiones %.1f mm" % [id, run["skin"], run["sink"]])
 	check("%s: entra en la piel" % id, run["skin"] <= SKIN_MM[id], "%.1f mm (límite %.0f)" % [run["skin"], SKIN_MM[id]])
 	check("%s: entra en las colisiones" % id, run["sink"] <= SINK_MM, "%.1f mm" % run["sink"])
-	if compare:
-		var today: Dictionary = await _move(skeleton, physics.attach(skeleton, chains, species.mesh), chains, species.mesh)
-		var other: Dictionary = await _move(skeleton, physics.attach(skeleton, chains, species.mesh,
-			physics.settings_of({"fisica": [{"arrastre": 0.9}]})), chains, species.mesh)
-		var same := _gap(run["tips"], today["tips"])
-		var different := _gap(other["tips"], today["tips"])
-		print("  MEDIDA %s: punta sin valores frente a hoy %.3f mm; con arrastre 0,9, %.1f mm" % [id, same, different])
-		check("%s: sin valores se mueve como hoy" % id, same <= SAME_MM, "%.3f mm" % same)
-		check("%s: con otro arrastre se mueve distinto" % id, different >= DIFFERENT_MM, "%.1f mm" % different)
+	var today: Dictionary = await _move(skeleton, physics.attach(skeleton, chains, species.mesh), chains, species.mesh)
+	var other: Dictionary = await _move(skeleton, physics.attach(skeleton, chains, species.mesh,
+		physics.settings_of({"fisica": [{"arrastre": 0.9}]})), chains, species.mesh)
+	var same := _gap(run["tips"], today["tips"])
+	var different := _gap(other["tips"], today["tips"])
+	print("  MEDIDA %s: punta sin valores frente a hoy %.3f mm; con arrastre 0,9, %.1f mm" % [id, same, different])
+	check("%s: sin valores se mueve como hoy" % id, same <= SAME_MM, "%.3f mm" % same)
+	check("%s: con otro arrastre se mueve distinto" % id, different >= DIFFERENT_MM, "%.1f mm" % different)
 	species.scene.free()
 
 

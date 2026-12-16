@@ -505,16 +505,6 @@
    },
    {
     "palabras": [
-     "trenza"
-    ],
-    "acciones": [
-     {
-      "pieza": "claude_pelo/cabello_trenza"
-     }
-    ]
-   },
-   {
-    "palabras": [
      "pelo largo",
      "cabello largo"
     ],

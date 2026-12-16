@@ -4,152 +4,9 @@ Lo que tengo que mirar yo en el editor. Cuando lo revise, marco la casilla.
 
 Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`
 
-## F4 — Taller: borrar, exportar y avisar al salir
+## Bloque 1 — Piel y estilos
 
-- [ ] El botón **Eliminar** debajo de la lista de piezas: ¿se ve bien y en su sitio?
-- [ ] Al pulsar Eliminar sale una ventana que pregunta antes de borrar.
-- [ ] Si borro la pieza que tengo abierta, se queda en pantalla como pieza nueva. ¿Me parece bien así?
-- [ ] **Exportar**: sale la ventana para elegir dónde guardar el `.glb`, y al terminar pone «Exportada: …» a la derecha.
-- [ ] Cambio algo en el Taller y abro otra pieza: me avisa de que no he guardado.
-- [ ] Cambio algo en el Taller y cierro el programa: me avisa antes de cerrar.
-- [ ] Todo lo anterior, en tema claro y en tema oscuro.
-
-## F5 — Medidas en cm
-
-- [ ] En la barra de abajo, junto a la altura y las cabezas, aparece «envergadura … cm · pierna … cm · hombros … cm». ¿Se lee bien y cabe sin cortarse?
-- [ ] Muevo el deslizador de Altura, el de brazos, el de piernas y el de hombros: los números cambian al soltarlos.
-- [ ] Las cifras me parecen razonables para el personaje (la envergadura es parecida a la altura).
-- [ ] Todo lo anterior, en tema claro y en tema oscuro.
-
-## F6 — Aleatorio con candados
-
-- [ ] En la pestaña **Zonas** (panel izquierdo), cada zona tiene una casilla «Fijar» a la derecha y, bajo la lista, un deslizador «Atrevimiento» y el botón «Repetir tirada». ¿Se ven bien y caben sin cortarse?
-- [ ] Marco «Fijar» en Brazos y pulso Aleatorio (pestaña Género): los brazos se quedan como estaban y el resto cambia.
-- [ ] Bajo el Atrevimiento a casi 0 y pulso Aleatorio: casi no cambia nada; con el deslizador a tope, el cambio es grande.
-- [ ] Pulso Aleatorio, toco algo a mano y pulso «Repetir tirada»: vuelve la misma tirada de antes. Al principio el botón está apagado.
-- [ ] Todo lo anterior, en tema claro y en tema oscuro.
-- Decisiones mías para confirmar: puse los candados y el atrevimiento en la pestaña Zonas (no en Género, donde está el botón Aleatorio) y no hay candado en la cara ni en las zonas que el azar ya no toca.
-
-## F7 — Autoguardado
-
-- [ ] Cambio algo del personaje (por ejemplo la altura), espero unos 2 minutos y cierro el programa **a la fuerza** (matando el proceso, no con la X). Al volver a abrirlo sale «¿Recuperar el personaje sin guardar?» con Recuperar y Descartar.
-- [ ] Con Recuperar vuelve el personaje como estaba, sin nombre de archivo y con el punto de «cambios sin guardar». Con Descartar empiezo de cero y la pregunta no vuelve a salir.
-- [ ] Si cierro con la X de forma normal (guardando o con «Salir sin guardar»), al abrir no pregunta nada.
-- [ ] Las copias quedan en su propia carpeta, separada de proyectos y exportaciones: en Linux `~/.local/share/godot/app_userdata/<nombre del programa>/autoguardado/`; en Windows `%APPDATA%\Godot\app_userdata\<nombre del programa>\autoguardado\`. Solo hay un archivo, `autoguardado.gmolde`.
-
-## F8 — Código de personaje
-
-- [ ] En la barra de arriba, justo después de «Guardar…», hay dos botones nuevos: «Copiar código» y «Pegar código». Se ven bien en tema claro y en oscuro.
-- [ ] Cambio el personaje (altura, músculo, una pieza con color) y pulso «Copiar código»: sale un aviso con la cantidad de caracteres. Lo pego en un bloc de notas: es una línea corta que empieza por GM1:.
-- [ ] Cambio muchas cosas del personaje y pulso «Pegar código»: sale «¿Sustituir el personaje actual por el del código?». Con Cancelar no cambia nada; con Sustituir vuelve el personaje de cuando copié (mismos deslizadores, misma pieza y color), sin nombre y con el punto de «cambios sin guardar».
-- [ ] Copio algo cualquiera (una frase) y pulso «Pegar código»: sale un aviso claro de que no es un código, sin preguntar, y el personaje no cambia.
-
-## F10 — Simetría relativa
-
-Qué es: con la simetría normal, el otro lado **copia** el valor (izq. 60, der. 50, subo la izq. a 70 → der. 70). Con «Mantener la diferencia», el otro lado **sube lo mismo** (der. 60) y se conserva la asimetría que ya tenía el personaje (un brazo más musculado, un hombro más alto…).
-
-- [ ] En la pestaña del cuerpo, justo debajo de «Simetría», hay una casilla nueva «Mantener la diferencia». Está apagada al empezar y se ve gris (no se puede marcar) si «Simetría» está desmarcada.
-- [ ] Con «Simetría» marcada y la casilla nueva apagada, todo va como siempre: una sola fila por par (con ⇆) y el otro lado copia el valor.
-- [ ] Marco «Mantener la diferencia»: ahora cada par muestra sus dos filas (izq. y der.). Pongo la mano izquierda en 60 y la derecha en 50 (con Simetría desmarcada), vuelvo a marcar Simetría y la casilla, y subo la izquierda a 70: la derecha pasa a 60 sola.
-- [ ] Si subo un lado hasta el tope, el otro se queda en su tope (0 o 100) sin pasarse. Con Deshacer (una vez) vuelven los dos lados a como estaban.
-- [ ] Desmarco «Mantener la diferencia» con los lados distintos: sale el aviso de siempre (Mantener como está / Igualar a la izquierda / a la derecha) y vuelve una sola fila por par.
-
-## F11 — Exportar en lote
-
-Qué es: sacar muchos personajes distintos de una vez, sin hacerlos a mano uno por uno. Parten del personaje que tengo ahora, respetan las zonas fijadas y el atrevimiento de la pestaña Zonas.
-
-- [ ] En la barra de abajo, junto a «Licencias», hay un botón «Exportar en lote…». Al pulsarlo sale una ventana con Cuántos (10), Semilla inicial, Carpeta, «Elegir…» y los botones «Empezar» y «Cerrar».
-- [ ] Fijo una zona (por ejemplo Brazos) en Zonas, pongo Cuántos en 3 y pulso «Empezar»: la barra avanza, el editor no se queda congelado y al final dice «Hechos: 3.». En la carpeta (si no he elegido otra antes, sale `exportados` dentro de los datos del programa, aparte de proyectos y autoguardado) hay tres archivos `lote_<semilla>_001.glb`, `_002` y `_003` (con su `.tres` al lado). Los abro: son tres personajes distintos pero con los brazos iguales.
-- [ ] Al acabar mi personaje en pantalla sigue exactamente como estaba (mismos deslizadores, mismo aspecto) y Deshacer no tiene nada nuevo.
-- [ ] Vuelvo a pulsar «Empezar» con los mismos datos: avisa de que los 3 ya existían («Saltados…») y no cambia los archivos. Con otra carpeta y la misma semilla salen los mismos tres personajes.
-- [ ] Pongo Cuántos en 10, pulso «Empezar» y enseguida «Cancelar lote»: se para tras el que está en marcha, los ya exportados se quedan y mi personaje sigue como estaba.
-
-## F12 — Física por peinado
-
-Qué es: cada peinado puede moverse a su manera (la trenza, más pesada, se frena antes que el pelo suelto) y el pelo largo se mete menos en la cabeza, el cuello, los hombros y la espalda.
-
-- [ ] Pongo «Pelo largo» (MakeHuman) y luego «Trenza larga con flequillo». Con una animación (caminar o correr) la trenza se balancea menos y se para antes que el pelo largo.
-- [ ] Con «Pelo largo» y con la trenza, quieta y sin animación, el pelo no se mueve solo ni tiembla.
-- [ ] Con «Pelo largo» y la animación de atacar o correr: los mechones de delante ya no se meten en la cabeza ni en la cara (o mucho menos que antes).
-- [ ] Con los dos peinados largos y las poses del estudio (giro de tronco, sentadilla, brazos arriba): el pelo no atraviesa la espalda ni lo alto de los hombros.
-- [ ] La trenza y el pelo largo ya no se meten en el brazo al correr o mover los brazos.
-- [ ] Exporto con la trenza puesta y abro el `.tscn` que sale al lado del `.glb` en un proyecto de Godot: la trenza se mueve igual de frenada que en el editor.
-- [ ] Un peinado corto (media melena) se mueve igual que antes.
-
-## F13 — Cámara
-
-Qué es: botones y atajos para mirar al personaje de frente, de lado, de espalda o de tres cuartos, acercar hacia donde apunta el ratón, ver la imagen en espejo y centrar con doble clic.
-
-- [ ] Arriba a la izquierda de la vista hay los botones Frente, ¾, Perfil y Espalda. Al pulsar cada uno la cámara gira suave al lado correcto (de frente se ve la cara). Pulsar Perfil dos veces cambia de lado. Las teclas 1, 2, 3 y 4 hacen lo mismo.
-- [ ] Pongo el ratón sobre una mano (o la cara) y giro la rueda: se acerca justo hacia esa parte, no hacia el centro. Alejar también sale desde ahí. No se acerca más allá del límite de siempre.
-- [ ] Pulso «Espejo» (o la tecla M): la imagen se ve volteada y el botón queda marcado. Los botones y el texto no se voltean. Arrastrar para girar sigue la mano, y con «Tocar zonas» la zona que se ilumina es la que tengo bajo el ratón. Al apagarlo todo vuelve igual.
-- [ ] Con el espejo puesto, exporto un `.glb` y lo miro: el personaje sale normal, sin voltear. Los deslizadores no se mueven al encender o apagar el espejo.
-- [ ] Doble clic sobre el cuerpo (por ejemplo en el pie): la cámara pasa a girar alrededor de ese punto. Doble clic en el fondo vacío: vuelve a centrarse en el personaje (como la tecla Inicio).
-- [ ] En F1 (Comandos) salen las filas nuevas: doble clic, 1 · 2 · 3 · 4 y M.
-
-## F14 — Presets de espada
-
-Qué es: en el Taller, modo Espada, un desplegable «Modelo» (arriba del panel de la derecha) que pone las medidas de una espada tipo. Después se puede seguir tocando todo.
-
-- [ ] En Taller → Espada, arriba del panel hay un desplegable «Modelo». Tiene Daga, Espada corta, Espada larga, Mandoble y Hoja rota. Al elegir uno la espada cambia al momento y las barras se mueven a sus valores.
-- [ ] Cada una se parece a su nombre: la daga es pequeña y fina, la corta algo mayor, la larga más ancha y larga, y el mandoble es la más grande, con mango largo, guarda ancha y pomo grande.
-- [ ] Puestas en orden (daga, corta, larga, mandoble) cada una es más larga que la anterior, y las proporciones (guarda, mango, pomo) no se ven raras.
-- [ ] La hoja rota es claramente más corta que la espada larga y acaba en una punta roma. Aviso: no tiene un borde dentado de verdad (eso necesitaría cambiar el generador).
-- [ ] Elijo un modelo, cambio el color de la hoja y elijo otro: el color se queda. Muevo una barra después de elegir y se sigue pudiendo editar.
-- [ ] Elijo un modelo, pulso Guardar, lo reabro desde la biblioteca y es la misma espada.
-
-## F15 — Gorra ajustada
-
-Qué es: la gorra plana «ajustada» está pensada para cabezas sin pelo o rapadas; queda casi pegada al cráneo.
-
-- [ ] En la pestaña Accesorios elijo «Gorra plana ajustada». Con una cabeza sin peinado (o rapada) se ve pegada a la cabeza, sin dejar un hueco grande.
-- [ ] Giro alrededor de la cabeza: la gorra no se mete en la cabeza ni deja ver la piel a través de la tela, y no flota por ningún lado.
-- [ ] Miro las orejas y la frente: la gorra no las tapa de forma rara ni las atraviesa; la banda queda por encima de las orejas.
-- [ ] Muevo «Cabeza: Tamaño» a más grande y a más pequeña: la gorra acompaña a la cabeza y sigue ajustada (con la más grande se separa un poco más, es normal).
-- [ ] Con «Gorra plana ajustada: monograma GM» se ve la GM en relieve delante. Aviso: con un peinado puesto el pelo asoma a través de esta gorra (para eso está la holgada).
-
-## F16 — Presets de luz
-
-Qué es: la luz de la vista previa (no del personaje) se elige en Ajustes, «Luz de vista previa». Nuevos: Mazmorra y Vela.
-
-- [ ] En Ajustes, «Luz de vista previa», recorro Estudio, Día, Atardecer, Mazmorra, Noche, Neón y Vela: cada uno cambia el ambiente y se reconoce (día claro, atardecer naranja, mazmorra fría y tenue, neón rosa y cian, vela cálida).
-- [ ] En todos la piel y el pelo se ven bien: nada queda negro del todo ni quemado.
-- [ ] El estilo anime (dos tonos con sombra) sigue viéndose limpio con cada luz, sin manchas raras.
-- [ ] Vela y Mazmorra: la cara se distingue (ojos, nariz, boca) aunque haya poca luz.
-- [ ] Vuelvo a «Estudio»: queda igual que al principio. Guardo el personaje: la luz no cambia nada en el archivo.
-- [ ] Cierro y abro el programa: se recuerda la luz que dejé.
-
-## F18 — Más medidas
-
-Qué es: la barra de abajo dice ahora también la cintura en cm y el volumen del cuerpo en litros.
-
-- [ ] En la barra de abajo veo «cintura … cm · volumen … L» después de hombros, y el volumen es del orden de 50–60 L con el cuerpo de partida.
-- [ ] Subo Cintura › Ancho y, al soltar el deslizador, el número de cintura sube.
-- [ ] Subo Grasa o Altura y el volumen sube; los bajo y baja.
-- [ ] Muevo un deslizador de continuo: la ventana no se traba al soltar.
-
-## F22 — Límites al posar
-
-Qué es: cada articulación se para en su tope (la muñeca no se tuerce de más, el codo no se dobla de lado, la rodilla no se dobla hacia delante). Vale para las animaciones, las poses fijas y el estudio. Se enciende y se apaga con la casilla «Límites», junto a la lista de animaciones (empieza encendida).
-
-- [ ] Animación «Atacar»: la mano derecha ya no se tuerce de más hacia el meñique.
-- [ ] Animación «Sentarse»: las dos manos ya no se ven retorcidas sobre el antebrazo.
-- [ ] Animaciones «Caminar» y «Correr»: las manos se ven naturales.
-- [ ] Animación «Correr»: el codo se dobla hacia delante, sin doblarse de lado.
-- [ ] Apago «Límites» y vuelvo a mirar Atacar y Sentarse: se ve como antes del cambio; la vuelvo a encender y se corrige.
-- [ ] Pose «Sentadilla»: rodillas y tobillos igual que antes, con la casilla encendida o apagada.
-
-## F24 — Texto a personaje
-
-Qué es: en la pestaña «Zonas» (panel izquierdo), bajo «Repetir tirada», hay un campo «Describir» con el botón «Aplicar». Escribes una frase corta y el personaje cambia. Ctrl+Z deshace el cuerpo.
-
-- [ ] Escribo «mujer muy alta y delgada» y pulso Aplicar: el cuerpo pasa a femenino, más alto y delgado.
-- [ ] Escribo «hombre musculoso con cuernos y pelo largo»: aparece el cuerpo masculino fuerte, con cuernos y pelo largo.
-- [ ] Escribo «orco» (y luego «elfo»): se ve un cuerpo grande y verde, y luego uno esbelto con orejas puntiagudas.
-- [ ] Escribo «alto con zorpiflor»: el cuerpo cambia y debajo sale un aviso «No entiendo: zorpiflor».
-- [ ] Marco «Fijar» en una zona (por ejemplo Global), escribo «alto» y pulso Aplicar: no cambia y avisa de que está fijada.
-
-## F26 — Sombra elegida a mano
+### F26 — Sombra elegida a mano
 
 Qué es: en Acabado, con el estilo anime, al final de la sección «Piel» hay un botón «Avanzado ▸». Al abrirlo salen «Sombra elegida» y «Color de sombra».
 
@@ -159,7 +16,7 @@ Qué es: en Acabado, con el estilo anime, al final de la sección «Piel» hay u
 - [ ] Con la barra en 1, guardo el personaje, abro otro y reabro el guardado: la sombra elegida sigue igual.
 - [ ] Apago «Estilo anime»: el estilo clásico se ve como siempre y no aparece la opción.
 
-## F27 — Tono medio de la cara
+### F27 — Tono medio de la cara
 
 Qué es: en Acabado, con el estilo anime, en la sección «Piel», justo debajo de «Tono medio», hay una barra nueva «Ancho del tono medio».
 
@@ -168,33 +25,7 @@ Qué es: en Acabado, con el estilo anime, en la sección «Piel», justo debajo 
 - [ ] Con «Tono medio» a 0, muevo la barra: no se nota nada.
 - [ ] Cambio la barra, guardo el personaje, abro otro y reabro el guardado: la barra y la cara siguen igual.
 
-## F33 — Pelo exportado en un proyecto vacío
-
-Qué es: personajes ya exportados (trenza y pelo largo) metidos en un Godot vacío, ya con el arreglo F33b. Abre la carpeta `/tmp/claude-1000/s/312808523137/scratchpad/f33/vacio` con Godot (`godot --path <esa carpeta>`) y abre `heroe.tscn` de cada subcarpeta; ponle una animación o mueve la cabeza/el tronco con el esqueleto y ejecuta la escena (en el editor sin ejecutar, el pelo no se mueve: es normal).
-
-- [ ] Abro `trenza/heroe.tscn` (sin BoneMap) y la ejecuto: abre sin errores y, al girar la cabeza o el tronco, el pelo se queda atrás y vuelve como en el editor.
-- [ ] Abro `trenza_bonemap/heroe.tscn` (con BoneMap) y la ejecuto: sin avisos, y el pelo se mueve igual que sin BoneMap.
-- [ ] Hago lo mismo con `long01/heroe.tscn` y `long01_bonemap/heroe.tscn`: el pelo largo se mueve como en el editor (al girar la cabeza, algo menos: ver F52) y no atraviesa el cuerpo de forma rara.
-- [ ] La trenza quieta: ningún mechón de los lados se ve separado de su sitio.
-
-## F34 — Reservas viejas
-
-Qué es: tres reservas viejas del revisor, medidas sin arreglar nada. Solo la de las manos es un fallo real (apuntado como F53).
-
-- [ ] Pongo a un personaje la animación «Sentarse», con «Límites» encendidos, y miro las manos sobre los muslos: ¿se ve algún dedo o la mano metida dentro del muslo?
-- [ ] Lo mismo con «Límites» apagados: ¿es peor o mejor que con ellos?
-- [ ] Miro la cara de cerca con luz fuerte (interior de la boca y cuencas de los ojos): ¿alguna mancha o corte de luz raro?
-
-## F35 — Ojo en tres cuartos
-
-Qué es: en la vista ¾ el iris se curvaba hacia dentro de la cara, como hundido. Ahora se dibuja recto.
-
-- [ ] Pulso la vista ¾ (tecla 2) y acerco a la cara: el iris de los dos ojos se ve recto, sin curvarse ni hundirse.
-- [ ] Lo mismo con Ojos › Tamaño al mínimo y al máximo (con el mínimo puede quedar una curva leve).
-- [ ] De frente (tecla 1) los ojos se ven igual que antes.
-- [ ] Giro despacio alrededor de la cabeza: el iris no salta ni se despega de los párpados.
-
-## F36 — Shader anime (SH.7)
+### F36 — Shader anime (SH.7)
 
 Qué es: lo último que quedaba de SH.7 (el anime como estilo por defecto): mirar los colores, la ropa negra y darme el OK al coste de la sombra.
 
@@ -202,95 +33,11 @@ Qué es: lo último que quedaba de SH.7 (el anime como estilo por defecto): mira
 - [ ] Ropa negra: en el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pongo una prenda negra (p. ej. el bikini) y giro el personaje. Se ven los pliegues y el volumen, no una mancha plana. Fallo: todo un negro sin forma o el contorno se pierde.
 - [ ] Coste de la sombra: medido sin ventana (`probar_sombra.gd`, Forward+): sin sombra 8,94 ms por fotograma, con sombra 6,90 ms. Esa cifra NO vale (sin tarjeta gráfica). Con ventana (F55, Forward+): sin sombra 0,58 ms, con sombra 0,73 ms por fotograma, prueba TODO BIEN. Con ventana, el editor debe ir fluido con la sombra encendida; ¿te vale el coste? Fallo: tirones al girar o mover luces.
 
-## F38 — Modo presentación
+### F84 — `probar_toon_soft` en verde
 
-Qué es: el personaje gira solo, despacio, para verlo desde todos lados sin tocar el ratón.
+- [ ] Nada visual cambia (solo se arregla una prueba); sin nada que mirar en el editor.
 
-- [ ] Pulso la tecla P (o el botón «Girar», arriba junto a «Espejo»): el personaje da una vuelta completa en unos 20 segundos, suave, sin tirones.
-- [ ] Pulso P otra vez: se para donde esté. El botón «Girar» se ve apagado.
-- [ ] Con el giro encendido, arrastro con el ratón: se para y me deja girar a mano. Fallo: sigue girando solo.
-- [ ] Con el giro encendido, pulso una vista rápida (1-4): llega a ella sin pelearse con el giro.
-
-## F39 — Personajes de ejemplo
-
-Qué es: un menú «Ejemplos» que abre los `.gmolde` de `godot/datos/ejemplos/` como personaje nuevo.
-
-- [ ] Con la carpeta vacía (como está ahora), abro el menú «Ejemplos» (arriba, junto a «Nuevo…»): sale una sola entrada gris «No hay ejemplos». Fallo: sale vacío, no se abre o da error.
-- [ ] Copio un `.gmolde` (guardado desde el programa, nombre en minúsculas) a `godot/datos/ejemplos/` y reabro el menú: sale su nombre sin la extensión. Fallo: no aparece o sale con `.gmolde`.
-- [ ] Lo elijo: el personaje se carga y arriba pone «Personaje nuevo» con el • de cambios. Fallo: pone el nombre del ejemplo.
-- [ ] Pulso «Guardar…»: me pide dónde guardar y el ejemplo no se modifica. Fallo: lo guarda encima sin preguntar.
-
-## F40 — Escena de Godot de ejemplo
-
-Qué es: al exportar, junto al `.glb` y el `.tres` sale siempre un `.tscn` listo para darle a «play» en Godot: con el material anime puesto y la animación de reposo en marcha (y el pelo con física si el peinado la tiene).
-
-- [ ] Exporto: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pongo un personaje (una vez sin peinado con física y otra con la trenza) y pulso «Exportar .glb». El aviso nombra el `.glb`, el `.tres` y el `.tscn`. Fallo: falta el `.tscn`.
-- [ ] Proyecto vacío: en el gestor de proyectos de Godot 4.7, «Nuevo proyecto» en una carpeta vacía; copio dentro el `.glb`, el `.tres` y el `.tscn`. Abro el `.tscn` (doble clic) sin tocar nada más. Fallo: errores en la pestaña «Salida» o «Dependencias rotas».
-- [ ] Pulso «Ejecutar escena actual» (F6). Si pide una escena principal, elijo esa. Añado una cámara si no se ve nada (Escena › añadir `Camera3D` mirando al personaje y una `DirectionalLight3D`). Veo el personaje con el estilo anime (dos tonos, contorno fino), en reposo respirando, en bucle. Fallo: blanco o gris plano, en pose T quieto, o un salto al volver a empezar.
-- [ ] Con la trenza: el pelo se mueve con el cuerpo al respirar y no atraviesa la cabeza ni la espalda. Fallo: pelo rígido o que atraviesa.
-- [ ] Ojo (no es fallo): en el editor de Godot, sin jugar, el personaje se ve en pose T con el material sencillo; el anime y la animación aparecen al ejecutar.
-- [ ] (Opcional) Con BoneMap: «Import» del `.glb` → «Advanced…» → `Skeleton3D` → «Bone Map» con `SkeletonProfileHumanoid` → «Reimport», y otra vez F6: igual que sin BoneMap. Fallo: quieto, sin material o avisos.
-
-## F41 — Perfil para Blender
-
-Qué es: una casilla «Para Blender» en el diálogo de «Exportar .glb» que saca el `.glb` con los huesos apuntando a su hijo (solo el `.glb`, sin `.tres` ni `.tscn`).
-
-- [ ] Exporto: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pulso «Exportar .glb» y en el diálogo veo la casilla «Para Blender» (apagada). La marco y guardo. El aviso dice «Guardado para Blender» con solo el `.glb`, y en la carpeta no hay `.tres` ni `.tscn` nuevos. Fallo: no hay casilla, o salen el `.tres` o el `.tscn`.
-- [ ] Abro en Blender: «File» › «Import» › «glTF 2.0», opciones por defecto. Se ve de pie, de frente (vista frontal, tecla 1 del teclado numérico), a tamaño real. Fallo: tumbado, de espaldas o diminuto.
-- [ ] Huesos rectos: selecciono el esqueleto y miro los dedos, las piernas y la columna: cada hueso va hacia el siguiente. (Solo el hueso «Root», en el suelo, va tumbado: es normal.) Fallo: huesos de los dedos o de las piernas que salen de lado.
-- [ ] Comparo con el `.glb` normal (sin la casilla): ahí los dedos y las piernas se ven torcidos. Es lo esperado (son los ejes de Godot).
-- [ ] Reexporto: «File» › «Export» › «glTF 2.0», en «Data» › «Mesh» › «Vertex Colors» pongo «Use Vertex Color» en «Active». Vuelvo a importar ese archivo en Blender: se ve igual (prenda, boca oscura, huesos). Fallo: cambia de color, de tamaño o de pose. Ojo: si se olvida «Active», en Blender se ve igual, pero en Godot el `.tres` pintaría todo el cuerpo como prenda; eso lo mide la prueba automática (5701 esquinas de prenda antes y después).
-
-## F42 — Taller: duplicar y simetría
-
-Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la pieza, y en «Desde imagen» dos casillas «Reflejar en X» y «Reflejar en Y» voltean la silueta.
-
-- [ ] Duplicar: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), Taller, selecciono una pieza de la biblioteca y pulso «Duplicar». Sale «Copia guardada: «<nombre> (copia)»» y aparece en la lista junto a la original, con su miniatura. Pulso otra vez: «(copia) 2». Fallo: la original cambia o desaparece, o la copia no se abre.
-- [ ] Abro la copia (clic): se ve igual que la original. Fallo: distinta forma o color.
-- [ ] Reflejar: en «Desde imagen» cargo un PNG con una forma que no sea simétrica (por ejemplo, una L). Marco «Reflejar en X»: la pieza 3D se voltea de izquierda a derecha; «Reflejar en Y»: de arriba abajo, y se apoya en el suelo. Con las dos, gira media vuelta. Fallo: la pieza se ve hueca, negra o con partes que parecen del revés (caras mal), o se hunde bajo el suelo.
-- [ ] Giro la pieza reflejada con el ratón y la miro por delante y por detrás: la luz la ilumina igual que a la original. Fallo: zonas oscuras o transparentes solo en la reflejada.
-- [ ] Guardo la pieza reflejada, la cierro y la reabro desde la biblioteca: las casillas siguen marcadas. Fallo: se pierden.
-- [ ] Una pieza vieja (guardada antes de F42) se abre con las casillas apagadas y sin avisos. Fallo: error al abrirla.
-- [ ] La espada no tiene casillas de reflejo (ya es simétrica a izquierda y derecha). No es fallo.
-
-
-## F44 — Acceso directo de Linux
-
-- [ ] Descomprimo el `.zip` de Linux: están `gamemolde.desktop` e `icono.png` junto al ejecutable. Fallo: falta alguno.
-- [ ] Edito `Exec` e `Icon` con la ruta completa, lo marco «Permitir lanzar» y hago doble clic: abre el programa. Fallo: no arranca.
-- [ ] Al copiarlo a `~/.local/share/applications/`, GameMolde sale en el menú con su icono. Fallo: sin icono o sin entrada.
-
-## F47 — Autoguardado del Taller
-
-- [ ] En el Taller hago una pieza (muevo la longitud de la espada o cargo una imagen), espero 2 minutos y cierro el programa a la fuerza (matar el proceso). Fallo: nada que comprobar aún.
-- [ ] Abro el programa: sale «¿Recuperar lo que había sin guardar?» con «una pieza del Taller». Fallo: no sale o no la nombra.
-- [ ] Pulso Recuperar y entro en el Taller: está la misma pieza, sin nombre de biblioteca y con Guardar activo. Fallo: pieza distinta, vacía, o ya aparece en la biblioteca.
-- [ ] La guardo; cierro a la fuerza y abro: ya no ofrece nada del Taller. Fallo: sigue ofreciéndola.
-
-## F49 — Mezcla de animaciones y pelo al atacar
-
-- [ ] Pongo el peinado long01, Animación «Reposo» y luego «Atacar»: el cuerpo pasa a la pose del ataque en un cuarto de segundo, sin saltar. Fallo: salta de golpe o tarda mucho.
-- [ ] Vuelvo a «Reposo»: pasa suave y el pelo no sale disparado. Fallo: el pelo da un latigazo o se queda hacia atrás al acabar.
-- [ ] Repito con la trenza (`claude_pelo`). Fallo: la trenza atraviesa la cara o el cuello al cambiar de clip.
-- [ ] Durante el golpe el pelo largo aún puede entrar en la piel (medido: long01 27 mm, trenza 46 mm). Anoto si se nota mucho: es lo que falta decidir.
-- [ ] De un clip a una pose fija o a «Sin animación» cambia al momento, como antes. Fallo: algo raro al cambiar.
-
-## F52 — Pelo exportado como en el editor
-
-- [ ] En el editor pongo el peinado long01 y exporto (`heroe.glb`, `heroe.tres`, `heroe.tscn`). Fallo: falta la `.tscn` o sale un error.
-- [ ] Copio la carpeta a un proyecto de Godot vacío, abro `heroe.tscn` y doy a play: abre sin errores y el pelo cae quieto por la espalda. Fallo: avisos, o el pelo se mueve solo o salta al empezar.
-- [ ] Giro la cabeza (o el tronco) del personaje con un script o en la animación: el pelo se queda atrás y vuelve, como en el editor con el mismo giro. Fallo: se queda pegado a la cabeza, se queda mucho menos atrás que en el editor o atraviesa la espalda.
-- [ ] Repito con la trenza (`claude_pelo`): quieta no se mueve y al girar va como antes. Fallo: la trenza tiembla o se aparta quieta.
-
-## M2 — Ojos en el .glb (textura)
-
-- [ ] En Cara y ojos pongo un iris azul con segundo color amarillo, pupila de gato y 3 brillos en el ojo izquierdo, y otro estilo en el derecho («Ojos iguales» apagado). Exporto. Fallo: error al exportar.
-- [ ] Abro el `.glb` en Godot (proyecto vacío): cada ojo tiene su color, su anillo, su pupila y sus brillos, como en el editor. Fallo: un ojo sale con el iris rojo de serie, pupila redonda o sin brillos.
-- [ ] Lo abro en Blender (vista de material): lo mismo. Fallo: ojo blanco, gris o con otra textura.
-- [ ] La sombra del párpado de arriba y la humedad se ven parecidas al editor. Fallo: el ojo sale mucho más oscuro o claro que en el editor.
-- [ ] Ya sé que en el `.glb` los brillos no siguen a la luz y el ojo mira siempre al frente (la mirada llega con el VRM, M2b): no es un fallo.
-
-## M4 — Piel decorada en el .glb
+### M4 — Piel decorada en el .glb
 
 - [ ] En Acabado › Piel (estilo anime) pongo sombra de ojos (párpado, bajo el ojo y rabillo) con un color llamativo, pecas por zona (nivel 0 y mejillas a 2, o nivel 5 con piernas a 0) y delineado grueso (3 o más). Exporto. Fallo: error al exportar.
 - [ ] Abro el `.glb` en Godot (proyecto vacío) o en Blender (vista de material): la sombra de ojos, las pecas en sus zonas y el delineado grueso se ven como en el editor. Fallo: falta alguno, sale en otra zona o con otro color.
@@ -298,56 +45,7 @@ Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la piez
 - [ ] Abro `heroe.tscn` y doy a play: la sombra de ojos y las pecas por zona se ven como en el editor (el `.tres` lleva sus mapas). Fallo: no salen o salen en todo el cuerpo.
 - [ ] Ya sé que el brillo de labios, los brillos de cara y la translucidez no salen en el `.glb` (son luz; sí en el `.tres`): no es un fallo.
 
-## M6 — Boca que se abre (hueso Jaw)
-
-- [ ] Abro el editor y elijo la animación «Rango de movimiento»: el último movimiento, «Mandíbula: abrir», abre la boca hasta 30° y la cierra. Fallo: no se abre, se mueve el labio de arriba o la cabeza entera.
-- [ ] Con la boca abierta, de frente y de lado: barbilla y labio de abajo bajan juntos; las mejillas y la papada se estiran sin pliegues raros. Fallo: picos, agujeros o piel que atraviesa el cuello.
-- [ ] Lo mismo con un cuerpo mayor (60 años), uno bajo y uno muy alto. Fallo: se rompe en alguno.
-- [ ] Con la boca cerrada, el personaje se ve igual que antes (cara, sombras, casquete). Fallo: cambia la luz de la barbilla o del cuello.
-- [ ] Exporto el `.glb` y en Blender giro el hueso `Jaw` en modo pose: la boca se abre. Fallo: `Jaw` no mueve nada.
-- [ ] Ya sé que dientes y lengua no están (pieza aparte, más adelante) y que el interior es oscuro (D58): no es un fallo.
-
-## M7 — Ojos más extremos
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime), deslizadores de la zona Ojos (Tamaño, Alto, Inclinación, Separación).
-
-- [ ] Tamaño al máximo: el ojo es mucho más grande (×1,35) y el iris crece con él. Fallo: el ojo atraviesa la ceja, la nariz o la sien, o la piel de alrededor hace picos.
-- [ ] Alto al mínimo: ojo achinado, los párpados **tapan** el iris por arriba y por abajo; el centro del iris sigue redondo. Fallo: el iris sale achatado, o se ve blanco o iris fuera de los párpados.
-- [ ] Inclinación a los dos extremos (±22°): ojo muy rasgado hacia arriba y hacia abajo. Fallo: la esquina de fuera se pliega o la línea del ojo se rompe.
-- [ ] Separación al máximo: ojos claramente más separados. Fallo: la esquina de fuera hace un pico o se mete en la sien.
-- [ ] Pestaña Cara y ojos › Iris › Tamaño al máximo (×1,6), con el ojo normal y con Tamaño al máximo. Fallo: el iris se corta raro o los brillos se salen.
-- [ ] Varios a la vez (Tamaño máx. + Inclinación máx., Alto mín. + Separación máx.) y con Complexión, Músculo y Grasa en sus extremos. Fallo: piel que atraviesa o picos alrededor del ojo.
-- [ ] Exporto el `.glb` con el ojo grande y achinado y lo abro en Godot o Blender: se ve como en el editor. Fallo: otra forma u otro iris.
-
-## M5 — Expresiones y visemas
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). En la barra de abajo, lista «Expresión» y, a su lado, el deslizador «Intensidad» (izquierda = normal, derecha = extremo). Las recetas se retocan en `blender/expresiones.json` (y se regeneran los datos).
-
-- [ ] Alegría, Enfado, Tristeza y Sorpresa al 100 % y al 50 %: se reconoce cada una; cejas, comisuras y párpados se mueven. Fallo: piel que atraviesa, picos, o la ceja se queda quieta.
-- [ ] Parpadeo y guiños: el ojo se cierra en una línea, el párpado **tapa** el iris (no se ve iris ni blanco por encima). Fallo: iris o blanco asomando, esquinas con picos o arrugas raras.
-- [ ] Vocales A, I, U, E, O: la boca se abre con la mandíbula (A la que más), I/E más anchas, U/O redondas y algo adelantadas; el interior se ve oscuro. Fallo: el labio atraviesa el interior o la barbilla se deforma.
-- [ ] Con Ojos en sus extremos (Tamaño, Alto al mínimo, Inclinación, Separación): el parpadeo sigue cerrando y las expresiones no rompen el ojo.
-- [ ] Pelo, cejas y pestañas se mueven con la cara (con un peinado puesto, Sorpresa al 100 %). Fallo: la ceja o el flequillo se quedan atrás o atraviesan.
-- [ ] Exporto el `.glb` y lo abro en Godot o Blender: lleva las 11 formas (happy, angry, sad, surprised, blinkLeft, blinkRight, aa, ih, ou, ee, oh) a 0, y a 1 se ven como en el editor (la boca se abre sin girar el hueso).
-
-## F61 — Bolsa de la boca que no cruza el labio
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). Solo cambia el interior de la boca (la piel que se ve, igual).
-
-- [ ] Cuerpo bajo (Altura al mínimo), «Rango de movimiento» › «Mandíbula: abrir»: el interior se ve oscuro y liso. Fallo: piel clara o picos que asoman detrás de los labios.
-- [ ] Lo mismo con 60 años, fuerte, alto y delgada, y con la Nariz anime puesta.
-- [ ] Vocales A y O (lista «Expresión»): el interior de la boca, oscuro y sin manchas. Fallo: trozos de piel atravesando.
-
-## F62 — Piel del ojo que no se cruza en otros cuerpos
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). Cambia la bolsa del ojo y la piel de alrededor (hasta 0,7 mm) solo con Complexión, Músculo+Grasa bajos y Cabeza › Ancho / Alto.
-
-- [ ] Complexión al máximo: el ojo limpio, sin pliegues ni piel que asome dentro del ojo. Fallo: picos o manchas oscuras en el blanco del ojo.
-- [ ] Cabeza › Ancho al mínimo y al máximo, y Cabeza › Alto al mínimo: lo mismo. (Ancho al mínimo aún deja algún cruce pequeño medido: mirar la esquina de dentro.)
-- [ ] Con Complexión al máximo, parpadeo y expresiones (lista «Expresión»): los párpados cierran como en el cuerpo neutro.
-- [ ] Comparado con antes, la zona del ojo de un cuerpo masculino no ha perdido forma (cambio de hasta 0,7 mm).
-
-## M8 — Estilo como archivo
+### M8 — Estilo como archivo
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. El aspecto no debe cambiar (mismos valores, medido); cambia el control de Acabado.
 
@@ -356,7 +54,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje 
 - [ ] Con una prenda puesta, cambiar de estilo: la prenda cambia con el cuerpo.
 - [ ] Guardar un preset en Clásico, abrirlo de nuevo: sale en Clásico y la lista lo marca.
 
-## M9 — Contorno por zona
+### M9 — Contorno por zona
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. Los números (grosor y máximo en mm de cada zona) están en `godot/addons/creador/estilos/anime.json` y `clasico.json`, bajo `"zonas"`: se cambian ahí si no gustan.
 
@@ -367,164 +65,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje 
 - [ ] Muñeca y cuello: la línea cambia de grosor sin escalón.
 - [ ] Pelo y ropa: la línea, como antes.
 
-## M11 — Estudio de poses
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (con alguna pieza puesta), y la pestaña **Estudio** (la última, a la derecha del Taller). Las poses se guardan en `~/.local/share/godot/app_userdata/GameMolde/poses/` y las imágenes en `.../imagenes/` (el panel dice la ruta exacta).
-
-- [ ] Al entrar sale «Preparando el estudio…» y luego el personaje con sus piezas, como en Cuerpo.
-- [ ] Elegir «Brazo izquierdo» en la lista y mover los tres deslizadores: el brazo gira y el antebrazo y la mano le siguen.
-- [ ] Tocar con el ratón el antebrazo, la cabeza y una pierna en la vista: se elige ese hueso (su nombre sale arriba).
-- [ ] El codo y la rodilla no se doblan al revés (el deslizador se para en su límite).
-- [ ] «Restablecer hueso» deja solo ese hueso recto; «Pose de reposo» deja todo en pose T.
-- [ ] Escribir un nombre, «Guardar pose», «Pose de reposo» y luego tocarla en la Biblioteca (M12: sustituye a «Abrir pose»): vuelve la misma pose.
-- [ ] «Guardar imagen (PNG)» y abrir el PNG: el personaje sin fondo (transparente).
-- [ ] Volver a Cuerpo: el personaje vivo, como estaba; las demás pestañas, igual que antes.
-
-## M12 — Poses (biblioteca, espejo, mezcla, bloqueos y gestos)
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estudio**, y bajar el panel. Lado = el del personaje (su izquierda).
-
-- [ ] Biblioteca: tocar «brazos abajo», «brazos en jarra» y «saludo»: cada una se pone con un toque. ¿Se ven naturales (manos en la cadera, mano saludando)?
-- [ ] Una pose guardada por ti sale en la Biblioteca con «(mía)» y también se pone con un toque.
-- [ ] Espejo: con «saludo», «Der. → izq.» sube también el brazo izquierdo; «Izq. → der.» baja el derecho; «Espejo completo» saluda con la otra mano.
-- [ ] Mezcla: A = «brazos abajo», B = «saludo»; mover el deslizador: el brazo sube poco a poco, sin doblarse raro.
-- [ ] Bloquear «Brazo izquierdo», subirlo con los deslizadores y tocar otra pose: ese brazo no cambia, lo demás sí.
-- [ ] Gestos en cada mano: Puño, Abierta, Señalar y Paz. ¿Los dedos cierran hacia la palma y el pulgar queda bien?
-- [ ] Con el dedo (o ratón): los botones y casillas se tocan bien, sin quedar pequeños.
-
-## M13 — Foto del estudio
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estudio**, y bajar el panel hasta «Foto». Las imágenes salen en la carpeta que dice el panel (`user://imagenes/`).
-
-- [ ] Dibujo: probar Silueta, Contorno, Color plano, Facetado, Maniquí de cajas, Normales y Profundidad. ¿Cada uno se entiende en la vista? ¿«Normal (estilo)» lo devuelve todo como estaba?
-- [ ] Maniquí de cajas: girar un brazo con los deslizadores: ¿las cajas le siguen y tienen un tamaño razonable?
-- [ ] Lente: mover de 24 a 135 mm. ¿El personaje sigue encuadrado y a 24 mm se nota la perspectiva exagerada?
-- [ ] «Vista ortográfica»: ¿desaparece la perspectiva? ¿La rueda sigue acercando?
-- [ ] Guardar imagen a 1×, 2× y 4× y abrir los PNG: ¿la misma imagen, más grande, con el contorno igual de grueso y fondo transparente?
-- [ ] Guardar hoja de giro: ¿frente, ¾, lado y espalda alineados, a la misma escala y con fondo transparente?
-- [ ] Al volver a Cuerpo, ¿la cámara y el resplandor están como antes?
-- [ ] Parpadeo al guardar: al guardar a 2× o 4×, durante 2 fotogramas la vista muestra el contorno más grueso, y al guardar la hoja de giro se ve al personaje girando. ¿Te molesta o se puede quedar así?
-
-## M14 — Borrar la piel tapada al exportar
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle la **Malla de cuerpo completo** (u otra prenda con máscara), «Exportar .glb» con la casilla «Borrar la piel tapada» marcada y otra vez sin marcar (otro nombre). Abrir los dos `.glb` en Blender o en un proyecto de Godot. Ya exportados por la prueba: `pruebas/fase_3/salida/piel_tapada/con.glb` y `sin.glb`.
-
-- [ ] La casilla viene apagada. Al activarla: ¿el personaje se ve igual que en el editor, sin piel que asome por la ropa en reposo?
-- [ ] Al activarla con una prenda semitransparente (Material → Transparencia): ¿la piel bajo esa prenda sigue entera?
-- [ ] Ocultando la prenda en Blender: ¿falta piel solo bajo la ropa? ¿Cara, manos, cuello y bordes de la prenda siguen con piel?
-- [ ] Animándolo (o en poses de rango de movimiento): ¿se ve algún agujero en axilas, ingles, codos o rodillas?
-- [ ] Expresiones (formas `happy`, `aa`…) y la boca abierta con `Jaw`: ¿siguen igual?
-- [ ] Sin la casilla: ¿el `.glb` es como antes (piel entera)?
-
-
-## M15 — Largo de manga, pernera y falda
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Ropa, poner la **Malla de cuerpo completo**, el **Vestido negro con mangas campana** o el **Cargo futurista**, y «Largo ▸» (recorta al soltar el deslizador). Ya exportado por la prueba: `pruebas/fase_3/salida/largo_prendas/corta.glb` (malla de cuerpo con manga y pernera a 0,3).
-
-- [ ] ¿El borde cortado se ve limpio y recto (sin dientes ni tela estirada), en manga, pernera y falda?
-- [ ] Con la manga muy corta (deslizador a 0), ¿el borde junto al hombro se ve bien?
-- [ ] ¿La piel que la prenda deja a la vista se ve entera (sin agujeros junto al borde)?
-- [ ] Por dentro del borde se ve el brazo o la pierna (la tela tiene una cara): ¿vale así o quieres dobladillo?
-- [ ] Con el deslizador a la derecha, ¿la prenda está igual que antes?
-- [ ] Guardar el proyecto, abrirlo: ¿sale con el mismo largo? ¿Y el `.glb` exportado (con y sin «Borrar la piel tapada»)?
-- [ ] ¿Tarda demasiado al soltar el deslizador con el vestido (~0,9 s)?
-- [ ] ¿Falta el largo en alguna prenda que lo quieras (lista en la ficha §6)?
-
-## M16 — Deshacer con piezas
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas Ropa, Pelo y Accesorios; Ctrl+Z deshace, Ctrl+Y rehace.
-
-- [ ] Poner una prenda y Ctrl+Z: ¿se quita? Ctrl+Y: ¿vuelve?
-- [ ] Quitar una prenda con color propio y Ctrl+Z: ¿vuelve con su color y sus zonas?
-- [ ] Cambiar un largo (manga, pernera o falda) y Ctrl+Z: ¿vuelve al largo anterior?
-- [ ] Mover un accesorio, quitarlo y Ctrl+Z: ¿vuelve justo a su sitio?
-- [ ] Lo mismo con un peinado: ¿se pone y se quita bien?
-- [ ] ¿Tarda demasiado al deshacer el quitado de una prenda grande (~1 s el vestido)?
-
-## M17 — Assets con deslizadores
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios; pon una pieza y pulsa «Ajustar ▸».
-
-- [ ] Alas demoníacas: con Tamaño al máximo y al mínimo, ¿siguen pegadas a la espalda?
-- [ ] Nueve colas y cola de tiburón: ¿Altura y Delante/detrás las dejan bien puestas en la cadera?
-- [ ] Tentáculos de la espalda: ¿se ven bien grandes y pequeños, y al animar?
-- [ ] ¿Los límites de cada deslizador son razonables (ni se quedan cortos ni sacan la pieza del cuerpo)?
-- [ ] Ctrl+Z deshace cada cambio; guardar y abrir el proyecto lo conserva; el `.glb` exportado sale igual.
-
-## M72 — Deshacer color y sitio de piezas
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas Ropa y Accesorios; Ctrl+Z deshace, Ctrl+Y rehace.
-
-- [ ] Cambiar el color de una prenda puesta (arrastrando por el selector) y Ctrl+Z: ¿vuelve al color anterior de una vez?
-- [ ] Cambiar el color o el material de una zona (Zonas ▸) y Ctrl+Z: ¿vuelve? ¿el selector enseña el color de antes?
-- [ ] Colocar un accesorio: arrastrar el gizmo (mover, girar, escalar) y Ctrl+Z: ¿vuelve justo a su sitio con un solo Ctrl+Z por arrastre?
-- [ ] Cambiar su hueso o pulsar «Restablecer» y Ctrl+Z: ¿vuelve? ¿el desplegable de hueso lo refleja?
-- [ ] «Ajustar ▸» (alas, colas): Ctrl+Z y Ctrl+Y siguen bien.
-
-- [ ] F69: en una pieza importada con colores propios (Accesorios), elegir un color y Ctrl+Z: ¿vuelve cada parte a su color?
-## M73 — Botones de Deshacer y Rehacer (ya existían)
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, barra superior.
-
-- [ ] ¿Ves los botones de flecha (Deshacer y Rehacer) arriba? ¿Su sitio y tamaño te valen?
-- [ ] ¿Se ponen en gris cuando no hay nada que deshacer o rehacer?
-
-## M19 — Visor transparente
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios; pon el casco de astronauta con su visor (`claude_cascos`) o el casco felino.
-
-- [ ] ¿El visor se ve como cristal: se ve la cara detrás, tintado y con algo de brillo?
-- [ ] ¿Sin raya oscura de contorno en el cristal, y con contorno en el resto del casco?
-- [ ] En las zonas de la pieza, cambia el cristal a «Tela» y vuelve a «Cristal»: ¿se ve bien las dos veces?
-- [ ] En estilo anime y clásico, ¿se ve bien?
-- [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el visor sale transparente?
-- [ ] Con «Borrar la piel tapada» y el casco puesto: ¿la cara detrás del visor sigue entera?
-- [ ] F70: pon una prenda con máscara (p. ej. medias) y cambia su material a «Cristal»: ¿se ve la piel a través, sin hueco? Vuelve a «Tela»: ¿la piel tapada se oculta otra vez?
-
-## M20a — Objetos de pack en los puntos de agarre (bastón de prueba)
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios, «Bastón» (pack Objetos (pruebas)); su botón de Colocar para cambiar el agarre.
-
-- [ ] ¿Sale en la mano derecha, con la empuñadura de cuero en la palma?
-- [ ] ¿Se ven las 3 zonas (madera, metal y cuero) y se puede cambiar el color y el material de cada una?
-- [ ] Con Colocar: mano izquierda, espalda y cadera, ¿queda en un sitio razonable (o se arregla con mover y girar)?
-- [ ] Con una animación, ¿sigue a la mano sin temblar?
-- [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el bastón sale en la mano con sus 3 colores?
-- [ ] ¿La forma (1,67 m, sencilla) sirve como base para los bastones de M20e?
-
-## M20b — Escudos
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios: Escudo redondo, Escudo de cometa y Escudo rectangular.
-
-- [ ] En la mano izquierda (de serie): ¿la cara mira hacia fuera y el asa queda en la mano (o se arregla con mover y girar)?
-- [ ] ¿Se ven las 3 zonas (madera, metal y cuero) y se puede cambiar el color y el material de cada una?
-- [ ] Con Colocar en la espalda y girado 180° en Y: ¿queda apoyado sin meterse en el cuerpo?
-- [ ] ¿Los tamaños (redondo 62 cm, cometa 98 cm, rectangular 82 cm) parecen razonables para un adulto y para un niño?
-- [ ] ¿Las caras planas (low poly) encajan con el estilo, o hace falta más suavizado?
-- [ ] Exporta el `.glb` y ábrelo en otro visor: ¿el escudo sale en su sitio con sus 3 colores?
-- [ ] F72: con Colocar > Anclaje: espalda, ¿el escudo sale ya girado (cara hacia atrás) y apoyado en la espalda, sin tocarlo? ¿Y al volver a la mano?
-- [ ] F73: ¿salen el bastón, el hacha, la maza y los escudos en Accesorios, y se ponen y quitan con su Colocar y sus zonas?
-
-## M20c — Hacha y maza
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios: Hacha y Maza (de serie, en la mano derecha).
-
-- [ ] ¿El agarre de cuero queda en la mano y la hoja del hacha mira hacia delante (o se arregla con mover y girar)? ¿Se ven las 3 zonas?
-- [ ] ¿La maza (cabeza facetada) y el hacha parecen del tamaño de una mano adulta (64 y 66 cm)? ¿Salen bien en el `.glb`?
-
-## M22 — Pelo de varios colores
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Pelo; pon un peinado y pulsa «Colores ▸».
-
-- [ ] Puntas: ¿la raíz conserva el color del pelo y las puntas llevan el segundo? ¿«Dónde» mueve el cambio de la raíz a la punta?
-- [ ] Degradado: ¿se ve un paso suave de un color a otro a lo largo del pelo? ¿«Suavidad» lo alarga?
-- [ ] Mechas: ¿se ven mechas de otro color alrededor de la cabeza? ¿Queda bien la coronilla, donde se juntan?
-- [ ] Con la trenza (zonas Pelo y Anillas): ¿solo cambia el pelo y las anillas siguen de metal?
-- [ ] En un peinado corto, uno largo y uno de Quaternius: ¿la raíz y la punta caen donde se espera?
-- [ ] Ctrl+Z deshace cada cambio (un arrastre, un paso); guardar y abrir lo conserva.
-- [ ] El `.glb` exportado, abierto en otro programa: ¿se ve igual (el borde, algo más suave según la malla)?
-
-## M24 — Maquillaje y pintura facial
+### M24 — Maquillaje y pintura facial
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado con estilo anime, sección «Pintura facial»
 (Diseño, Variante, Intensidad, Grosor, Difuminado, Lado y Color). Prueba con piel clara y con piel oscura.
@@ -538,7 +79,18 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado co
 - [ ] Guardar y abrir el proyecto: ¿vuelve igual? Restablecer acabado: ¿la quita?
 - [ ] El `.glb` exportado, abierto en otro programa: ¿se ve igual que en el editor?
 
-## M25 — Piel con sudor o mojada
+### M24b — Maquillaje de cara
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado → «Maquillaje de cara».
+
+- [ ] Base con tono −1, 0 y 1, en piel clara y oscura: ¿unifica sin parecer máscara?, ¿sin corte en el cuello ni en la frente?
+- [ ] Contorno, sus 4 formas: ¿marca la cara con suavidad, sin manchas sucias?
+- [ ] Iluminador, sus 4 formas y con color elegido: ¿armonioso?, ¿limpio junto al ojo y al labio?
+- [ ] Formas de rubor (Redondo, Hacia la sien, Bajo los ojos, Nariz y mejillas, Rayitas): ¿variedad?, ¿estilo anime?
+- [ ] Formas de labios (Degradado, Centro, Marcados): ¿se distinguen y quedan bien?
+- [ ] Exportar el `.glb` y abrirlo en otro visor: ¿igual que en el editor?
+
+### M25 — Piel con sudor o mojada
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado con estilo anime, sección «Piel mojada»
 (Mojado y Tipo: Sudor o Mojada). Prueba con piel clara y con piel oscura, de frente y de lado.
@@ -550,18 +102,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, Acabado co
 - [ ] Guardar y abrir el proyecto: ¿vuelve igual? Restablecer acabado: ¿lo quita?
 - [ ] El `.glb` exportado: ¿sale sin mojado (D66: solo va en el `.tres`)?
 
-## M24b — Maquillaje de cara
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado → «Maquillaje de cara».
-
-- [ ] Base con tono −1, 0 y 1, en piel clara y oscura: ¿unifica sin parecer máscara?, ¿sin corte en el cuello ni en la frente?
-- [ ] Contorno, sus 4 formas: ¿marca la cara con suavidad, sin manchas sucias?
-- [ ] Iluminador, sus 4 formas y con color elegido: ¿armonioso?, ¿limpio junto al ojo y al labio?
-- [ ] Formas de rubor (Redondo, Hacia la sien, Bajo los ojos, Nariz y mejillas, Rayitas): ¿variedad?, ¿estilo anime?
-- [ ] Formas de labios (Degradado, Centro, Marcados): ¿se distinguen y quedan bien?
-- [ ] Exportar el `.glb` y abrirlo en otro visor: ¿igual que en el editor?
-
-## M26 — Materiales para la piel
+### M26 — Materiales para la piel
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado → «Material de piel».
 
@@ -571,7 +112,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo ani
 - [ ] Guardar y abrir el proyecto: ¿vuelve el material? Restablecer acabado: ¿lo quita?
 - [ ] El `.glb` con Metal, en otro visor: ¿la piel sale metálica y la prenda base no?
 
-## PO.3 — Tatuajes
+### PO.3 — Tatuajes
 
 Aún sin interfaz (PO.3b). Cómo verlo: lanzar `DISPLAY=:1 (ulimit -v 8000000; timeout 300 godot --path pruebas/godot -s probar_tatuajes.gd)`, que escribe `tatuajes_muestra.json` (ruta en la línea «MEDIDA preset de muestra»); abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, y abrir ese preset. Lleva los 8 diseños en tinta y a color en antebrazo, brazo, pecho, espalda, muslo, pantorrilla, mano y cuello. Los diseños sueltos están en `godot/datos/tatuajes/serie/`.
 
@@ -590,7 +131,7 @@ PO.3b (interfaz): abrir el editor `(ulimit -v 8000000; timeout 900 godot --path 
 - [ ] Ctrl+Z / Ctrl+Y: ¿cada arrastre o cambio se deshace de una vez?
 - [ ] Una carpeta tuya con PNG en `tatuajes/`: ¿sale como biblioteca y sus diseños se ponen bien?
 
-## M23 — Cicatrices, lunares y marcas
+### M23 — Cicatrices, lunares y marcas
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime; sección «Tatuajes» (en Piel, tras «Pintura facial»), Biblioteca **Cicatrices y marcas**. Cada diseño sale con su zona y tamaño de serie. El color sale de la piel (no del selector de color). Prueba con una piel clara y otra oscura (el color de piel se cambia en Colores).
 
@@ -603,7 +144,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] Exportar el `.glb` y abrirlo en otro visor: ¿las marcas salen con el mismo color que en el editor?
 - [ ] Los controles Color y «A color» no hacen nada en estas marcas (a propósito): ¿te confunde? Si sí, se apunta ocultarlos para ellas.
 
-## F75 — Deshacer en Acabado
+### F75 — Deshacer en Acabado
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime.
 
@@ -613,7 +154,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] «Restablecer acabado» y Ctrl+Z: ¿vuelve todo lo de antes?
 - [ ] Piel mojada y material de piel: ¿se deshacen igual?
 
-## M74 — Porcelana y Piedra
+### M74 — Porcelana y Piedra
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime, sección «Material de piel» (barras 11 y 12).
 
@@ -622,61 +163,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] Como material de una pieza (Accesorios o prenda): ¿se ven bien los dos?
 - [ ] Ctrl+Z tras elegir uno de los dos: ¿vuelve al anterior?
 
-## M27 — Texturas en la ropa
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, botón **Materiales**, elegir un material y abrir «Más ▸» (al final: Textura, Fuerza y Tamaño de la textura).
-
-- [ ] Trama de tela, metal rayado y escamas en la esfera y en el casco felino de la vista previa: ¿se reconoce cada una?
-- [ ] Fuerza y tamaño de 0 a 1: ¿el tamaño de serie (0,2) y el rango te parecen bien en una prenda?
-- [ ] Guardar el material (crea «(mío)»), ponerlo en una zona de una prenda o accesorio: ¿se ve igual en el personaje, de frente y de lado, en anime y en clásico?
-- [ ] Rayado sobre Metal y escamas sobre Cuero: ¿siguen leyéndose como metal y cuero?
-- [ ] En el estudio de poses, al animar: ¿se nota que el dibujo resbala por la pieza? (se calcula desde la malla, como el pelaje)
-- [ ] Desde M27b el dibujo sale en el `.glb` de las piezas con UV (sección M27b).
-
-## M30 — Pulgar y dedos de los pies
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo: zona **Dedos** (barra «Pulgar») y zona **Pies** (barra «Dedos»).
-
-- [ ] Pulgar al mínimo y al máximo, mano abierta y en el estudio de poses: ¿se ve natural la base del pulgar (la palma)?
-- [ ] Dedos de los pies al mínimo y al máximo, descalzo y con zapatos: ¿se ven bien? (al máximo bajan 1,5 mm del suelo; Tamaño del pie ya baja 13,8 mm)
-- [ ] Sin Simetría, un lado distinto del otro: ¿se nota bien la diferencia?
-- [ ] Ctrl+Z tras mover cada una: ¿vuelve al valor anterior?
-
-## M31 — Más clips y cargar los tuyos
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio: botón **Más clips…** junto a la lista Animación.
-
-- [ ] Elegir `godot/datos/animaciones/UAL1_Extra.glb`: ¿salen 12 clips nuevos en la lista y se mueven bien el personaje (baile, sprint, golpes)?
-- [ ] ¿Los pies y la cadera se ven bien en agachado y salto (sin hundirse ni flotar demasiado)?
-- [ ] Cargar un `.glb` humanoide tuyo en pose T: ¿entran sus clips y se ven bien?
-- [ ] Cargar un `.glb` que no sea humanoide o esté en pose A: ¿el aviso se entiende?
-- [ ] Tras cargar, ¿siguen funcionando las poses fijas y «Rango de movimiento» de la lista?
-- [ ] M31b: al abrir el editor, ¿la lista Animación trae ya los 12 clips de Extra (tras los 5 de serie), sin pulsar «Más clips…»?
-- [ ] M31b: cargar un `.glb` humanoide en pose A: ¿carga y el aviso «puede verse torcido» se entiende (y el personaje se ve torcido, como avisa)?
-
-## M30b — Orejas de elfo y forma del pie
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo: zonas **Orejas** y **Pies**.
-
-- [ ] Oreja de elfo larga y caída: Elfo a la derecha, con Forma puntiaguda, Tamaño y Despegadas: ¿parece de elfo de anime?
-- [ ] Elfo a la izquierda (punta alzada): ¿se ve bien? ¿Se estira demasiado la piel de la punta?
-- [ ] Orejas › Altura e Inclinación al mínimo y al máximo: ¿bien, y sin tapar el pelo raro?
-- [ ] Pies › Ancho y Largo (sin Simetría, un lado distinto) y Tobillo, descalzo y con zapatos: ¿se ven naturales?
-- [ ] Al azar y exportar a `.glb`: ¿las orejas y los pies salen como en el editor?
-
-## M27b — La textura de la ropa en el `.glb`
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner una prenda (p. ej. el body con arnés o la
-falda plisada), darle a una zona un material propio con Textura (Materiales › «Más ▸») y exportar (Ctrl + E). Abrir el
-`.glb` en Blender o en otro visor glTF.
-
-- [ ] ¿Se ve la trama, el rayado o las escamas en el `.glb` como en el editor (tamaño y fuerza)?
-- [ ] Con el color de la zona cambiado: ¿el dibujo sigue igual y solo cambia el color?
-- [ ] Casco felino o botas: ¿molestan las partes donde las UV se pisan (dibujo de otra fase o de otra zona)? (idea M27c)
-- [ ] La costura de detrás (donde se cierra el cilindro): ¿se nota una franja?
-- [ ] Sabido: escudos y objetos no tienen UV y salen sin dibujo.
-
-## M32 — Estilos semirrealista y pixel art
+### M32 — Estilos semirrealista y pixel art
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`.
 
@@ -687,78 +174,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`.
 - [ ] «Guardar imagen» a 1×, 2× y 4× y «Guardar hoja de giro» en pixel art: ¿los píxeles se ven del mismo tamaño?
 - [ ] ¿El tamaño del píxel (4 px) y la paleta (216 colores) te gustan, o los quieres más gruesos o con menos colores?
 
-## M33 — Piezas que crecen
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Accesorios › poner una pieza de «Piezas que crecen (pruebas)» › «Ajustar ▸».
-
-- [ ] Cuernos: ¿el deslizador Largo los alarga desde la frente sin moverlos de sitio?
-- [ ] Púas (nuca), placas (hombros) y cristales (espalda baja): ¿salen bien pegadas al cuerpo y el Largo las estira hacia fuera?
-- [ ] Largo al máximo (2) y al mínimo (0,5): ¿se ven bien, o prefieres otros límites? (provisionales)
-- [ ] Con Largo y Tamaño, animar el personaje: ¿siguen al cuerpo?
-- [ ] Exportar (Ctrl + E): ¿el `.glb` lleva el largo elegido?
-- [ ] Sabido: las formas de muestra son sencillas (sin UV) y el eje del Largo es de la raíz a la media de la pieza.
-
-## M34 — Vida en la vista
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Con el personaje quieto, mirar la cara unos 30 segundos.
-
-- [ ] ¿Parpadea cada pocos segundos, con ritmo irregular, y el parpadeo se ve natural (ni muy lento ni muy rápido)?
-- [ ] ¿Los pequeños movimientos de los ojos se notan sin ser exagerados (como mucho 1,5°)?
-- [ ] Ajustes › «Parpadeo y ojos con vida» apagado: ¿todo queda quieto? ¿Se recuerda al reabrir el editor?
-- [ ] Poner una expresión (Cara › expresión, p. ej. «Sonrisa» o «Guiño izquierdo»): ¿el parpadeo automático se calla?
-- [ ] Con una animación en marcha o una pose: ¿los ojos siguen bien, sin temblar?
-- [ ] Con estilo anime y con semirrealista: ¿el párpado cerrado se ve bien (pestañas y cejas siguen)?
-- [ ] Exportar (Ctrl + E) en pleno parpadeo: ¿el `.glb` sale con los ojos abiertos?
-- [ ] Sabido: no se exporta; F64 (Cabeza › Alto) sigue pendiente aparte.
-
-## M36 — Zonas de daño
-
-- [ ] En el diálogo de exportar (Ctrl + E) aparece la casilla «Zonas de daño», apagada. ¿Se lee bien y cabe?
-- [ ] Exporto con la casilla encendida y abro el `.glb` en un proyecto de Godot (Depurar › Formas de colisión visibles): ¿cada zona tapa bien su parte del cuerpo (cabeza, cuello, torso, cadera, brazos, antebrazos, manos, muslos, piernas y pies)?
-- [ ] Con un clip puesto, ¿las formas siguen a los huesos?
-- [ ] Sabido: las formas son del cuerpo (no de la ropa ni el pelo) y no se deforman; en hombros y codos son aproximadas.
-
-## M38 — La mano agarra sola
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Accesorios, poner el hacha (mano derecha) y un escudo (mano izquierda).
-
-- [ ] Con el hacha, ¿la mano derecha se cierra en puño y la izquierda sigue abierta?
-- [ ] Con el escudo, ¿la izquierda agarra el asa sin que los dedos se metan en ella?
-- [ ] Al quitar el hacha, ¿la derecha se abre y la izquierda sigue cerrada?
-- [ ] Con un clip (Caminar, Atacar…) y en el estudio de poses, ¿la mano que agarra sigue cerrada y lo demás se mueve?
-- [ ] ¿El puño y el asa están bien de cierre (pulgar incluido)? Los grados están en `godot/addons/creador/agarres.json` → `manos`.
-- [ ] Sabido: el mango del hacha, maza y bastón va recto hacia arriba y cruza el puño (la prueba mide los dedos a 8,9 mm del eje). ¿Giramos los objetos en la mano (ficha M38 §5)?
-- [ ] Sabido: el `.glb` sale con la mano abierta (pose T); exportar la postura sería otra tarea.
-
-## M38b — El mango dentro del puño
-
-- [ ] Con el hacha, la maza y el bastón en la mano derecha (y en la izquierda con «Colocar»): ¿el mango pasa por dentro del puño, la hoja del hacha mira hacia los nudillos y los dedos lo rodean sin meterse?
-- [ ] Antorcha y linterna en la mano: ¿la llama y el haz salen hacia donde tienen que salir?
-- [ ] Con un clip (Atacar, Caminar) y en el estudio, ¿el objeto sigue bien agarrado?
-
-## M39 — Luces como pieza
-
-Abrir el editor, pestaña Accesorios, pack «Luces (muestra)». Valores PROVISIONALES en `godot/addons/creador/agarres.json` → `luces`.
-
-- [ ] Antorcha en la mano: ¿la luz naranja sale de la llama y parpadea suave (sin saltos)? ¿Ilumina el cuerpo y el suelo?
-- [ ] Linterna: ¿el foco sale de la cabeza y apunta hacia arriba del objeto (+Y)? ¿Es el ángulo y la fuerza que quieres?
-- [ ] Orbe: ¿la luz azul fija sale del centro de la esfera? ¿La mano se ve bien con la postura «esfera»?
-- [ ] Al quitar la pieza, ¿se apaga la luz? Con «Colocar» (otra mano, espalda, cadera), ¿la luz va con ella?
-- [ ] En el estudio de poses, ¿la luz sigue a la mano al mover el brazo?
-- [ ] ¿Las formas (antorcha, linterna, orbe) valen como muestra? Las luces no salen en el `.glb` todavía (tarea aparte).
-
-## M40 — Exportar optimizado para juego
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle pelo, ropa con zonas y un arma; «Exportar .glb» con la casilla «Optimizado para juego» encendida (y otra vez apagada, a otro nombre). Abrir los dos `.glb` en Godot o Blender.
-
-- [ ] ¿El optimizado se ve igual que el normal (colores de piel, ropa, pelo, ojos, cejas y pestañas, arma)?
-- [ ] ¿Las cejas, pestañas y líneas del ojo se ven bien con recorte (sin borde suave) y desde los dos lados?
-- [ ] ¿Las expresiones (happy, aa, blinkLeft…) mueven la cara, las cejas y los ojos a la vez?
-- [ ] Con un clip, ¿el arma y los cuernos siguen a su hueso?
-- [ ] ¿La piel se ve con bastante detalle con el cuerpo a 0,78 de su textura (atlas de 2048)?
-- [ ] Sabido: el optimizado es mate (sin metal ni brillo ni emisión por zona) y sale sin `.tres` ni `.tscn` (idea M40b).
-
-## M41 — Exageración
+### M41 — Exageración
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo, panel de zonas (junto a «Atrevimiento»): barra «Exageración». Cargar una plantilla con carácter y arrastrarla.
 
@@ -767,300 +183,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] ¿Está bien que no mueva Altura ni Complexión, ni «Alisado»? ¿Y que respete las zonas con candado?
 - [ ] ¿La barra está bien colocada (debajo de Atrevimiento) y se entiende sin leer?
 
-## M42 — Delineado de abajo y rabillo
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado › Maquillaje de ojos: barras «Delineado de abajo», «Rabillo del delineado» y «Subida del rabillo».
-
-- [ ] Sin tocarlas, ¿los ojos se ven igual que antes?
-- [ ] ¿«Delineado de abajo» engorda la línea de abajo sin cortes ni escalones, también al máximo?
-- [ ] ¿El rabillo sale de la esquina de fuera hacia la sien, con forma de punta anime, y se alarga con su barra?
-- [ ] ¿«Subida del rabillo» lo sube y lo baja bien? ¿Con 0 queda bien el ángulo de serie?
-- [ ] ¿Los dos ojos iguales, y sigue bien al parpadear y con expresiones?
-- [ ] ¿En el `.glb` exportado se ven igual el delineado de abajo y el rabillo?
-
-## F83 — Zonas de daño: prueba en verde
-
-- [ ] Nada visual cambia (solo se arregla una prueba); sin nada que mirar en el editor.
-
-## F82 — Capturas sin parpadeo
-
-- [ ] Abrir el editor: el parpadeo automático sigue funcionando como antes (Ajustes › «Parpadeo y ojos con vida»).
-- [ ] Ninguna prueba visual cambia de resultado salvo ser más estable (sin cambios de aspecto).
-
-## F81 — El parpadeo cierra con otras cabezas
-
-- [ ] Preset anime, barra › Expresión «Parpadeo»: el ojo cierra igual que antes.
-- [ ] Con «Parpadeo» puesto, Cara › «Cuenca plana» a 0: el ojo sigue cerrado (antes quedaba abierto 7 mm).
-- [ ] Igual con Cabeza › «Alto» a 0 y a 1, Cabeza › «Ancho» a 0 y a 1, y Global › «Complexión» a 0 y a 1.
-- [ ] Mezcla difícil: «Cuenca plana» 0,3 + Ojos › «Inclinación» 0 + Cabeza › «Tamaño» 0,9: puede quedar una rendija (en cuerpos al azar, hasta 3,2 mm). ¿Se acepta?
-- [ ] Guiños izquierdo y derecho, y el parpadeo automático (Ajustes › «Parpadeo y ojos con vida»), con esas cabezas.
-
-## M44 — Pelo con la cabeza muy grande en el .glb
-
-- [ ] Cabeza › Tamaño al máximo (×2,5) con bob02, long01 y hair_long (Quaternius): exportar y abrir el `.glb`; la nuca y las puntas ya no se meten en hombros y brazos más que en el editor (en pose T los hombros suben y el pelo que los toca sube con ellos).
-- [ ] Lo mismo con la trenza (Claude) y un peinado corto (short02): nada raro.
-- [ ] Con la cabeza a ×1 y long01 (pelo apoyado en los hombros): en el `.glb` el pelo sube con los hombros; ¿se ve bien o se dobla raro?
-- [ ] «Probar huesos» con la cabeza a ×2,5: igual que el `.glb`.
-
-## F84 — `probar_toon_soft` en verde
-
-- [ ] Nada visual cambia (solo se arregla una prueba); sin nada que mirar en el editor.
-
-## F85 — Invertidos fuera de la raja del ojo
-
-- [ ] Preset anime, barra › Expresión «Parpadeo», «Alegría», «Sorpresa» y «Tristeza»: igual que antes (la cara anime no cambia).
-- [ ] «Parpadeo» con Global › «Complexión» a 1, Cabeza › «Alto» a 0 y Cabeza › «Ancho» a 0: la piel justo encima y debajo del ojo cerrado, en las esquinas, ya no se queda quieta ni hace pico (era donde más cambia, hasta 5,3 mm).
-- [ ] Lo que queda (aceptado; casos medidos): «Parpadeo» con «Complexión» a 1 (esquinas del ojo cerrado, pliegue fino); con Cara › «Boca anime» a 0: «Alegría» y «Sorpresa» (comisuras) y las vocales (comisura); «Alegría» con Cabeza › «Alto» a 0; «Enfado» solo sale en mezclas al azar (ceja). ¿Se nota el pliegue o el pico?
-
-## F87 — `probar_expresiones.py` en verde
-
-- [ ] Nada visual: solo cambia la prueba de Blender (la raja del ojo cerrado no cuenta, como en la de Godot). Si quieres, mira «Parpadeo» en el preset anime: igual que antes.
-
-## M27c — UV sin solapes en los generadores
-
-Packs regenerados (+41 % en total; la máscara de gas, borrada): **ya se puede probar a mano**. Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner el casco felino v2 o las
-botas futuristas (también el leotardo negro o la sudadera con capucha), darle a una zona Textura (Materiales › «Más ▸»:
-trama o escamas) y exportar (Ctrl + E). Abrir el `.glb` en Blender o en otro visor glTF.
-
-- [ ] Casco felino, botas, leotardo, sudadera: ¿el dibujo del `.glb` sale igual que en el editor en todas partes (forro, cara de fuera, sisa, los dos zapatos)?
-- [ ] ¿Ya no hay franja en la costura de detrás?
-- [ ] ¿Se nota que el dibujo es algo más basto que antes (~1,1-1,5 mm por píxel)?
-
-## M45 — Hombros de la mujer musculada
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Global › «Complexión» a 0 (mujer), «Músculo» a 1
-y «Grasa» a 1; Hombros › «Altura» a 0 (hombros abajo del todo). Mirar el lado del hombro, junto a la axila.
-
-- [ ] Ya no hay pico ni pliegue en el lado del hombro (cambian 4 vértices por lado, como mucho 2,6 mm).
-- [ ] Con «Altura» a 1 y con el cuerpo de serie, los hombros igual que antes.
-
-## M46 — Caché del mapa del cuerpo por especie
-
-Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y pon una prenda con mapa (p. ej. la sudadera).
-
-- [ ] La prenda sigue al cuerpo como antes al mover deslizadores.
-- [ ] No hay avisos nuevos en la consola al ponerla.
-
-## F88 — Linterna y orbe: zona 0 = metal
-
-- [ ] Poner la linterna y el orbe (pack `claude_luces`): el metal se ve gris plata como antes (ahora es la zona 0 y el color de la pieza es gris).
-- [ ] En el panel de zonas, la primera zona de cada una es «Metal»; cambiarle el color pinta el cuerpo/peana.
-- [ ] La luz (foco / orbe azul) sigue saliendo igual.
-
-## F89 — Copia de créditos
-
-- [ ] Nada visual cambia (solo `godot/CREDITOS.txt`).
-
-## M50 — La ventana según la plataforma
-
-Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`.
-- [ ] En PC la barra de arriba y la de abajo están igual que antes (Exportar .glb con Ctrl+E, Probar huesos, animaciones, Más clips…, Límites, expresiones, Exportar en lote…, informe).
-- [ ] F1 (Comandos) sigue con la fila «Ctrl + E».
-- [ ] En el Taller de Assets siguen los cuatro botones (Generar, Guardar, Equipar, Exportar) y Exportar abre su diálogo `.glb`.
-- [ ] Android aún no se puede ver en PC (sin la etiqueta `estudio` del preset, 15.1): lo comprueba `probar_plataforma.gd`.
-
-## M51 — Errores del Taller
-Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Taller.
-- [ ] «Desde imagen» con un archivo que no es PNG (renómbralo a `.png`): sale «No se pudo cargar la imagen: …» en español.
-- [ ] «Desde imagen» con un PNG de más de 4096 px o totalmente transparente: sale su motivo y la pieza anterior no cambia.
-- [ ] Exportar a una carpeta de la biblioteca (`user://packs`) o a una ruta sin permiso: el texto de estado dice «No se pudo exportar: …».
-- [ ] Con cambios sin guardar y la carpeta de la copia sin permiso de escritura: el texto de estado avisa de la copia automática.
-
-## M52 — Luces del estudio
-Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Luces» (abajo del panel).
-- [ ] «Añadir luz» cuatro veces: salen 4 luces de color sobre el personaje; la quinta avisa «Como mucho 4 luces».
-- [ ] Elegir una luz y cambiar su color: el personaje se tiñe de ese color por ese lado.
-- [ ] Marcar «Mover la luz arrastrando» y arrastrar en la vista: la luz se mueve y la vista no gira; desmarcada, gira como siempre.
-- [ ] Animación: Órbita (da vueltas alrededor), Parpadeo (como una antorcha), Pulso (sube y baja despacio), Ninguna (quieta).
-- [ ] «Quitar luz» quita la elegida; salir y volver al Estudio: las luces siguen (solo mientras el programa está abierto).
-- [ ] ¿Valen la energía (1,5), el alcance (6 m) y las velocidades (`studio_lights.gd`)? ¿Y el máximo de 4 (pensado para Android)?
-## M53 — Escena del estudio (básica)
-Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, guardar antes un personaje como `.gmolde`, pestaña Estudio, sección «Escena» (al final del panel).
-- [ ] «Añadir personaje…» y elegir el `.gmolde`: la ventana se para ~1-2 s y sale al lado, con su aspecto, su ropa y la pose del principal; al volver a Cuerpo, tu personaje está igual.
-- [ ] Con el personaje elegido en «Elemento»: Izq./der., Delante/detrás y Giro lo mueven; «Copiar la pose» le pone la pose de ahora del principal.
-- [ ] Máximo: el 4.º personaje extra avisa «como mucho 3 personajes más».
-- [ ] «Añadir objeto» con Cubo, Cilindro, Esfera y Suelo: apoyan en el suelo; Tamaño y Color cambian el elegido; «Quitar» lo quita.
-- [ ] Fondo Liso y Degradado (colores Arriba y Abajo) se ven en la vista y en «Guardar imagen»; Transparente vuelve a lo de antes.
-- [ ] Niebla, Desenfoque (nítido el principal) y Viñeteado (bordes oscuros): ¿valen la fuerza (`studio_scene.gd`: niebla 0,08, desenfoque ±0,8 m, viñeteado 0,65)?
-- [ ] Salir del Estudio: no queda nada; al volver, siguen objetos, fondo y efectos, pero no los personajes extra.
-
-## F90 — PNG del Estudio en Android
-Con la etiqueta `estudio` (modo móvil en el PC), pestaña Estudio:
-- [ ] «Guardar hoja de giro» a escala alta: el PNG mide como mucho 4096 px de lado y se ve igual de nítida, sin deformarse.
-- [ ] En PC normal, la hoja y las fotos salen del mismo tamaño de siempre.
-
-## M54a — Capas en PNG
-Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Foto», «Guardar capas (PNG)»; abrir la carpeta que dice el mensaje (`capas_<fecha>`) en un programa de dibujo.
-- [ ] Salen 6 PNG (`1_color` … `6_normales`) del mismo tamaño y encuadre; al apilarlos, el personaje coincide.
-- [ ] `3_lineas`: solo la línea, sobre transparente, sin restos blancos; ¿vale el grosor a 1×, 2× y 4×?
-- [ ] Con un objeto, un fondo liso o otro personaje puestos, las capas salen solo con el principal; después, todo sigue en la vista.
-- [ ] Tras guardar, el modo de dibujo elegido sigue igual.
-
-## M56a — El dibujo como textura (Taller)
-
-Abre el editor, ve al Taller, modo «Desde imagen», y elige un PNG con dibujo y fondo transparente.
-
-- [ ] Marca «Usar el dibujo como textura»: el frente y la espalda muestran el dibujo, sin estirarse ni salirse del contorno.
-- [ ] El canto (lateral) lleva el color elegido en «Color»; cambiar el color no cambia el dibujo.
-- [ ] Con «Reflejar en X» o «en Y», el dibujo se refleja junto con la silueta.
-- [ ] Guarda la pieza, ciérrala y ábrela de la biblioteca: sigue con textura. Una pieza guardada antes se abre igual que antes.
-- [ ] Exporta el `.glb` con textura y ábrelo en otro programa: se ve el dibujo. Sin la casilla, el `.glb` es como antes.
-- [ ] Los bordes del dibujo no dejan un filo oscuro o del color del fondo (si lo dejan, apúntalo).
-
-## M54b — Capas en `.ora`
-Abrir el editor, pestaña Estudio, sección «Foto», «Guardar capas (.ora)»; el mensaje dice la ruta del `.ora`.
-- [ ] Abrir el `.ora` en Krita y en GIMP y ver que salen las 6 capas (color, color plano, líneas, silueta, profundidad, normales), del mismo tamaño y alineadas.
-- [ ] Al abrirlo se ven solo color y líneas (las otras vienen ocultas); se pueden activar.
-- [ ] La miniatura del archivo (en el explorador de archivos, si la muestra) es el personaje.
-
-## M54c — Formatos de viñeta
-Abrir el editor, pestaña Estudio, sección «Foto», desplegable «Formato».
-- [ ] Al elegir un formato aparece un marco blanco centrado en la vista con esa proporción; «Libre» lo quita.
-- [ ] El marco se ajusta al cambiar el tamaño de la ventana.
-- [ ] La imagen guardada contiene justo lo que hay dentro del marco, con esa proporción (1:1, 4:3, 3:4, 16:9, 2:3, 3:1).
-- [ ] Las capas PNG y el `.ora` salen con la misma forma y alineadas con la foto.
-
-## M54d — Hoja de expresiones
-Abrir el editor, pestaña Estudio, sección «Foto», «Guardar hoja de expresiones (PNG)»; el mensaje dice la ruta.
-- [ ] Rejilla de 4×3 con la cara de frente, en este orden: neutra, alegre, enfadada, triste, sorpresa, ojos cerrados, aa, ih, ou, ee, oh (la última casilla, vacía).
-- [ ] La cara cabe entera (con el pelo) y no sale demasiado pequeña: límite `FACE_SPAN` 6 distancias entre ojos.
-- [ ] Al acabar, el personaje sigue con la misma cara y pose, y el parpadeo automático vuelve si estaba puesto.
-- [ ] ¿Hacen falta los nombres en las celdas? (ahora no los lleva).
-
-## M54e — Imagen de referencia de fondo
-Abrir el editor, pestaña Estudio, sección «Escena», «Imagen de referencia…» (un PNG o JPG tuyo).
-- [ ] La imagen se ve entera y centrada detrás del personaje (y de los objetos y otros personajes), sobre el fondo liso o degradado.
-- [ ] El deslizador «Opacidad» la aclara y la oscurece al momento.
-- [ ] La foto, la hoja de giro y las capas salen sin ella; con «Sale en la foto», la foto la lleva y las capas añaden `0_referencia.png` (abajo en el `.ora`).
-- [ ] «Quitar» la quita; al salir y volver al Estudio sigue puesta; un archivo que no es imagen o de más de 4096 px da un mensaje claro.
-- [ ] La capa `0_referencia.png` va sin la opacidad (opaca): ¿vale así o la quieres con la opacidad de la vista?
-
-## M54f — Rejilla de perspectiva
-Abrir el editor, pestaña Estudio, sección «Escena», casilla «Rejilla de perspectiva».
-- [ ] El suelo a cuadros sale bajo el personaje y el horizonte (rojo) a la altura de los ojos de la cámara; el personaje y los objetos tapan la rejilla.
-- [ ] Al cambiar la lente (24-135 mm) y girar la vista, la rejilla y el horizonte siguen a la cámara; en ortográfica, líneas paralelas y sin horizonte.
-- [ ] «Cuadro (m)» cambia el tamaño de los cuadros al momento; los colores (azul y rojo) y el alcance de 20 m te valen.
-- [ ] La foto sale sin ella; con «Sale en la foto», la lleva. Las capas añaden `7_rejilla.png` (transparente, sin el personaje); en el `.ora` va arriba y oculta: ¿vale así o la quieres visible?
-- [ ] Al salir y volver al Estudio sigue puesta.
-
-## M54g — Giro animado
-Abrir el editor, pestaña Estudio, sección «Foto», botón «Guardar giro animado» (prueba con un formato, p. ej. 16:9).
-- [ ] La carpeta `giro_<fecha>/` tiene 12 PNG (`000.png`…`011.png`) que dan una vuelta completa, con el encuadre del formato.
-- [ ] Abrir `giro_<fecha>.png` (APNG) en Firefox/Chrome y en Krita y ver que gira sin parar; la velocidad (150 ms por vista) te vale.
-- [ ] La referencia y la rejilla solo salen si está marcado «Sale en la foto».
-
-## F103 — Marco de la foto del Estudio
-- [ ] El marco blanco de la foto del Estudio se ve igual que antes (blanco casi opaco, 2 px); su color ahora sale de `tema/tokens.gd` (`MARCO_FOTO`).
-
-## I1 — Barra de poses sobre la vista y menú «Más ▾»
-
-Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)` con la ventana a 1280×720 y luego más grande.
-
-- [ ] La barra de poses (Probar huesos, Animación, Más clips, Límites, Expresión, Prenda base) flota abajo sobre la vista: ¿se lee bien y no tapa demasiado los pies? A 1280×720 ocupa dos líneas.
-- [ ] Arrastrar en la vista por los huecos de la barra sigue girando el personaje.
-- [ ] Arriba, «Más ▾» abre Copiar código, Pegar código, Exportar en lote, Licencias, Materiales y Ajustes; «Comandos» y el sol/luna siguen sueltos. ¿Te gusta el orden? ¿Sigue ahí en el Taller?
-- [ ] A 1280×720 la vista es 53 px más estrecha que antes (antes el panel derecho se salía de la pantalla) y 44 px más alta en todos los tamaños: ¿te vale?
-
-## I2 — Filas de piezas que bajan de línea
-
-Abrir el editor, pestañas Pelo, Ropa y Accesorios, a 1280×720 y más grande; poner una pieza con «Zonas ▸» o «Largo ▸».
-
-- [ ] Cada fila lleva nombre (220 px, los largos bajan a dos líneas) y color; «Zonas ▸», «Largo ▸», «Ajustar ▸», «Colores ▸» y «Colocar» bajan de línea si no caben. ¿Se lee bien?
-- [ ] Al abrir un «▸» se cierra el que hubiera abierto (de esta pieza o de otra). ¿Te vale?
-- [ ] La columna derecha mide 360 px (antes en Ropa llegaba a 543 y se salía 90 px de la ventana) y la vista es más ancha: a 1280×720, 588 px en vez de 474.
-
-## I3 — Ajustes en tres pestañas
-
-Abrir el editor y pulsar «Ajustes» (menú «Más ▾»), a 1280×720 y más grande.
-
-- [ ] El diálogo cabe entero en 1280×720 (antes medía 762 px de alto y se salía 78 px).
-- [ ] Pestaña General: tema, tamaño de la interfaz (con su aviso a más del 100 %) y «Reducir animaciones». ¿Te vale?
-- [ ] Pestaña Vista: rejilla, mirada, ojos con vida y «Elegir zona tocando el cuerpo» (su descripción sale al encenderla).
-- [ ] Pestaña Luz: estilo, «Volver al de serie» y los 4 grupos; baja con la rueda si no cabe. Todo se aplica y se recuerda como antes.
-
-## I4 — Casillas y botones de color de 32 px
-
-Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («Desde imagen»), Ajustes y Materiales.
-
-- [ ] Las casillas («Simetría», «Mantener la diferencia», «Reducir animaciones»…) son más altas y fáciles de pulsar; el tilde sigue donde estaba.
-- [ ] Los botones de color son rectángulos de 32 px de alto (antes 20-24). ¿Se ven bien en sus filas?
-- [ ] Las filas con casillas o colores no se ven apretadas ni se montan.
-
-## I5 — Ayudas al pasar el ratón
-
-- [ ] Pasa el ratón unos segundos sobre: las pestañas de arriba, «Exportar .glb», «Probar huesos», una barra y su número en Cuerpo, y «Restablecer zona»: sale una frase corta y clara.
-- [ ] En el Estudio, sobre «Puño» y «Guardar pose»; en el diálogo Materiales, sobre la lista «Esfera». Dime si alguna frase no se entiende.
-
-## M57a — Taller: exportar a OBJ
-
-- [ ] En el Taller, exporta la espada y una pieza «Desde imagen» con «Usar el dibujo como textura», eligiendo «Modelo OBJ» (o escribiendo `.obj`), y ábrelas en Blender (Archivo › Importar › Wavefront): forma, colores por región y dibujo bien puestos (no al revés).
-
-## M60a — Textura de las piezas importadas
-
-- [ ] Abre en Blender `pruebas/capturas/13.3h/con_textura.glb` (lo deja `probar_textura_pieza.gd`, ahora por el camino real de la vista): la daga lleva en mango y hoja su degradado bien puesto. (Aún no hay diálogo para importar piezas desde el programa: falta 13.3f. Con transparencia, la textura se ve opaca: eso es M60b.)
-
-## M60b — Recorte de textura en las piezas
-
-- [ ] Abre en Blender `pruebas/capturas/13.3h/recorte.glb` (lo deja `probar_textura_pieza.gd`): la lámina importada solo muestra su mitad azul; la roja (alfa 0) no se ve, sin borde ni contorno. (Dentro del programa, con una pieza de hojas o plumas, cuando exista el diálogo de importar: M78.)
-
-## M60c — Recorte de textura en las piezas con zonas
-
-- [ ] Lanza `probar_exportar_zonas.gd` con `-- --guardar` y abre en Blender `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_zonas.glb`: el casco felino lleva una textura blanca con un píxel de alfa 0; sus zonas opacas salen en modo recorte (Alpha Clip) y el visor de cristal sigue transparente. (Hoy solo por código: un objeto de pack con textura aún no se puede poner desde el programa.)
-
-## M57b — Taller: imagen encima del visor
-
-- [ ] En el Taller, «Desde imagen», elige una imagen: junto a los botones de vista aparece «Imagen». Púlsalo: la imagen sale semitransparente sobre el visor, centrada, sin tapar la pieza ni quitar el giro con el ratón. Vuelve a pulsarlo y se quita. En «Espada» el botón no está.
-
-## M56b, M57c y M57d — Taller: zonas de color, pivote y lados
-
-- [ ] «Desde imagen» con un dibujo de varios colores: sube «Zonas de color» a 2 o 3. El frente y la espalda se pintan por zonas; cambia el color de una zona y solo esa cambia. ¿Se ven bien los bordes entre zonas?
-- [ ] «Pivote» en Centro (imagen) y en Base del pomo / Centro (espada): la pieza se mueve en el visor y, exportada, su origen está donde dice.
-- [ ] Espada: «Lados» de 6 a 32: el mango y el pomo se ven más o menos redondos; la hoja y la guarda no cambian.
-- [ ] Guarda una pieza con zonas, ciérrala y ábrela: sale igual.
-
-## M61a — Importar un `.json` de material
-
-- [ ] Materiales → «Importar…» (junto a «Guardar»): ¿cabe la fila de botones en el diálogo y se ve bien?
-- [ ] Elegir un `.json` guardado antes (carpeta de materiales propios): aparece en la lista con «·» y queda elegido.
-- [ ] Elegir un archivo que no es de materiales: la pista de abajo avisa y no cambia la lista.
-
-## M71a — Dobladillo al acortar una prenda
-
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Ropa, poner la **Malla de cuerpo completo** o el **Vestido negro con mangas campana**, «Largo ▸», bajar manga, pernera o falda y marcar «Dobladillo».
-
-- [ ] Mirando dentro de la manga, la pernera o la falda: ¿se ve la tela por dentro (3 cm) en vez del brazo, la pierna o el hueco?
-- [ ] ¿Se ve una raya oscura (contorno) justo dentro del borde? ¿Molesta?
-- [ ] ¿Quieres que el borde tenga grosor (hoy es igual de fino que sin dobladillo)? ¿Es buen ancho 3 cm (`HEM_WIDTH`, provisional)?
-- [ ] Desmarcarlo: ¿la prenda queda como sin dobladillo? Guardar, abrir y Deshacer: ¿lo conservan?
-- [ ] Con el vestido, ¿tarda demasiado al soltar el deslizador con dobladillo (~1,7 s)?
-
-## M67 — Ojo plano también en el `.glb`
-
-Qué es: el blanco del ojo ya no es un cuenco (ahora es plano de arriba abajo, ~1 mm más adelante en el centro), así que
-el iris del `.glb` no se curva hacia dentro en ¾. Cómo verlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`,
-exportar el personaje a `.glb` y abrirlo en otro visor (Blender, o importarlo en un proyecto de Godot).
-
-- [ ] En el `.glb`, vista ¾ y cerca de la cara: ¿el iris de los dos ojos se ve recto, sin hundirse?
-- [ ] En el `.glb`, de frente: ¿los ojos se ven como antes (el blanco no parece hinchado ni con escalón en el borde)?
-- [ ] Parpadeo cerrado (`blinkLeft`, `blinkRight`, o `blink` a 1): ¿no asoma nada blanco por el párpado?
-- [ ] Parpadeo a medias (0,5 y 0,75) y con Ojos › Alto al mínimo: ¿el blanco queda detrás del párpado y las líneas
-  (delineado, pestañas, pliegue) siguen pegadas al ojo?
-- [ ] En el editor, vista ¾ (tecla 2): el ojo se ve igual o mejor que antes.
-- [ ] Brillos del ojo (el grande y el punto), de frente y en ¾, en el editor y en el `.glb`: ¿siguen dentro del iris y
-  no se confunden con el blanco? (Los brillos no se han movido; solo cambió cómo los mide `probar_iris`.)
-- [ ] Límites provisionales de `probar_ojo_tres_cuartos` como en el `.glb`: 0,7 % neutro y 3,9 % el peor (medido 0,62 y 3,88).
-
-
-## M78 — Importar una pieza desde la interfaz
-
-- [ ] Pestaña Accesorios: arriba de la lista está «Importar pieza…» (Pelo y Ropa no lo llevan) y el visor no ha encogido.
-- [ ] Importar `pruebas/capturas/13.3h/con_textura.glb` (M60a/M60b): sale un aviso «Pieza importada», aparece «con_textura» en la lista; al ponerla se ve con su textura.
-- [ ] Importar `pruebas/capturas/13.3h/recorte.glb` (M60c): igual; la textura se ve recortada como se esperaba.
-- [ ] «Colocar» mueve la pieza (empieza en la mano derecha, de 0,9 m el lado mayor).
-- [ ] Elegir un archivo que no es un `.glb` bueno: avisa «El archivo no vale: …» y la lista no cambia.
-- [ ] Las piezas importadas se quedan en la lista al reabrir el programa (se guardan en tu carpeta de packs).
-
-## M70 — Color del contorno por zona
+### M70 — Color del contorno por zona
 
 Abrir: `(ulimit -v 8000000; timeout 900 godot --path godot)`. Pestaña Estilo → Acabado → «Color del contorno ▸».
 - [ ] Cambiar el color de «Cara», «Manos» y «Cuerpo»: la línea cambia solo en esa zona y se ve bien de cerca.
@@ -1069,111 +192,14 @@ Abrir: `(ulimit -v 8000000; timeout 900 godot --path godot)`. Pestaña Estilo �
 - [ ] «Restablecer acabado» o cambiar de estilo devuelve los colores del estilo; Deshacer/Rehacer los cambia.
 - [ ] Exportar: el `.tres` lleva los colores elegidos (el `.glb` no tiene contorno).
 
-## M61b2 — Exportar una pieza con mapa de zonas
-
-Ninguna pieza de la app tiene mapa hasta M61b3: se ve con el casco de la prueba. Sacarlo:
-`cd pruebas/godot && (ulimit -v 4000000; timeout 300 godot --headless --path . -s probar_exportar_mapa_zonas.gd -- --guardar)`
-y abrir `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_mapa_zonas_guardado.glb` en Blender o en un visor glTF.
-- [ ] El casco, en tres franjas: naranja con trama (neón, brilla), cristal azul transparente y verde metálico.
-- [ ] El borde entre el cristal y lo opaco va por triángulos (dientes de la malla): ¿se acepta?
-- [ ] Sin rayas ni costuras raras en las texturas horneadas.
-
-## M61b3 — Mapa de zonas (más de 8 zonas por pieza)
-
-Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (prueba)»** (ya instalada). Tiene 6 zonas: 0, 3, 12, 9 (cristal), 20 (neón) y 31 (metal).
-
-- [ ] Me pongo el casco de prueba: las zonas salen con bordes limpios, cada una de su color, sin manchas ni bordes dentados.
-- [ ] La zona de cristal se ve transparente y sin contorno; la de neón brilla; la de metal parece metal.
-- [ ] En el editor de zonas aparecen las 6 en la lista y puedo cambiar el color y el material de las zonas 12, 20 y 31.
-- [ ] Cambio de estilo (anime y clásico): el casco conserva sus zonas.
-- [ ] Guardo el proyecto, lo cierro y lo abro: el casco sale con los mismos colores.
-- [ ] Exporto el `.glb` y lo abro: el casco se ve igual que en el editor (cristal transparente incluido).
-- [ ] Los cascos y las prendas de siempre se ven igual que antes.
-
-## M70b — Color del contorno de cada personaje
+### M70b — Color del contorno de cada personaje
 
 - [ ] En Acabado › Color del contorno elijo un color (por ejemplo, la cara roja): sale en mi personaje como antes.
 - [ ] En el Estudio traigo otro personaje de un proyecto guardado con otro color de contorno: cada uno lleva el suyo.
 - [ ] Traigo un personaje con contorno propio mientras el mío no tiene ninguno elegido: el mío no cambia de color.
 - [ ] Guardo y abro el proyecto: el color del contorno sigue; cambio de estilo: vuelve el del estilo.
 
-## M71b — Alargar más que la prenda
-
-Largo de 0 a 2 en «Largo ▾» (a 2: tobillo o muñeca). Ninguna manga de hoy se alarga: ya llegan a la muñeca (lo previsto).
-
-- [ ] `vestido_mangas_2` y `vestido_mangas_4`: falda a 1,5 y a 2 (cae recta hasta el tobillo; bajo con su grosor)
-- [ ] `cargo_futurista` y `cargo_tactico`: pernera a 2 (sigue a la pierna hasta el tobillo)
-- [ ] `mallas_franja`, `mallas_tecno` y `mono_rosa`: pernera a 2
-- [ ] `traje_futurista` y `traje_plumas`: pernera a 2
-- [ ] `female_casualsuit01` y `female_sportsuit01`: pernera a 2
-- [ ] `vestido_mangas`: falda a 2 (solo 2 cm)
-- [ ] Unión entre la tela original y la parte nueva: salto de sombra o de color; textura estirada en la parte nueva
-- [ ] Con varios cuerpos (Peso, Altura, niño, adulto): la parte nueva sigue al cuerpo y no lo atraviesa
-- [ ] Animando o en pose: la falda larga se parte entre las piernas (lleva pesos de pierna)
-- [ ] Manga a 2 en cualquier prenda: no cambia nada
-- [ ] Combinado: falda a 2 y manga a 0,5, con y sin dobladillo
-- [ ] El `.glb` exportado lleva la prenda alargada
-
-## D2 — Piercings (PO.4a y PO.4b)
-
-Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
-
-- [ ] La sección se ve bien y cabe sin cortarse: lista, Añadir, Quitar, Tipo, Punto, Tamaño, Grosor, Giro, Color y «Espejo».
-- [ ] Pongo un piercing de cada tipo (Aro, Bolita, Barra, Aro con bolita): ¿me gusta cómo se ven y que parezcan de metal?
-- [ ] Pruebo los 11 puntos: lóbulo, hélix, ceja y aleta de la nariz (los dos lados), septum, labio y ombligo. ¿Está cada uno en su sitio? Mirar sobre todo la **aleta de la nariz** y el **septum** (la nariz anime es casi plana).
-- [ ] El aro del lóbulo atraviesa la oreja y cuelga hacia abajo; la bolita queda pegada a la piel, sin hundirse ni flotar.
-- [ ] Muevo Tamaño, Grosor y Giro y cambio el color: el piercing cambia al soltar la barra.
-- [ ] «Espejo» pone otro igual en el otro lado.
-- [ ] Cambio la cara (nariz al máximo, cabeza grande) y el cuerpo: los piercings siguen en su sitio.
-- [ ] Pruebo una pose y las expresiones (sonrisa, boca abierta): el del labio se mueve con el labio.
-- [ ] Deshacer quita el último cambio; un arrastre de una barra es un solo paso.
-- [ ] Guardo el personaje, lo abro otra vez: los piercings vuelven igual.
-- [ ] Exporto el `.glb` y lo abro en otro programa: los piercings salen y se mueven con el personaje.
-- [ ] Todo lo anterior, en tema claro y en tema oscuro.
-
-## D4 — Piezas del Taller en Accesorios (TA.6)
-
-- [ ] En **Accesorios**, al final, hay un apartado **«Taller»** con las piezas que guardé en el Taller, cada una con su nombre. Sin ninguna, sale «Guarda una pieza en el Taller para verla aquí». ¿Se ve bien y se entiende?
-- [ ] Le pongo a una pieza del Taller un nombre igual al de una pieza de serie: sigue saliendo en «Taller».
-- [ ] Pongo la espada: aparece en la mano derecha, cogida por el mango y con los dedos cerrados. ¿Se ve natural?
-- [ ] Con «Colocar» la paso a la mano izquierda, a la espalda y a la cadera.
-- [ ] Cambio la espada en el Taller y la guardo: en Accesorios se ve el cambio sin reiniciar, y si estaba puesta, sigue en su sitio.
-- [ ] Las piezas que guardé antes de este cambio también se pueden poner.
-- [ ] Exporto el `.glb` y lo abro en otro programa: la espada sale en la mano y se mueve con ella.
-- [ ] Todo lo anterior, en tema claro y en tema oscuro.
-
-## D6a — Física en colas y tentáculos
-
-Pestaña **Accesorios**: pongo la cola de tiburón, las colas kitsune o los tentáculos, y en la pose elijo una animación (por ejemplo «caminar»).
-
-- [ ] Al andar, la cola y los tentáculos se balancean solos. ¿Me gusta cuánto se mueven? (Los tentáculos llegan a apartarse unos 22 cm.)
-- [ ] El movimiento es suave, sin saltos ni temblores, y la punta se mueve más que la raíz.
-- [ ] No se meten dentro del cuerpo ni de las piernas.
-- [ ] Quietos, en reposo, se ven exactamente igual que antes.
-- [ ] Cambio la altura, las caderas, y Tamaño/Alto/Adelante de la cola: sigue bien puesta y se sigue moviendo bien.
-- [ ] Con pelo largo y una cola a la vez, los dos se mueven; quito el pelo y la cola sigue funcionando.
-- [ ] Exporto: el `.tscn` abierto en Godot mueve la cola al animar, como el pelo.
-
-## D6b — Física en faldas y vestidos
-
-Me pongo la falda plisada, la falda neos o los vestidos 1, 2 y 4, y en la pose elijo una animación (caminar, correr, atacar, sentarse).
-
-- [ ] Al andar, la falda se balancea sola de forma natural, sin saltos ni temblores.
-- [ ] Al correr, atacar y sentarse, ¿se mete mucha tela dentro de los muslos? (Medido: entra entre un 1 y un 6 % de la tela; es un límite de este tipo de física.) ¿Me vale?
-- [ ] Quieta, en reposo, la falda se ve exactamente igual que antes.
-- [ ] Acorto y alargo la falda («Largo ▸»): se sigue moviendo bien, y al volver al largo de serie queda como estaba.
-- [ ] El qipao no se mueve (va ajustado); el vestido 3 y los bodysuits tampoco (no tienen falda). ¿Me parece bien?
-- [ ] Exporto: el `.tscn` abierto en Godot mueve la falda al animar.
-
-## D6c — Física en las orejas de conejo
-
-Pestaña **Accesorios**: me pongo las orejas de conejo y en la pose elijo «caminar».
-
-- [ ] Las orejas se balancean un poco al andar (unos 3 cm la punta), suaves, sin temblores.
-- [ ] La parte de dentro de la oreja se mueve junto con la oreja, sin separarse.
-- [ ] Quietas se ven exactamente igual que antes.
-
-## M69 — Músculos y surcos en la piel (rama `trabajo-b`)
+### M69 — Músculos y surcos en la piel (rama `trabajo-b`)
 
 Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
 En **Cuerpo › Piel**: secciones **Relieve** (Músculos y Surcos, empiezan en 0), **Músculos por zona** y **Surcos por zona**.
@@ -1190,7 +216,7 @@ Ya lo aprobé una vez (2026-12-14); esta es la segunda mirada.
 - [ ] Exportar a `.glb` y abrirlo en otro programa: ¿se ve el relieve pintado en la piel (sin luz, más suave)?
 - [ ] Estilo clásico: ¿se nota también?
 
-## D23 — Sombra de cara limpia (rama `trabajo-b`)
+### D23 — Sombra de cara limpia (rama `trabajo-b`)
 
 Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
 En **Estilo › Sombreado › Luz**: **Cara limpia** (empieza en 0: la cara se ve como siempre) y **Borde cara**. En el
@@ -1214,7 +240,7 @@ panel **Acabado**, en Piel: «Sombra de cara limpia» y «Borde de la sombra de 
 
 Aceptado provisionalmente por el usuario el 2026-12-14, a falta de esta revisión.
 
-## D17a — Luz continua del estilo Semirrealista (rama `trabajo-b`)
+### D17a — Luz continua del estilo Semirrealista (rama `trabajo-b`)
 
 Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
 Elige el estilo **Semirrealista** y ten a mano `diseno/referencia_estilo_quaternius.png`. Nuevo en **Estilo › Sombreado ›
@@ -1234,7 +260,7 @@ Luz**: **Continua** (en el panel **Acabado**, en Piel: «Luz continua»). Vale p
 - [ ] Ropa, pelo y ojos (y armas o accesorios): ¿también con luz suave y sin contorno? ¿Algo con el corte del anime?
 - [ ] Pelo: ¿el brillo (0,3) queda bien con la luz continua?
 
-### D17b — Normales del Semirrealista
+#### D17b — Normales del Semirrealista
 
 Ahora, en el Semirrealista, la luz sigue la forma real de la malla (antes, la cara era un óvalo liso y el torso salía
 alisado). Anime y Clásico no cambian.
@@ -1246,7 +272,7 @@ alisado). Anime y Clásico no cambian.
 - [ ] Vuelve al Anime: ¿la cara vuelve a ser lisa, como antes?
 - [ ] El `.glb` exportado en Semirrealista (en Blender o en otro visor): ¿se ve la forma de la cara como en el editor?
 
-### D17c — Relieve de verdad en el Semirrealista
+#### D17c — Relieve de verdad en el Semirrealista
 
 En el Semirrealista, los músculos y surcos (Acabado › Relieve: Definición muscular y Surcos) ya no solo oscurecen: la
 luz los aclara por el lado que la mira y los sombrea por el otro. Anime y Clásico, como antes.
@@ -1257,7 +283,7 @@ luz los aclara por el lado que la mira y los sombrea por el otro. Anime y Clási
 - [ ] Surcos (bajo el pecho, nalgas, axilas): ¿bien o demasiado marcados?
 - [ ] El `.glb` exportado lleva el relieve pintado como antes (oscurecido fijo, sin luz): ¿te vale así?
 
-## D29 — Cabeza en el juego (rama `trabajo-b`)
+### D29 — Cabeza en el juego (rama `trabajo-b`)
 
 Exporta un personaje en estilo Anime con **Cara limpia** a 1 (Estilo › Sombreado › Luz) y abre `heroe.tscn` en un
 proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
@@ -1267,7 +293,7 @@ proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
 - [ ] Con el BoneMap humanoide al importar: ¿igual?
 - [ ] Con «Cara limpia» a 0: ¿el personaje se ve como antes?
 
-## D19a — Manchas, rayas y escamas (rama `trabajo-b`)
+### D19a — Manchas, rayas y escamas (rama `trabajo-b`)
 
 Aún sin botones (llegan en D19c): abre el editor y, con «Abrir preset», carga uno de los 7 de muestra que deja
 `probar_dibujo_piel.gd` en `~/.local/share/godot/app_userdata/Prueba 0.4/dibujo_piel_<tipo>.json` (leopardo, jirafa,
@@ -1279,7 +305,7 @@ vaca, tigre, cebra, serpiente y dragon). Para la piel oscura, cambia el color de
 - [ ] Un tatuaje encima de un dibujo: ¿se ve el tatuaje por encima?
 - [ ] Exporta uno: ¿el `.glb` lleva el dibujo igual que en el editor?
 
-## D19b — Relieve de manchas, rayas y escamas (rama `trabajo-b`)
+### D19b — Relieve de manchas, rayas y escamas (rama `trabajo-b`)
 
 Abre uno de los presets de muestra de D19a (mejor `dibujo_piel_dragon.json` o `dibujo_piel_serpiente.json`) y pon el
 estilo **Semirrealista** en Acabado. El relieve viene a la mitad de serie (la barra llega en D19c).
@@ -1289,7 +315,7 @@ estilo **Semirrealista** en Acabado. El relieve viene a la mitad de serie (la ba
 - [ ] Cambia a Anime y a Clásico: ¿el dibujo se ve plano, igual que antes?
 - [ ] Exporta en Semirrealista: ¿el `.glb` lleva los bordes de las escamas un poco más oscuros?
 
-## D19c — Botones de manchas, rayas y escamas (rama `trabajo-b`)
+### D19c — Botones de manchas, rayas y escamas (rama `trabajo-b`)
 
 Abre el editor y ve a **Cuerpo › Piel › Manchas y rayas** (justo debajo de Tatuajes; se ve con los estilos Anime y
 Semirrealista).
@@ -1301,6 +327,990 @@ Semirrealista).
 - [ ] En Semirrealista, mueve Relieve: ¿se nota? (En Anime no debe cambiar nada.)
 - [ ] Ctrl+Z tras cada cambio: ¿vuelve atrás de uno en uno?
 - [ ] Guarda el personaje, ponlo en «Ninguno» y ábrelo: ¿vuelve el dibujo y los botones lo muestran?
+
+### D2 — Piercings (PO.4a y PO.4b)
+
+Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
+
+- [ ] La sección se ve bien y cabe sin cortarse: lista, Añadir, Quitar, Tipo, Punto, Tamaño, Grosor, Giro, Color y «Espejo».
+- [ ] Pongo un piercing de cada tipo (Aro, Bolita, Barra, Aro con bolita): ¿me gusta cómo se ven y que parezcan de metal?
+- [ ] Pruebo los 11 puntos: lóbulo, hélix, ceja y aleta de la nariz (los dos lados), septum, labio y ombligo. ¿Está cada uno en su sitio? Mirar sobre todo la **aleta de la nariz** y el **septum** (la nariz anime es casi plana).
+- [ ] El aro del lóbulo atraviesa la oreja y cuelga hacia abajo; la bolita queda pegada a la piel, sin hundirse ni flotar.
+- [ ] Muevo Tamaño, Grosor y Giro y cambio el color: el piercing cambia al soltar la barra.
+- [ ] «Espejo» pone otro igual en el otro lado.
+- [ ] Cambio la cara (nariz al máximo, cabeza grande) y el cuerpo: los piercings siguen en su sitio.
+- [ ] Pruebo una pose y las expresiones (sonrisa, boca abierta): el del labio se mueve con el labio.
+- [ ] Deshacer quita el último cambio; un arrastre de una barra es un solo paso.
+- [ ] Guardo el personaje, lo abro otra vez: los piercings vuelven igual.
+- [ ] Exporto el `.glb` y lo abro en otro programa: los piercings salen y se mueven con el personaje.
+- [ ] Todo lo anterior, en tema claro y en tema oscuro.
+
+## Bloque 2 — Ojos, cara y boca
+
+### F35 — Ojo en tres cuartos
+
+Qué es: en la vista ¾ el iris se curvaba hacia dentro de la cara, como hundido. Ahora se dibuja recto.
+
+- [ ] Pulso la vista ¾ (tecla 2) y acerco a la cara: el iris de los dos ojos se ve recto, sin curvarse ni hundirse.
+- [ ] Lo mismo con Ojos › Tamaño al mínimo y al máximo (con el mínimo puede quedar una curva leve).
+- [ ] De frente (tecla 1) los ojos se ven igual que antes.
+- [ ] Giro despacio alrededor de la cabeza: el iris no salta ni se despega de los párpados.
+
+### M2 — Ojos en el .glb (textura)
+
+- [ ] En Cara y ojos pongo un iris azul con segundo color amarillo, pupila de gato y 3 brillos en el ojo izquierdo, y otro estilo en el derecho («Ojos iguales» apagado). Exporto. Fallo: error al exportar.
+- [ ] Abro el `.glb` en Godot (proyecto vacío): cada ojo tiene su color, su anillo, su pupila y sus brillos, como en el editor. Fallo: un ojo sale con el iris rojo de serie, pupila redonda o sin brillos.
+- [ ] Lo abro en Blender (vista de material): lo mismo. Fallo: ojo blanco, gris o con otra textura.
+- [ ] La sombra del párpado de arriba y la humedad se ven parecidas al editor. Fallo: el ojo sale mucho más oscuro o claro que en el editor.
+- [ ] Ya sé que en el `.glb` los brillos no siguen a la luz y el ojo mira siempre al frente (la mirada llega con el VRM, M2b): no es un fallo.
+
+### M6 — Boca que se abre (hueso Jaw)
+
+- [ ] Abro el editor y elijo la animación «Rango de movimiento»: el último movimiento, «Mandíbula: abrir», abre la boca hasta 30° y la cierra. Fallo: no se abre, se mueve el labio de arriba o la cabeza entera.
+- [ ] Con la boca abierta, de frente y de lado: barbilla y labio de abajo bajan juntos; las mejillas y la papada se estiran sin pliegues raros. Fallo: picos, agujeros o piel que atraviesa el cuello.
+- [ ] Lo mismo con un cuerpo mayor (60 años), uno bajo y uno muy alto. Fallo: se rompe en alguno.
+- [ ] Con la boca cerrada, el personaje se ve igual que antes (cara, sombras, casquete). Fallo: cambia la luz de la barbilla o del cuello.
+- [ ] Exporto el `.glb` y en Blender giro el hueso `Jaw` en modo pose: la boca se abre. Fallo: `Jaw` no mueve nada.
+- [ ] Ya sé que dientes y lengua no están (pieza aparte, más adelante) y que el interior es oscuro (D58): no es un fallo.
+
+### M7 — Ojos más extremos
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime), deslizadores de la zona Ojos (Tamaño, Alto, Inclinación, Separación).
+
+- [ ] Tamaño al máximo: el ojo es mucho más grande (×1,35) y el iris crece con él. Fallo: el ojo atraviesa la ceja, la nariz o la sien, o la piel de alrededor hace picos.
+- [ ] Alto al mínimo: ojo achinado, los párpados **tapan** el iris por arriba y por abajo; el centro del iris sigue redondo. Fallo: el iris sale achatado, o se ve blanco o iris fuera de los párpados.
+- [ ] Inclinación a los dos extremos (±22°): ojo muy rasgado hacia arriba y hacia abajo. Fallo: la esquina de fuera se pliega o la línea del ojo se rompe.
+- [ ] Separación al máximo: ojos claramente más separados. Fallo: la esquina de fuera hace un pico o se mete en la sien.
+- [ ] Pestaña Cara y ojos › Iris › Tamaño al máximo (×1,6), con el ojo normal y con Tamaño al máximo. Fallo: el iris se corta raro o los brillos se salen.
+- [ ] Varios a la vez (Tamaño máx. + Inclinación máx., Alto mín. + Separación máx.) y con Complexión, Músculo y Grasa en sus extremos. Fallo: piel que atraviesa o picos alrededor del ojo.
+- [ ] Exporto el `.glb` con el ojo grande y achinado y lo abro en Godot o Blender: se ve como en el editor. Fallo: otra forma u otro iris.
+
+### M5 — Expresiones y visemas
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). En la barra de abajo, lista «Expresión» y, a su lado, el deslizador «Intensidad» (izquierda = normal, derecha = extremo). Las recetas se retocan en `blender/expresiones.json` (y se regeneran los datos).
+
+- [ ] Alegría, Enfado, Tristeza y Sorpresa al 100 % y al 50 %: se reconoce cada una; cejas, comisuras y párpados se mueven. Fallo: piel que atraviesa, picos, o la ceja se queda quieta.
+- [ ] Parpadeo y guiños: el ojo se cierra en una línea, el párpado **tapa** el iris (no se ve iris ni blanco por encima). Fallo: iris o blanco asomando, esquinas con picos o arrugas raras.
+- [ ] Vocales A, I, U, E, O: la boca se abre con la mandíbula (A la que más), I/E más anchas, U/O redondas y algo adelantadas; el interior se ve oscuro. Fallo: el labio atraviesa el interior o la barbilla se deforma.
+- [ ] Con Ojos en sus extremos (Tamaño, Alto al mínimo, Inclinación, Separación): el parpadeo sigue cerrando y las expresiones no rompen el ojo.
+- [ ] Pelo, cejas y pestañas se mueven con la cara (con un peinado puesto, Sorpresa al 100 %). Fallo: la ceja o el flequillo se quedan atrás o atraviesan.
+- [ ] Exporto el `.glb` y lo abro en Godot o Blender: lleva las 11 formas (happy, angry, sad, surprised, blinkLeft, blinkRight, aa, ih, ou, ee, oh) a 0, y a 1 se ven como en el editor (la boca se abre sin girar el hueso).
+
+### F61 — Bolsa de la boca que no cruza el labio
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). Solo cambia el interior de la boca (la piel que se ve, igual).
+
+- [ ] Cuerpo bajo (Altura al mínimo), «Rango de movimiento» › «Mandíbula: abrir»: el interior se ve oscuro y liso. Fallo: piel clara o picos que asoman detrás de los labios.
+- [ ] Lo mismo con 60 años, fuerte, alto y delgada, y con la Nariz anime puesta.
+- [ ] Vocales A y O (lista «Expresión»): el interior de la boca, oscuro y sin manchas. Fallo: trozos de piel atravesando.
+
+### F62 — Piel del ojo que no se cruza en otros cuerpos
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (cara anime). Cambia la bolsa del ojo y la piel de alrededor (hasta 0,7 mm) solo con Complexión, Músculo+Grasa bajos y Cabeza › Ancho / Alto.
+
+- [ ] Complexión al máximo: el ojo limpio, sin pliegues ni piel que asome dentro del ojo. Fallo: picos o manchas oscuras en el blanco del ojo.
+- [ ] Cabeza › Ancho al mínimo y al máximo, y Cabeza › Alto al mínimo: lo mismo. (Ancho al mínimo aún deja algún cruce pequeño medido: mirar la esquina de dentro.)
+- [ ] Con Complexión al máximo, parpadeo y expresiones (lista «Expresión»): los párpados cierran como en el cuerpo neutro.
+- [ ] Comparado con antes, la zona del ojo de un cuerpo masculino no ha perdido forma (cambio de hasta 0,7 mm).
+
+### M42 — Delineado de abajo y rabillo
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime, Acabado › Maquillaje de ojos: barras «Delineado de abajo», «Rabillo del delineado» y «Subida del rabillo».
+
+- [ ] Sin tocarlas, ¿los ojos se ven igual que antes?
+- [ ] ¿«Delineado de abajo» engorda la línea de abajo sin cortes ni escalones, también al máximo?
+- [ ] ¿El rabillo sale de la esquina de fuera hacia la sien, con forma de punta anime, y se alarga con su barra?
+- [ ] ¿«Subida del rabillo» lo sube y lo baja bien? ¿Con 0 queda bien el ángulo de serie?
+- [ ] ¿Los dos ojos iguales, y sigue bien al parpadear y con expresiones?
+- [ ] ¿En el `.glb` exportado se ven igual el delineado de abajo y el rabillo?
+
+### F81 — El parpadeo cierra con otras cabezas
+
+- [ ] Preset anime, barra › Expresión «Parpadeo»: el ojo cierra igual que antes.
+- [ ] Con «Parpadeo» puesto, Cara › «Cuenca plana» a 0: el ojo sigue cerrado (antes quedaba abierto 7 mm).
+- [ ] Igual con Cabeza › «Alto» a 0 y a 1, Cabeza › «Ancho» a 0 y a 1, y Global › «Complexión» a 0 y a 1.
+- [ ] Mezcla difícil: «Cuenca plana» 0,3 + Ojos › «Inclinación» 0 + Cabeza › «Tamaño» 0,9: puede quedar una rendija (en cuerpos al azar, hasta 3,2 mm). ¿Se acepta?
+- [ ] Guiños izquierdo y derecho, y el parpadeo automático (Ajustes › «Parpadeo y ojos con vida»), con esas cabezas.
+
+### F82 — Capturas sin parpadeo
+
+- [ ] Abrir el editor: el parpadeo automático sigue funcionando como antes (Ajustes › «Parpadeo y ojos con vida»).
+- [ ] Ninguna prueba visual cambia de resultado salvo ser más estable (sin cambios de aspecto).
+
+### F85 — Invertidos fuera de la raja del ojo
+
+- [ ] Preset anime, barra › Expresión «Parpadeo», «Alegría», «Sorpresa» y «Tristeza»: igual que antes (la cara anime no cambia).
+- [ ] «Parpadeo» con Global › «Complexión» a 1, Cabeza › «Alto» a 0 y Cabeza › «Ancho» a 0: la piel justo encima y debajo del ojo cerrado, en las esquinas, ya no se queda quieta ni hace pico (era donde más cambia, hasta 5,3 mm).
+- [ ] Lo que queda (aceptado; casos medidos): «Parpadeo» con «Complexión» a 1 (esquinas del ojo cerrado, pliegue fino); con Cara › «Boca anime» a 0: «Alegría» y «Sorpresa» (comisuras) y las vocales (comisura); «Alegría» con Cabeza › «Alto» a 0; «Enfado» solo sale en mezclas al azar (ceja). ¿Se nota el pliegue o el pico?
+
+### F87 — `probar_expresiones.py` en verde
+
+- [ ] Nada visual: solo cambia la prueba de Blender (la raja del ojo cerrado no cuenta, como en la de Godot). Si quieres, mira «Parpadeo» en el preset anime: igual que antes.
+
+### M67 — Ojo plano también en el `.glb`
+
+Qué es: el blanco del ojo ya no es un cuenco (ahora es plano de arriba abajo, ~1 mm más adelante en el centro), así que
+el iris del `.glb` no se curva hacia dentro en ¾. Cómo verlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`,
+exportar el personaje a `.glb` y abrirlo en otro visor (Blender, o importarlo en un proyecto de Godot).
+
+- [ ] En el `.glb`, vista ¾ y cerca de la cara: ¿el iris de los dos ojos se ve recto, sin hundirse?
+- [ ] En el `.glb`, de frente: ¿los ojos se ven como antes (el blanco no parece hinchado ni con escalón en el borde)?
+- [ ] Parpadeo cerrado (`blinkLeft`, `blinkRight`, o `blink` a 1): ¿no asoma nada blanco por el párpado?
+- [ ] Parpadeo a medias (0,5 y 0,75) y con Ojos › Alto al mínimo: ¿el blanco queda detrás del párpado y las líneas
+  (delineado, pestañas, pliegue) siguen pegadas al ojo?
+- [ ] En el editor, vista ¾ (tecla 2): el ojo se ve igual o mejor que antes.
+- [ ] Brillos del ojo (el grande y el punto), de frente y en ¾, en el editor y en el `.glb`: ¿siguen dentro del iris y
+  no se confunden con el blanco? (Los brillos no se han movido; solo cambió cómo los mide `probar_iris`.)
+- [ ] Límites provisionales de `probar_ojo_tres_cuartos` como en el `.glb`: 0,7 % neutro y 3,9 % el peor (medido 0,62 y 3,88).
+
+
+## Bloque 3 — Cuerpo y medidas
+
+### F5 — Medidas en cm
+
+- [ ] En la barra de abajo, junto a la altura y las cabezas, aparece «envergadura … cm · pierna … cm · hombros … cm». ¿Se lee bien y cabe sin cortarse?
+- [ ] Muevo el deslizador de Altura, el de brazos, el de piernas y el de hombros: los números cambian al soltarlos.
+- [ ] Las cifras me parecen razonables para el personaje (la envergadura es parecida a la altura).
+- [ ] Todo lo anterior, en tema claro y en tema oscuro.
+
+### F6 — Aleatorio con candados
+
+- [ ] En la pestaña **Zonas** (panel izquierdo), cada zona tiene una casilla «Fijar» a la derecha y, bajo la lista, un deslizador «Atrevimiento» y el botón «Repetir tirada». ¿Se ven bien y caben sin cortarse?
+- [ ] Marco «Fijar» en Brazos y pulso Aleatorio (pestaña Género): los brazos se quedan como estaban y el resto cambia.
+- [ ] Bajo el Atrevimiento a casi 0 y pulso Aleatorio: casi no cambia nada; con el deslizador a tope, el cambio es grande.
+- [ ] Pulso Aleatorio, toco algo a mano y pulso «Repetir tirada»: vuelve la misma tirada de antes. Al principio el botón está apagado.
+- [ ] Todo lo anterior, en tema claro y en tema oscuro.
+- Decisiones mías para confirmar: puse los candados y el atrevimiento en la pestaña Zonas (no en Género, donde está el botón Aleatorio) y no hay candado en la cara ni en las zonas que el azar ya no toca.
+
+### F8 — Código de personaje
+
+- [ ] En la barra de arriba, justo después de «Guardar…», hay dos botones nuevos: «Copiar código» y «Pegar código». Se ven bien en tema claro y en oscuro.
+- [ ] Cambio el personaje (altura, músculo, una pieza con color) y pulso «Copiar código»: sale un aviso con la cantidad de caracteres. Lo pego en un bloc de notas: es una línea corta que empieza por GM1:.
+- [ ] Cambio muchas cosas del personaje y pulso «Pegar código»: sale «¿Sustituir el personaje actual por el del código?». Con Cancelar no cambia nada; con Sustituir vuelve el personaje de cuando copié (mismos deslizadores, misma pieza y color), sin nombre y con el punto de «cambios sin guardar».
+- [ ] Copio algo cualquiera (una frase) y pulso «Pegar código»: sale un aviso claro de que no es un código, sin preguntar, y el personaje no cambia.
+
+### F10 — Simetría relativa
+
+Qué es: con la simetría normal, el otro lado **copia** el valor (izq. 60, der. 50, subo la izq. a 70 → der. 70). Con «Mantener la diferencia», el otro lado **sube lo mismo** (der. 60) y se conserva la asimetría que ya tenía el personaje (un brazo más musculado, un hombro más alto…).
+
+- [ ] En la pestaña del cuerpo, justo debajo de «Simetría», hay una casilla nueva «Mantener la diferencia». Está apagada al empezar y se ve gris (no se puede marcar) si «Simetría» está desmarcada.
+- [ ] Con «Simetría» marcada y la casilla nueva apagada, todo va como siempre: una sola fila por par (con ⇆) y el otro lado copia el valor.
+- [ ] Marco «Mantener la diferencia»: ahora cada par muestra sus dos filas (izq. y der.). Pongo la mano izquierda en 60 y la derecha en 50 (con Simetría desmarcada), vuelvo a marcar Simetría y la casilla, y subo la izquierda a 70: la derecha pasa a 60 sola.
+- [ ] Si subo un lado hasta el tope, el otro se queda en su tope (0 o 100) sin pasarse. Con Deshacer (una vez) vuelven los dos lados a como estaban.
+- [ ] Desmarco «Mantener la diferencia» con los lados distintos: sale el aviso de siempre (Mantener como está / Igualar a la izquierda / a la derecha) y vuelve una sola fila por par.
+
+### F18 — Más medidas
+
+Qué es: la barra de abajo dice ahora también la cintura en cm y el volumen del cuerpo en litros.
+
+- [ ] En la barra de abajo veo «cintura … cm · volumen … L» después de hombros, y el volumen es del orden de 50–60 L con el cuerpo de partida.
+- [ ] Subo Cintura › Ancho y, al soltar el deslizador, el número de cintura sube.
+- [ ] Subo Grasa o Altura y el volumen sube; los bajo y baja.
+- [ ] Muevo un deslizador de continuo: la ventana no se traba al soltar.
+
+### F24 — Texto a personaje
+
+Qué es: en la pestaña «Zonas» (panel izquierdo), bajo «Repetir tirada», hay un campo «Describir» con el botón «Aplicar». Escribes una frase corta y el personaje cambia. Ctrl+Z deshace el cuerpo.
+
+- [ ] Escribo «mujer muy alta y delgada» y pulso Aplicar: el cuerpo pasa a femenino, más alto y delgado.
+- [ ] Escribo «hombre musculoso con cuernos y pelo largo»: aparece el cuerpo masculino fuerte, con cuernos y pelo largo.
+- [ ] Escribo «orco» (y luego «elfo»): se ve un cuerpo grande y verde, y luego uno esbelto con orejas puntiagudas.
+- [ ] Escribo «alto con zorpiflor»: el cuerpo cambia y debajo sale un aviso «No entiendo: zorpiflor».
+- [ ] Marco «Fijar» en una zona (por ejemplo Global), escribo «alto» y pulso Aplicar: no cambia y avisa de que está fijada.
+
+### M30 — Pulgar y dedos de los pies
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo: zona **Dedos** (barra «Pulgar») y zona **Pies** (barra «Dedos»).
+
+- [ ] Pulgar al mínimo y al máximo, mano abierta y en el estudio de poses: ¿se ve natural la base del pulgar (la palma)?
+- [ ] Dedos de los pies al mínimo y al máximo, descalzo y con zapatos: ¿se ven bien? (al máximo bajan 1,5 mm del suelo; Tamaño del pie ya baja 13,8 mm)
+- [ ] Sin Simetría, un lado distinto del otro: ¿se nota bien la diferencia?
+- [ ] Ctrl+Z tras mover cada una: ¿vuelve al valor anterior?
+
+### M30b — Orejas de elfo y forma del pie
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Cuerpo: zonas **Orejas** y **Pies**.
+
+- [ ] Oreja de elfo larga y caída: Elfo a la derecha, con Forma puntiaguda, Tamaño y Despegadas: ¿parece de elfo de anime?
+- [ ] Elfo a la izquierda (punta alzada): ¿se ve bien? ¿Se estira demasiado la piel de la punta?
+- [ ] Orejas › Altura e Inclinación al mínimo y al máximo: ¿bien, y sin tapar el pelo raro?
+- [ ] Pies › Ancho y Largo (sin Simetría, un lado distinto) y Tobillo, descalzo y con zapatos: ¿se ven naturales?
+- [ ] Al azar y exportar a `.glb`: ¿las orejas y los pies salen como en el editor?
+
+### M45 — Hombros de la mujer musculada
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Global › «Complexión» a 0 (mujer), «Músculo» a 1
+y «Grasa» a 1; Hombros › «Altura» a 0 (hombros abajo del todo). Mirar el lado del hombro, junto a la axila.
+
+- [ ] Ya no hay pico ni pliegue en el lado del hombro (cambian 4 vértices por lado, como mucho 2,6 mm).
+- [ ] Con «Altura» a 1 y con el cuerpo de serie, los hombros igual que antes.
+
+### M46 — Caché del mapa del cuerpo por especie
+
+Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y pon una prenda con mapa (p. ej. la sudadera).
+
+- [ ] La prenda sigue al cuerpo como antes al mover deslizadores.
+- [ ] No hay avisos nuevos en la consola al ponerla.
+
+## Bloque 4 — Pelo
+
+### F12 — Física por peinado
+
+Qué es: cada peinado puede moverse a su manera (cada uno con su arrastre) y el pelo largo se mete menos en la cabeza, el cuello, los hombros y la espalda.
+
+- [ ] Con «Pelo largo», quieta y sin animación, el pelo no se mueve solo ni tiembla.
+- [ ] Con «Pelo largo» y la animación de atacar o correr: los mechones de delante ya no se meten en la cabeza ni en la cara (o mucho menos que antes).
+- [ ] Con el pelo largo y las poses del estudio (giro de tronco, sentadilla, brazos arriba): el pelo no atraviesa la espalda ni lo alto de los hombros.
+- [ ] El pelo largo ya no se meten en el brazo al correr o mover los brazos.
+- [ ] Exporto con «Pelo largo» puesto y abro el `.tscn` que sale al lado del `.glb` en un proyecto de Godot: el pelo se mueve igual de frenado que en el editor.
+- [ ] Un peinado corto (media melena) se mueve igual que antes.
+
+### F15 — Gorra ajustada
+
+Qué es: la gorra plana «ajustada» está pensada para cabezas sin pelo o rapadas; queda casi pegada al cráneo.
+
+- [ ] En la pestaña Accesorios elijo «Gorra plana ajustada». Con una cabeza sin peinado (o rapada) se ve pegada a la cabeza, sin dejar un hueco grande.
+- [ ] Giro alrededor de la cabeza: la gorra no se mete en la cabeza ni deja ver la piel a través de la tela, y no flota por ningún lado.
+- [ ] Miro las orejas y la frente: la gorra no las tapa de forma rara ni las atraviesa; la banda queda por encima de las orejas.
+- [ ] Muevo «Cabeza: Tamaño» a más grande y a más pequeña: la gorra acompaña a la cabeza y sigue ajustada (con la más grande se separa un poco más, es normal).
+- [ ] Con «Gorra plana ajustada: monograma GM» se ve la GM en relieve delante. Aviso: con un peinado puesto el pelo asoma a través de esta gorra (para eso está la holgada).
+
+### F33 — Pelo exportado en un proyecto vacío
+
+Qué es: personajes ya exportados (pelo largo) metidos en un Godot vacío, ya con el arreglo F33b. Abre la carpeta `/tmp/claude-1000/s/312808523137/scratchpad/f33/vacio` con Godot (`godot --path <esa carpeta>`) y abre `heroe.tscn` de cada subcarpeta; ponle una animación o mueve la cabeza/el tronco con el esqueleto y ejecuta la escena (en el editor sin ejecutar, el pelo no se mueve: es normal).
+
+- [ ] Hago lo mismo con `long01/heroe.tscn` y `long01_bonemap/heroe.tscn`: el pelo largo se mueve como en el editor (al girar la cabeza, algo menos: ver F52) y no atraviesa el cuerpo de forma rara.
+
+### F52 — Pelo exportado como en el editor
+
+- [ ] En el editor pongo el peinado long01 y exporto (`heroe.glb`, `heroe.tres`, `heroe.tscn`). Fallo: falta la `.tscn` o sale un error.
+- [ ] Copio la carpeta a un proyecto de Godot vacío, abro `heroe.tscn` y doy a play: abre sin errores y el pelo cae quieto por la espalda. Fallo: avisos, o el pelo se mueve solo o salta al empezar.
+- [ ] Giro la cabeza (o el tronco) del personaje con un script o en la animación: el pelo se queda atrás y vuelve, como en el editor con el mismo giro. Fallo: se queda pegado a la cabeza, se queda mucho menos atrás que en el editor o atraviesa la espalda.
+
+### M22 — Pelo de varios colores
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Pelo; pon un peinado y pulsa «Colores ▸».
+
+- [ ] Puntas: ¿la raíz conserva el color del pelo y las puntas llevan el segundo? ¿«Dónde» mueve el cambio de la raíz a la punta?
+- [ ] Degradado: ¿se ve un paso suave de un color a otro a lo largo del pelo? ¿«Suavidad» lo alarga?
+- [ ] Mechas: ¿se ven mechas de otro color alrededor de la cabeza? ¿Queda bien la coronilla, donde se juntan?
+- [ ] En un peinado corto, uno largo y uno de Quaternius: ¿la raíz y la punta caen donde se espera?
+- [ ] Ctrl+Z deshace cada cambio (un arrastre, un paso); guardar y abrir lo conserva.
+- [ ] El `.glb` exportado, abierto en otro programa: ¿se ve igual (el borde, algo más suave según la malla)?
+
+### M44 — Pelo con la cabeza muy grande en el .glb
+
+- [ ] Cabeza › Tamaño al máximo (×2,5) con bob02, long01 y hair_long (Quaternius): exportar y abrir el `.glb`; la nuca y las puntas ya no se meten en hombros y brazos más que en el editor (en pose T los hombros suben y el pelo que los toca sube con ellos).
+- [ ] Con la cabeza a ×1 y long01 (pelo apoyado en los hombros): en el `.glb` el pelo sube con los hombros; ¿se ve bien o se dobla raro?
+- [ ] «Probar huesos» con la cabeza a ×2,5: igual que el `.glb`.
+
+### F49 — Mezcla de animaciones y pelo al atacar
+
+- [ ] Pongo el peinado long01, Animación «Reposo» y luego «Atacar»: el cuerpo pasa a la pose del ataque en un cuarto de segundo, sin saltar. Fallo: salta de golpe o tarda mucho.
+- [ ] Vuelvo a «Reposo»: pasa suave y el pelo no sale disparado. Fallo: el pelo da un latigazo o se queda hacia atrás al acabar.
+- [ ] Durante el golpe el pelo largo aún puede entrar en la piel (medido: long01 27 mm). Anoto si se nota mucho: es lo que falta decidir.
+- [ ] De un clip a una pose fija o a «Sin animación» cambia al momento, como antes. Fallo: algo raro al cambiar.
+
+## Bloque 5 — Ropa, piezas y física
+
+### M14 — Borrar la piel tapada al exportar
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle la **Malla de cuerpo completo** (u otra prenda con máscara), «Exportar .glb» con la casilla «Borrar la piel tapada» marcada y otra vez sin marcar (otro nombre). Abrir los dos `.glb` en Blender o en un proyecto de Godot. Ya exportados por la prueba: `pruebas/fase_3/salida/piel_tapada/con.glb` y `sin.glb`.
+
+- [ ] La casilla viene apagada. Al activarla: ¿el personaje se ve igual que en el editor, sin piel que asome por la ropa en reposo?
+- [ ] Al activarla con una prenda semitransparente (Material → Transparencia): ¿la piel bajo esa prenda sigue entera?
+- [ ] Ocultando la prenda en Blender: ¿falta piel solo bajo la ropa? ¿Cara, manos, cuello y bordes de la prenda siguen con piel?
+- [ ] Animándolo (o en poses de rango de movimiento): ¿se ve algún agujero en axilas, ingles, codos o rodillas?
+- [ ] Expresiones (formas `happy`, `aa`…) y la boca abierta con `Jaw`: ¿siguen igual?
+- [ ] Sin la casilla: ¿el `.glb` es como antes (piel entera)?
+
+
+### M15 — Largo de manga, pernera y falda
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Ropa, poner la **Malla de cuerpo completo**, el **Vestido negro con mangas campana** o el **Cargo futurista**, y «Largo ▸» (recorta al soltar el deslizador). Ya exportado por la prueba: `pruebas/fase_3/salida/largo_prendas/corta.glb` (malla de cuerpo con manga y pernera a 0,3).
+
+- [ ] ¿El borde cortado se ve limpio y recto (sin dientes ni tela estirada), en manga, pernera y falda?
+- [ ] Con la manga muy corta (deslizador a 0), ¿el borde junto al hombro se ve bien?
+- [ ] ¿La piel que la prenda deja a la vista se ve entera (sin agujeros junto al borde)?
+- [ ] Por dentro del borde se ve el brazo o la pierna (la tela tiene una cara): ¿vale así o quieres dobladillo?
+- [ ] Con el deslizador a la derecha, ¿la prenda está igual que antes?
+- [ ] Guardar el proyecto, abrirlo: ¿sale con el mismo largo? ¿Y el `.glb` exportado (con y sin «Borrar la piel tapada»)?
+- [ ] ¿Tarda demasiado al soltar el deslizador con el vestido (~0,9 s)?
+- [ ] ¿Falta el largo en alguna prenda que lo quieras (lista en la ficha §6)?
+
+### M16 — Deshacer con piezas
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas Ropa, Pelo y Accesorios; Ctrl+Z deshace, Ctrl+Y rehace.
+
+- [ ] Poner una prenda y Ctrl+Z: ¿se quita? Ctrl+Y: ¿vuelve?
+- [ ] Quitar una prenda con color propio y Ctrl+Z: ¿vuelve con su color y sus zonas?
+- [ ] Cambiar un largo (manga, pernera o falda) y Ctrl+Z: ¿vuelve al largo anterior?
+- [ ] Mover un accesorio, quitarlo y Ctrl+Z: ¿vuelve justo a su sitio?
+- [ ] Lo mismo con un peinado: ¿se pone y se quita bien?
+- [ ] ¿Tarda demasiado al deshacer el quitado de una prenda grande (~1 s el vestido)?
+
+### M17 — Assets con deslizadores
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios; pon una pieza y pulsa «Ajustar ▸».
+
+- [ ] Alas demoníacas: con Tamaño al máximo y al mínimo, ¿siguen pegadas a la espalda?
+- [ ] Nueve colas y cola de tiburón: ¿Altura y Delante/detrás las dejan bien puestas en la cadera?
+- [ ] Tentáculos de la espalda: ¿se ven bien grandes y pequeños, y al animar?
+- [ ] ¿Los límites de cada deslizador son razonables (ni se quedan cortos ni sacan la pieza del cuerpo)?
+- [ ] Ctrl+Z deshace cada cambio; guardar y abrir el proyecto lo conserva; el `.glb` exportado sale igual.
+
+### M72 — Deshacer color y sitio de piezas
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestañas Ropa y Accesorios; Ctrl+Z deshace, Ctrl+Y rehace.
+
+- [ ] Cambiar el color de una prenda puesta (arrastrando por el selector) y Ctrl+Z: ¿vuelve al color anterior de una vez?
+- [ ] Cambiar el color o el material de una zona (Zonas ▸) y Ctrl+Z: ¿vuelve? ¿el selector enseña el color de antes?
+- [ ] Colocar un accesorio: arrastrar el gizmo (mover, girar, escalar) y Ctrl+Z: ¿vuelve justo a su sitio con un solo Ctrl+Z por arrastre?
+- [ ] Cambiar su hueso o pulsar «Restablecer» y Ctrl+Z: ¿vuelve? ¿el desplegable de hueso lo refleja?
+- [ ] «Ajustar ▸» (alas, colas): Ctrl+Z y Ctrl+Y siguen bien.
+
+- [ ] F69: en una pieza importada con colores propios (Accesorios), elegir un color y Ctrl+Z: ¿vuelve cada parte a su color?
+### M27 — Texturas en la ropa
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, botón **Materiales**, elegir un material y abrir «Más ▸» (al final: Textura, Fuerza y Tamaño de la textura).
+
+- [ ] Trama de tela, metal rayado y escamas en la esfera y en el casco felino de la vista previa: ¿se reconoce cada una?
+- [ ] Fuerza y tamaño de 0 a 1: ¿el tamaño de serie (0,2) y el rango te parecen bien en una prenda?
+- [ ] Guardar el material (crea «(mío)»), ponerlo en una zona de una prenda o accesorio: ¿se ve igual en el personaje, de frente y de lado, en anime y en clásico?
+- [ ] Rayado sobre Metal y escamas sobre Cuero: ¿siguen leyéndose como metal y cuero?
+- [ ] En el estudio de poses, al animar: ¿se nota que el dibujo resbala por la pieza? (se calcula desde la malla, como el pelaje)
+- [ ] Desde M27b el dibujo sale en el `.glb` de las piezas con UV (sección M27b).
+
+### M27b — La textura de la ropa en el `.glb`
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner una prenda (p. ej. el body con arnés o la
+falda plisada), darle a una zona un material propio con Textura (Materiales › «Más ▸») y exportar (Ctrl + E). Abrir el
+`.glb` en Blender o en otro visor glTF.
+
+- [ ] ¿Se ve la trama, el rayado o las escamas en el `.glb` como en el editor (tamaño y fuerza)?
+- [ ] Con el color de la zona cambiado: ¿el dibujo sigue igual y solo cambia el color?
+- [ ] Casco felino o botas: ¿molestan las partes donde las UV se pisan (dibujo de otra fase o de otra zona)? (idea M27c)
+- [ ] La costura de detrás (donde se cierra el cilindro): ¿se nota una franja?
+- [ ] Sabido: escudos y objetos no tienen UV y salen sin dibujo.
+
+### M27c — UV sin solapes en los generadores
+
+Packs regenerados (+41 % en total; la máscara de gas, borrada): **ya se puede probar a mano**. Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, poner el casco felino v2 o las
+botas futuristas (también el leotardo negro o la sudadera con capucha), darle a una zona Textura (Materiales › «Más ▸»:
+trama o escamas) y exportar (Ctrl + E). Abrir el `.glb` en Blender o en otro visor glTF.
+
+- [ ] Casco felino, botas, leotardo, sudadera: ¿el dibujo del `.glb` sale igual que en el editor en todas partes (forro, cara de fuera, sisa, los dos zapatos)?
+- [ ] ¿Ya no hay franja en la costura de detrás?
+- [ ] ¿Se nota que el dibujo es algo más basto que antes (~1,1-1,5 mm por píxel)?
+
+### M33 — Piezas que crecen
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Accesorios › poner una pieza de «Piezas que crecen (pruebas)» › «Ajustar ▸».
+
+- [ ] Cuernos: ¿el deslizador Largo los alarga desde la frente sin moverlos de sitio?
+- [ ] Púas (nuca), placas (hombros) y cristales (espalda baja): ¿salen bien pegadas al cuerpo y el Largo las estira hacia fuera?
+- [ ] Largo al máximo (2) y al mínimo (0,5): ¿se ven bien, o prefieres otros límites? (provisionales)
+- [ ] Con Largo y Tamaño, animar el personaje: ¿siguen al cuerpo?
+- [ ] Exportar (Ctrl + E): ¿el `.glb` lleva el largo elegido?
+- [ ] Sabido: las formas de muestra son sencillas (sin UV) y el eje del Largo es de la raíz a la media de la pieza.
+
+### M71a — Dobladillo al acortar una prenda
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Ropa, poner la **Malla de cuerpo completo** o el **Vestido negro con mangas campana**, «Largo ▸», bajar manga, pernera o falda y marcar «Dobladillo».
+
+- [ ] Mirando dentro de la manga, la pernera o la falda: ¿se ve la tela por dentro (3 cm) en vez del brazo, la pierna o el hueco?
+- [ ] ¿Se ve una raya oscura (contorno) justo dentro del borde? ¿Molesta?
+- [ ] ¿Quieres que el borde tenga grosor (hoy es igual de fino que sin dobladillo)? ¿Es buen ancho 3 cm (`HEM_WIDTH`, provisional)?
+- [ ] Desmarcarlo: ¿la prenda queda como sin dobladillo? Guardar, abrir y Deshacer: ¿lo conservan?
+- [ ] Con el vestido, ¿tarda demasiado al soltar el deslizador con dobladillo (~1,7 s)?
+
+### M71b — Alargar más que la prenda
+
+Largo de 0 a 2 en «Largo ▾» (a 2: tobillo o muñeca). Ninguna manga de hoy se alarga: ya llegan a la muñeca (lo previsto).
+
+- [ ] `vestido_mangas_2` y `vestido_mangas_4`: falda a 1,5 y a 2 (cae recta hasta el tobillo; bajo con su grosor)
+- [ ] `cargo_futurista` y `cargo_tactico`: pernera a 2 (sigue a la pierna hasta el tobillo)
+- [ ] `mallas_franja`, `mallas_tecno` y `mono_rosa`: pernera a 2
+- [ ] `traje_futurista` y `traje_plumas`: pernera a 2
+- [ ] `female_casualsuit01` y `female_sportsuit01`: pernera a 2
+- [ ] `vestido_mangas`: falda a 2 (solo 2 cm)
+- [ ] Unión entre la tela original y la parte nueva: salto de sombra o de color; textura estirada en la parte nueva
+- [ ] Con varios cuerpos (Peso, Altura, niño, adulto): la parte nueva sigue al cuerpo y no lo atraviesa
+- [ ] Animando o en pose: la falda larga se parte entre las piernas (lleva pesos de pierna)
+- [ ] Manga a 2 en cualquier prenda: no cambia nada
+- [ ] Combinado: falda a 2 y manga a 0,5, con y sin dobladillo
+- [ ] El `.glb` exportado lleva la prenda alargada
+
+### D6a — Física en colas y tentáculos
+
+Pestaña **Accesorios**: pongo la cola de tiburón, las colas kitsune o los tentáculos, y en la pose elijo una animación (por ejemplo «caminar»).
+
+- [ ] Al andar, la cola y los tentáculos se balancean solos. ¿Me gusta cuánto se mueven? (Los tentáculos llegan a apartarse unos 22 cm.)
+- [ ] El movimiento es suave, sin saltos ni temblores, y la punta se mueve más que la raíz.
+- [ ] No se meten dentro del cuerpo ni de las piernas.
+- [ ] Quietos, en reposo, se ven exactamente igual que antes.
+- [ ] Cambio la altura, las caderas, y Tamaño/Alto/Adelante de la cola: sigue bien puesta y se sigue moviendo bien.
+- [ ] Con pelo largo y una cola a la vez, los dos se mueven; quito el pelo y la cola sigue funcionando.
+- [ ] Exporto: el `.tscn` abierto en Godot mueve la cola al animar, como el pelo.
+
+### D6b — Física en faldas y vestidos
+
+Me pongo la falda plisada, la falda neos o los vestidos 1, 2 y 4, y en la pose elijo una animación (caminar, correr, atacar, sentarse).
+
+- [ ] Al andar, la falda se balancea sola de forma natural, sin saltos ni temblores.
+- [ ] Al correr, atacar y sentarse, ¿se mete mucha tela dentro de los muslos? (Medido: entra entre un 1 y un 6 % de la tela; es un límite de este tipo de física.) ¿Me vale?
+- [ ] Quieta, en reposo, la falda se ve exactamente igual que antes.
+- [ ] Acorto y alargo la falda («Largo ▸»): se sigue moviendo bien, y al volver al largo de serie queda como estaba.
+- [ ] El qipao no se mueve (va ajustado); el vestido 3 y los bodysuits tampoco (no tienen falda). ¿Me parece bien?
+- [ ] Exporto: el `.tscn` abierto en Godot mueve la falda al animar.
+
+### D6c — Física en las orejas de conejo
+
+Pestaña **Accesorios**: me pongo las orejas de conejo y en la pose elijo «caminar».
+
+- [ ] Las orejas se balancean un poco al andar (unos 3 cm la punta), suaves, sin temblores.
+- [ ] La parte de dentro de la oreja se mueve junto con la oreja, sin separarse.
+- [ ] Quietas se ven exactamente igual que antes.
+
+### F88 — Linterna y orbe: zona 0 = metal
+
+- [ ] Poner la linterna y el orbe (pack `claude_luces`): el metal se ve gris plata como antes (ahora es la zona 0 y el color de la pieza es gris).
+- [ ] En el panel de zonas, la primera zona de cada una es «Metal»; cambiarle el color pinta el cuerpo/peana.
+- [ ] La luz (foco / orbe azul) sigue saliendo igual.
+
+### M39 — Luces como pieza
+
+Abrir el editor, pestaña Accesorios, pack «Luces (muestra)». Valores PROVISIONALES en `godot/addons/creador/agarres.json` → `luces`.
+
+- [ ] Antorcha en la mano: ¿la luz naranja sale de la llama y parpadea suave (sin saltos)? ¿Ilumina el cuerpo y el suelo?
+- [ ] Linterna: ¿el foco sale de la cabeza y apunta hacia arriba del objeto (+Y)? ¿Es el ángulo y la fuerza que quieres?
+- [ ] Orbe: ¿la luz azul fija sale del centro de la esfera? ¿La mano se ve bien con la postura «esfera»?
+- [ ] Al quitar la pieza, ¿se apaga la luz? Con «Colocar» (otra mano, espalda, cadera), ¿la luz va con ella?
+- [ ] En el estudio de poses, ¿la luz sigue a la mano al mover el brazo?
+- [ ] ¿Las formas (antorcha, linterna, orbe) valen como muestra? Las luces no salen en el `.glb` todavía (tarea aparte).
+
+### M36 — Zonas de daño
+
+- [ ] En el diálogo de exportar (Ctrl + E) aparece la casilla «Zonas de daño», apagada. ¿Se lee bien y cabe?
+- [ ] Exporto con la casilla encendida y abro el `.glb` en un proyecto de Godot (Depurar › Formas de colisión visibles): ¿cada zona tapa bien su parte del cuerpo (cabeza, cuello, torso, cadera, brazos, antebrazos, manos, muslos, piernas y pies)?
+- [ ] Con un clip puesto, ¿las formas siguen a los huesos?
+- [ ] Sabido: las formas son del cuerpo (no de la ropa ni el pelo) y no se deforman; en hombros y codos son aproximadas.
+
+### F83 — Zonas de daño: prueba en verde
+
+- [ ] Nada visual cambia (solo se arregla una prueba); sin nada que mirar en el editor.
+
+### M20a — Objetos de pack en los puntos de agarre (bastón de prueba)
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios, «Bastón» (pack Objetos (pruebas)); su botón de Colocar para cambiar el agarre.
+
+- [ ] ¿Sale en la mano derecha, con la empuñadura de cuero en la palma?
+- [ ] ¿Se ven las 3 zonas (madera, metal y cuero) y se puede cambiar el color y el material de cada una?
+- [ ] Con Colocar: mano izquierda, espalda y cadera, ¿queda en un sitio razonable (o se arregla con mover y girar)?
+- [ ] Con una animación, ¿sigue a la mano sin temblar?
+- [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el bastón sale en la mano con sus 3 colores?
+- [ ] ¿La forma (1,67 m, sencilla) sirve como base para los bastones de M20e?
+
+### M20b — Escudos
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios: Escudo redondo, Escudo de cometa y Escudo rectangular.
+
+- [ ] En la mano izquierda (de serie): ¿la cara mira hacia fuera y el asa queda en la mano (o se arregla con mover y girar)?
+- [ ] ¿Se ven las 3 zonas (madera, metal y cuero) y se puede cambiar el color y el material de cada una?
+- [ ] Con Colocar en la espalda y girado 180° en Y: ¿queda apoyado sin meterse en el cuerpo?
+- [ ] ¿Los tamaños (redondo 62 cm, cometa 98 cm, rectangular 82 cm) parecen razonables para un adulto y para un niño?
+- [ ] ¿Las caras planas (low poly) encajan con el estilo, o hace falta más suavizado?
+- [ ] Exporta el `.glb` y ábrelo en otro visor: ¿el escudo sale en su sitio con sus 3 colores?
+- [ ] F72: con Colocar > Anclaje: espalda, ¿el escudo sale ya girado (cara hacia atrás) y apoyado en la espalda, sin tocarlo? ¿Y al volver a la mano?
+- [ ] F73: ¿salen el bastón, el hacha, la maza y los escudos en Accesorios, y se ponen y quitan con su Colocar y sus zonas?
+
+### M20c — Hacha y maza
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios: Hacha y Maza (de serie, en la mano derecha).
+
+- [ ] ¿El agarre de cuero queda en la mano y la hoja del hacha mira hacia delante (o se arregla con mover y girar)? ¿Se ven las 3 zonas?
+- [ ] ¿La maza (cabeza facetada) y el hacha parecen del tamaño de una mano adulta (64 y 66 cm)? ¿Salen bien en el `.glb`?
+
+### F14 — Presets de espada
+
+Qué es: en el Taller, modo Espada, un desplegable «Modelo» (arriba del panel de la derecha) que pone las medidas de una espada tipo. Después se puede seguir tocando todo.
+
+- [ ] En Taller → Espada, arriba del panel hay un desplegable «Modelo». Tiene Daga, Espada corta, Espada larga, Mandoble y Hoja rota. Al elegir uno la espada cambia al momento y las barras se mueven a sus valores.
+- [ ] Cada una se parece a su nombre: la daga es pequeña y fina, la corta algo mayor, la larga más ancha y larga, y el mandoble es la más grande, con mango largo, guarda ancha y pomo grande.
+- [ ] Puestas en orden (daga, corta, larga, mandoble) cada una es más larga que la anterior, y las proporciones (guarda, mango, pomo) no se ven raras.
+- [ ] La hoja rota es claramente más corta que la espada larga y acaba en una punta roma. Aviso: no tiene un borde dentado de verdad (eso necesitaría cambiar el generador).
+- [ ] Elijo un modelo, cambio el color de la hoja y elijo otro: el color se queda. Muevo una barra después de elegir y se sigue pudiendo editar.
+- [ ] Elijo un modelo, pulso Guardar, lo reabro desde la biblioteca y es la misma espada.
+
+### M38 — La mano agarra sola
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Accesorios, poner el hacha (mano derecha) y un escudo (mano izquierda).
+
+- [ ] Con el hacha, ¿la mano derecha se cierra en puño y la izquierda sigue abierta?
+- [ ] Con el escudo, ¿la izquierda agarra el asa sin que los dedos se metan en ella?
+- [ ] Al quitar el hacha, ¿la derecha se abre y la izquierda sigue cerrada?
+- [ ] Con un clip (Caminar, Atacar…) y en el estudio de poses, ¿la mano que agarra sigue cerrada y lo demás se mueve?
+- [ ] ¿El puño y el asa están bien de cierre (pulgar incluido)? Los grados están en `godot/addons/creador/agarres.json` → `manos`.
+- [ ] Sabido: el mango del hacha, maza y bastón va recto hacia arriba y cruza el puño (la prueba mide los dedos a 8,9 mm del eje). ¿Giramos los objetos en la mano (ficha M38 §5)?
+- [ ] Sabido: el `.glb` sale con la mano abierta (pose T); exportar la postura sería otra tarea.
+
+### M38b — El mango dentro del puño
+
+- [ ] Con el hacha, la maza y el bastón en la mano derecha (y en la izquierda con «Colocar»): ¿el mango pasa por dentro del puño, la hoja del hacha mira hacia los nudillos y los dedos lo rodean sin meterse?
+- [ ] Antorcha y linterna en la mano: ¿la llama y el haz salen hacia donde tienen que salir?
+- [ ] Con un clip (Atacar, Caminar) y en el estudio, ¿el objeto sigue bien agarrado?
+
+### D4 — Piezas del Taller en Accesorios (TA.6)
+
+- [ ] En **Accesorios**, al final, hay un apartado **«Taller»** con las piezas que guardé en el Taller, cada una con su nombre. Sin ninguna, sale «Guarda una pieza en el Taller para verla aquí». ¿Se ve bien y se entiende?
+- [ ] Le pongo a una pieza del Taller un nombre igual al de una pieza de serie: sigue saliendo en «Taller».
+- [ ] Pongo la espada: aparece en la mano derecha, cogida por el mango y con los dedos cerrados. ¿Se ve natural?
+- [ ] Con «Colocar» la paso a la mano izquierda, a la espalda y a la cadera.
+- [ ] Cambio la espada en el Taller y la guardo: en Accesorios se ve el cambio sin reiniciar, y si estaba puesta, sigue en su sitio.
+- [ ] Las piezas que guardé antes de este cambio también se pueden poner.
+- [ ] Exporto el `.glb` y lo abro en otro programa: la espada sale en la mano y se mueve con ella.
+- [ ] Todo lo anterior, en tema claro y en tema oscuro.
+
+## Bloque 6 — Taller
+
+### F4 — Taller: borrar, exportar y avisar al salir
+
+- [ ] El botón **Eliminar** debajo de la lista de piezas: ¿se ve bien y en su sitio?
+- [ ] Al pulsar Eliminar sale una ventana que pregunta antes de borrar.
+- [ ] Si borro la pieza que tengo abierta, se queda en pantalla como pieza nueva. ¿Me parece bien así?
+- [ ] **Exportar**: sale la ventana para elegir dónde guardar el `.glb`, y al terminar pone «Exportada: …» a la derecha.
+- [ ] Cambio algo en el Taller y abro otra pieza: me avisa de que no he guardado.
+- [ ] Cambio algo en el Taller y cierro el programa: me avisa antes de cerrar.
+- [ ] Todo lo anterior, en tema claro y en tema oscuro.
+
+### F42 — Taller: duplicar y simetría
+
+Qué es: en el Taller, «Duplicar» en la biblioteca guarda una copia de la pieza, y en «Desde imagen» dos casillas «Reflejar en X» y «Reflejar en Y» voltean la silueta.
+
+- [ ] Duplicar: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), Taller, selecciono una pieza de la biblioteca y pulso «Duplicar». Sale «Copia guardada: «<nombre> (copia)»» y aparece en la lista junto a la original, con su miniatura. Pulso otra vez: «(copia) 2». Fallo: la original cambia o desaparece, o la copia no se abre.
+- [ ] Abro la copia (clic): se ve igual que la original. Fallo: distinta forma o color.
+- [ ] Reflejar: en «Desde imagen» cargo un PNG con una forma que no sea simétrica (por ejemplo, una L). Marco «Reflejar en X»: la pieza 3D se voltea de izquierda a derecha; «Reflejar en Y»: de arriba abajo, y se apoya en el suelo. Con las dos, gira media vuelta. Fallo: la pieza se ve hueca, negra o con partes que parecen del revés (caras mal), o se hunde bajo el suelo.
+- [ ] Giro la pieza reflejada con el ratón y la miro por delante y por detrás: la luz la ilumina igual que a la original. Fallo: zonas oscuras o transparentes solo en la reflejada.
+- [ ] Guardo la pieza reflejada, la cierro y la reabro desde la biblioteca: las casillas siguen marcadas. Fallo: se pierden.
+- [ ] Una pieza vieja (guardada antes de F42) se abre con las casillas apagadas y sin avisos. Fallo: error al abrirla.
+- [ ] La espada no tiene casillas de reflejo (ya es simétrica a izquierda y derecha). No es fallo.
+
+
+### F47 — Autoguardado del Taller
+
+- [ ] En el Taller hago una pieza (muevo la longitud de la espada o cargo una imagen), espero 2 minutos y cierro el programa a la fuerza (matar el proceso). Fallo: nada que comprobar aún.
+- [ ] Abro el programa: sale «¿Recuperar lo que había sin guardar?» con «una pieza del Taller». Fallo: no sale o no la nombra.
+- [ ] Pulso Recuperar y entro en el Taller: está la misma pieza, sin nombre de biblioteca y con Guardar activo. Fallo: pieza distinta, vacía, o ya aparece en la biblioteca.
+- [ ] La guardo; cierro a la fuerza y abro: ya no ofrece nada del Taller. Fallo: sigue ofreciéndola.
+
+### M51 — Errores del Taller
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Taller.
+- [ ] «Desde imagen» con un archivo que no es PNG (renómbralo a `.png`): sale «No se pudo cargar la imagen: …» en español.
+- [ ] «Desde imagen» con un PNG de más de 4096 px o totalmente transparente: sale su motivo y la pieza anterior no cambia.
+- [ ] Exportar a una carpeta de la biblioteca (`user://packs`) o a una ruta sin permiso: el texto de estado dice «No se pudo exportar: …».
+- [ ] Con cambios sin guardar y la carpeta de la copia sin permiso de escritura: el texto de estado avisa de la copia automática.
+
+### M56a — El dibujo como textura (Taller)
+
+Abre el editor, ve al Taller, modo «Desde imagen», y elige un PNG con dibujo y fondo transparente.
+
+- [ ] Marca «Usar el dibujo como textura»: el frente y la espalda muestran el dibujo, sin estirarse ni salirse del contorno.
+- [ ] El canto (lateral) lleva el color elegido en «Color»; cambiar el color no cambia el dibujo.
+- [ ] Con «Reflejar en X» o «en Y», el dibujo se refleja junto con la silueta.
+- [ ] Guarda la pieza, ciérrala y ábrela de la biblioteca: sigue con textura. Una pieza guardada antes se abre igual que antes.
+- [ ] Exporta el `.glb` con textura y ábrelo en otro programa: se ve el dibujo. Sin la casilla, el `.glb` es como antes.
+- [ ] Los bordes del dibujo no dejan un filo oscuro o del color del fondo (si lo dejan, apúntalo).
+
+### M57a — Taller: exportar a OBJ
+
+- [ ] En el Taller, exporta la espada y una pieza «Desde imagen» con «Usar el dibujo como textura», eligiendo «Modelo OBJ» (o escribiendo `.obj`), y ábrelas en Blender (Archivo › Importar › Wavefront): forma, colores por región y dibujo bien puestos (no al revés).
+
+### M57b — Taller: imagen encima del visor
+
+- [ ] En el Taller, «Desde imagen», elige una imagen: junto a los botones de vista aparece «Imagen». Púlsalo: la imagen sale semitransparente sobre el visor, centrada, sin tapar la pieza ni quitar el giro con el ratón. Vuelve a pulsarlo y se quita. En «Espada» el botón no está.
+
+### M56b, M57c y M57d — Taller: zonas de color, pivote y lados
+
+- [ ] «Desde imagen» con un dibujo de varios colores: sube «Zonas de color» a 2 o 3. El frente y la espalda se pintan por zonas; cambia el color de una zona y solo esa cambia. ¿Se ven bien los bordes entre zonas?
+- [ ] «Pivote» en Centro (imagen) y en Base del pomo / Centro (espada): la pieza se mueve en el visor y, exportada, su origen está donde dice.
+- [ ] Espada: «Lados» de 6 a 32: el mango y el pomo se ven más o menos redondos; la hoja y la guarda no cambian.
+- [ ] Guarda una pieza con zonas, ciérrala y ábrela: sale igual.
+
+### M60a — Textura de las piezas importadas
+
+- [ ] Abre en Blender `pruebas/capturas/13.3h/con_textura.glb` (lo deja `probar_textura_pieza.gd`, ahora por el camino real de la vista): la daga lleva en mango y hoja su degradado bien puesto. (Aún no hay diálogo para importar piezas desde el programa: falta 13.3f. Con transparencia, la textura se ve opaca: eso es M60b.)
+
+### M60b — Recorte de textura en las piezas
+
+- [ ] Abre en Blender `pruebas/capturas/13.3h/recorte.glb` (lo deja `probar_textura_pieza.gd`): la lámina importada solo muestra su mitad azul; la roja (alfa 0) no se ve, sin borde ni contorno. (Dentro del programa, con una pieza de hojas o plumas, cuando exista el diálogo de importar: M78.)
+
+### M60c — Recorte de textura en las piezas con zonas
+
+- [ ] Lanza `probar_exportar_zonas.gd` con `-- --guardar` y abre en Blender `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_zonas.glb`: el casco felino lleva una textura blanca con un píxel de alfa 0; sus zonas opacas salen en modo recorte (Alpha Clip) y el visor de cristal sigue transparente. (Hoy solo por código: un objeto de pack con textura aún no se puede poner desde el programa.)
+
+### M61a — Importar un `.json` de material
+
+- [ ] Materiales → «Importar…» (junto a «Guardar»): ¿cabe la fila de botones en el diálogo y se ve bien?
+- [ ] Elegir un `.json` guardado antes (carpeta de materiales propios): aparece en la lista con «·» y queda elegido.
+- [ ] Elegir un archivo que no es de materiales: la pista de abajo avisa y no cambia la lista.
+
+### M61b2 — Exportar una pieza con mapa de zonas
+
+Ninguna pieza de la app tiene mapa hasta M61b3: se ve con el casco de la prueba. Sacarlo:
+`cd pruebas/godot && (ulimit -v 4000000; timeout 300 godot --headless --path . -s probar_exportar_mapa_zonas.gd -- --guardar)`
+y abrir `~/.local/share/godot/app_userdata/Prueba 0.4/prueba_exportar_mapa_zonas_guardado.glb` en Blender o en un visor glTF.
+- [ ] El casco, en tres franjas: naranja con trama (neón, brilla), cristal azul transparente y verde metálico.
+- [ ] El borde entre el cristal y lo opaco va por triángulos (dientes de la malla): ¿se acepta?
+- [ ] Sin rayas ni costuras raras en las texturas horneadas.
+
+### M61b3 — Mapa de zonas (más de 8 zonas por pieza)
+
+Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (prueba)»** (ya instalada). Tiene 6 zonas: 0, 3, 12, 9 (cristal), 20 (neón) y 31 (metal).
+
+- [ ] Me pongo el casco de prueba: las zonas salen con bordes limpios, cada una de su color, sin manchas ni bordes dentados.
+- [ ] La zona de cristal se ve transparente y sin contorno; la de neón brilla; la de metal parece metal.
+- [ ] En el editor de zonas aparecen las 6 en la lista y puedo cambiar el color y el material de las zonas 12, 20 y 31.
+- [ ] Cambio de estilo (anime y clásico): el casco conserva sus zonas.
+- [ ] Guardo el proyecto, lo cierro y lo abro: el casco sale con los mismos colores.
+- [ ] Exporto el `.glb` y lo abro: el casco se ve igual que en el editor (cristal transparente incluido).
+- [ ] Los cascos y las prendas de siempre se ven igual que antes.
+
+### M78 — Importar una pieza desde la interfaz
+
+- [ ] Pestaña Accesorios: arriba de la lista está «Importar pieza…» (Pelo y Ropa no lo llevan) y el visor no ha encogido.
+- [ ] Importar `pruebas/capturas/13.3h/con_textura.glb` (M60a/M60b): sale un aviso «Pieza importada», aparece «con_textura» en la lista; al ponerla se ve con su textura.
+- [ ] Importar `pruebas/capturas/13.3h/recorte.glb` (M60c): igual; la textura se ve recortada como se esperaba.
+- [ ] «Colocar» mueve la pieza (empieza en la mano derecha, de 0,9 m el lado mayor).
+- [ ] Elegir un archivo que no es un `.glb` bueno: avisa «El archivo no vale: …» y la lista no cambia.
+- [ ] Las piezas importadas se quedan en la lista al reabrir el programa (se guardan en tu carpeta de packs).
+
+## Bloque 7 — Estudio, poses y animación
+
+### F13 — Cámara
+
+Qué es: botones y atajos para mirar al personaje de frente, de lado, de espalda o de tres cuartos, acercar hacia donde apunta el ratón, ver la imagen en espejo y centrar con doble clic.
+
+- [ ] Arriba a la izquierda de la vista hay los botones Frente, ¾, Perfil y Espalda. Al pulsar cada uno la cámara gira suave al lado correcto (de frente se ve la cara). Pulsar Perfil dos veces cambia de lado. Las teclas 1, 2, 3 y 4 hacen lo mismo.
+- [ ] Pongo el ratón sobre una mano (o la cara) y giro la rueda: se acerca justo hacia esa parte, no hacia el centro. Alejar también sale desde ahí. No se acerca más allá del límite de siempre.
+- [ ] Pulso «Espejo» (o la tecla M): la imagen se ve volteada y el botón queda marcado. Los botones y el texto no se voltean. Arrastrar para girar sigue la mano, y con «Tocar zonas» la zona que se ilumina es la que tengo bajo el ratón. Al apagarlo todo vuelve igual.
+- [ ] Con el espejo puesto, exporto un `.glb` y lo miro: el personaje sale normal, sin voltear. Los deslizadores no se mueven al encender o apagar el espejo.
+- [ ] Doble clic sobre el cuerpo (por ejemplo en el pie): la cámara pasa a girar alrededor de ese punto. Doble clic en el fondo vacío: vuelve a centrarse en el personaje (como la tecla Inicio).
+- [ ] En F1 (Comandos) salen las filas nuevas: doble clic, 1 · 2 · 3 · 4 y M.
+
+### F16 — Presets de luz
+
+Qué es: la luz de la vista previa (no del personaje) se elige en Ajustes, «Luz de vista previa». Nuevos: Mazmorra y Vela.
+
+- [ ] En Ajustes, «Luz de vista previa», recorro Estudio, Día, Atardecer, Mazmorra, Noche, Neón y Vela: cada uno cambia el ambiente y se reconoce (día claro, atardecer naranja, mazmorra fría y tenue, neón rosa y cian, vela cálida).
+- [ ] En todos la piel y el pelo se ven bien: nada queda negro del todo ni quemado.
+- [ ] El estilo anime (dos tonos con sombra) sigue viéndose limpio con cada luz, sin manchas raras.
+- [ ] Vela y Mazmorra: la cara se distingue (ojos, nariz, boca) aunque haya poca luz.
+- [ ] Vuelvo a «Estudio»: queda igual que al principio. Guardo el personaje: la luz no cambia nada en el archivo.
+- [ ] Cierro y abro el programa: se recuerda la luz que dejé.
+
+### F22 — Límites al posar
+
+Qué es: cada articulación se para en su tope (la muñeca no se tuerce de más, el codo no se dobla de lado, la rodilla no se dobla hacia delante). Vale para las animaciones, las poses fijas y el estudio. Se enciende y se apaga con la casilla «Límites», junto a la lista de animaciones (empieza encendida).
+
+- [ ] Animación «Atacar»: la mano derecha ya no se tuerce de más hacia el meñique.
+- [ ] Animación «Sentarse»: las dos manos ya no se ven retorcidas sobre el antebrazo.
+- [ ] Animaciones «Caminar» y «Correr»: las manos se ven naturales.
+- [ ] Animación «Correr»: el codo se dobla hacia delante, sin doblarse de lado.
+- [ ] Apago «Límites» y vuelvo a mirar Atacar y Sentarse: se ve como antes del cambio; la vuelvo a encender y se corrige.
+- [ ] Pose «Sentadilla»: rodillas y tobillos igual que antes, con la casilla encendida o apagada.
+
+### F34 — Reservas viejas
+
+Qué es: tres reservas viejas del revisor, medidas sin arreglar nada. Solo la de las manos es un fallo real (apuntado como F53).
+
+- [ ] Pongo a un personaje la animación «Sentarse», con «Límites» encendidos, y miro las manos sobre los muslos: ¿se ve algún dedo o la mano metida dentro del muslo?
+- [ ] Lo mismo con «Límites» apagados: ¿es peor o mejor que con ellos?
+- [ ] Miro la cara de cerca con luz fuerte (interior de la boca y cuencas de los ojos): ¿alguna mancha o corte de luz raro?
+
+### F38 — Modo presentación
+
+Qué es: el personaje gira solo, despacio, para verlo desde todos lados sin tocar el ratón.
+
+- [ ] Pulso la tecla P (o el botón «Girar», arriba junto a «Espejo»): el personaje da una vuelta completa en unos 20 segundos, suave, sin tirones.
+- [ ] Pulso P otra vez: se para donde esté. El botón «Girar» se ve apagado.
+- [ ] Con el giro encendido, arrastro con el ratón: se para y me deja girar a mano. Fallo: sigue girando solo.
+- [ ] Con el giro encendido, pulso una vista rápida (1-4): llega a ella sin pelearse con el giro.
+
+### M11 — Estudio de poses
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo (con alguna pieza puesta), y la pestaña **Estudio** (la última, a la derecha del Taller). Las poses se guardan en `~/.local/share/godot/app_userdata/GameMolde/poses/` y las imágenes en `.../imagenes/` (el panel dice la ruta exacta).
+
+- [ ] Al entrar sale «Preparando el estudio…» y luego el personaje con sus piezas, como en Cuerpo.
+- [ ] Elegir «Brazo izquierdo» en la lista y mover los tres deslizadores: el brazo gira y el antebrazo y la mano le siguen.
+- [ ] Tocar con el ratón el antebrazo, la cabeza y una pierna en la vista: se elige ese hueso (su nombre sale arriba).
+- [ ] El codo y la rodilla no se doblan al revés (el deslizador se para en su límite).
+- [ ] «Restablecer hueso» deja solo ese hueso recto; «Pose de reposo» deja todo en pose T.
+- [ ] Escribir un nombre, «Guardar pose», «Pose de reposo» y luego tocarla en la Biblioteca (M12: sustituye a «Abrir pose»): vuelve la misma pose.
+- [ ] «Guardar imagen (PNG)» y abrir el PNG: el personaje sin fondo (transparente).
+- [ ] Volver a Cuerpo: el personaje vivo, como estaba; las demás pestañas, igual que antes.
+
+### M12 — Poses (biblioteca, espejo, mezcla, bloqueos y gestos)
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estudio**, y bajar el panel. Lado = el del personaje (su izquierda).
+
+- [ ] Biblioteca: tocar «brazos abajo», «brazos en jarra» y «saludo»: cada una se pone con un toque. ¿Se ven naturales (manos en la cadera, mano saludando)?
+- [ ] Una pose guardada por ti sale en la Biblioteca con «(mía)» y también se pone con un toque.
+- [ ] Espejo: con «saludo», «Der. → izq.» sube también el brazo izquierdo; «Izq. → der.» baja el derecho; «Espejo completo» saluda con la otra mano.
+- [ ] Mezcla: A = «brazos abajo», B = «saludo»; mover el deslizador: el brazo sube poco a poco, sin doblarse raro.
+- [ ] Bloquear «Brazo izquierdo», subirlo con los deslizadores y tocar otra pose: ese brazo no cambia, lo demás sí.
+- [ ] Gestos en cada mano: Puño, Abierta, Señalar y Paz. ¿Los dedos cierran hacia la palma y el pulgar queda bien?
+- [ ] Con el dedo (o ratón): los botones y casillas se tocan bien, sin quedar pequeños.
+
+### M13 — Foto del estudio
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estudio**, y bajar el panel hasta «Foto». Las imágenes salen en la carpeta que dice el panel (`user://imagenes/`).
+
+- [ ] Dibujo: probar Silueta, Contorno, Color plano, Facetado, Maniquí de cajas, Normales y Profundidad. ¿Cada uno se entiende en la vista? ¿«Normal (estilo)» lo devuelve todo como estaba?
+- [ ] Maniquí de cajas: girar un brazo con los deslizadores: ¿las cajas le siguen y tienen un tamaño razonable?
+- [ ] Lente: mover de 24 a 135 mm. ¿El personaje sigue encuadrado y a 24 mm se nota la perspectiva exagerada?
+- [ ] «Vista ortográfica»: ¿desaparece la perspectiva? ¿La rueda sigue acercando?
+- [ ] Guardar imagen a 1×, 2× y 4× y abrir los PNG: ¿la misma imagen, más grande, con el contorno igual de grueso y fondo transparente?
+- [ ] Guardar hoja de giro: ¿frente, ¾, lado y espalda alineados, a la misma escala y con fondo transparente?
+- [ ] Al volver a Cuerpo, ¿la cámara y el resplandor están como antes?
+- [ ] Parpadeo al guardar: al guardar a 2× o 4×, durante 2 fotogramas la vista muestra el contorno más grueso, y al guardar la hoja de giro se ve al personaje girando. ¿Te molesta o se puede quedar así?
+
+### M31 — Más clips y cargar los tuyos
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio: botón **Más clips…** junto a la lista Animación.
+
+- [ ] Elegir `godot/datos/animaciones/UAL1_Extra.glb`: ¿salen 12 clips nuevos en la lista y se mueven bien el personaje (baile, sprint, golpes)?
+- [ ] ¿Los pies y la cadera se ven bien en agachado y salto (sin hundirse ni flotar demasiado)?
+- [ ] Cargar un `.glb` humanoide tuyo en pose T: ¿entran sus clips y se ven bien?
+- [ ] Cargar un `.glb` que no sea humanoide o esté en pose A: ¿el aviso se entiende?
+- [ ] Tras cargar, ¿siguen funcionando las poses fijas y «Rango de movimiento» de la lista?
+- [ ] M31b: al abrir el editor, ¿la lista Animación trae ya los 12 clips de Extra (tras los 5 de serie), sin pulsar «Más clips…»?
+- [ ] M31b: cargar un `.glb` humanoide en pose A: ¿carga y el aviso «puede verse torcido» se entiende (y el personaje se ve torcido, como avisa)?
+
+### M34 — Vida en la vista
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Con el personaje quieto, mirar la cara unos 30 segundos.
+
+- [ ] ¿Parpadea cada pocos segundos, con ritmo irregular, y el parpadeo se ve natural (ni muy lento ni muy rápido)?
+- [ ] ¿Los pequeños movimientos de los ojos se notan sin ser exagerados (como mucho 1,5°)?
+- [ ] Ajustes › «Parpadeo y ojos con vida» apagado: ¿todo queda quieto? ¿Se recuerda al reabrir el editor?
+- [ ] Poner una expresión (Cara › expresión, p. ej. «Sonrisa» o «Guiño izquierdo»): ¿el parpadeo automático se calla?
+- [ ] Con una animación en marcha o una pose: ¿los ojos siguen bien, sin temblar?
+- [ ] Con estilo anime y con semirrealista: ¿el párpado cerrado se ve bien (pestañas y cejas siguen)?
+- [ ] Exportar (Ctrl + E) en pleno parpadeo: ¿el `.glb` sale con los ojos abiertos?
+- [ ] Sabido: no se exporta; F64 (Cabeza › Alto) sigue pendiente aparte.
+
+### M52 — Luces del estudio
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Luces» (abajo del panel).
+- [ ] «Añadir luz» cuatro veces: salen 4 luces de color sobre el personaje; la quinta avisa «Como mucho 4 luces».
+- [ ] Elegir una luz y cambiar su color: el personaje se tiñe de ese color por ese lado.
+- [ ] Marcar «Mover la luz arrastrando» y arrastrar en la vista: la luz se mueve y la vista no gira; desmarcada, gira como siempre.
+- [ ] Animación: Órbita (da vueltas alrededor), Parpadeo (como una antorcha), Pulso (sube y baja despacio), Ninguna (quieta).
+- [ ] «Quitar luz» quita la elegida; salir y volver al Estudio: las luces siguen (solo mientras el programa está abierto).
+- [ ] ¿Valen la energía (1,5), el alcance (6 m) y las velocidades (`studio_lights.gd`)? ¿Y el máximo de 4 (pensado para Android)?
+### M53 — Escena del estudio (básica)
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, guardar antes un personaje como `.gmolde`, pestaña Estudio, sección «Escena» (al final del panel).
+- [ ] «Añadir personaje…» y elegir el `.gmolde`: la ventana se para ~1-2 s y sale al lado, con su aspecto, su ropa y la pose del principal; al volver a Cuerpo, tu personaje está igual.
+- [ ] Con el personaje elegido en «Elemento»: Izq./der., Delante/detrás y Giro lo mueven; «Copiar la pose» le pone la pose de ahora del principal.
+- [ ] Máximo: el 4.º personaje extra avisa «como mucho 3 personajes más».
+- [ ] «Añadir objeto» con Cubo, Cilindro, Esfera y Suelo: apoyan en el suelo; Tamaño y Color cambian el elegido; «Quitar» lo quita.
+- [ ] Fondo Liso y Degradado (colores Arriba y Abajo) se ven en la vista y en «Guardar imagen»; Transparente vuelve a lo de antes.
+- [ ] Niebla, Desenfoque (nítido el principal) y Viñeteado (bordes oscuros): ¿valen la fuerza (`studio_scene.gd`: niebla 0,08, desenfoque ±0,8 m, viñeteado 0,65)?
+- [ ] Salir del Estudio: no queda nada; al volver, siguen objetos, fondo y efectos, pero no los personajes extra.
+
+### M19 — Visor transparente
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Accesorios; pon el casco de astronauta con su visor (`claude_cascos`) o el casco felino.
+
+- [ ] ¿El visor se ve como cristal: se ve la cara detrás, tintado y con algo de brillo?
+- [ ] ¿Sin raya oscura de contorno en el cristal, y con contorno en el resto del casco?
+- [ ] En las zonas de la pieza, cambia el cristal a «Tela» y vuelve a «Cristal»: ¿se ve bien las dos veces?
+- [ ] En estilo anime y clásico, ¿se ve bien?
+- [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el visor sale transparente?
+- [ ] Con «Borrar la piel tapada» y el casco puesto: ¿la cara detrás del visor sigue entera?
+- [ ] F70: pon una prenda con máscara (p. ej. medias) y cambia su material a «Cristal»: ¿se ve la piel a través, sin hueco? Vuelve a «Tela»: ¿la piel tapada se oculta otra vez?
+
+### M54a — Capas en PNG
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Foto», «Guardar capas (PNG)»; abrir la carpeta que dice el mensaje (`capas_<fecha>`) en un programa de dibujo.
+- [ ] Salen 6 PNG (`1_color` … `6_normales`) del mismo tamaño y encuadre; al apilarlos, el personaje coincide.
+- [ ] `3_lineas`: solo la línea, sobre transparente, sin restos blancos; ¿vale el grosor a 1×, 2× y 4×?
+- [ ] Con un objeto, un fondo liso o otro personaje puestos, las capas salen solo con el principal; después, todo sigue en la vista.
+- [ ] Tras guardar, el modo de dibujo elegido sigue igual.
+
+### M54b — Capas en `.ora`
+Abrir el editor, pestaña Estudio, sección «Foto», «Guardar capas (.ora)»; el mensaje dice la ruta del `.ora`.
+- [ ] Abrir el `.ora` en Krita y en GIMP y ver que salen las 6 capas (color, color plano, líneas, silueta, profundidad, normales), del mismo tamaño y alineadas.
+- [ ] Al abrirlo se ven solo color y líneas (las otras vienen ocultas); se pueden activar.
+- [ ] La miniatura del archivo (en el explorador de archivos, si la muestra) es el personaje.
+
+### M54c — Formatos de viñeta
+Abrir el editor, pestaña Estudio, sección «Foto», desplegable «Formato».
+- [ ] Al elegir un formato aparece un marco blanco centrado en la vista con esa proporción; «Libre» lo quita.
+- [ ] El marco se ajusta al cambiar el tamaño de la ventana.
+- [ ] La imagen guardada contiene justo lo que hay dentro del marco, con esa proporción (1:1, 4:3, 3:4, 16:9, 2:3, 3:1).
+- [ ] Las capas PNG y el `.ora` salen con la misma forma y alineadas con la foto.
+
+### M54d — Hoja de expresiones
+Abrir el editor, pestaña Estudio, sección «Foto», «Guardar hoja de expresiones (PNG)»; el mensaje dice la ruta.
+- [ ] Rejilla de 4×3 con la cara de frente, en este orden: neutra, alegre, enfadada, triste, sorpresa, ojos cerrados, aa, ih, ou, ee, oh (la última casilla, vacía).
+- [ ] La cara cabe entera (con el pelo) y no sale demasiado pequeña: límite `FACE_SPAN` 6 distancias entre ojos.
+- [ ] Al acabar, el personaje sigue con la misma cara y pose, y el parpadeo automático vuelve si estaba puesto.
+- [ ] ¿Hacen falta los nombres en las celdas? (ahora no los lleva).
+
+### M54e — Imagen de referencia de fondo
+Abrir el editor, pestaña Estudio, sección «Escena», «Imagen de referencia…» (un PNG o JPG tuyo).
+- [ ] La imagen se ve entera y centrada detrás del personaje (y de los objetos y otros personajes), sobre el fondo liso o degradado.
+- [ ] El deslizador «Opacidad» la aclara y la oscurece al momento.
+- [ ] La foto, la hoja de giro y las capas salen sin ella; con «Sale en la foto», la foto la lleva y las capas añaden `0_referencia.png` (abajo en el `.ora`).
+- [ ] «Quitar» la quita; al salir y volver al Estudio sigue puesta; un archivo que no es imagen o de más de 4096 px da un mensaje claro.
+- [ ] La capa `0_referencia.png` va sin la opacidad (opaca): ¿vale así o la quieres con la opacidad de la vista?
+
+### M54f — Rejilla de perspectiva
+Abrir el editor, pestaña Estudio, sección «Escena», casilla «Rejilla de perspectiva».
+- [ ] El suelo a cuadros sale bajo el personaje y el horizonte (rojo) a la altura de los ojos de la cámara; el personaje y los objetos tapan la rejilla.
+- [ ] Al cambiar la lente (24-135 mm) y girar la vista, la rejilla y el horizonte siguen a la cámara; en ortográfica, líneas paralelas y sin horizonte.
+- [ ] «Cuadro (m)» cambia el tamaño de los cuadros al momento; los colores (azul y rojo) y el alcance de 20 m te valen.
+- [ ] La foto sale sin ella; con «Sale en la foto», la lleva. Las capas añaden `7_rejilla.png` (transparente, sin el personaje); en el `.ora` va arriba y oculta: ¿vale así o la quieres visible?
+- [ ] Al salir y volver al Estudio sigue puesta.
+
+### M54g — Giro animado
+Abrir el editor, pestaña Estudio, sección «Foto», botón «Guardar giro animado» (prueba con un formato, p. ej. 16:9).
+- [ ] La carpeta `giro_<fecha>/` tiene 12 PNG (`000.png`…`011.png`) que dan una vuelta completa, con el encuadre del formato.
+- [ ] Abrir `giro_<fecha>.png` (APNG) en Firefox/Chrome y en Krita y ver que gira sin parar; la velocidad (150 ms por vista) te vale.
+- [ ] La referencia y la rejilla solo salen si está marcado «Sale en la foto».
+
+### F90 — PNG del Estudio en Android
+Con la etiqueta `estudio` (modo móvil en el PC), pestaña Estudio:
+- [ ] «Guardar hoja de giro» a escala alta: el PNG mide como mucho 4096 px de lado y se ve igual de nítida, sin deformarse.
+- [ ] En PC normal, la hoja y las fotos salen del mismo tamaño de siempre.
+
+### F103 — Marco de la foto del Estudio
+- [ ] El marco blanco de la foto del Estudio se ve igual que antes (blanco casi opaco, 2 px); su color ahora sale de `tema/tokens.gd` (`MARCO_FOTO`).
+
+## Bloque 8 — Exportar y juego
+
+### F11 — Exportar en lote
+
+Qué es: sacar muchos personajes distintos de una vez, sin hacerlos a mano uno por uno. Parten del personaje que tengo ahora, respetan las zonas fijadas y el atrevimiento de la pestaña Zonas.
+
+- [ ] En la barra de abajo, junto a «Licencias», hay un botón «Exportar en lote…». Al pulsarlo sale una ventana con Cuántos (10), Semilla inicial, Carpeta, «Elegir…» y los botones «Empezar» y «Cerrar».
+- [ ] Fijo una zona (por ejemplo Brazos) en Zonas, pongo Cuántos en 3 y pulso «Empezar»: la barra avanza, el editor no se queda congelado y al final dice «Hechos: 3.». En la carpeta (si no he elegido otra antes, sale `exportados` dentro de los datos del programa, aparte de proyectos y autoguardado) hay tres archivos `lote_<semilla>_001.glb`, `_002` y `_003` (con su `.tres` al lado). Los abro: son tres personajes distintos pero con los brazos iguales.
+- [ ] Al acabar mi personaje en pantalla sigue exactamente como estaba (mismos deslizadores, mismo aspecto) y Deshacer no tiene nada nuevo.
+- [ ] Vuelvo a pulsar «Empezar» con los mismos datos: avisa de que los 3 ya existían («Saltados…») y no cambia los archivos. Con otra carpeta y la misma semilla salen los mismos tres personajes.
+- [ ] Pongo Cuántos en 10, pulso «Empezar» y enseguida «Cancelar lote»: se para tras el que está en marcha, los ya exportados se quedan y mi personaje sigue como estaba.
+
+### F40 — Escena de Godot de ejemplo
+
+Qué es: al exportar, junto al `.glb` y el `.tres` sale siempre un `.tscn` listo para darle a «play» en Godot: con el material anime puesto y la animación de reposo en marcha (y el pelo con física si el peinado la tiene).
+
+- [ ] Exporto: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pongo un personaje (una vez sin peinado con física y otra con «Pelo largo») y pulso «Exportar .glb». El aviso nombra el `.glb`, el `.tres` y el `.tscn`. Fallo: falta el `.tscn`.
+- [ ] Proyecto vacío: en el gestor de proyectos de Godot 4.7, «Nuevo proyecto» en una carpeta vacía; copio dentro el `.glb`, el `.tres` y el `.tscn`. Abro el `.tscn` (doble clic) sin tocar nada más. Fallo: errores en la pestaña «Salida» o «Dependencias rotas».
+- [ ] Pulso «Ejecutar escena actual» (F6). Si pide una escena principal, elijo esa. Añado una cámara si no se ve nada (Escena › añadir `Camera3D` mirando al personaje y una `DirectionalLight3D`). Veo el personaje con el estilo anime (dos tonos, contorno fino), en reposo respirando, en bucle. Fallo: blanco o gris plano, en pose T quieto, o un salto al volver a empezar.
+- [ ] Con «Pelo largo»: el pelo se mueve con el cuerpo al respirar y no atraviesa la cabeza ni la espalda. Fallo: pelo rígido o que atraviesa.
+- [ ] Ojo (no es fallo): en el editor de Godot, sin jugar, el personaje se ve en pose T con el material sencillo; el anime y la animación aparecen al ejecutar.
+- [ ] (Opcional) Con BoneMap: «Import» del `.glb` → «Advanced…» → `Skeleton3D` → «Bone Map» con `SkeletonProfileHumanoid` → «Reimport», y otra vez F6: igual que sin BoneMap. Fallo: quieto, sin material o avisos.
+
+### F41 — Perfil para Blender
+
+Qué es: una casilla «Para Blender» en el diálogo de «Exportar .glb» que saca el `.glb` con los huesos apuntando a su hijo (solo el `.glb`, sin `.tres` ni `.tscn`).
+
+- [ ] Exporto: abro el editor (`(ulimit -v 8000000; timeout 900 godot --path godot)`), pulso «Exportar .glb» y en el diálogo veo la casilla «Para Blender» (apagada). La marco y guardo. El aviso dice «Guardado para Blender» con solo el `.glb`, y en la carpeta no hay `.tres` ni `.tscn` nuevos. Fallo: no hay casilla, o salen el `.tres` o el `.tscn`.
+- [ ] Abro en Blender: «File» › «Import» › «glTF 2.0», opciones por defecto. Se ve de pie, de frente (vista frontal, tecla 1 del teclado numérico), a tamaño real. Fallo: tumbado, de espaldas o diminuto.
+- [ ] Huesos rectos: selecciono el esqueleto y miro los dedos, las piernas y la columna: cada hueso va hacia el siguiente. (Solo el hueso «Root», en el suelo, va tumbado: es normal.) Fallo: huesos de los dedos o de las piernas que salen de lado.
+- [ ] Comparo con el `.glb` normal (sin la casilla): ahí los dedos y las piernas se ven torcidos. Es lo esperado (son los ejes de Godot).
+- [ ] Reexporto: «File» › «Export» › «glTF 2.0», en «Data» › «Mesh» › «Vertex Colors» pongo «Use Vertex Color» en «Active». Vuelvo a importar ese archivo en Blender: se ve igual (prenda, boca oscura, huesos). Fallo: cambia de color, de tamaño o de pose. Ojo: si se olvida «Active», en Blender se ve igual, pero en Godot el `.tres` pintaría todo el cuerpo como prenda; eso lo mide la prueba automática (5701 esquinas de prenda antes y después).
+
+### M40 — Exportar optimizado para juego
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle pelo, ropa con zonas y un arma; «Exportar .glb» con la casilla «Optimizado para juego» encendida (y otra vez apagada, a otro nombre). Abrir los dos `.glb` en Godot o Blender.
+
+- [ ] ¿El optimizado se ve igual que el normal (colores de piel, ropa, pelo, ojos, cejas y pestañas, arma)?
+- [ ] ¿Las cejas, pestañas y líneas del ojo se ven bien con recorte (sin borde suave) y desde los dos lados?
+- [ ] ¿Las expresiones (happy, aa, blinkLeft…) mueven la cara, las cejas y los ojos a la vez?
+- [ ] Con un clip, ¿el arma y los cuernos siguen a su hueso?
+- [ ] ¿La piel se ve con bastante detalle con el cuerpo a 0,78 de su textura (atlas de 2048)?
+- [ ] Sabido: el optimizado es mate (sin metal ni brillo ni emisión por zona) y sale sin `.tres` ni `.tscn` (idea M40b).
+
+## Bloque 9 — Interfaz, ventana y archivos
+
+### F7 — Autoguardado
+
+- [ ] Cambio algo del personaje (por ejemplo la altura), espero unos 2 minutos y cierro el programa **a la fuerza** (matando el proceso, no con la X). Al volver a abrirlo sale «¿Recuperar el personaje sin guardar?» con Recuperar y Descartar.
+- [ ] Con Recuperar vuelve el personaje como estaba, sin nombre de archivo y con el punto de «cambios sin guardar». Con Descartar empiezo de cero y la pregunta no vuelve a salir.
+- [ ] Si cierro con la X de forma normal (guardando o con «Salir sin guardar»), al abrir no pregunta nada.
+- [ ] Las copias quedan en su propia carpeta, separada de proyectos y exportaciones: en Linux `~/.local/share/godot/app_userdata/<nombre del programa>/autoguardado/`; en Windows `%APPDATA%\Godot\app_userdata\<nombre del programa>\autoguardado\`. Solo hay un archivo, `autoguardado.gmolde`.
+
+### F39 — Personajes de ejemplo
+
+Qué es: un menú «Ejemplos» que abre los `.gmolde` de `godot/datos/ejemplos/` como personaje nuevo.
+
+- [ ] Con la carpeta vacía (como está ahora), abro el menú «Ejemplos» (arriba, junto a «Nuevo…»): sale una sola entrada gris «No hay ejemplos». Fallo: sale vacío, no se abre o da error.
+- [ ] Copio un `.gmolde` (guardado desde el programa, nombre en minúsculas) a `godot/datos/ejemplos/` y reabro el menú: sale su nombre sin la extensión. Fallo: no aparece o sale con `.gmolde`.
+- [ ] Lo elijo: el personaje se carga y arriba pone «Personaje nuevo» con el • de cambios. Fallo: pone el nombre del ejemplo.
+- [ ] Pulso «Guardar…»: me pide dónde guardar y el ejemplo no se modifica. Fallo: lo guarda encima sin preguntar.
+
+### F44 — Acceso directo de Linux
+
+- [ ] Descomprimo el `.zip` de Linux: están `gamemolde.desktop` e `icono.png` junto al ejecutable. Fallo: falta alguno.
+- [ ] Edito `Exec` e `Icon` con la ruta completa, lo marco «Permitir lanzar» y hago doble clic: abre el programa. Fallo: no arranca.
+- [ ] Al copiarlo a `~/.local/share/applications/`, GameMolde sale en el menú con su icono. Fallo: sin icono o sin entrada.
+
+### F89 — Copia de créditos
+
+- [ ] Nada visual cambia (solo `godot/CREDITOS.txt`).
+
+### M50 — La ventana según la plataforma
+
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`.
+- [ ] En PC la barra de arriba y la de abajo están igual que antes (Exportar .glb con Ctrl+E, Probar huesos, animaciones, Más clips…, Límites, expresiones, Exportar en lote…, informe).
+- [ ] F1 (Comandos) sigue con la fila «Ctrl + E».
+- [ ] En el Taller de Assets siguen los cuatro botones (Generar, Guardar, Equipar, Exportar) y Exportar abre su diálogo `.glb`.
+- [ ] Android aún no se puede ver en PC (sin la etiqueta `estudio` del preset, 15.1): lo comprueba `probar_plataforma.gd`.
+
+### M73 — Botones de Deshacer y Rehacer (ya existían)
+
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, barra superior.
+
+- [ ] ¿Ves los botones de flecha (Deshacer y Rehacer) arriba? ¿Su sitio y tamaño te valen?
+- [ ] ¿Se ponen en gris cuando no hay nada que deshacer o rehacer?
+
+### I1 — Barra de poses sobre la vista y menú «Más ▾»
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)` con la ventana a 1280×720 y luego más grande.
+
+- [ ] La barra de poses (Probar huesos, Animación, Más clips, Límites, Expresión, Prenda base) flota abajo sobre la vista: ¿se lee bien y no tapa demasiado los pies? A 1280×720 ocupa dos líneas.
+- [ ] Arrastrar en la vista por los huecos de la barra sigue girando el personaje.
+- [ ] Arriba, «Más ▾» abre Copiar código, Pegar código, Exportar en lote, Licencias, Materiales y Ajustes; «Comandos» y el sol/luna siguen sueltos. ¿Te gusta el orden? ¿Sigue ahí en el Taller?
+- [ ] A 1280×720 la vista es 53 px más estrecha que antes (antes el panel derecho se salía de la pantalla) y 44 px más alta en todos los tamaños: ¿te vale?
+
+### I2 — Filas de piezas que bajan de línea
+
+Abrir el editor, pestañas Pelo, Ropa y Accesorios, a 1280×720 y más grande; poner una pieza con «Zonas ▸» o «Largo ▸».
+
+- [ ] Cada fila lleva nombre (220 px, los largos bajan a dos líneas) y color; «Zonas ▸», «Largo ▸», «Ajustar ▸», «Colores ▸» y «Colocar» bajan de línea si no caben. ¿Se lee bien?
+- [ ] Al abrir un «▸» se cierra el que hubiera abierto (de esta pieza o de otra). ¿Te vale?
+- [ ] La columna derecha mide 360 px (antes en Ropa llegaba a 543 y se salía 90 px de la ventana) y la vista es más ancha: a 1280×720, 588 px en vez de 474.
+
+### I3 — Ajustes en tres pestañas
+
+Abrir el editor y pulsar «Ajustes» (menú «Más ▾»), a 1280×720 y más grande.
+
+- [ ] El diálogo cabe entero en 1280×720 (antes medía 762 px de alto y se salía 78 px).
+- [ ] Pestaña General: tema, tamaño de la interfaz (con su aviso a más del 100 %) y «Reducir animaciones». ¿Te vale?
+- [ ] Pestaña Vista: rejilla, mirada, ojos con vida y «Elegir zona tocando el cuerpo» (su descripción sale al encenderla).
+- [ ] Pestaña Luz: estilo, «Volver al de serie» y los 4 grupos; baja con la rueda si no cabe. Todo se aplica y se recuerda como antes.
+
+### I4 — Casillas y botones de color de 32 px
+
+Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («Desde imagen»), Ajustes y Materiales.
+
+- [ ] Las casillas («Simetría», «Mantener la diferencia», «Reducir animaciones»…) son más altas y fáciles de pulsar; el tilde sigue donde estaba.
+- [ ] Los botones de color son rectángulos de 32 px de alto (antes 20-24). ¿Se ven bien en sus filas?
+- [ ] Las filas con casillas o colores no se ven apretadas ni se montan.
+
+### I5 — Ayudas al pasar el ratón
+
+- [ ] Pasa el ratón unos segundos sobre: las pestañas de arriba, «Exportar .glb», «Probar huesos», una barra y su número en Cuerpo, y «Restablecer zona»: sale una frase corta y clara.
+- [ ] En el Estudio, sobre «Puño» y «Guardar pose»; en el diálogo Materiales, sobre la lista «Esfera». Dime si alguna frase no se entiende.
 
 ## Límites provisionales que aprobó el coordinador hasta tu revisión
 

@@ -1,6 +1,6 @@
 extends SceneTree
 # Paso F49 (ficha `ruta/pasos/F49_pelo_al_atacar.md`): al cambiar de clip la pose pasa suave (PoseRetarget.BLEND).
-# long01 y la trenza con «Reposo» -> «Atacar» -> «Reposo», sin y con mezcla (como BodyView): (1) el mayor cambio de un
+# long01 con «Reposo» -> «Atacar» -> «Reposo», sin y con mezcla (como BodyView): (1) el mayor cambio de un
 # hueso del cuerpo entre dos fotogramas al cambiar de clip baja mucho (sin mezcla, la pose salta de golpe); (2) lo que
 # más entra una articulación del pelo en la piel (de más que quieta; la medida de probar_fisica_por_peinado), anotado;
 # (3) con «Caminar» sin cambiar de clip, el pelo se mueve igual con el código de la mezcla que sin él. Sin ventana.
@@ -32,7 +32,6 @@ func _initialize() -> void:
 		print("ERROR: ", warning)
 	await process_frame
 	await _check_hair("makehuman", "long01")
-	await _check_hair("claude_pelo", "cabello_trenza")
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
 

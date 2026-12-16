@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 60.
+Cada una cabe en un paso corto. Hay 52.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -35,23 +35,16 @@ Cada una cabe en un paso corto. Hay 60.
 | F24 | Texto a personaje sin IA (listo, falta revisión visual) | Palabras como «alto», «orco» o «cuernos» eligen presets y piezas. |
 | F26 | Sombra elegida a mano (listo, falta revisión visual) | Elegir a mano el color de la sombra, en un apartado «avanzado». Hoy se calcula desde el color (D48). |
 | F27 | Tono medio de la cara (listo, falta revisión visual) | Poder ajustar el umbral del tono medio de la cara como un valor más del acabado. |
-| F29 | Capturas y vídeo del README (7.2) (pospuesto: tras la revisión visual) | Elegir 3 o 4 capturas y grabar el vídeo cuando el editor esté como quieres. |
-| F30 | Publicar la 0.2.0 (7.4) (pospuesto: tras F29) | Subirla a GitHub como versión preliminar y que la pruebe otra persona sin ayuda. Si el .zip no cabe, con un enlace externo. |
 | F33 | Pelo exportado en un proyecto vacío (listo, falta revisión visual) | Abrir `heroe.tscn` en un Godot vacío, con y sin BoneMap: ¿abre sin errores y el pelo se mueve como en el editor? (PE.5 §8) |
 | F34 | Reservas viejas del revisor (listo, falta revisión visual) | Mirar si siguen: 762 caras de la cabeza con la normal al revés, `TANGENT` en el .glb y dedos que entran en el muslo al sentarse. |
 | F35 | Ojo hundido en tres cuartos (listo, falta revisión visual) | En tres cuartos el ojo se curvaba hacia dentro (AC.4). Mirar si sigue con los ojos nuevos. |
 | F36 | Revisor-visual del shader anime (SH.7) (listo, falta revisión visual) | Quedó pendiente, junto con tu OK del coste de la sombra. |
-| F37 | Temporizador de poses (pospuesto: opcional o extensión, cuando el editor esté listo) | Para practicar dibujo: la pose cambia sola cada 30 s, 1, 2 o 5 min. Va con el estudio de poses (M11). |
 | F38 | Modo presentación (listo, falta revisión visual) | El personaje gira solo en la vista. |
 | F39 | Personajes de ejemplo (listo, falta revisión visual) | Unos proyectos .gmolde ya hechos para empezar desde ellos. |
 | F40 | Proyecto de ejemplo de Godot (listo, falta revisión visual) | Una escena lista junto al .glb, con el material y una animación. |
 | F41 | Perfil para Blender (listo, falta revisión visual) | Una opción de exportación pensada para Blender, comprobada con la prueba que ya existe. |
 | F42 | Taller: duplicar y variar (listo, falta revisión visual; lotes descartados) | Duplicar una receta y reflejar en X e Y. Sacar en lote variantes de color o tamaño: DESCARTADO por el usuario (no se hace). |
-| F44 | Acceso directo en el .zip de Linux (por ahora solo en local: `gamemolde` en la terminal, con `gamemolde.sh` y alias en ~/.bashrc; el `.desktop` se retiró: los lanzadores y el icono definitivo, al final, cuando el programa esté listo) | Un `.desktop` dentro del `.zip` (de la ficha P.7). |
-| F45 | Miniaturas de piezas ya hechas (pospuesto: al final, con la interfaz; las capturas las hace el usuario) | Imágenes comprimidas (WebP o PNG) generadas con un solo comando, sin depender del shader al ejecutar (de la ficha AB.13b). |
 | F47 | Autoguardado del Taller (listo, falta revisión visual) | Que el autoguardado (F7) guarde también la pieza del Taller sin guardar, solo si se está trabajando en el Taller. |
-| F49 | Pelo hacia atrás al atacar (en parte: listo la mezcla entre clips, falta revisión visual; el pelo largo sigue entrando: long01 27 mm, trenza 46 mm) | En las animaciones de ataque el pelo largo aún entra en la piel (long01 35 mm, trenza 49 mm). Solución: en esas animaciones, lanzar el pelo hacia atrás (empuje o gravedad hacia atrás mientras dura el ataque). |
-| F51 | Publicar el pack base CC0 suelto (pospuesto: cuando el programa esté listo y se decida lanzarlo, con F30) | Empaquetar los packs propios como pack aparte con licencia CC0 y publicarlo junto a la 0.2.0 (F30). Se publican los dos: el programa con los assets dentro y el .zip de assets aparte. El .zip lleva un LEEME que da a conocer GameMolde (qué es, enlace de descarga y captura) para atraer a quien busca assets CC0. Decidido en F31 (D36) y el 2026-12-07. |
 | F52 | Tiras del pelo medidas en pose A al exportar (listo, falta revisión visual) | Visto en F33b: long01 en el `.tscn` exportado se queda atrás 30 mm menos que en el editor al girar la cabeza (257,7 frente a 288,3 mm) porque las tiras de la espalda se miden en el cuerpo en pose T. Propuesta: medir solo las tiras con el cuerpo exportado puesto en la pose A del editor (todo en pose A deja la trenza quieta a 33 mm en pose T). |
 | F53 | Mano y dedos dentro del muslo al sentarse (pospuesto: se acepta como defecto del clip CC0; lo resuelven las poses y animaciones propias, F59) | Visto en F34 (reserva vieja del revisor, 5.10): en «Sentarse», con los límites de F22 encendidos, vértices de la mano entran 58 mm (neutro) y 71 mm (todo a 1) en el muslo; sin límites 52 y 103 mm. Los límites no lo arreglan. Medida con `pruebas/godot/probar_reservas_revisor.gd` (pose T, mitad del clip). |
 | F57 | Expresiones vacías (listo con M5, falta revisión visual) | `blender/expresiones.json` está vacío desde el 2026-11-25: el personaje se exporta sin expresiones VRM, aunque CLAUDE.md las da por hechas (visto en F41). Queda así hasta que hagamos las expresiones. |
@@ -66,11 +59,9 @@ Cada una cabe en un paso corto. Hay 60.
 | F75 | Deshacer en Acabado (listo, falta revisión visual) | Visto en M24a: Ctrl+Z no deshace los cambios del panel Acabado (maquillaje, pintura facial, estilo). |
 | F81 | `probar_expresiones` en rojo (listo, falta revisión visual; invertidos → F85) | Visto en M42: 2 fallos del cuerpo (triángulos invertidos y el parpadeo no cierra el ojo). Averiguar qué paso lo provocó (¿M30b regeneró `cuerpo.glb`?). Ficha `ruta/pasos/F81_expresiones_en_rojo.md`: no es M30b, viene de M5. Hecho A+B (2026-12-10): 48 correcciones `expr_blink*<forma de cabeza>` y la raja del ojo cerrado fuera de la cuenta; hueco 3,2 mm aceptado (límite `MAX_GAP_MM` 3,21, provisional; sin correcciones de segundo orden); los invertidos fuera de la raja pasan a F85. |
 | F85 | Triángulos invertidos fuera de la raja del ojo en `probar_expresiones` (listo, falta revisión visual) | Visto en F81 (medido el 2026-12-10, `probar_expresiones.gd`, cuerpos de serie + 10 al azar, semilla 38): con el parpadeo, 6 en la cara anime (los mismos de M5; `probar_expresiones_m5.py` los admite con `BLINK_INVERTED` 6), de 4 a 10 en los 10 extremos de Ojos y de 10 a 58 en los cuerpos al azar; además, otras expresiones en cuerpos al azar: happy hasta 36 (`azar_8`), angry hasta 10, surprised hasta 6, sad 2 y visemas de 2 a 8; `eye_corner_1` + happy, 2. Es el único fallo que queda en `probar_expresiones.gd`. Ficha `ruta/pasos/F85_invertidos_fuera_de_la_raja.md`. |
-| F86 (pospuesto: con otro agente al rehacer peinados) | `probar_fisica_por_peinado` en rojo | Visto en M44 (ya fallaba sin su cambio): la trenza da 34,3 mm con límite 30. |
 | F88 (listo, falta revisión visual) | `probar_zonas_packs` en rojo | Visto en M27c (ya fallaba antes): fallan la linterna y el orbe de `claude_luces`. |
 | F103 (listo, falta revisión visual) | `probar_tema` en rojo | Visto en la batería del 2026-12-10: hay colores escritos a mano fuera de `tema/` (`body_view.gd:1221`, `main.gd:303`, `material_editor.gd:220`, `preview_light.gd:21`…). |
 | F107 | Idea: cuentas leídas de los datos (listo; ficha `ruta/pasos/F107_cuentas_de_los_datos.md`) | Que probar_formas y probar_formas_rasgos cuenten filas y formas leyendo deslizadores.csv en vez de números escritos a mano (visto en F93). |
-| F108 | Idea: peso de los peinados | Visto en F101: la trenza `cabello_trenza` tiene 24 886 vértices, más que todo el cuerpo (14 517). Revisar un presupuesto de vértices por peinado al rehacerlos (con F86). |
 | F109 | `probar_exportar` no vigila la jerarquía de huesos (listo) | Visto en F102: con `LeftHand` colgada a propósito de `LeftUpperArm`, `probar_exportar.gd` siguió en verde; solo lo detecta `probar_retarget` (por su `.sh`). Añadir una comprobación de padre de cada hueso contra `SkeletonProfileHumanoid`. |
 | F111 | Idea: versión rápida de probar_exportar_datos (listo; ficha `ruta/pasos/F111_exportar_datos_rapida.md`) | Visto en F105: tarda ~18 min por los 243 cuerpos aleatorios comparados con MPFB. Una versión corta para la batería (menos cuerpos) y la larga para pasarla de vez en cuando. |
 | F112 | `probar_textura_pieza` da 3 fallos (listo) | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
@@ -82,7 +73,7 @@ Cada una cabe en un paso corto. Hay 60.
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -94,7 +85,6 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M7 | Ojos más extremos (listo, falta revisión visual) | Más recorrido en los deslizadores de ojos, y separación de los ojos. Pedido del usuario: ojo e iris más grandes, ojos más separados y más inclinados, y más cerrados (efecto achinado); de lo normal a lo extremo, y que las expresiones (M5) funcionen con todo ese recorrido. |
 | M8 | Estilo como archivo (listo, falta revisión visual) | Sombras, contorno y luz guardados en un archivo. Un estilo nuevo sería un archivo nuevo. |
 | M9 | Contorno por zona (listo, falta revisión visual) | Más fino en la cara, sin grumos en los dedos y con color propio. |
-| M10 | Windows (pospuesto: cuando el programa esté listo para lanzarse, con F51 y F30) | Build, paquete .zip y pruebas con rutas que tienen tildes. |
 | M11 | Estudio de poses (listo, falta revisión visual) | La parte interna ya está. Falta la pestaña para girar huesos, guardar la pose y sacar un PNG transparente. Aprobado por el usuario (2026-12-08): crear la pestaña nueva sin interferir ni solapar con lo que ya hay. |
 | M12 | Poses (listo, falta revisión visual) | Biblioteca de poses, pose en espejo, mezcla de dos poses, partes bloqueadas y gestos de mano. |
 | M13 | Foto del estudio (listo, falta revisión visual) | Lente, vista ortográfica, alta resolución, hoja de giro y modos de dibujo (silueta, contorno, color plano, facetado, maniquí de cajas, normales y profundidad). |
@@ -105,7 +95,6 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M18 | Arreglos de assets (pospuesto: cuando se arreglen y se den pesos a todos los assets seguidos) | Falda con pesos de piernas, kigurumi sin rasgarse y juntar piezas sueltas en una sola. |
 | M72 | Deshacer color y sitio de piezas (listo, falta revisión visual) | Que Ctrl+Z también deshaga cambiar el color (y las zonas) de una pieza puesta y mover un accesorio. Visto en M16. |
 | M19 | Visor transparente (listo, falta revisión visual) | Cristal en el casco (piezas con transparencia). |
-| M20 (pospuesto: cuando se modelen más assets) | Taller: más objetos | Escudos, hachas, mazas, bastones y puntos de agarre (mano, espalda, cadera). Partida en M20a–M20e. |
 | M20a | Objetos de pack en los puntos de agarre (listo, falta revisión visual) | Los 4 anclajes y «Colocar» ya existen (13.1a–13.3e), pero un objeto rígido de un pack `claude_*` pierde sus zonas (`PieceImport` no lee `COLOR_0`) y `probar_zonas_packs` exige zonas. Que un objeto de pack se cuelgue de mano, espalda o cadera con sus zonas, en el editor y en el `.glb`. |
 | M20b | Escudos (listo, falta revisión visual) | Primera familia de objetos, con su generador y su pack `claude_escudos` (tras M20a). |
 | M20c | Hacha y maza de muestra (listo, falta revisión visual) | Solo una de cada, en `claude_objetos`, para probar el agarre (con el bastón y los escudos). El resto de armas lo hace el usuario con sus assets. |
@@ -140,8 +129,6 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M45 | Hombros de la mujer musculada (listo, falta revisión visual) | `shoulder_height_decr` invierte 4 triángulos con mujer, músculo y grasa al máximo. |
 | M47 (pospuesto: hacerlo junto al próximo cambio de formato de pack o con M21; medido en `ruta/pasos/M47_piezas_rigidas_ligeras.md`) | Piezas rígidas más ligeras | Colas, cascos, gorras y orejas guardan el mismo movimiento en cada vértice. Con uno por forma se ahorran unos 61 MB. |
 | M48 (pospuesto: hasta que una especie con más huesos —alas, colas con huesos— lo necesite; medido: MPFB da hasta 6 influencias, `blender/poner_rig.py` recorta a 4; 608 vértices de tronco y cuello, error máx. 3,9 mm con el tronco a 45°) | Exportar con 8 influencias | Opción de exportar con 8 influencias por vértice. Godot lo admite; otros motores solo leen 4. |
-| M76 (pospuesto: cuando el responsable tenga sus propios assets) | Quitar los packs gratuitos de la fase inicial | Las prendas de MakeHuman y OverScore (y lo que dependa de ellas: presets, pruebas como la lista `REMAKE` de `probar_ropa_extremos.gd`, créditos y ejemplos) se van del programa. Sustituye a la antigua M49 (rehacer 25 de esas prendas), que se borra. |
-| M77 | Idea (Android): bajar la memoria del driver | Visto en M21: el driver de la tarjeta reserva ~250 MB en cuanto se lee la malla del cuerpo (`surface_get_arrays`, 42 llamadas en 25 archivos). Guardar también la base del cuerpo en la CPU (igual byte a byte) y usarla en esas llamadas. Solo para la versión de Android; en PC no compensa (ver `ruta/pasos/M21_memoria.md` §5). |
 | M78 | Diálogo para importar piezas (13.3f) (listo, falta revisión visual; botón «Importar pieza…» en Accesorios, `pieces_panel.gd`; prueba `probar_importar_dialogo.gd`) | Visto en M60a: no hay forma de importar una pieza (`.glb` propio) desde la interfaz; solo por código y en las pruebas. Comprobar primero si existe en otro sitio (la tabla de funciones de plataforma tiene `importar_pieza`). Con interfaz: seguir el rumbo de interfaz del usuario. |
 | M50 | La ventana según la plataforma (15.2b) (listo, falta revisión visual; ficha `ruta/pasos/M50_ventana_plataforma.md`) | La ventana consulta la tabla de funciones por plataforma. Necesita el Estudio (10.3). |
 | M51 | TA.10 y TA.11 Cerrar el Taller (listo, falta revisión visual; ficha `ruta/pasos/M51_cerrar_taller.md`) | Mensajes de error claros, límites, documentación y el informe final del Taller. |
@@ -156,13 +143,11 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M54g | Giro animado (listo, falta revisión visual; ficha `ruta/pasos/M54g_giro_animado.md`) | Secuencia PNG del giro (N vistas, como la hoja de giro). Godot no escribe GIF ni APNG (comprobado: `Image` solo guarda PNG, JPG, WebP, EXR y DDS; `MovieWriter` graba toda la ejecución, no sirve dentro del programa), así que vídeo, no. **Decide el usuario**: solo secuencia PNG; APNG con un escritor mínimo propio (MIT: reempaqueta los PNG de Godot, color completo y transparencia suave); o GIF con un codificador propio (MIT: paleta de 256 colores y LZW, transparencia de 1 bit, más código). Medio.  Decidido (usuario): secuencia de PNG + APNG con escritor propio mínimo (MIT); GIF quizá más adelante. |
 | M56a | Taller desde imagen: el dibujo como textura de la pieza (listo, falta revisión visual; ficha `ruta/pasos/M56a_dibujo_textura.md`; receta `version` 2) | Casilla «Usar el dibujo como textura»: UV planas de frente y detrás, la imagen de origen como textura y el lateral con el color. |
 | M56b | Taller desde imagen: separar zonas por color (listo, falta revisión visual; ficha `ruta/pasos/M56b_receta_v3.md`; receta `version` 3) | Varias zonas de color de la imagen, cada una con su región y su color en la receta (cambia el formato). Aprobado por el usuario (2026-12-10): la receta sube a `version` 3; las recetas de la versión 2 se siguen leyendo como recetas con una sola zona. Hacerlo junto con los demás cambios de la versión 3, si los hay, para adaptarlo todo a la vez. |
-| M56c | Taller desde imagen: máscara hecha a mano | Pincel para añadir o quitar silueta sobre la miniatura (interfaz grande; guardar la máscara cambia el formato). |
 | M57 | Taller: calidad (partida en M57a… M57e; el contador de triángulos ya existe, TA.3c, y las miniaturas automáticas al guardar, TA.5b) | Silueta encima para comparar, número de lados, recentrar el pivote, historial de recetas y exportar a OBJ. |
 | M57a | Taller: exportar a OBJ (listo, falta revisión visual; ficha `ruta/pasos/M57a_exportar_obj.md`; sin cambio de formato ni controles nuevos) | «Exportar» admite `.obj`: escribe `.obj` + `.mtl` (un material por región) y el dibujo en `.png`. |
 | M57b | Taller: silueta encima para comparar (listo, falta revisión visual) | En Desde imagen, la imagen de origen semitransparente sobre el visor para comparar con la pieza. Sin cambio de formato; un conmutador en el visor (interfaz pequeña). |
 | M57c | Taller: recentrar el pivote (listo, falta revisión visual; ficha `ruta/pasos/M56b_receta_v3.md`; receta `version` 3) | Elegir el origen de la pieza (base, centro o mango). Cambia el formato: campo en la receta (hacerlo con la `version` 3 de M56b). |
 | M57d | Taller: número de lados (listo, falta revisión visual; ficha `ruta/pasos/M56b_receta_v3.md`; receta `version` 3) | Lados de las piezas redondas de la espada (mango, pomo). Cambia el formato (receta `version` 3, con M56b). |
-| M57e | Taller: historial de recetas | Lista de versiones anteriores de la pieza para volver a una. Interfaz grande; guardarlo en el pack cambia el formato. |
 | M58 | Icono del .exe, instalador y firma | Icono propio en el `.exe` (`rcedit` con Wine), un instalador y firma de código (de la ficha 8.4). |
 | M59 | Proyecto con la malla dentro (listo; ficha `ruta/pasos/M59_proyecto_con_piezas.md`) | Que el `.gmolde` pueda llevar la malla de las piezas importadas (de la ficha 13.3). Decisión del usuario (2026-12-11): el archivo para compartir personajes es el `.gmolde` (con esto, completo); el código corto `GM2` (M64) es para pegar como texto. |
 | M60a | Textura de las piezas importadas en la vista y en el .glb (listo, falta revisión visual) | 13.3h-b, que nunca se hizo: hoy la textura de una pieza importada no se ve ni sale en el `.glb` (ficha `ruta/pasos/M60_recortes_texturas_piezas.md`). |
@@ -188,7 +173,7 @@ Cada una lleva varios pasos. Hay 99. De M1 a M4 son de la Fase PO (ficha `ruta/p
 
 ## Difíciles
 
-Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
+Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -218,7 +203,6 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 | D15 | Especies sencillas | Elfo, orco, enano y gigante con presets y piezas. Necesita D14. |
 | D16 | Niveles de polígonos al exportar | Low-poly, ligero, medio y completo. |
 | D17 | Grado de realismo (ficha `ruta/pasos/D17_estilo_semirrealista.md`, aprobada 2026-12-14: 1a, 2a, 3a; D17a, D17b y D17c listos, falta revisión visual) | De anime a semirrealista. 2026-12-14, pedido del usuario (después de D23): el estilo «Semirrealista» deja de ser anime y se parece a `diseno/referencia_estilo_quaternius.png` (luz continua sin bandas ni contorno, piel cálida, relieve suave de cara y músculos, brillo suave). |
-| D18 | Taller desde imagen | Varios contornos, bisel, relieve y volumen abombado. |
 | D19 | Manchas, rayas y escamas en la piel (ficha `ruta/pasos/D19_manchas_rayas_escamas.md`, aprobada 2026-12-15: 1a, 2a, 3b; listo, falta revisión visual) | Dibujos que siguen al cuerpo. Se apoya en los tatuajes (D1). |
 | D20 | Pieles especiales | Piedra, metal, cristal, fantasma, y runas o venas que brillan. |
 | D21 | Ropa importada que se ajusta sola | Cualquier prenda que importes sigue al cuerpo. |
@@ -226,19 +210,13 @@ Cada una es una fase entera. Hay 27. D1 y D2 son de la Fase PO.
 | D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |
 | D29 | Cabeza en el juego (ficha `ruta/pasos/D29_cabeza_en_el_juego.md`, aprobada 2026-12-15: 1a, 2b, 3a; listo, falta revisión visual) | Visto en la ficha D23 (§7): fuera del editor nadie pone `hair_head` cada fotograma, así que la sombra de cara limpia (D23) y el brillo del pelo se quedan fijos al girar la cabeza. Un script pequeño que viaje con el personaje exportado y lo haga. Orden del usuario (2026-12-14): D23, luego D17 (semirrealista Quaternius), luego esta. |
 | D29b | Pelo toon en el juego | Visto en D29 (decisión 3a): el pelo del `.glb` lleva un material estándar y en el juego no tiene banda de brillo; exportar también su material toon (como el `.tres` del cuerpo) y que siga a la cabeza. Idea, sin ficha. |
-| D25 | Armaduras por piezas | Placas que siguen al cuerpo, y capas con física. |
-| D26 | Ojos extra y cuatro brazos | Ojos y extremidades extra, con física. |
-| D27 | Genitales | Aprobado | seleccionador (no solo por el genenero del personaje | deslizador par tamaño: pieza aparte, apagada por defecto
-| D28 | Taller: más familias | Piezas por revolución (jarrones, botellas, copas), vóxeles desde pixel art, piezas por capas de PNG, y cofres y cajas. |
 
 ## Muy difíciles
 
-Son de largo plazo y cada una cambia mucho el programa. Hay 15. De L8 a L11 son los animales y monstruos.
+Son de largo plazo y cada una cambia mucho el programa. Hay 11. De L8 a L11 son los animales y monstruos.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
-| L1 | Exportar a VRM 1.0 | El formato de los programas de VTuber. Necesita tu permiso de red. |
-| L2 | Android | El estudio de poses en el móvil o la tablet. Empieza con un APK de prueba y decide qué hacer con las 40 formas de cara (9.2c). |
 | L3 | Base chibi y especies no humanas | Cuerpos con otra malla, no solo el humano. También una base de caricatura. |
 | L4 | Plugin para Godot | El editor dentro de Godot, como una pestaña más. |
 | L5 | NPC en el juego | Crear multitudes variadas mientras se juega. |
@@ -249,16 +227,4 @@ Son de largo plazo y cada una cambia mucho el programa. Hay 15. De L8 a L11 son 
 | L10 | Piernas de animal | Con el talón elevado. |
 | L11 | Criaturas raras | Insectoide. |
 | L12 | Escultura libre | Moldear la malla con pinceles. Necesita guardar formas dispersas. |
-| L13 | Rig automático con IA | Poner huesos a mallas importadas (UniRig). Solo con una GPU de más de 8 GB. |
-| L14 | Versión web | Con la exportación web de Godot, sin reescribir el núcleo en otro lenguaje. |
 | L15 | Pincel de pelo | Dibujar mechones con un pincel, como en VRoid. La hoja de ruta lo veía muy caro. |
-
-
-
-## Interfaz
-
-Por decidir: la interfaz la trabajaré yo al final.
-
-| Código | Tarea | Qué es |
-| --- | --- | --- |
-| I1 | Color al pasar el ratón | Cambio de color de 120 ms al pasar el ratón por un botón (de la ficha IU.10). Sin decidir. |
