@@ -33,6 +33,7 @@ extends RefCounted
 # M53 (ficha ruta/pasos/M53_escena_estudio.md): studio.scene (StudioScene: objetos, fondo y efectos) igual que las luces;
 #   studio.cast (StudioCast: otros personajes) se vacía al salir. paint, start_job, head_axes_of y follow son estáticas
 #   para que StudioCast hornee y pinte igual.
+# M39b (ficha ruta/pasos/M39b_luces_en_glb.md): las luces de las piezas ya vienen en el horneado (GlbExporter.after_bake).
 # M54a (ficha ruta/pasos/M54a_capas_png.md): await studio.save_layers(carpeta, 2.0)   # una capa por PNG (StudioPhoto.LAYERS)
 # M54d (ficha ruta/pasos/M54d_hoja_expresiones.md): await studio.save_expressions(ruta, 1.0)   # la cara con cada expresión
 # M54e (ficha ruta/pasos/M54e_referencia_fondo.md): la referencia de studio.scene no sale en las fotos ni en las capas
@@ -52,8 +53,6 @@ const ApngWriter := preload("../addons/creador/apng_writer.gd")  # M54g
 const DrawModes := preload("../addons/creador/draw_modes.gd")  # M13
 const Platform := preload("platform.gd")  # F90: tope de lado de la imagen
 const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
-const PieceLight := preload("../addons/creador/piece_light.gd")  # M39
-const RigidPiece := preload("../addons/creador/rigid_piece.gd")
 const StudioLights := preload("../addons/creador/studio_lights.gd")  # M52
 const StudioScene := preload("../addons/creador/studio_scene.gd")  # M53
 const StudioCast := preload("studio_cast.gd")  # M53
@@ -204,8 +203,6 @@ func _place(baked: Node3D) -> Error:
 		return ERR_CANT_CREATE
 	skeleton = character.find_children("*", "Skeleton3D", true, false)[0]
 	hair = paint(view, character)
-	for holder: BoneAttachment3D in view.accessories.values():  # M39: las piezas que dan luz, también aquí
-		PieceLight.copy_to_socket(skeleton, holder.bone_name, RigidPiece.get_place(holder), holder.get_meta("light") if holder.has_meta("light") else null)
 	view.viewport.add_child(character)
 	lights.attach(view.viewport)  # M52
 	_attach_scene()  # M53

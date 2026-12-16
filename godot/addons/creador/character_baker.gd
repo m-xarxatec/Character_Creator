@@ -20,6 +20,7 @@ extends RefCounted
 ## - pieces (paso AB.7): mallas que siguen al cuerpo (BodyPiece), horneadas igual y detrás del cuerpo en el esqueleto
 ##   (el cuerpo sigue siendo su primer hijo). El suelo lo marca el cuerpo.
 ## - rigid (paso AB.11): accesorios rígidos (BoneAttachment3D de RigidPiece), como mallas al 100 % de su hueso.
+##   M39b: sus luces (PieceLight) quedan en job["lights"] con su sitio respecto al hueso horneado; las cuelga GlbExporter.
 ## - cache (paso OPT.3a): formas ya leídas del cuerpo (MeshBaker._add_shapes); solo del cuerpo, no de las piezas.
 ## - Paso 9.7.3 (D31): las formas de expresión (expr_*) no se hornean (tampoco la que se prueba en la vista): cada malla
 ##   que las tiene sale con ellas como formas, con el nombre VRM (sin expr_), ya en la pose de la variante. A cada una se
@@ -33,6 +34,7 @@ const TPose := preload("t_pose.gd")
 const RigidPiece := preload("rigid_piece.gd")
 const ShapeWeights := preload("shape_weights.gd")  # paso 9.7.3
 const HairContact := preload("hair_contact.gd")  # M44
+const PieceLight := preload("piece_light.gd")  # M39b
 
 
 static func bake(mesh: MeshInstance3D, skeleton: Skeleton3D, t_pose: bool, profile_axes := false, pieces: Array = [],
@@ -78,12 +80,16 @@ static func prepare_bake(mesh: MeshInstance3D, skeleton: Skeleton3D, t_pose: boo
 		names.append(skeleton.get_bone_name(bone))
 		parents.append(skeleton.get_bone_parent(bone))
 	var accessories := []
+	var lights := []  # M39b: las luces de las piezas (datos, sin nodos: si el trabajo se descarta no queda nada suelto)
 	for holder: BoneAttachment3D in rigid:
 		var bone := skeleton.find_bone(holder.bone_name)
 		for instance in RigidPiece.meshes(holder):
 			accessories.append({"bone": bone, "name": instance.name, "mesh": instance.mesh, "transform": instance.transform})
+			for light: Node in instance.get_children().filter(func(n: Node) -> bool: return n is Light3D):
+				lights.append({"bone": bone, "name": instance.name + "_luz", "transform": instance.transform * light.transform,
+					"data": PieceLight.read(light)})
 	return {"skeleton_name": skeleton.name, "names": names, "parents": parents, "posed": posed, "meshes": meshes,
-		"accessories": accessories, "bases": profile_global_bases() if profile_axes and t_pose else {}}
+		"accessories": accessories, "lights": lights, "bases": profile_global_bases() if profile_axes and t_pose else {}}
 
 
 ## Lo que compute_bake necesita de una malla (la pose ya puesta). cache: la de MeshBaker._add_shapes (solo el cuerpo).
@@ -185,6 +191,20 @@ static func compute_bake(job: Dictionary) -> void:
 			globals[bone] = Transform3D(bases[names[bone]], globals[bone].origin)
 	job["globals"] = globals
 	job["to_ground"] = to_ground
+	_place_lights(job)
+
+
+## M39b: cada luz, en el sitio de su hueso horneado al que va su pieza (como RigidPiece.to_skinned: pose × sitio + suelo),
+## sin escala. «local» = respecto al hueso (o anclaje) en el reposo nuevo; «bone» pasa a ser el nombre.
+static func _place_lights(job: Dictionary) -> void:
+	var globals: Array[Transform3D] = job["globals"]
+	var posed: Array[Transform3D] = job["posed"]
+	for entry: Dictionary in job["lights"]:
+		var bone: int = entry["bone"]
+		var place: Transform3D = posed[bone] * entry["transform"]
+		var world := Transform3D(place.basis.orthonormalized(), place.origin + job["to_ground"])
+		entry["local"] = globals[bone].affine_inverse() * world
+		entry["bone"] = job["names"][bone]
 
 
 ## M44: en pose T, el pelo con cadenas que toca la piel en la pose A (la del editor) va con ella (HairContact).

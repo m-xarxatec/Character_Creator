@@ -1,7 +1,8 @@
 extends SceneTree
 # Paso M40 (ruta/pasos/M40_exportar_optimizado.md): exportar optimizado para juego (game_merge.gd).
 # Con el programa entero (main.gd), sin ventana: pelo, camiseta, cuernos (rígidos, 2 mallas), body con zonas y hacha
-# (rígida, 3 zonas). Con la casilla: 1 malla, 1 superficie, 1 material, 1 textura (MASK); mismos huesos y anclajes;
+# (rígida, 3 zonas). Con la casilla: 1 malla, 1 superficie, 1 material, 2 texturas (MASK; color y, por el hacha
+# metálica, metal/rugosidad de M40b1); mismos huesos y anclajes;
 # formas VRM presentes y a 0 (la del cuerpo, igual); pesos válidos y en su hueso; posiciones y color por vértice iguales;
 # el atlas da en cada vértice el color de su parte por separado; sin .tres ni .tscn. Sin la casilla, el .glb es el de
 # siempre (la ruta con game = false da el mismo archivo que export_glb; comprobado además contra un .glb de antes del
@@ -107,9 +108,10 @@ func _check_files() -> void:
 		FileAccess.get_file_as_bytes(OUT_OFF).size(), FileAccess.get_file_as_bytes(OUT_ON).size(),
 		count.call(off, "meshes"), count.call(on, "meshes"), primitives.call(off), primitives.call(on),
 		count.call(off, "materials"), count.call(on, "materials"), count.call(off, "textures"), count.call(on, "textures")])
-	check("1 malla, 1 superficie, 1 material, 1 textura, 1 piel", count.call(on, "meshes") == 1 and primitives.call(on) == 1
-		and count.call(on, "materials") == 1 and count.call(on, "textures") == 1 and count.call(on, "images") == 1
-		and count.call(on, "skins") == 1)
+	check("1 malla, 1 superficie, 1 material, 2 texturas (color y metal/rugosidad, M40b1), 1 piel", count.call(on, "meshes") == 1
+		and primitives.call(on) == 1 and count.call(on, "materials") == 1 and count.call(on, "textures") == 2
+		and count.call(on, "images") == 2 and count.call(on, "skins") == 1
+		and on["materials"][0].get("pbrMetallicRoughness", {}).has("metallicRoughnessTexture"))
 	check("material con recorte (MASK)", on["materials"][0].get("alphaMode", "") == "MASK")
 	var mesh: Dictionary = on["meshes"][0]
 	var names: Array = mesh.get("extras", {}).get("targetNames", [])

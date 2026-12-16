@@ -25,6 +25,8 @@ extends RefCounted
 ##   BodyMaterial.set_tattoos(species.mesh, lista)        # PO.3a: tatuajes (TattooLibrary); devuelve los avisos
 ##   BodyMaterial.set_pattern(species.mesh, dibujo)       # D19a: manchas, rayas o escamas (SkinPattern), bajo los tatuajes
 ##   BodyMaterial.pattern_grooves(species.mesh)           # D19b: surcos del dibujo para el .glb (null si el estilo no tiene relieve)
+##   BodyMaterial.use_skin_library(view.materials)        # M75: la biblioteca de materiales que ve la piel (la de la app)
+##   BodyMaterial.set_own_skin_material(species.mesh, "metal_mio")  # M75: un material propio en la piel (false: no está)
 ## Paso AB.6: una pieza usa una copia del toon que se adelanta PIECE_PULL metros hacia la cámara: tapa la piel que
 ## asoma a menos de esa distancia al moverse (sin borrar nada). El shader del cuerpo no cambia.
 ## El interruptor de la prenda, los colores y el grosor son parámetros del material: el exportador (paso 3.6) lee
@@ -44,7 +46,8 @@ const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la
 const SKIN_MATERIALS := 12  # M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
 const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
 	"skin_mat_emission": "zone_emission"}  # M26: uniform de toon_soft → valor de MaterialLibrary.to_shader
-static var _skin_library: MaterialLibrary  # M26: los de serie, leídos una vez
+static var _skin_library: MaterialLibrary  # M26: los de serie, leídos una vez; M75: o la de use_skin_library
+const OWN_SKIN_META := "material_piel"  # M75: meta del material del cuerpo con el id del material propio de la piel
 const OUTLINE_SHADER := preload("outline.gdshader")
 const DEFAULTS := {
 	"skin_color": Color(0.80, 0.80, 0.80), "garment_color": Color(0.20, 0.20, 0.23), "show_garment": true, "unlit": false,
@@ -402,9 +405,8 @@ static func set_skin(mesh: MeshInstance3D, name: String, value: float) -> bool:
 		material = material.get_meta("outline")
 	material.set_shader_parameter(name, roundf(clamped) if name == "freckles" else clamped)
 	if name == "skin_material":  # M26: los valores del material en sus uniforms
-		var shader_values := skin_material_values(roundi(clamped))
-		for key: String in SKIN_MATERIAL_KEYS:
-			material.set_shader_parameter(key, shader_values.get(SKIN_MATERIAL_KEYS[key], 0.0))
+		material.remove_meta(OWN_SKIN_META)  # M75: un número quita el propio
+		_put_skin_values(material, skin_material_values(roundi(clamped)))
 	if name in ["paint_design", "paint_variant"]:  # M24a: los trazos del diseño (el entero más cercano, como el shader)
 		material.set_shader_parameter("paint_strokes", FacePaint.strokes(FacePaint.whole(_number(material, "paint_design")),
 			FacePaint.whole(_number(material, "paint_variant"))))
@@ -424,11 +426,8 @@ static func skin_material_values(index: int) -> Dictionary:
 
 ## M26: los id de los materiales de serie, en su orden (los de la barra «Material»).
 static func skin_material_ids() -> Array[String]:
-	if _skin_library == null:
-		_skin_library = MaterialLibrary.new()
-		_skin_library.load_all()
 	var ids: Array[String] = []
-	for id: String in _skin_library.ids():
+	for id: String in _library().ids():
 		if not _skin_library.is_own(id):  # solo los de serie
 			ids.append(id)
 	return ids
@@ -440,6 +439,94 @@ static func skin_material_names() -> Array:
 	for id: String in skin_material_ids():
 		names.append(_skin_library.material_name(id))
 	return names
+
+
+## M26: la biblioteca de la piel (si nadie dio una con use_skin_library, una leída aquí una vez).
+static func _library() -> MaterialLibrary:
+	if _skin_library == null:
+		_skin_library = MaterialLibrary.new()
+		_skin_library.load_all()
+	return _skin_library
+
+
+## M75: la piel usa esta biblioteca (la del editor de materiales): así ve los propios en cuanto se crean.
+static func use_skin_library(library: MaterialLibrary) -> void:
+	_skin_library = library
+
+
+## M75: los uniforms skin_mat_* desde MaterialLibrary.to_shader ({}: todos a 0).
+static func _put_skin_values(material: ShaderMaterial, shader_values: Dictionary) -> void:
+	for key: String in SKIN_MATERIAL_KEYS:
+		material.set_shader_parameter(key, shader_values.get(SKIN_MATERIAL_KEYS[key], 0.0))
+
+
+## M75: pone en la piel el material propio id ("" o uno que no está: piel normal y false). Solo en estilo anime.
+static func set_own_skin_material(mesh: MeshInstance3D, id: String) -> bool:
+	if not is_soft(mesh):
+		return false
+	set_skin(mesh, "skin_material", 0.0)
+	if id == "" or not _library().is_own(id):
+		return false
+	var material := mesh.material_override as ShaderMaterial
+	material.set_meta(OWN_SKIN_META, id)
+	_put_skin_values(material, MaterialLibrary.to_shader(_library().values(id)))
+	return true
+
+
+## M75: el id del material propio de la piel ("" si no lleva ninguno o no es estilo anime).
+static func own_skin_material(mesh: MeshInstance3D) -> String:
+	if not is_soft(mesh):
+		return ""
+	return (mesh.material_override as ShaderMaterial).get_meta(OWN_SKIN_META, "")
+
+
+## M75: vuelve a poner el propio de la piel (sus valores de ahora, tras guardarlo); si ya no está, piel normal.
+static func refresh_own_skin(mesh: MeshInstance3D) -> void:
+	var id := own_skin_material(mesh)
+	if id != "":
+		set_own_skin_material(mesh, id)
+
+
+## M75: MaterialLibrary.to_shader del material de la piel (propio o de serie; {} con piel normal). Lo usa el .glb.
+static func skin_values(mesh: MeshInstance3D) -> Dictionary:
+	var id := own_skin_material(mesh)
+	if id != "" and _library().is_own(id):
+		return MaterialLibrary.to_shader(_library().values(id))
+	return skin_material_values(roundi(get_skin(mesh)["skin_material"]))
+
+
+## M75: los id de la barra «Material» entera: los de serie y, después, los propios (en el orden de la biblioteca).
+static func skin_choices() -> Array[String]:
+	var ids := skin_material_ids()
+	for id: String in _library().ids():
+		if _library().is_own(id):
+			ids.append(id)
+	return ids
+
+
+## M75: los nombres de la barra entera (0: «Piel normal»).
+static func skin_choice_names() -> Array:
+	var names: Array = ["Piel normal"]
+	for id: String in skin_choices():
+		names.append(_library().material_name(id))
+	return names
+
+
+## M75: elige en la barra entera: 0 piel normal; 1 a SKIN_MATERIALS, los de serie; luego, los propios.
+static func set_skin_choice(mesh: MeshInstance3D, index: int) -> void:
+	var ids := skin_choices()
+	if index > SKIN_MATERIALS and index <= ids.size():
+		set_own_skin_material(mesh, ids[index - 1])
+	else:
+		set_skin(mesh, "skin_material", index)
+
+
+## M75: la posición en la barra entera del material de la piel.
+static func skin_choice(mesh: MeshInstance3D) -> int:
+	var id := own_skin_material(mesh)
+	if id != "":
+		return skin_choices().find(id) + 1
+	return roundi(get_skin(mesh)["skin_material"])
 
 
 ## M24a: un número del material (0 si no lo tiene).

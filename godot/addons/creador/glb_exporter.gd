@@ -47,6 +47,8 @@ extends RefCounted
 ## M61b2: una pieza con mapa de zonas sale con las zonas opacas horneadas en texturas y el cristal aparte (zone_map_bake.gd).
 ## M40: job["game"] = true (lo pone quien llama tras start) junta todo en una malla, un material y un atlas (game_merge.gd)
 ## al final de finish. Sin él, igual que antes.
+## M39b (ruta/pasos/M39b_luces_en_glb.md): las luces de las piezas (PieceLight) salen como KHR_lights_punctual, hijas del
+## nodo del anclaje o del hueso de su pieza (también con «game»). Sin piezas de luz, el archivo sale igual que antes.
 
 const CharacterBaker := preload("character_baker.gd")
 const Sockets := preload("sockets.gd")
@@ -63,6 +65,7 @@ const PatternBake := preload("pattern_bake.gd")  # M27b
 const DamageZones := preload("damage_zones.gd")  # M36
 const GameMerge := preload("game_merge.gd")  # M40
 const ZoneMapBake := preload("zone_map_bake.gd")  # M61b2
+const PieceLight := preload("piece_light.gd")  # M39b
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -153,7 +156,7 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 					params[name] = value
 			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
 				"makeup": _map_image(mesh, "skin_makeup"), "relief": _map_image(mesh, "skin_relief")}  # M4; M69d: relieve
-		var skin_values := BodyMaterial.skin_material_values(roundi(BodyMaterial.get_skin(mesh)["skin_material"]))
+		var skin_values := BodyMaterial.skin_values(mesh)  # M75: también un material propio
 		if not skin_values.is_empty():  # M26: metal y rugosidad de la piel, como una zona de pieza (sin alfa ni emisión)
 			skin_values.merge({"color": Color.WHITE, "zone_alpha": 0.0, "zone_emission": 0.0}, true)
 			var pbr := ZoneExport.material(skin_values, "cuerpo")
@@ -189,12 +192,14 @@ static func after_bake(job: Dictionary) -> void:
 		morphs[entry["name"]] = entry["morphs"]
 	var body_morphs: Dictionary = job["bake"]["meshes"][0]["morphs"]  # el cuerpo es la primera
 	var baked: Node3D = CharacterBaker.finish_bake(job["bake"])
+	var lights: Array = job["bake"]["lights"]  # M39b
 	job.erase("bake")  # ~decenas de MB de arrays y formas: ya no hacen falta
 	var character: Node3D = Sockets.to_nodes(baked, job["sockets"])
 	baked.free()
 	job["character"] = character
 	if character == null:
 		return
+	PieceLight.hang(character, lights, job["sockets"])  # M39b
 	_color_pieces(character, job["colors"], job["eye_values"].map(func(e: Dictionary) -> StringName: return e["name"]),
 		job["textures"])
 	for name: StringName in job["patterns"]:  # M27b: antes de partir en zonas (lee el código de zona del color por vértice)

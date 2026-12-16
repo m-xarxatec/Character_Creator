@@ -7,7 +7,9 @@ extends RefCounted
 ## - Una piel con un bind por hueso usado; formas de todas las partes (cero donde una parte no la tiene).
 ## - Atlas: una baldosa por imagen distinta (recortada a sus UV, con el color del material dentro, en lineal) y una de
 ##   FLAT px por color liso; las transparentes, con recorte (MASK) y las de dos caras, con los triángulos duplicados.
-## - Se pierden UV2, metal, rugosidad y emisión (el material es mate) y el alfa del color por vértice de las opacas.
+## - M40b1 (ficha `ruta/pasos/M40b_optimizado_completo.md`): metal y rugosidad en un atlas ORM (G rugosidad, B metal)
+##   y la emisión en otro, con las mismas baldosas; cada uno solo si hace falta (algo no mate, algo que emite).
+## - Se pierden UV2, el borde suave de las líneas (recorte) y el alfa del color por vértice de las opacas.
 
 const MeshBaker := preload("mesh_baker.gd")
 const ATLAS_SIZE := 2048
@@ -37,7 +39,8 @@ static func apply(character: Node3D) -> bool:
 	var merged := _merge(surfaces, tiles)
 	var out := MeshInstance3D.new()
 	out.mesh = MeshBaker.with_morphs(merged["arrays"], merged["morphs"])
-	out.mesh.surface_set_material(0, _material(atlas, tiles.any(func(t: Dictionary) -> bool: return t["transparent"])))
+	out.mesh.surface_set_material(0, _material(atlas, tiles.any(func(t: Dictionary) -> bool: return t["transparent"]),
+		_maps(tiles)))
 	out.skin = merged["skin"]
 	var name: StringName = parts[0].name
 	for part: Node in parts:
@@ -87,14 +90,17 @@ static func _tiles(surfaces: Array) -> Array:
 			image = material.albedo_texture.get_image()
 			if image.is_compressed():
 				image.decompress()
+		var pbr := _pbr(material)
 		var found := -1
 		for t in tiles.size():
-			if tiles[t]["color"] == color and tiles[t]["transparent"] == transparent and _same(tiles[t]["image"], image):
+			if tiles[t]["color"] == color and tiles[t]["transparent"] == transparent and _same(tiles[t]["image"], image) \
+					and _same_pbr(tiles[t]["pbr"], pbr):
 				found = t
 				break
 		if found < 0:
 			found = tiles.size()
-			tiles.append({"image": image, "color": color, "transparent": transparent, "lo": Vector2.INF, "hi": -Vector2.INF})
+			tiles.append({"image": image, "color": color, "transparent": transparent, "lo": Vector2.INF, "hi": -Vector2.INF,
+				"pbr": pbr})
 		if image != null:
 			for u: Vector2 in uv:
 				tiles[found]["lo"] = (tiles[found]["lo"] as Vector2).min(u)
@@ -112,6 +118,38 @@ static func _same(a: Image, b: Image) -> bool:
 	return a.get_size() == b.get_size() and a.get_format() == b.get_format() and a.get_data() == b.get_data()
 
 
+## M40b1: lo que el material escribe en glTF: metal y rugosidad (× la textura ORM, «orm») y la emisión (lineal, ya con
+## su fuerza; × la textura de emisión, «glow_image»). Godot pasa `emission` de lineal a sRGB al escribir (zone_export.gd).
+static func _pbr(material: BaseMaterial3D) -> Dictionary:
+	var pbr := {"metal": 0.0, "rough": 1.0, "orm": null, "glow": Color.BLACK, "glow_image": null}
+	if material == null:
+		return pbr
+	pbr["metal"] = material.metallic
+	pbr["rough"] = material.roughness
+	pbr["orm"] = _plain(material.metallic_texture if material.metallic_texture != null else material.roughness_texture)
+	if material.emission_enabled:
+		pbr["glow"] = Color(material.emission.linear_to_srgb() * material.emission_energy_multiplier, 1.0)
+		pbr["glow_image"] = _plain(material.emission_texture)
+	return pbr
+
+
+static func _same_pbr(a: Dictionary, b: Dictionary) -> bool:
+	return a["metal"] == b["metal"] and a["rough"] == b["rough"] and a["glow"] == b["glow"] \
+		and _same(a["orm"], b["orm"]) and _same(a["glow_image"], b["glow_image"])
+
+
+## La imagen de una textura, sin comprimir y en RGBA8 (null sin textura).
+static func _plain(texture: Texture2D) -> Image:
+	if texture == null:
+		return null
+	var image := texture.get_image().duplicate() as Image
+	if image.is_compressed():
+		image.decompress()
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
 ## La parte de la imagen que usan sus UV (repetida si salen de 0–1, como la vista), en RGBA8: tile["crop"], y las UV
 ## exactas que cubre: tile["lo"], tile["hi"]. Las opacas, con alfa 1.
 static func _crop(tile: Dictionary) -> void:
@@ -123,13 +161,21 @@ static func _crop(tile: Dictionary) -> void:
 	var base := (tile["lo"] as Vector2).floor()
 	var from := Vector2i(((tile["lo"] - base) * Vector2(size)).floor())
 	var to := Vector2i(((tile["hi"] - base) * Vector2(size)).ceil()).max(from + Vector2i.ONE).min(from + size * MAX_REPEAT)
+	tile["crop"] = _cut(source, from, to)
+	tile["from"] = from  # M40b1: el mismo recorte para las texturas ORM y de emisión
+	tile["to"] = to
+	tile["lo"] = base + Vector2(from) / Vector2(size)
+	tile["hi"] = base + Vector2(to) / Vector2(size)
+
+
+## Los píxeles de from a to de la imagen repetida (RGBA8).
+static func _cut(source: Image, from: Vector2i, to: Vector2i) -> Image:
+	var size := source.get_size()
 	var crop := Image.create_empty(to.x - from.x, to.y - from.y, false, Image.FORMAT_RGBA8)
 	for y in range(from.y / size.y, ceili(float(to.y) / size.y)):
 		for x in range(from.x / size.x, ceili(float(to.x) / size.x)):
 			crop.blit_rect(source, Rect2i(Vector2i.ZERO, size), Vector2i(x, y) * size - from)
-	tile["crop"] = crop
-	tile["lo"] = base + Vector2(from) / Vector2(size)
-	tile["hi"] = base + Vector2(to) / Vector2(size)
+	return crop
 
 
 ## El atlas (null si no cabe): cada baldosa en tile["spot"] con tamaño tile["size"]. Las de textura, con la misma
@@ -169,6 +215,77 @@ static func _tile_image(tile: Dictionary) -> Image:
 		image.resize(size.x, size.y, Image.INTERPOLATE_CUBIC)
 	if color != Color.WHITE:
 		tint(image, color if tile["transparent"] else Color(color, 1.0))
+	return image
+
+
+## M40b1: {"orm": atlas ORM o null (todo mate), "emission": atlas de emisión o null (nada emite), "glow": la emisión
+## más fuerte (va en el material)}. Las baldosas, en el sitio y con el tamaño de las del color (tras _atlas).
+static func _maps(tiles: Array) -> Dictionary:
+	var matte := tiles.all(func(t: Dictionary) -> bool:
+		return t["pbr"]["metal"] == 0.0 and t["pbr"]["rough"] == 1.0 and t["pbr"]["orm"] == null)
+	var glow := 0.0
+	for tile: Dictionary in tiles:
+		var color: Color = tile["pbr"]["glow"]
+		glow = maxf(glow, maxf(color.r, maxf(color.g, color.b)))
+	return {"glow": glow, "orm": null if matte else _paint(tiles, Color(1.0, 1.0, 0.0), _orm_tile),
+		"emission": null if glow <= 0.0 else _paint(tiles, Color.BLACK, _glow_tile.bind(glow))}
+
+
+## Un atlas RGB con la imagen que da make(tile) en el sitio de cada baldosa (con su borde copiado).
+static func _paint(tiles: Array, fill: Color, make: Callable) -> Image:
+	var atlas := Image.create_empty(ATLAS_SIZE, ATLAS_SIZE, false, Image.FORMAT_RGBA8)
+	atlas.fill(fill)
+	for tile: Dictionary in tiles:
+		var image: Image = make.call(tile)
+		atlas.blit_rect(image, Rect2i(Vector2i.ZERO, tile["size"]), tile["spot"])
+		_bleed(atlas, Rect2i(tile["spot"], tile["size"]))
+	atlas.convert(Image.FORMAT_RGB8)
+	return atlas
+
+
+## La baldosa ORM: R 1, G rugosidad, B metal (× su textura, en lineal).
+static func _orm_tile(tile: Dictionary) -> Image:
+	var pbr: Dictionary = tile["pbr"]
+	var factor := Color(1.0, pbr["rough"], pbr["metal"])
+	var image := _like(tile, pbr["orm"])
+	if image == null:
+		return _flat(tile["size"], factor)
+	if factor != Color.WHITE:
+		for y in image.get_height():
+			for x in image.get_width():
+				image.set_pixel(x, y, Color(image.get_pixel(x, y) * factor, 1.0))
+	return image
+
+
+## La baldosa de emisión: su emisión / la más fuerte (en lineal; en la imagen, sRGB), × su textura.
+static func _glow_tile(tile: Dictionary, glow: float) -> Image:
+	var color := Color(((tile["pbr"]["glow"] as Color) / glow).linear_to_srgb(), 1.0)
+	var image := _like(tile, tile["pbr"]["glow_image"])
+	if image == null:
+		return _flat(tile["size"], color)
+	if color != Color.WHITE:
+		tint(image, color)
+	return image
+
+
+## Una textura de la baldosa (ORM o emisión) recortada y escalada como su color; null sin ella o si la baldosa es lisa
+## (no pasa: el cuerpo y los mapas de zonas llevan textura de color con las mismas UV).
+static func _like(tile: Dictionary, source: Image) -> Image:
+	if source == null or tile["image"] == null:
+		return null
+	var copy := source.duplicate() as Image
+	var size: Vector2i = (tile["image"] as Image).get_size()
+	if copy.get_size() != size:
+		copy.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
+	var image := _cut(copy, tile["from"], tile["to"])
+	if image.get_size() != tile["size"]:
+		image.resize(tile["size"].x, tile["size"].y, Image.INTERPOLATE_CUBIC)
+	return image
+
+
+static func _flat(size: Vector2i, color: Color) -> Image:
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	image.fill(color)
 	return image
 
 
@@ -322,12 +439,26 @@ static func _uvs(uv: Variant, count: int, tile: Dictionary) -> PackedVector2Arra
 	return out
 
 
-static func _material(atlas: Image, transparent: bool) -> StandardMaterial3D:
+## El material único; con los atlas de M40b1 (maps), como el del cuerpo en M26: metal 1 × el azul y rugosidad 1 × el
+## verde del ORM (Godot lo escribe como metallicRoughnessTexture) y emisión blanca × el atlas × la más fuerte.
+static func _material(atlas: Image, transparent: bool, maps: Dictionary) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.resource_name = "personaje"
 	material.metallic = 0.0
 	material.roughness = 1.0
 	material.albedo_texture = ImageTexture.create_from_image(atlas)
+	if maps["orm"] != null:
+		var orm := ImageTexture.create_from_image(maps["orm"])
+		material.metallic = 1.0
+		material.metallic_texture = orm
+		material.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+		material.roughness_texture = orm
+		material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	if maps["emission"] != null:
+		material.emission_enabled = true
+		material.emission = Color.WHITE
+		material.emission_energy_multiplier = maps["glow"]
+		material.emission_texture = ImageTexture.create_from_image(maps["emission"])
 	if transparent:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		material.alpha_scissor_threshold = ALPHA_CUT

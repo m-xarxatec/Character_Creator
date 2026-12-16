@@ -18,6 +18,8 @@ class_name Preset
 ## PO.3a (D77): "tatuajes" (opcional): lista de TattooLibrary; se escribe solo si hay alguno; al leer, [] si falta.
 ## PO.4a (D78): "piercings" (opcional): lista de PiercingPiece; igual que "tatuajes".
 ## D19a: "dibujo_piel" (opcional): el dibujo de SkinPattern; se escribe solo si hay uno; al leer, {} si falta.
+## M75: "material_piel" (opcional): id del material propio de la piel (MaterialLibrary); se escribe solo si hay uno (y
+## entonces piel.skin_material = 0); al leer, "" si falta o no es texto. apply_look lo pone si la biblioteca lo tiene.
 ##
 ## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
 ##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
@@ -52,7 +54,7 @@ const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
 ## PO.3a (D77): campos opcionales, sin subir VERSION: si faltan, su valor por defecto; se escriben solo si no lo son.
 ## Para que uno deje de ser opcional: pasarlo a FIELDS y escribirlo siempre (los presets viejos, con _migrate).
-const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": [], "dibujo_piel": {}}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
+const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": [], "dibujo_piel": {}, "material_piel": ""}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -65,7 +67,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}, own_skin := "") -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -101,6 +103,9 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 	var clean_pattern := SkinPattern.clean(pattern)  # D19a: opcional
 	if not clean_pattern.is_empty():
 		out["dibujo_piel"] = clean_pattern
+	if own_skin != "":  # M75: opcional; manda sobre el número
+		out["material_piel"] = own_skin
+		rounded_skin["skin_material"] = 0.0
 	return out
 
 
@@ -176,7 +181,8 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"])),  # PO.3a: lectura tolerante
 		"contorno": line["contorno"],
 		"piercings": PiercingPiece.clean(data.get("piercings", OPTIONAL_FIELDS["piercings"])),  # PO.4a: lectura tolerante
-		"dibujo_piel": SkinPattern.clean(data.get("dibujo_piel", OPTIONAL_FIELDS["dibujo_piel"]))}  # D19a: lectura tolerante
+		"dibujo_piel": SkinPattern.clean(data.get("dibujo_piel", OPTIONAL_FIELDS["dibujo_piel"])),  # D19a: lectura tolerante
+		"material_piel": _own_skin(data.get("material_piel"))}  # M75: lectura tolerante
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
@@ -196,6 +202,8 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 		var skin: Dictionary = loaded.get("piel", BodyMaterial.SKIN_START)
 		for key: String in skin:
 			BodyMaterial.set_skin(mesh, key, skin[key])
+		if loaded.get("material_piel", "") != "":  # M75: si falta, piel normal (el .gmolde avisa en wear_pieces)
+			BodyMaterial.set_own_skin_material(mesh, loaded["material_piel"])
 	BodyMaterial.set_pattern(mesh, loaded.get("dibujo_piel", {}), false)  # D19a: la capa la pinta set_tattoos
 	BodyMaterial.set_tattoos(mesh, loaded.get("tatuajes", []))  # PO.3a: se ven solo en anime (D77)
 	BodyMaterial.set_line_colors(mesh, loaded.get("contorno", {}))  # M70, M70b: la vista llama luego a sync_lines
@@ -330,6 +338,11 @@ static func _load_colors(source: Dictionary) -> Dictionary:
 		if not color_name in COLORS + OPTIONAL_COLORS:
 			return _fail("color desconocido en 'colores'")
 	return {"colores": colors}
+
+
+## M75: el id del material propio de la piel ("" si no es texto).
+static func _own_skin(value: Variant) -> String:
+	return value.strip_edges() if value is String else ""
 
 
 static func _is_number(value: Variant) -> bool:

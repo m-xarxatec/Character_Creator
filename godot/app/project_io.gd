@@ -7,7 +7,8 @@ extends RefCounted
 #   var error := ProjectIO.write(path, project)
 #   var loaded := ProjectIO.read(path, body_view)  # {error, proyecto, preset (como Preset.from_dict), avisos}
 #   var icon := ProjectIO.thumbnail(path)          # Texture2D o null (para «Recientes»)
-#   var warnings := ProjectIO.wear_pieces(body_view, project["personajes"][0]["piezas"], project.get("materiales", []))
+#   var warnings := ProjectIO.wear_pieces(body_view, project["personajes"][0]["piezas"], project.get("materiales", []),
+#       preset.get("material_piel", ""))  # M75: el material propio de la piel, ya con los del proyecto
 #   var places := ProjectIO.moved_places(body_view)  # paso 13.1b: para saber si hay cambios sin guardar
 # Paso AB.13: el bloque «piezas» guarda las piezas puestas (pack, pieza, sha256, ranura y color); las que este programa
 # no tiene se conservan tal cual. Paso 13.3e: también las que tiene pero no se pudieron poner (archivo roto o cambiado).
@@ -25,6 +26,9 @@ extends RefCounted
 # M16: undo_state y wear_state son las piezas para Deshacer (BodyEditor.watch, en main.gd).
 # M59 (ruta/pasos/M59_proyecto_con_piezas.md): con piezas importadas (user://packs/propia_*), el .gmolde es un ZIP con
 # el texto y esos packs (ProjectBundle); al abrirlo, los que falten se copian a user://packs (no en Android).
+# D4b (ruta/pasos/D4b_taller_en_gmolde.md): también las piezas del Taller puestas (user://packs/taller_*).
+# M75 (ruta/pasos/M75_materiales_propios_piel.md): el material propio de la piel va también en «materiales»; si al abrir
+# no está, aviso y piel normal.
 
 const ProjectFile := preload("../addons/creador/project_file.gd")
 const Preset := preload("../addons/creador/preset.gd")
@@ -74,7 +78,11 @@ static func build(path: String, view: SubViewportContainer, values: Dictionary, 
 	project["personajes"][0]["piezas"] = worn_pieces(view) + kept
 	project.erase("materiales")  # MZ.4: solo los propios en uso
 	if view.materials != null:
-		var used: Array = view.own_materials_used().map(func(id: String) -> Dictionary: return view.materials.to_project(id))
+		var ids: Array = view.own_materials_used()
+		var skin_id := BodyMaterial.own_skin_material(view.species.mesh)  # M75
+		if skin_id != "" and not skin_id in ids:
+			ids.append(skin_id)
+		var used: Array = ids.map(func(id: String) -> Dictionary: return view.materials.to_project(id))
 		if not used.is_empty():
 			project["materiales"] = used
 	project["miniatura"] = _capture(view)
@@ -94,14 +102,16 @@ static func write(path: String, project: Dictionary) -> Error:
 	return OK
 
 
-## M59: las carpetas de los packs propios (piezas importadas) que usa algún personaje y están en user://packs.
+## M59: las carpetas de los packs propios (piezas importadas; D4b: y del Taller) que usa algún personaje y están en
+## user://packs.
 static func own_pack_folders(project: Dictionary) -> Array[String]:
 	var folders: Array[String] = []
 	for character: Dictionary in project["personajes"]:
 		for piece: Dictionary in character["piezas"]:
-			var folder := PackLibrary.USER_ROOT.path_join(String(piece["pack"]))
-			if String(piece["pack"]).begins_with(PackLibrary.OWN_PREFIX) and not folder in folders \
-					and DirAccess.dir_exists_absolute(folder):
+			var pack := String(piece["pack"])
+			var folder := PackLibrary.USER_ROOT.path_join(pack)
+			if (pack.begins_with(PackLibrary.OWN_PREFIX) or pack.begins_with(PackLibrary.WORKSHOP_PREFIX)) \
+					and not folder in folders and DirAccess.dir_exists_absolute(folder):
 				folders.append(folder)
 	return folders
 
@@ -120,7 +130,7 @@ static func read(path: String, view: SubViewportContainer) -> Dictionary:
 	if loaded["error"] != "" or bundle["packs"].is_empty():
 		return loaded
 	if not Platform.can("packs_usuario"):
-		loaded["avisos"].append("este equipo no guarda piezas importadas: las %d del proyecto no se ponen" % bundle["packs"].size())
+		loaded["avisos"].append("este equipo no guarda piezas importadas ni del Taller: las %d del proyecto no se ponen" % bundle["packs"].size())
 		return loaded
 	var extracted := ProjectBundle.extract(bundle["packs"], PackLibrary.USER_ROOT)
 	loaded["avisos"].append_array(extracted["avisos"])
@@ -238,12 +248,17 @@ static func worn_zones(zones: Dictionary) -> Array:
 ## Paso AB.13: quita las piezas de la vista y pone las del proyecto, con su color y, en los accesorios, su hueso y
 ## colocación (13.1c; con «Root», el anclaje de serie). Devuelve avisos de las piezas o huesos que faltan y de las
 ## colocaciones no válidas (la pieza se queda en su anclaje de serie).
-static func wear_pieces(view: SubViewportContainer, pieces: Array, project_materials: Array = []) -> Array[String]:
+## M75: después, el material propio de la piel (skin_id) o, si no está, aviso y piel normal.
+static func wear_pieces(view: SubViewportContainer, pieces: Array, project_materials: Array = [],
+		skin_id := "") -> Array[String]:
 	for key: String in view.pieces.keys() + view.accessories.keys():
 		view.set_piece(key.get_base_dir(), key.get_file(), false)
 	var warnings: Array[String] = []
 	for entry: Variant in project_materials:  # MZ.4: los propios que este ordenador no tiene
 		warnings.append_array(view.materials.add_from_project(entry))
+	if skin_id != "" and BodyMaterial.is_soft(view.species.mesh) \
+			and not BodyMaterial.set_own_skin_material(view.species.mesh, skin_id):
+		warnings.append("el material de piel «%s» no está: se usa la piel normal" % skin_id)
 	var unbuilt: Array[String] = []
 	view.set_meta("unbuilt_pieces", unbuilt)
 	for piece: Dictionary in pieces:

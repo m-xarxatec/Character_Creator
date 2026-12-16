@@ -259,7 +259,7 @@ func _apply(loaded: Dictionary, is_project: bool, path: String, remember := true
 	project = loaded["proyecto"] if is_project else {}
 	if is_project:  # paso AB.13: sus piezas, en lugar de las puestas
 		loaded["avisos"].append_array(ProjectIO.wear_pieces(view, project["personajes"][0]["piezas"],
-				project.get("materiales", [])))
+				project.get("materiales", []), loaded["preset"].get("material_piel", "")))  # M75
 		saved_places = ProjectIO.moved_places(view)
 	saved_text = _current_text()
 	current_path = path

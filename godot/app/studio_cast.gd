@@ -42,7 +42,8 @@ func add(path: String, view: SubViewportContainer, pose_from: Skeleton3D) -> Dic
 	_put(view, loaded["preset"], loaded["preset"]["valores"])
 	var warnings: Array[String] = []
 	warnings.assign(loaded["avisos"])
-	warnings.append_array(ProjectIO.wear_pieces(view, project["personajes"][0]["piezas"], project.get("materiales", [])))
+	warnings.append_array(ProjectIO.wear_pieces(view, project["personajes"][0]["piezas"], project.get("materiales", []),
+		loaded["preset"].get("material_piel", "")))  # M75
 	var entry := _bake(view)
 	_restore(view, before)
 	if entry.is_empty():

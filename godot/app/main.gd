@@ -1037,11 +1037,13 @@ func _on_material_saved(id: String) -> void:
 		body_view.set_zone_material(editing_zone[0], editing_zone[1], id)
 	body_view.refresh_material(id)
 	_refresh_piece_panels()
+	finish_panel.refresh_materials()  # M75: también el material propio de la piel
 
 
 func _on_material_deleted(id: String, replacement: String) -> void:
 	body_view.replace_material(id, replacement)
 	_refresh_piece_panels()
+	finish_panel.refresh_materials()  # M75: si lo llevaba la piel, piel normal
 
 
 func _refresh_piece_panels() -> void:

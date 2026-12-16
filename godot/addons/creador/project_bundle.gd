@@ -10,9 +10,13 @@ extends RefCounted
 ##   var text := ProjectBundle.read_text(path)   # el texto, sea ZIP o no ("" si no se puede)
 ## - Una ruta que no sea esas dos rechaza el archivo entero (nada de «../» ni de otros packs).
 ## - Cada pack trae pack.json con su «id» igual a la carpeta y licencia «propia»; luego lo valida PackLibrary al leerlo.
+## D4b (ruta/pasos/D4b_taller_en_gmolde.md): también las piezas del Taller, «packs/taller_<id>/[fuentes/]<archivo>»;
+## su pack.json, con una sola pieza «pieza» y «edicion_sha256». Una taller_<id> que ya está no se pisa: si su .glb no
+## es el del ZIP, sale un aviso.
 
 const PackLibrary := preload("pack_library.gd")
 const ProjectFile := preload("project_file.gd")
+const AssetStore := preload("taller_assets/asset_store.gd")  # D4b
 const PROJECT_ENTRY := "proyecto.gmolde"
 const PACKS_DIR := "packs/"
 const SIGNATURE := [0x50, 0x4b, 0x03, 0x04]  # «PK\x03\x04», el principio de un ZIP
@@ -27,17 +31,15 @@ static func is_bundle(path: String) -> bool:
 	return file != null and file.get_length() >= SIGNATURE.size() and Array(file.get_buffer(SIGNATURE.size())) == SIGNATURE
 
 
-## Escribe el ZIP: el texto y los archivos de cada carpeta de pack (sin subcarpetas). Devuelve "" o el error.
+## Escribe el ZIP: el texto y los archivos de cada carpeta de pack (D4b: con sus subcarpetas). Devuelve "" o el error.
 static func write(path: String, text: String, folders: Array) -> String:
 	var packer := ZIPPacker.new()
 	if packer.open(path) != OK:
 		return "no se puede escribir el archivo"
 	var error := _put(packer, PROJECT_ENTRY, text.to_utf8_buffer())
 	for folder: String in folders:
-		for file_name: String in DirAccess.get_files_at(folder):
-			if error == "":
-				error = _put(packer, PACKS_DIR + folder.get_file() + "/" + file_name,
-					FileAccess.get_file_as_bytes(folder.path_join(file_name)))
+		if error == "":
+			error = _put_folder(packer, folder, PACKS_DIR + folder.get_file() + "/")
 	packer.close()
 	if error != "":
 		DirAccess.remove_absolute(path)
@@ -56,13 +58,15 @@ static func read(path: String) -> Dictionary:
 	return result
 
 
-## Copia a root los packs que no estén ya. {nuevos: [id], avisos}.
+## Copia a root los packs que no estén ya. {nuevos: [id], avisos}. D4b: una pieza del Taller distinta, aviso.
 static func extract(packs: Dictionary, root: String) -> Dictionary:
 	var added: Array[String] = []
 	var warnings: Array[String] = []
 	for id: String in packs:
 		var folder := root.path_join(id)
 		if DirAccess.dir_exists_absolute(folder):
+			if id.begins_with(PackLibrary.WORKSHOP_PREFIX) and _other_glb(folder, packs[id]):
+				warnings.append("ya tienes una pieza del Taller «%s» distinta: se usa la tuya" % _title(packs[id], id))
 			continue
 		if _write_pack(folder, packs[id]):
 			added.append(id)
@@ -91,12 +95,25 @@ static func _put(packer: ZIPPacker, entry: String, bytes: PackedByteArray) -> St
 	return ""
 
 
+## D4b: los archivos de la carpeta y de sus subcarpetas, bajo prefix.
+static func _put_folder(packer: ZIPPacker, folder: String, prefix: String) -> String:
+	var error := ""
+	for file_name: String in DirAccess.get_files_at(folder):
+		if error == "":
+			error = _put(packer, prefix + file_name, FileAccess.get_file_as_bytes(folder.path_join(file_name)))
+	for inner: String in DirAccess.get_directories_at(folder):
+		if error == "":
+			error = _put_folder(packer, folder.path_join(inner), prefix + inner + "/")
+	return error
+
+
 static func _read_entries(reader: ZIPReader) -> Dictionary:
 	var files := reader.get_files()
 	if files.size() > MAX_FILES:
 		return _failed("tiene demasiados archivos (%d; máximo %d)" % [files.size(), MAX_FILES])
 	var file_rule := RegEx.create_from_string("^packs/(%s[0-9a-f]{12})/([a-z0-9_-][a-z0-9_.-]*)$" % PackLibrary.OWN_PREFIX)
-	var folder_rule := RegEx.create_from_string("^packs/(%s[0-9a-f]{12}/)?$" % PackLibrary.OWN_PREFIX)
+	var folder_rule := RegEx.create_from_string("^packs/(%s[0-9a-f]{12}/|%s[a-z0-9_]+/(fuentes/)?)?$"
+		% [PackLibrary.OWN_PREFIX, PackLibrary.WORKSHOP_PREFIX])
 	var text: Variant = null
 	var packs := {}
 	var total := 0
@@ -104,6 +121,8 @@ static func _read_entries(reader: ZIPReader) -> Dictionary:
 		if folder_rule.search(entry) != null:
 			continue
 		var found := file_rule.search(entry)
+		if found == null:
+			found = _workshop_file(entry)
 		if entry != PROJECT_ENTRY and found == null:
 			return _failed("tiene una ruta no permitida: «%s»" % entry)
 		var bytes := reader.read_file(entry)
@@ -123,29 +142,63 @@ static func _read_entries(reader: ZIPReader) -> Dictionary:
 	return {"error": "", "texto": text, "packs": packs}
 
 
-## Cada pack, con pack.json de su misma carpeta y licencia «propia».
+## D4b: «packs/taller_<id>/[fuentes/]<archivo>», sin «/», «\», control ni punto inicial (nada de «..»).
+static func _workshop_file(entry: String) -> RegExMatch:
+	var rule := RegEx.create_from_string("^packs/(%s[a-z0-9_]+)/((?:fuentes/)?[^./\\\\\\x00-\\x1f][^/\\\\\\x00-\\x1f]*)$"
+		% PackLibrary.WORKSHOP_PREFIX)
+	var found := rule.search(entry)
+	return found if found != null and found.get_string(2).get_file().is_valid_filename() else null
+
+
+## Cada pack, con pack.json de su misma carpeta: licencia «propia», o (D4b) la ficha de una pieza del Taller.
 static func _check_packs(packs: Dictionary) -> String:
 	for id: String in packs:
 		var card: Variant = JSON.parse_string(packs[id].get("pack.json", PackedByteArray()).get_string_from_utf8())
-		if typeof(card) != TYPE_DICTIONARY or card.get("id") != id or card.get("licencia") != OWN_LICENSE:
-			return "la pieza importada %s no trae un pack.json válido" % id
+		if typeof(card) != TYPE_DICTIONARY or card.get("id") != id or not _right_card(id, card):
+			return "la pieza %s no trae un pack.json válido" % id
 	return ""
 
 
+static func _right_card(id: String, card: Dictionary) -> bool:
+	if not id.begins_with(PackLibrary.WORKSHOP_PREFIX):
+		return card.get("licencia") == OWN_LICENSE
+	var pieces: Variant = card.get("piezas")
+	return pieces is Array and pieces.size() == 1 and pieces[0] is Dictionary \
+		and pieces[0].get("id") == AssetStore.PIECE_ID and pieces[0].get("edicion_sha256") is String
+
+
+## D4b: ¿la pieza.glb que ya hay no es la del ZIP?
+static func _other_glb(folder: String, files: Dictionary) -> bool:
+	var mine := FileAccess.get_sha256(folder.path_join(AssetStore.GLB_FILE))
+	return mine != AssetStore._sha256(files.get(AssetStore.GLB_FILE, PackedByteArray()))
+
+
+static func _title(files: Dictionary, id: String) -> String:
+	var card: Variant = JSON.parse_string(files.get("pack.json", PackedByteArray()).get_string_from_utf8())
+	return String(card.get("nombre", id)) if card is Dictionary else id
+
+
 static func _write_pack(folder: String, files: Dictionary) -> bool:
-	if DirAccess.make_dir_recursive_absolute(folder) != OK:
-		return false
 	for file_name: String in files:
-		var file := FileAccess.open(folder.path_join(file_name), FileAccess.WRITE)
+		var path := folder.path_join(file_name)
+		var file: FileAccess = null
+		if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) == OK:
+			file = FileAccess.open(path, FileAccess.WRITE)
 		if file == null or not file.store_buffer(files[file_name]):
 			if file != null:
 				file.close()
-			for written: String in DirAccess.get_files_at(folder):
-				DirAccess.remove_absolute(folder.path_join(written))
-			DirAccess.remove_absolute(folder)
+			_remove_tree(folder)
 			return false
 		file.close()
 	return true
+
+
+static func _remove_tree(folder: String) -> void:
+	for written: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(written))
+	for inner: String in DirAccess.get_directories_at(folder):
+		_remove_tree(folder.path_join(inner))
+	DirAccess.remove_absolute(folder)
 
 
 static func _failed(error: String) -> Dictionary:

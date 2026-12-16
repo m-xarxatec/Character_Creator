@@ -19,6 +19,7 @@ extends VBoxContainer
 # M24b: sección «Maquillaje de cara» (base y su tono, contorno, iluminador y formas de rubor y labios), tras la de ojos.
 # M25: sección «Piel mojada» (Mojado y Tipo: sudor o mojada, con su nombre al lado).
 # M26: sección «Material de piel» (Material: «Piel normal» o uno de serie de materiales.json, con su nombre al lado).
+# M75: y después los propios (BodyMaterial.skin_choices); refresh_materials rehace la barra si cambian.
 # PO.3b: tras «Pintura facial», la sección «Tatuajes» (tattoo_panel.gd), con Deshacer si se le da el editor.
 # PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
 # D19c: tras «Tatuajes», la sección «Manchas y rayas» (pattern_panel.gd), con Deshacer si se le da el editor.
@@ -342,9 +343,18 @@ func refresh() -> void:
 	patterns.refresh()  # D19c
 	piercings.refresh()  # PO.4b
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
+	skin_sliders["skin_material"].set_value_no_signal(0.0)  # M75: así cambiar el máximo no recorta (ni avisa)
+	skin_sliders["skin_material"].max_value = BodyMaterial.skin_choice_names().size() - 1
+	skin["skin_material"] = BodyMaterial.skin_choice(mesh)
 	for key: String in skin_sliders:
 		skin_sliders[key].set_value_no_signal(skin[key])
 	_show_names()
+
+
+## M75: los materiales propios cambiaron (guardar, borrar, renombrar): la piel y la barra «Material», al día.
+func refresh_materials() -> void:
+	BodyMaterial.refresh_own_skin(mesh)
+	refresh()
 
 
 ## M24a: el nombre de cada barra de NAMED, el de su valor.
@@ -354,9 +364,9 @@ func _show_names() -> void:
 		named_labels[key].text = names[clampi(roundi(skin_sliders[key].value), 0, names.size() - 1)]
 
 
-## M26: los nombres de una barra de NAMED (los del material de piel, de materiales.json).
+## M26: los nombres de una barra de NAMED (los del material de piel, de materiales.json; M75: y los propios).
 func _named(key: String) -> Array:
-	return BodyMaterial.skin_material_names() if key == "skin_material" else NAMED[key]
+	return BodyMaterial.skin_choice_names() if key == "skin_material" else NAMED[key]
 
 
 ## SH.7a: cuerpo y piezas al estilo anime o al clásico; el acabado vuelve al del estilo.
@@ -476,7 +486,10 @@ func _add_skin_slider(key: String, title := "", help := "", parent: Container = 
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(value: float) -> void:
 		_edit(func() -> void:
-			BodyMaterial.set_skin(mesh, key, value)
+			if key == "skin_material":  # M75: la barra entera (de serie y propios)
+				BodyMaterial.set_skin_choice(mesh, roundi(value))
+			else:
+				BodyMaterial.set_skin(mesh, key, value)
 			if key in SYNC_KEYS or brow:  # PO.2: también el delineado (antes no llegaba a la línea del ojo)
 				view.sync_lines())
 		if key in NAMED:
@@ -553,7 +566,8 @@ func _finish_state() -> Dictionary:
 	for name: String in [SKIN, BROW] + pick_buttons.keys():
 		colors[name] = BodyMaterial.get_color(mesh, name)
 	return {"estilo": BodyMaterial.style_id(mesh), "colores": colors, "contorno": BodyMaterial.line_colors_of(mesh),  # M70
-		"acabado": BodyMaterial.get_finish(mesh), "piel": BodyMaterial.get_skin(mesh)}
+		"acabado": BodyMaterial.get_finish(mesh), "piel": BodyMaterial.get_skin(mesh),
+		"material_piel": BodyMaterial.own_skin_material(mesh)}  # M75
 
 
 func _put_finish(state: Variant) -> void:
@@ -565,6 +579,8 @@ func _put_finish(state: Variant) -> void:
 		BodyMaterial.set_finish(mesh, key, state["acabado"][key])
 	for key: String in state["piel"]:
 		BodyMaterial.set_skin(mesh, key, state["piel"][key])
+	if state["material_piel"] != "":  # M75
+		BodyMaterial.set_own_skin_material(mesh, state["material_piel"])
 	BodyMaterial.set_line_colors(mesh, state["contorno"])  # M70
 	view.sync_lines()
 	view.sync_line_colors()

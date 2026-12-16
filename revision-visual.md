@@ -163,6 +163,17 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 - [ ] Como material de una pieza (Accesorios o prenda): ¿se ven bien los dos?
 - [ ] Ctrl+Z tras elegir uno de los dos: ¿vuelve al anterior?
 
+### M75 — Materiales propios en la piel
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, estilo anime. Crea un material tuyo en
+Materiales (por ejemplo, desde «Metal», cambia algo y Guardar).
+
+- [ ] Pestaña **Estilo**, «Material de piel»: después de «Piedra», ¿sale tu material con su nombre?
+- [ ] Elegido: ¿la piel se ve con tu material? Cambia tu material en Materiales y Guardar: ¿la piel cambia también?
+- [ ] Ctrl+Z tras elegirlo: ¿vuelve a la piel de antes?
+- [ ] Guarda el personaje (`.gmolde`), borra tu material en Materiales (la piel vuelve a normal) y abre el personaje: ¿vuelve tu material a la lista y a la piel?
+- [ ] Exporta el `.glb` y míralo en Blender o en un visor: ¿la piel brilla o es metálica como en el editor?
+
 ### M32 — Estilos semirrealista y pixel art
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`.
@@ -292,6 +303,16 @@ proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
 - [ ] Gira el personaje entero (su nodo raíz): ¿la sombra sigue bien?
 - [ ] Con el BoneMap humanoide al importar: ¿igual?
 - [ ] Con «Cara limpia» a 0: ¿el personaje se ve como antes?
+
+### D29b — Pelo toon en el juego (rama `trabajo-b`)
+
+Exporta un personaje en estilo Anime con un peinado (mejor con mechas o puntas de otro color) y abre `heroe.tscn` en un
+proyecto de Godot vacío.
+
+- [ ] ¿El pelo se ve como en el editor (color, mechas, contorno y la banda de brillo)?
+- [ ] Con la animación sonando, ¿la banda de brillo se mueve con la cabeza (no se queda fija)?
+- [ ] Abre solo `heroe.glb` (sin la escena): ¿el pelo se ve como antes?
+- [ ] Sin peinado: ¿el personaje se ve como antes?
 
 ### D19a — Manchas, rayas y escamas (rama `trabajo-b`)
 
@@ -789,6 +810,15 @@ Abrir el editor, pestaña Accesorios, pack «Luces (muestra)». Valores PROVISIO
 - [ ] En el estudio de poses, ¿la luz sigue a la mano al mover el brazo?
 - [ ] ¿Las formas (antorcha, linterna, orbe) valen como muestra? Las luces no salen en el `.glb` todavía (tarea aparte).
 
+### M39b — Las luces de las piezas en el `.glb`
+
+Pon antorcha, linterna y orbe, exporta (Ctrl + E) y abre el `.glb` en un proyecto de Godot (o en Blender).
+
+- [ ] ¿La antorcha ilumina con luz naranja desde la llama, la linterna con un foco y el orbe con luz azul?
+- [ ] ¿Cada luz está pegada a su pieza y se mueve con la mano al animar?
+- [ ] ¿La fuerza de la luz se parece a la del editor? (En Blender puede verse más floja o más fuerte.)
+- [ ] Sabido: en el `.glb` la antorcha no parpadea (solo en el editor).
+
 ### M36 — Zonas de daño
 
 - [ ] En el diálogo de exportar (Ctrl + E) aparece la casilla «Zonas de daño», apagada. ¿Se lee bien y cabe?
@@ -1230,6 +1260,16 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle p
 - [ ] ¿La piel se ve con bastante detalle con el cuerpo a 0,78 de su textura (atlas de 2048)?
 - [ ] Sabido: el optimizado es mate (sin metal ni brillo ni emisión por zona) y sale sin `.tres` ni `.tscn` (idea M40b).
 
+### M40b — El optimizado ya no es mate
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle el orbe (Luces) o el hacha y ropa; «Exportar .glb» con «Optimizado para juego» encendida (y otra vez apagada, a otro nombre). Abrir los dos `.glb` en Godot o en un visor glTF.
+
+- [ ] ¿El metal del orbe o del hacha brilla igual en el optimizado que en el normal?
+- [ ] ¿La luz del orbe (neón) se ilumina igual en los dos?
+- [ ] ¿La piel y la ropa siguen sin brillo raro (igual que en el normal)?
+- [ ] Con la piel de «Metal» (Acabado) y la prenda base, ¿la piel brilla y la prenda no, como en el normal?
+- [ ] Sabido: las líneas del ojo siguen con recorte y el optimizado sigue sin `.tres` toon (idea M40b2).
+
 ## Bloque 9 — Interfaz, ventana y archivos
 
 ### F7 — Autoguardado
@@ -1341,6 +1381,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] F81 — Parpadeo: hueco máximo `MAX_GAP_MM` 3,21 mm en `probar_expresiones.gd` (medido 3,207 mm en `azar_8`; antes 0,3).
 - [ ] M38 / M38b — Mano que agarra: dedos cerrados 85°, puño [40, 80, 60], dedos a 3,5 mm del asa del escudo, `GRIP_RADIUS` 19,5 mm.
 - [ ] M39 — Luces: color, fuerza y alcance de antorcha, linterna y orbe; postura «esfera»; 0,1 mm y 0,1° en su prueba.
+- [ ] M39b — Luces en el `.glb`: 0,1 mm (sitio de la luz) y 0,1° (dirección del foco) en `probar_luces_glb.gd`.
 - [ ] M40 — Exportar optimizado: atlas de 2048 px y límites de su prueba (colores del atlas).
 - [ ] M41 — Exageración: el `.glb` a ×2 debe cambiar al menos 1 mm de ancho (`GROW_MM`; medido: 197 mm).
 - [ ] M42 — Delineado de abajo y rabillo: simetría de las tiras ≤ 0,05 mm (`SYMMETRY_MM`; medido: 0,0006 mm).
@@ -1366,3 +1407,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D17a — Luz continua: `MAX_STEP` 0,02 de `probar_luz_continua.gd` (mayor cambio de luz entre dos de 200 ángulos seguidos; medido 0,0099–0,0116 con luz continua, 0,131 en el anime).
 - [ ] D17c — Relieve de verdad: `MIN_DIFF` 0,02 de `probar_relieve_bump.gd` (diferencia mínima de N·L entre una pared del surco y lo plano; medido 0,14–0,21); `RELIEF_HEIGHT` 0,004 m en `toon_soft`.
 - [ ] D29 — Cabeza en el juego: `ROT_MAX_DEG` 0,5°, `POS_MAX_MM` 1 mm y `TURN_TOL_DEG` 1° de `probar_cabeza_juego.gd` (medido 0,04°, 0,0002 mm y 90,000°).
+- [ ] D29b — Pelo toon en el juego: `TURN_TOL_DEG` 1° de `probar_pelo_toon_juego.gd` (medido 90,000°).

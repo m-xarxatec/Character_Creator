@@ -413,6 +413,7 @@ func start_export(use_cache := true, for_blender := false, cull := false, damage
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true,
 		pieces.values() + piercing_meshes, accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos; PO.4a
 	job["hair"] = HairScene.read(hair_physics.values()[0]) if not hair_physics.is_empty() else {}  # PE.5: un solo peinado
+	job["hair_toon"] = ExportScene.hair_of(hair.values()[0]) if not hair.is_empty() else {}  # D29b: su toon, al .tscn
 	job["fisica"] = piece_physics.values().filter(func(state: Dictionary) -> bool: return state["simulador"] != null).map(
 		func(state: Dictionary) -> Dictionary: return HairScene.read(state["simulador"]))  # D6a
 	if game:  # M40
@@ -421,7 +422,7 @@ func start_export(use_cache := true, for_blender := false, cull := false, damage
 
 
 ## Paso F40: también <archivo>.tscn, lista para «play» (ExportScene): el .tres al cuerpo, el primer clip en autoplay y,
-## con un peinado con cadenas, la física del pelo (HairScene, PE.5).
+## con un peinado con cadenas, la física del pelo (HairScene, PE.5). D29b: con peinado, también su toon (<archivo>_pelo.tres).
 func finish_export(job: Dictionary, path: String) -> Error:
 	var ctx := finish_export_begin(job)
 	var prepared := {"error": ERR_INVALID_DATA}
@@ -441,7 +442,7 @@ func finish_export_begin(job: Dictionary) -> Dictionary:
 	ctx["hair"] = HairScene.measure(job["hair"], character) if job["hair"] else null
 	ctx["fisica"] = job.get("fisica", []).map(func(data: Dictionary) -> SpringBoneSimulator3D: return HairScene.measure(data, character))
 	ctx["scene"] = ExportScene.read(character, animations, retarget.limits if retarget else {}, species.skeleton,
-		HEAD_CENTER_UP)  # D29: los ejes y el centro de la cabeza
+		HEAD_CENTER_UP, job.get("hair_toon", {}))  # D29: los ejes y el centro de la cabeza; D29b: el toon del pelo
 	return ctx
 
 
@@ -796,6 +797,7 @@ func _load_character() -> String:
 	materials = MaterialLibrary.new()  # MZ.2
 	for warning: String in materials.load_all():
 		push_warning(warning)
+	BodyMaterial.use_skin_library(materials)  # M75: la piel ve los propios de esta biblioteca
 	rescan_packs()
 	BodyMaterial.apply(species.mesh)
 	BodyMaterial.set_skin_zones(species.mesh, species.skin_zones)

@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 52.
+Cada una cabe en un paso corto. Hay 46.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -47,7 +47,6 @@ Cada una cabe en un paso corto. Hay 52.
 | F47 | Autoguardado del Taller (listo, falta revisión visual) | Que el autoguardado (F7) guarde también la pieza del Taller sin guardar, solo si se está trabajando en el Taller. |
 | F52 | Tiras del pelo medidas en pose A al exportar (listo, falta revisión visual) | Visto en F33b: long01 en el `.tscn` exportado se queda atrás 30 mm menos que en el editor al girar la cabeza (257,7 frente a 288,3 mm) porque las tiras de la espalda se miden en el cuerpo en pose T. Propuesta: medir solo las tiras con el cuerpo exportado puesto en la pose A del editor (todo en pose A deja la trenza quieta a 33 mm en pose T). |
 | F53 | Mano y dedos dentro del muslo al sentarse (pospuesto: se acepta como defecto del clip CC0; lo resuelven las poses y animaciones propias, F59) | Visto en F34 (reserva vieja del revisor, 5.10): en «Sentarse», con los límites de F22 encendidos, vértices de la mano entran 58 mm (neutro) y 71 mm (todo a 1) en el muslo; sin límites 52 y 103 mm. Los límites no lo arreglan. Medida con `pruebas/godot/probar_reservas_revisor.gd` (pose T, mitad del clip). |
-| F57 | Expresiones vacías (listo con M5, falta revisión visual) | `blender/expresiones.json` está vacío desde el 2026-11-25: el personaje se exporta sin expresiones VRM, aunque CLAUDE.md las da por hechas (visto en F41). Queda así hasta que hagamos las expresiones. |
 | F59 | Poses y animaciones propias (después de la interfaz) | Hacer nuestras propias poses y animaciones en lugar de los clips CC0 de Quaternius, que traen defectos (p. ej. F53: la mano dentro del muslo en «Sentarse»). Decidido el 2026-12-07. |
 | F60 | Limpieza y refactorización final (después de la interfaz, al final) | Limpiar directorios, referencias y código viejo. Refactorizar para que el código sea más legible y sostenible: quitar código repetido o desfasado. Hacerlo lo más independiente posible (que no dependa de recursos externos que puedan quedarse sin actualizar). Mejorar los tiempos que se pueda y comprimir lo que se pueda. Documentación completa de funciones y de las partes del código. |
 | F61 | Bolsa de la boca que cruza el labio con la cara anime (listo, falta revisión visual) | Visto en M6, medido en F61: con `cara_anime`, en reposo solo «baja» cruzaba en la boca (6 triángulos de la bolsa, tras la raja de los labios); fuerte y delgada, 0 cruces; los demás cruces (mayor 6, baja 38, alto 24) son del ojo (F62). Hecho: la bolsa sigue a su borde con pesos por largo de arista (ficha `ruta/pasos/F61_bolsa_boca_labio.md`). |
@@ -61,19 +60,14 @@ Cada una cabe en un paso corto. Hay 52.
 | F85 | Triángulos invertidos fuera de la raja del ojo en `probar_expresiones` (listo, falta revisión visual) | Visto en F81 (medido el 2026-12-10, `probar_expresiones.gd`, cuerpos de serie + 10 al azar, semilla 38): con el parpadeo, 6 en la cara anime (los mismos de M5; `probar_expresiones_m5.py` los admite con `BLINK_INVERTED` 6), de 4 a 10 en los 10 extremos de Ojos y de 10 a 58 en los cuerpos al azar; además, otras expresiones en cuerpos al azar: happy hasta 36 (`azar_8`), angry hasta 10, surprised hasta 6, sad 2 y visemas de 2 a 8; `eye_corner_1` + happy, 2. Es el único fallo que queda en `probar_expresiones.gd`. Ficha `ruta/pasos/F85_invertidos_fuera_de_la_raja.md`. |
 | F88 (listo, falta revisión visual) | `probar_zonas_packs` en rojo | Visto en M27c (ya fallaba antes): fallan la linterna y el orbe de `claude_luces`. |
 | F103 (listo, falta revisión visual) | `probar_tema` en rojo | Visto en la batería del 2026-12-10: hay colores escritos a mano fuera de `tema/` (`body_view.gd:1221`, `main.gd:303`, `material_editor.gd:220`, `preview_light.gd:21`…). |
-| F107 | Idea: cuentas leídas de los datos (listo; ficha `ruta/pasos/F107_cuentas_de_los_datos.md`) | Que probar_formas y probar_formas_rasgos cuenten filas y formas leyendo deslizadores.csv en vez de números escritos a mano (visto en F93). |
-| F109 | `probar_exportar` no vigila la jerarquía de huesos (listo) | Visto en F102: con `LeftHand` colgada a propósito de `LeftUpperArm`, `probar_exportar.gd` siguió en verde; solo lo detecta `probar_retarget` (por su `.sh`). Añadir una comprobación de padre de cada hueso contra `SkeletonProfileHumanoid`. |
-| F111 | Idea: versión rápida de probar_exportar_datos (listo; ficha `ruta/pasos/F111_exportar_datos_rapida.md`) | Visto en F105: tarda ~18 min por los 243 cuerpos aleatorios comparados con MPFB. Una versión corta para la batería (menos cuerpos) y la larga para pasarla de vez en cuando. |
-| F112 | `probar_textura_pieza` da 3 fallos (listo) | Visto en M61b2 (2026-12-11): dos comprobaciones esperan la lista de parámetros de 8 zonas (pasaron a 32 en M61b1) y la tercera compara el `.glb` con una referencia antigua (¿M61b1 o M67?). Averiguar qué cambió y arreglar código o pedir aprobación para la prueba. |
-| F113 | Idea: UV de una pieza con mapa de zonas al recortarla (listo; ficha `ruta/pasos/F113_uv_al_recortar.md`) | Visto en M61b3 (2026-12-12): los largos (`GarmentLength`) y las cadenas del pelo (`HairChains`) rehacen la malla; comprobar con una prueba que conservan las UV, para que el mapa de zonas no se descoloque (hoy ninguna prenda con largos lleva mapa). |
-| F114 (listo) | Quitar la ropa del Taller (ficha `ruta/pasos/F114_taller_sin_ropa.md`) | Decisión del usuario (2026-12-13, D80): el Taller solo hace armas; la edición de ropa vendrá en la v3. Quitar el modo «Camiseta» vacío (`workshop_page.gd`), el modo `camiseta_basica` de la receta y sus comprobaciones en las pruebas. |
 | F115 | Contorno elegido en las piezas puestas después (listo, falta revisión visual; ficha `ruta/pasos/F115_contorno_piezas_puestas_despues.md`) | Visto al escribir la ficha D2c (2026-12-14): una prenda o un accesorio que se pone después de elegir los colores de contorno (M70) sale con los del estilo; pasa al ponerlos a mano, al abrir un `.gmolde` y en los traídos al Estudio. El pelo sí sale bien. |
 | F116 | Idea: exportación completa de `exportar_quaternius.py` rota | Visto en M63 (2026-12-14): `blender/exportar_quaternius.py` sin `--texturas` falla con `KeyError: 'cuenca_plana*gender_decr'` en `full_deltas` (las formas del cuerpo cambiaron desde RE.1b). Hoy no hace falta (los `.glb` del pack están bien); arreglarlo si hay que regenerar los peinados. También: ajustar `CONTRAST` (0,5) de la textura del pelo tras la revisión visual. |
 | F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
+| F119 | Idea: el `.glb` con pelo no sale igual dos veces | Visto en D29b (2026-12-16): `HairScene.measure` deja en la escena un nodo `_PhysicalBoneSimulator3D_<id>` cuyo número cambia en cada exportación, así que dos exportaciones iguales dan distinto sha256 (las pruebas lo quitan para comparar). Que salga siempre igual. |
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 92. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -104,8 +98,8 @@ Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M24b | Resto del maquillaje de cara (listo, falta revisión visual; ficha `ruta/pasos/M24b_maquillaje_cara.md`) | Base, contorno e iluminador; formas de labios y de rubor. Sobre el mismo sistema (SkinPaint y toon_soft). |
 | M25 | Piel con sudor o mojada (listo, falta revisión visual) | Más brillo por zonas (ficha `ruta/pasos/M25_piel_mojada.md`): Mojado y Tipo (sudor o mojada) en Acabado. |
 | M26 | Materiales para la piel (listo, falta revisión visual) | Ficha `ruta/pasos/M26_materiales_piel.md`: «Material» en Acabado, con Piel normal y los 10 de serie de `materiales.json` (brillo, metal, borde y emisión). |
-| M74 | Más materiales para piel y piezas (listo, falta revisión visual) | «Porcelana» y «Piedra» añadidos a `materiales.json` (ficha `ruta/pasos/M74_mas_materiales.md`). **Pendiente, decisión del usuario:** usar en la piel los materiales propios (hoy solo los de serie); hace falta guardar su id en el proyecto, no un número. |
-| M75 | Materiales propios en la piel | Visto en M74: guardar en el proyecto el id del material (no su posición) y, en el `.gmolde`, el material entero. Cambia el formato del proyecto. Para más adelante: la piel tendrá materiales propios como escamas y colores. |
+| M74 | Más materiales para piel y piezas (listo, falta revisión visual) | «Porcelana» y «Piedra» añadidos a `materiales.json` (ficha `ruta/pasos/M74_mas_materiales.md`). Los materiales propios en la piel, en M75. |
+| M75 | Materiales propios en la piel (listo, falta revisión visual; ficha `ruta/pasos/M75_materiales_propios_piel.md`) | El preset guarda el id del material propio (`material_piel`, campo opcional, sin subir versiones) y el `.gmolde` el material entero. Para más adelante: la piel tendrá materiales propios como escamas y colores. |
 | M27 | Texturas en la ropa (listo, falta revisión visual; ficha `ruta/pasos/M27_texturas_ropa.md`) | Trama de tela, metal rayado y escamas, como opción de cada material («Más» del editor de materiales). Solo en el editor: no viaja al `.glb`. El código (`material_pattern.gd`) sirve luego para la piel (M75). |
 | M27b | La textura de la ropa en el `.glb` (listo, falta revisión visual; ficha `ruta/pasos/M27b_textura_ropa_glb.md`) | Hornearla en una imagen para las piezas que tienen UV. Medido: casi todas las prendas las tienen (proyección de cilindro, del código de esos 9 generadores); escudos y objetos, no. |
 | M27c | UV sin solapes en los generadores (listo, falta revisión visual; ficha `ruta/pasos/M27c_uv_sin_solapes.md`; packs regenerados; máscara de gas borrada, se rehará) | Visto en M27b: las UV de cilindro se pisan (forro y cara de fuera, los dos zapatos, mangas) y cruzan una costura; ahí el dibujo horneado sale del otro lado (casco felino: 71 % de vértices bien; botas: 59 %). Con UV propias saldría todo igual que en el editor. |
@@ -120,9 +114,10 @@ Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M38 | La mano agarra sola (listo, falta revisión visual; ficha `ruta/pasos/M38_mano_agarra_sola.md`) | La mano se cierra según el tipo de arma. El giro de los objetos en la mano, en M38b. |
 | M38b | El mango dentro del puño (listo, falta revisión visual; ficha `ruta/pasos/M38_mano_agarra_sola.md` §5) | Elegido por el usuario: las piezas de postura «puno» (espada, hacha, maza, bastón, antorcha, linterna y las que no tienen categoría) se cuelgan de la mano giradas para que el mango pase por dentro del puño; el puño se abre un poco para que quepa. |
 | M39 | Luces como pieza (listo, falta revisión visual; ficha `ruta/pasos/M39_luces_como_pieza.md`) | Antorcha, linterna y orbe que dan luz. Exportar la luz al `.glb` (Godot sí escribe `KHR_lights_punctual`) queda como tarea aparte. |
-| M39b | Idea: las luces de las piezas en el `.glb` | Visto en M39: Godot 4.7.2 escribe `KHR_lights_punctual`, pero hay que pasar los datos de la luz por el horneado (`glb_exporter.gd`, `character_baker.gd`) y colgarla del anclaje. Hoy el `.glb` sale sin luces. |
+| M39b | Las luces de las piezas en el `.glb` (listo, falta revisión visual; ficha `ruta/pasos/M39b_luces_en_glb.md`) | Visto en M39: Godot 4.7.2 escribe `KHR_lights_punctual`, pero hay que pasar los datos de la luz por el horneado (`glb_exporter.gd`, `character_baker.gd`) y colgarla del anclaje. Hoy el `.glb` sale sin luces. |
 | M40 | Exportar optimizado para juego (listo, falta revisión visual; ficha `ruta/pasos/M40_exportar_optimizado.md`) | Todo en una sola malla y una sola textura. Casilla «Optimizado para juego» al exportar: una malla, un material y un atlas de 2048; solo el `.glb`. |
-| M40b | Idea: lo que pierde el optimizado | Visto en M40: la malla junta es mate (sin metal, rugosidad ni emisión por zona), las líneas del ojo van con recorte (sin borde suave) y no lleva `.tres` toon. Un segundo atlas de metal/rugosidad/emisión y un toon para la malla junta. |
+| M40b | Lo que pierde el optimizado (en parte: M40b1 listo, falta revisión visual; ficha `ruta/pasos/M40b_optimizado_completo.md`) | Visto en M40: la malla junta es mate (sin metal, rugosidad ni emisión por zona), las líneas del ojo van con recorte (sin borde suave) y no lleva `.tres` toon. Hecho: atlas de metal/rugosidad (ORM) y de emisión. Las líneas siguen con recorte (con borde suave serían 2 superficies). |
+| M40b2 | Idea: `.tres` toon para la malla junta | Visto en M40b: al exportar optimizado, un material toon que lea el atlas en vez del estándar. El toon del cuerpo lee mapas propios de la piel que la malla junta no tiene: hace falta un shader nuevo (ficha M40b §2). |
 | M41 | Deslizador «Exageración» (listo, falta revisión visual; ficha `ruta/pasos/M41_exageracion.md`) | Lleva todos los valores más lejos de golpe. |
 | M42 | Delineado abajo y rabillo (listo, falta revisión visual; ficha `ruta/pasos/M42_delineado_abajo_rabillo.md`) | Engordar también la línea de abajo del ojo y añadir una punta de rabillo anime, con filas en la tira como la de arriba. Pintarlo en la piel se probó y se descartó: se notaba el corte. |
 | M44 | Pelo con la cabeza muy grande (listo, falta revisión visual) | Con Cabeza › Tamaño ×2,5 la nuca del pelo se hunde en cuello y hombros en el .glb. En el editor no pasa. |
@@ -149,7 +144,6 @@ Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/p
 | M57c | Taller: recentrar el pivote (listo, falta revisión visual; ficha `ruta/pasos/M56b_receta_v3.md`; receta `version` 3) | Elegir el origen de la pieza (base, centro o mango). Cambia el formato: campo en la receta (hacerlo con la `version` 3 de M56b). |
 | M57d | Taller: número de lados (listo, falta revisión visual; ficha `ruta/pasos/M56b_receta_v3.md`; receta `version` 3) | Lados de las piezas redondas de la espada (mango, pomo). Cambia el formato (receta `version` 3, con M56b). |
 | M58 | Icono del .exe, instalador y firma | Icono propio en el `.exe` (`rcedit` con Wine), un instalador y firma de código (de la ficha 8.4). |
-| M59 | Proyecto con la malla dentro (listo; ficha `ruta/pasos/M59_proyecto_con_piezas.md`) | Que el `.gmolde` pueda llevar la malla de las piezas importadas (de la ficha 13.3). Decisión del usuario (2026-12-11): el archivo para compartir personajes es el `.gmolde` (con esto, completo); el código corto `GM2` (M64) es para pegar como texto. |
 | M60a | Textura de las piezas importadas en la vista y en el .glb (listo, falta revisión visual) | 13.3h-b, que nunca se hizo: hoy la textura de una pieza importada no se ve ni sale en el `.glb` (ficha `ruta/pasos/M60_recortes_texturas_piezas.md`). |
 | M60b | Recorte de textura en las piezas (listo, falta revisión visual) | Alpha scissor (plumas, hojas) en la vista, el `.glb` (`MASK`) y el `.tres`, y `SkinCull.see_through` mirando el alfa de la textura (de la ficha 13.3h). |
 | M60c | Recorte de textura en las piezas con zonas (listo, falta revisión visual) | Visto en M60b: las piezas con zonas (objetos de pack, `ZoneExport.split`) rehacen sus materiales al exportar y en el `.glb` salen sin recorte (`MASK`). |
@@ -173,7 +167,7 @@ Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/p
 
 ## Difíciles
 
-Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
+Cada una es una fase entera. Hay 32. D1 y D2 son de la Fase PO.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -186,8 +180,7 @@ Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
 | D2b | PO.4b Piercings: interfaz y Deshacer (listo, falta revisión visual) | Sección «Piercings» en Acabado, tras «Tatuajes»: lista de hasta 12 con Añadir y Quitar, tipo, punto, tamaño, grosor, giro, color y espejo; cada cambio es un paso de Deshacer. |
 | D2c | Idea: piercings en el Estudio (listo, falta revisión visual; ficha `ruta/pasos/D2c_piercings_estudio.md`) | Visto en PO.4a: `studio_cast.gd` no pone los piercings a los personajes del reparto. |
 | D4 | TA.6 Equipar la espada del Taller (listo, falta revisión visual; ficha `ruta/pasos/D4_equipar_taller.md`) | Ponerla en la mano y exportarla con el personaje. |
-| D4b | Idea: el `.gmolde` lleva dentro las piezas del Taller | Visto en la ficha D4: M59 solo mete las importadas (`propia_*`); al abrir el personaje en otro equipo faltaría la pieza del Taller. |
-| D4c | Nombres distintos para las piezas del Taller en el `.glb` (listo; ficha `ruta/pasos/D4c_nombres_taller.md`) | Visto en D4: todas tienen el id interno «pieza»; con dos puestas a la vez, sus mallas salen en el `.glb` con el mismo nombre (`pieza_m0`). |
+| D4b | El `.gmolde` lleva dentro las piezas del Taller (listo; ficha `ruta/pasos/D4b_taller_en_gmolde.md`) | Visto en la ficha D4: M59 solo mete las importadas (`propia_*`); al abrir el personaje en otro equipo faltaría la pieza del Taller. |
 | D6 | Física en lo que cuelga (listo, falta revisión visual) | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |
 | D6a | Física: núcleo, colas y tentáculos (listo, falta revisión visual) | Las colas de kitsune, la de tiburón y los tentáculos llevan cadenas de huesos con muelles (su eje lo escribe el generador en «fisica»): se mueven al posar y animar y salen en el `.glb` y la `.tscn`. |
 | D6b | Física: faldas y vestidos (listo, falta revisión visual) | La falda plisada, la de neos y los vestidos 1, 2 y 4 llevan un anillo de 24 cadenas que pasa la falda (también sus pesos de las piernas) a muelles que chocan con los muslos; el qipao, ajustado, no. |
@@ -209,7 +202,7 @@ Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
 | D22 | Ropa holgada | Que no copie cada bulto de la piel. |
 | D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |
 | D29 | Cabeza en el juego (ficha `ruta/pasos/D29_cabeza_en_el_juego.md`, aprobada 2026-12-15: 1a, 2b, 3a; listo, falta revisión visual) | Visto en la ficha D23 (§7): fuera del editor nadie pone `hair_head` cada fotograma, así que la sombra de cara limpia (D23) y el brillo del pelo se quedan fijos al girar la cabeza. Un script pequeño que viaje con el personaje exportado y lo haga. Orden del usuario (2026-12-14): D23, luego D17 (semirrealista Quaternius), luego esta. |
-| D29b | Pelo toon en el juego | Visto en D29 (decisión 3a): el pelo del `.glb` lleva un material estándar y en el juego no tiene banda de brillo; exportar también su material toon (como el `.tres` del cuerpo) y que siga a la cabeza. Idea, sin ficha. |
+| D29b | Pelo toon en el juego (listo, falta revisión visual; ficha `ruta/pasos/D29b_pelo_toon_juego.md`) | Visto en D29 (decisión 3a): el pelo del `.glb` lleva un material estándar y en el juego no tiene banda de brillo; exportar también su material toon (como el `.tres` del cuerpo) y que siga a la cabeza. Idea, sin ficha. |
 
 ## Muy difíciles
 

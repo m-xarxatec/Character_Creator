@@ -6,8 +6,8 @@ extends SceneTree
 #   foco mira a «direccion». «Colocar» (set_place) la lleva con la pieza.
 # - Parpadeo: la antorcha oscila dentro de su fracción y no baja a 0; el orbe no cambia.
 # - Estudio: la luz también está en el personaje horneado (en el mismo sitio) y la del vivo se apaga.
-# - .glb: sin piezas de luz sale igual (byte a byte) tras poner y quitar una antorcha; con antorcha puesta no se escribe
-#   KHR_lights_punctual (hoy las luces no se exportan; el exportador de Godot sí sabría: ver la ficha).
+# - .glb: sin piezas de luz sale igual (byte a byte) tras poner y quitar una antorcha; con antorcha puesta exporta (la
+#   luz en el .glb la mira probar_luces_glb.gd, M39b).
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_luz_pieza.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA')
 # Que detecta el fallo: en PieceLight.attach, cambiar «punto» (p. ej. sumar 0,1 a y) -> «sale del punto»; sin la línea
 # «light.light_color = …» -> «color de la tabla»; sin quitar la luz al quitar la pieza (dejarla en otro padre) -> «desaparece».
@@ -169,8 +169,6 @@ func _check_glb(view) -> void:
 	check(".glb sin piezas de luz: igual byte a byte", not a.is_empty() and a == b, "%d / %d bytes" % [a.size(), b.size()])
 	view.set_piece(TORCH.get_base_dir(), TORCH.get_file(), true)
 	check("exporta con la antorcha puesta", view.export_glb(OUT_C) == OK)
-	var c := FileAccess.get_file_as_bytes(OUT_C).get_string_from_ascii()
-	check("con antorcha: el .glb no lleva luces (KHR_lights_punctual)", not c.is_empty() and c.find("KHR_lights_punctual") < 0)
 	view.set_piece(TORCH.get_base_dir(), TORCH.get_file(), false)
 
 
