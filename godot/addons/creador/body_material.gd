@@ -119,6 +119,7 @@ const SOFT_DEFAULTS := {
 	"muscle_definition": 0.0, "fold_amount": 0.0, "body_muscle": 0.5, "body_weight": 0.5,  # M69b: relieve
 	"relief_shift": 0.35, "relief_tint": 0.15, "relief_dark": 0.6,  # M69b y M69e: por revisar (ficha §8)
 	"relief_bump": 0.0,  # D17c: el relieve inclina la normal (lo pone el estilo)
+	"pattern_bump": 0.0,  # D19b: «Relieve» del dibujo (lo pone _set_pattern_relief)
 	"def_chest": 1.0, "def_abs": 1.0, "def_back": 1.0, "def_shoulders": 1.0, "def_arms": 1.0, "def_glutes": 1.0,
 	"def_thighs": 1.0, "def_calves": 1.0, "fold_breast": 1.0, "fold_buttocks": 1.0, "fold_armpit": 1.0, "fold_groin": 1.0,
 	"fold_navel": 1.0, "fold_collar": 1.0}

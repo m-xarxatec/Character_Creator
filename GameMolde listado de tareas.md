@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 48.
+Cada una cabe en un paso corto. Hay 45.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -63,13 +63,10 @@ Cada una cabe en un paso corto. Hay 48.
 | F115 | Contorno elegido en las piezas puestas después (listo, falta revisión visual; ficha `ruta/pasos/F115_contorno_piezas_puestas_despues.md`) | Visto al escribir la ficha D2c (2026-12-14): una prenda o un accesorio que se pone después de elegir los colores de contorno (M70) sale con los del estilo; pasa al ponerlos a mano, al abrir un `.gmolde` y en los traídos al Estudio. El pelo sí sale bien. |
 | F116 | Exportación completa de `exportar_quaternius.py` rota (listo; ficha `ruta/pasos/F116_exportar_quaternius.md`) | Visto en M63 (2026-12-14): `blender/exportar_quaternius.py` sin `--texturas` fallaba con `KeyError: 'cuenca_plana*gender_decr'` en `full_deltas` (las formas del cuerpo cambiaron desde RE.1b). Nota pendiente: ajustar `CONTRAST` (0,5) de la textura del pelo tras la revisión visual. |
 | F117 | Idea: puño fino para mangos muy delgados | Visto en M66b (2026-12-14): la flecha de Quaternius (mango de 4,6 mm) con «puno» deja los dedos a 4–9 mm del mango. Una postura «puno_fino» (o la flecha sin agarre de puño) si se ve mal en la revisión visual. |
-| F119 | El `.glb` con pelo no sale igual dos veces (listo; ficha `ruta/pasos/F119_glb_igual.md`) | Visto en D29b (2026-12-16): `HairScene.measure` deja en la escena un nodo `_PhysicalBoneSimulator3D_<id>` cuyo número cambia en cada exportación, así que dos exportaciones iguales dan distinto sha256 (las pruebas lo quitan para comparar). Que salga siempre igual. |
-| F120 | `probar_material` en rojo (listo; ficha `ruta/pasos/F120_probar_material.md`) | Visto en D20 (2026-12-16): 2 fallos que vienen de M61b1 (commit 69439e0), no de D20: el uniform `has_zone_map` de `outline.gdshader` no está en `OUTLINE_DEFAULTS`, y la comprobación de la máscara espera el `discard` al empezar `fragment()` (ahora va primero el de `width_px`). Arreglar el código o pedir aprobación para la prueba. |
-| F121 | `probar_toon_soft` en rojo | Visto en F120 (2026-12-16, con ventana): 1 fallo, el uniform `pattern_bump` de `toon_soft.gdshader` (D19b) no está en `SOFT_DEFAULTS`. Arreglar el código o pedir aprobación para la prueba. |
 
 ## Medias
 
-Cada una lleva varios pasos. Hay 92. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
+Cada una lleva varios pasos. Hay 93. De M1 a M4 son de la Fase PO (ficha `ruta/pasos/po_piel_y_ojos.md`).
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -169,7 +166,7 @@ Cada una lleva varios pasos. Hay 92. De M1 a M4 son de la Fase PO (ficha `ruta/p
 
 ## Difíciles
 
-Cada una es una fase entera. Hay 32. D1 y D2 son de la Fase PO.
+Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -182,7 +179,6 @@ Cada una es una fase entera. Hay 32. D1 y D2 son de la Fase PO.
 | D2b | PO.4b Piercings: interfaz y Deshacer (listo, falta revisión visual) | Sección «Piercings» en Acabado, tras «Tatuajes»: lista de hasta 12 con Añadir y Quitar, tipo, punto, tamaño, grosor, giro, color y espejo; cada cambio es un paso de Deshacer. |
 | D2c | Idea: piercings en el Estudio (listo, falta revisión visual; ficha `ruta/pasos/D2c_piercings_estudio.md`) | Visto en PO.4a: `studio_cast.gd` no pone los piercings a los personajes del reparto. |
 | D4 | TA.6 Equipar la espada del Taller (listo, falta revisión visual; ficha `ruta/pasos/D4_equipar_taller.md`) | Ponerla en la mano y exportarla con el personaje. |
-| D4b | El `.gmolde` lleva dentro las piezas del Taller (listo; ficha `ruta/pasos/D4b_taller_en_gmolde.md`) | Visto en la ficha D4: M59 solo mete las importadas (`propia_*`); al abrir el personaje en otro equipo faltaría la pieza del Taller. |
 | D6 | Física en lo que cuelga (listo, falta revisión visual) | Pompones, cintas, correas, mangas anchas, faldas y capas, y vaivén de colas y tentáculos. |
 | D6a | Física: núcleo, colas y tentáculos (listo, falta revisión visual) | Las colas de kitsune, la de tiburón y los tentáculos llevan cadenas de huesos con muelles (su eje lo escribe el generador en «fisica»): se mueven al posar y animar y salen en el `.glb` y la `.tscn`. |
 | D6b | Física: faldas y vestidos (listo, falta revisión visual) | La falda plisada, la de neos y los vestidos 1, 2 y 4 llevan un anillo de 24 cadenas que pasa la falda (también sus pesos de las piernas) a muelles que chocan con los muslos; el qipao, ajustado, no. |
