@@ -4,9 +4,9 @@ Dec 6, 2026 · @Michael Díez
 
 ## Cómo usar este documento
 
-Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. La interfaz va al final.
+Aquí está todo lo pendiente de GameMolde, ordenado de fácil a difícil. La interfaz va al final.
 
-- Cada tarea tiene un código fijo: F (fácil), M (media), D (difícil), L (muy difícil) e I (interfaz). Si falta un número, es una tarea quitada.
+- Cada tarea tiene un código fijo: F (fácil), M (media), D (difícil) e I (interfaz). Las L (muy difíciles, de largo plazo) se quitaron el 2026-12-17: no se harán. Si falta un número, es una tarea quitada.
 - La dificultad es una estimación, sacada de lo que dicen los documentos del repo.
 - Nada se cambia en el repo sin tu OK, y git lo haces tú.
 - Este listado es la única lista de tareas e ideas del proyecto. Las ideas nuevas se apuntan aquí.
@@ -161,7 +161,7 @@ Cada una lleva varios pasos. Hay 87. De M1 a M4 son de la Fase PO (ficha `ruta/p
 
 ## Difíciles
 
-Cada una es una fase entera. Hay 31. D1 y D2 son de la Fase PO.
+Cada una es una fase entera. Hay 32. D1 y D2 son de la Fase PO.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -192,25 +192,8 @@ Cada una es una fase entera. Hay 31. D1 y D2 son de la Fase PO.
 | D20 | Pieles especiales (ficha `ruta/pasos/D20_pieles_especiales.md`; D20a listo, falta revisión visual) | Piedra, metal, cristal, fantasma, y runas o venas que brillan. 2026-12-16, pedido del usuario: las translúcidas, de verdad (se ve a través, como el visor de M19) y con el nivel regulable. D20a: barra «Transparencia» de la piel (preset `transparencia_piel`, `.glb` BLEND). |
 | D20b | Pieles especiales de serie (listo, falta revisión visual; ficha D20 §8) | «Fantasma» al final de `materiales.json` (Cristal y Metal ya existían): transparente (0,6), con borde y emisión suave. 13 de serie; pruebas viejas cambiadas con el OK del usuario (2026-12-16). |
 | D20c | Runas o venas que brillan (listo, falta revisión visual; ficha `ruta/pasos/D20c_runas_venas.md`, 1a, 2a, 3a) | Venas o runas que brillan, aparte del dibujo de D19 (se pueden tener los dos) y de los tatuajes (no brillan). Sección «Runas y venas» en Cuerpo › Piel; en el `.glb`, textura de emisión. |
-| D22 | Ropa holgada | Que no copie cada bulto de la piel. |
+| D22 | Ropa holgada (ficha `ruta/pasos/D22_ropa_holgada.md`, aprobada 2026-12-17: A, A, A; D22a y D22b listos, aprobado temporal, falta revisión visual; queda D22c) | Que no copie cada bulto de la piel. |
+| D30 | Idea: movimiento en la ropa holgada (después de D22) | Pedido del usuario (2026-12-17): que la ropa holgada se sienta viva, con movimiento al andar y posar (como la física de faldas y mangas, D6), sobre la holgura de D22. |
 | D23 | Sombra de cara limpia (ficha `ruta/pasos/D23_sombra_cara_limpia.md`, aprobada 2026-12-14: 1b, 2a, 3a; D23a, D23b y D23c listos, falta revisión visual) | La técnica del anime para la sombra de la nariz y las mejillas. |
 | D29 | Cabeza en el juego (ficha `ruta/pasos/D29_cabeza_en_el_juego.md`, aprobada 2026-12-15: 1a, 2b, 3a; listo, falta revisión visual) | Visto en la ficha D23 (§7): fuera del editor nadie pone `hair_head` cada fotograma, así que la sombra de cara limpia (D23) y el brillo del pelo se quedan fijos al girar la cabeza. Un script pequeño que viaje con el personaje exportado y lo haga. Orden del usuario (2026-12-14): D23, luego D17 (semirrealista Quaternius), luego esta. |
 | D29b | Pelo toon en el juego (listo, falta revisión visual; ficha `ruta/pasos/D29b_pelo_toon_juego.md`) | Visto en D29 (decisión 3a): el pelo del `.glb` lleva un material estándar y en el juego no tiene banda de brillo; exportar también su material toon (como el `.tres` del cuerpo) y que siga a la cabeza. Idea, sin ficha. |
-
-## Muy difíciles
-
-Son de largo plazo y cada una cambia mucho el programa. Hay 11. De L8 a L11 son los animales y monstruos.
-
-| Código | Tarea | Qué es |
-| --- | --- | --- |
-| L3 | Base chibi y especies no humanas | Cuerpos con otra malla, no solo el humano. También una base de caricatura. |
-| L4 | Plugin para Godot | El editor dentro de Godot, como una pestaña más. |
-| L5 | NPC en el juego | Crear multitudes variadas mientras se juega. |
-| L6 | Comunidad | Catálogo de packs, guía para crear piezas y traducciones. |
-| L7 | Taller avanzado | 3D a partir de varias vistas, y un agente con skill de diseño 3D. |
-| L8 | Monstruos con el cuerpo humano | Demonio (cuernos, cola, alas), gólem, robot y esqueleto. |
-| L9 | Animales humanoides | Felino, lobo y reptil, con cabeza y pelaje nuevos. |
-| L10 | Piernas de animal | Con el talón elevado. |
-| L11 | Criaturas raras | Insectoide. |
-| L12 | Escultura libre | Moldear la malla con pinceles. Necesita guardar formas dispersas. |
-| L15 | Pincel de pelo | Dibujar mechones con un pincel, como en VRoid. La hoja de ruta lo veía muy caro. |

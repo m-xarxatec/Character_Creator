@@ -923,6 +923,21 @@ Pestaña **Accesorios**: me pongo un casco (cornudo, medieval o felino) o el som
 - [ ] Exporto el `.glb` con un casco: en el juego, el casco tampoco se mueve con las expresiones.
 - [ ] Las colas y los cuernos siguen al cuerpo como antes.
 
+### D22 — Ropa holgada (aprobado temporal el 2026-12-17, hasta esta revisión)
+
+Herramienta **Ropa**: me pongo la sudadera con capucha, el kigurumi, el jersey rosa o el pantalón cargo; en **Cuerpo**
+subo Músculo al máximo con Grasa y Complexión al mínimo (lo que más marca bultos), y luego todo al máximo.
+
+- [ ] La tela suelta ya no marca los abdominales, el ombligo ni los músculos como antes (la sudadera, un 26 % menos;
+  el jersey, solo un 12 %: se afina en D22c).
+- [ ] Los cambios grandes (altura, anchura, pecho, barriga) siguen moviendo la ropa; el pecho grande, un poco menos
+  ceñido que antes (5–15 %, aceptado).
+- [ ] La tela no entra en la piel más que antes (sudadera y jersey, igual; el kigurumi, algo más en el pecho).
+- [ ] Bikini, leotardo, bodysuits, mallas, tops, shorts, braguitas y medias salen idénticos a antes.
+- [ ] Leotardo con mangas: el cuerpo igual; solo las mangas sueltas se suavizan.
+- [ ] Traje futurista y arnés de tiras van sin holgura (`"holgura": false`): idénticos a antes.
+- [ ] Ponerse la ropa no se nota más lento (+0,16 s la sudadera, +0,28 s el jersey).
+
 ### F88 — Linterna y orbe: zona 0 = metal
 
 - [ ] Poner la linterna y el orbe (pack `claude_luces`): el metal se ve gris plata como antes (ahora es la zona 0 y el color de la pieza es gris).
@@ -1673,3 +1688,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D29b — Pelo toon en el juego: `TURN_TOL_DEG` 1° de `probar_pelo_toon_juego.gd` (medido 90,000°).
 - [ ] M40b2 — Toon de la malla junta: `MAX_TRES` 100 000 bytes de `probar_optimizado_toon.gd` (medido 63 014).
 - [ ] D10 — Posar arrastrando: `REACH_MM` 1 mm y `STRETCH_MM` 2 mm de `probar_posar_arrastrando.gd` (medido 0,0002 mm al alcance; estirado, < 1 mm); círculos de 9 px y toque a 24 px.
+- [ ] D22b — Ropa holgada (`body_fit.gd`): R 3 cm, 24 vecinos, PEGADO 4 mm, SUELTO 25 mm, zona de 6 cm (percentil 10, de 8 a 12 mm); en `probar_ropa_holgada.gd`, la sudadera baja ≥ 20 % (medido 26 %).

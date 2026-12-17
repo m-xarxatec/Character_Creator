@@ -66,7 +66,9 @@ func _map_path(label: String) -> String:
 func _fit(piece: Dictionary, label: String) -> MeshInstance3D:
 	fx.write_map(_map_path(label), piece)
 	var mesh: MeshInstance3D = fx.mesh_of(piece)
-	var error: String = fit_script.fit_file(mesh, species.mesh, _map_path(label))
+	# D22b: la referencia MP.1a es la cuenta sin holgura (la tela sintética, de 0 a 5 cm, ahora se suavizaría); el
+	# tiempo (_check_time) se sigue midiendo con holgura.
+	var error: String = fit_script.fit_file(mesh, species.mesh, _map_path(label), "", false)
 	check("%s: fit sin error" % label, error == "", error)
 	return mesh
 
@@ -227,7 +229,7 @@ func _check_priority(piece: Dictionary) -> void:
 	with_own.add_blend_shape("gender_incr")
 	with_own.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [shape])
 	mesh.mesh = with_own
-	var error: String = fit_script.fit_file(mesh, species.mesh, _map_path("prioridad"))
+	var error: String = fit_script.fit_file(mesh, species.mesh, _map_path("prioridad"), "", false)  # como _fit (D22b)
 	var names: Array = range(mesh.mesh.get_blend_shape_count()).map(
 		func(s: int) -> String: return String(mesh.mesh.get_blend_shape_name(s)))
 	var got := _shapes_of(mesh.mesh)

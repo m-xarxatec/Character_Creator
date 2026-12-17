@@ -973,7 +973,8 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 		if mesh != null and card.has("por_estilo"):
 			mesh.set_meta("archivo", library.piece_file(pack_id, piece_id, BodyMaterial.style_id(species.mesh)))
 		if mesh != null and card.has("mapa"):  # paso MP.1b: formas calculadas desde el mapa
-			var error := BodyFit.fit_file(mesh, species.mesh, library.map_file(pack_id, piece_id), species.folder)
+			var error := BodyFit.fit_file(mesh, species.mesh, library.map_file(pack_id, piece_id), species.folder,
+				card.get("holgura", true))  # D22: «holgura»: false, sin suavizar la tela suelta
 			if error != "":
 				push_warning("pieza %s: %s" % [key, error])
 				BodyPiece.detach(mesh)

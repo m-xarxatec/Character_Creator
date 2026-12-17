@@ -31,6 +31,8 @@ extends RefCounted
 ##   [sx, sy, sz]]} (metros; s > 0): las formas de una pieza que se mueve entera (RigidShapes), sin expresiones; su .glb
 ##   no trae formas. Solo en una pieza que sigue al cuerpo, sin «mapa», «corte», «derivada» ni «generador»; load_piece
 ##   lo pone en el meta RigidShapes.SHAPES_META de la malla ({forma: [Vector3 t, Vector3 s]}).
+## - D22 (ruta/pasos/D22_ropa_holgada.md): «holgura» (opcional, true o false; solo con «mapa»): false → BodyFit no suaviza
+##   la tela suelta de la pieza (h = 0 en todo); sin él o true, automática.
 ## Uso:
 ##   var library := PackLibrary.new()
 ##   var warnings := library.scan(PackedStringArray(["res://packs", "user://packs"]))
@@ -360,6 +362,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 		return "pieza %s: «categoria» no es un texto" % id
 	if typeof(card.get("postura", "")) != TYPE_STRING:  # M66b
 		return "pieza %s: «postura» no es un texto" % id
+	if card.has("holgura") and (typeof(card["holgura"]) != TYPE_BOOL or card.get("mapa") == null):  # D22
+		return "pieza %s: «holgura» no es true ni false, o la pieza no tiene «mapa»" % id
 	card["fisica"] = card.get("fisica", [])
 	card["colores"] = card.get("colores", [])
 	if not _is_numbers(card.get("color", [0.8, 0.8, 0.8]), 3):

@@ -584,6 +584,9 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, {"top_rejilla": Z_TOP, "braguita_arnes": Z_BRIEF, "arnes_tiras": Z_HARN})
+    for card in pack["piezas"]:                                              # D22b: tiras ceñidas, sin suavizar
+        if card["id"] == "arnes_tiras":
+            card["holgura"] = False
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
