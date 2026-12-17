@@ -25,6 +25,8 @@ extends RefCounted
 ## - Paso 9.7.3 (D31): las formas de expresión (expr_*) no se hornean (tampoco la que se prueba en la vista): cada malla
 ##   que las tiene sale con ellas como formas, con el nombre VRM (sin expr_), ya en la pose de la variante. A cada una se
 ##   le suman sus correcciones (expr_blinkLeft*eye_tall_incr…) con el peso que tiene ahora su otra parte.
+## - D11a (D82): cada malla con peso en los brazos sale además con las 6 formas correctivas del hombro (corr_*, a 0;
+##   ShoulderCorrectives), calculadas en el reposo nuevo; el controlador (ExportScene.SETUP, StudioView) las mueve.
 ## - Paso PE.5: los huesos de cadena de pelo (HairChains, los últimos del esqueleto) salen tal cual, con su malla.
 ## - Paso M44: en pose T, el pelo con cadenas que toca la piel en la pose A va con ella (hair_contact.gd): con la cabeza
 ##   a ×2,5 los hombros ya no suben dentro del pelo.
@@ -35,6 +37,7 @@ const RigidPiece := preload("rigid_piece.gd")
 const ShapeWeights := preload("shape_weights.gd")  # paso 9.7.3
 const HairContact := preload("hair_contact.gd")  # M44
 const PieceLight := preload("piece_light.gd")  # M39b
+const ShoulderCorrectives := preload("shoulder_correctives.gd")  # D11a
 
 
 static func bake(mesh: MeshInstance3D, skeleton: Skeleton3D, t_pose: bool, profile_axes := false, pieces: Array = [],
@@ -191,6 +194,10 @@ static func compute_bake(job: Dictionary) -> void:
 			globals[bone] = Transform3D(bases[names[bone]], globals[bone].origin)
 	job["globals"] = globals
 	job["to_ground"] = to_ground
+	for entry: Dictionary in job["meshes"]:  # D11a: en el reposo nuevo (vértices ya en el suelo)
+		var arrays: Array = entry["arrays"]
+		(entry["morphs"] as Dictionary).merge(ShoulderCorrectives.compute(entry["vertices"], arrays[Mesh.ARRAY_BONES],
+			arrays[Mesh.ARRAY_WEIGHTS], entry["binds"], job["parents"], job["names"], globals))
 	_place_lights(job)
 
 

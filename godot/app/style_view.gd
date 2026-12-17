@@ -9,10 +9,13 @@ extends MeshInstance3D
 #   style.refresh_async()                         # lo mismo en un hilo (paso OPT.2: al dejar quieto el deslizador;
 #                                                 # D17b: y al cambiar de estilo, con las normales que pide)
 # Las normales se calculan en reposo (sin esqueleto): los deslizadores de Proporción y la pose T no las recalculan.
+# D11a: la copia lleva las 6 formas correctivas del hombro (ShoulderCorrectives), calculadas para su reposo (pose A);
+#   body_view.gd llama a pose_correctives() en cada fotograma. Mientras se mueve un deslizador se ve la original, sin ellas.
 
 const MeshBaker := preload("../addons/creador/mesh_baker.gd")
 const StyleNormals := preload("../addons/creador/style_normals.gd")
 const BodyMaterial := preload("../addons/creador/body_material.gd")  # D17b: las normales que pide el estilo
+const ShoulderCorrectives := preload("../addons/creador/shoulder_correctives.gd")  # D11a
 
 var source: MeshInstance3D
 var last_ms := 0  ## lo que tardó el último refresh()
@@ -22,6 +25,7 @@ var _shape_cache := {}  # paso OPT.1: formas ya usadas, para no pedirlas todas a
 var _weights := PackedFloat32Array()  # pesos de las formas con los que se calculó la copia
 var _generation := 0  # paso OPT.2: el último refresh_async; los resultados de uno anterior se tiran
 var _tasks: Array[Array] = []  # tareas del hilo aún sin recoger (se esperan al salir)
+var _skeleton: Skeleton3D  # D11a
 
 
 func setup(source_mesh: MeshInstance3D, source_skeleton: Skeleton3D) -> void:
@@ -29,6 +33,7 @@ func setup(source_mesh: MeshInstance3D, source_skeleton: Skeleton3D) -> void:
 	_arrays = source.mesh.surface_get_arrays(0)
 	_arrays[Mesh.ARRAY_TANGENT] = null  # no casarían con las normales nuevas (sin mapas de normales no hacen falta)
 	_head = StyleNormals.head_weights(_arrays, source.skin, source_skeleton)
+	_skeleton = source_skeleton
 	skin = source.skin
 	transform = source.transform
 	source.get_parent().add_child(self)
@@ -57,7 +62,8 @@ func refresh() -> void:
 	var normals: PackedVector3Array = _arrays[Mesh.ARRAY_NORMAL].duplicate()
 	MeshBaker._add_shapes(source, vertices, normals, _shape_cache)
 	var wanted := BodyMaterial.style_normals(source)  # D17b
-	_set_mesh(vertices, StyleNormals.apply(vertices, normals, _arrays[Mesh.ARRAY_INDEX], _head, wanted[0], wanted[1]), _shape_weights())
+	var styled := StyleNormals.apply(vertices, normals, _arrays[Mesh.ARRAY_INDEX], _head, wanted[0], wanted[1])
+	_set_mesh(vertices, styled, _shape_weights(), _correctives(vertices, _rig()))
 	last_ms = Time.get_ticks_msec() - start
 
 
@@ -83,6 +89,7 @@ func refresh_async() -> void:
 	var indices: PackedInt32Array = _arrays[Mesh.ARRAY_INDEX]
 	var head := _head
 	var wanted := BodyMaterial.style_normals(source)  # D17b: se lee aquí, en el hilo principal
+	var rig := _rig()  # D11a: también en el principal
 	var task := [-1]
 	_tasks.append(task)
 	task[0] = WorkerThreadPool.add_task(func() -> void:
@@ -92,17 +99,18 @@ func refresh_async() -> void:
 		var normals := base_normals.duplicate()
 		MeshBaker.add_shape_arrays(vertices, normals, active, shapes)
 		var styled := StyleNormals.apply(vertices, normals, indices, head, wanted[0], wanted[1])
-		_finish_async.call_deferred(task, generation, vertices, styled, weights, start, fetched))
+		var morphs := _correctives(vertices, rig)
+		_finish_async.call_deferred(task, generation, vertices, styled, weights, start, fetched, morphs))
 
 
 func _finish_async(task: Array, generation: int, vertices: PackedVector3Array, normals: PackedVector3Array,
-		weights: PackedFloat32Array, start: int, fetched: Dictionary) -> void:
+		weights: PackedFloat32Array, start: int, fetched: Dictionary, morphs: Dictionary) -> void:
 	WorkerThreadPool.wait_for_task_completion(task[0])  # ya terminó: solo libera la tarea
 	_tasks.erase(task)
 	_shape_cache.merge(fetched)
 	if generation != _generation:
 		return
-	_set_mesh(vertices, normals, weights)
+	_set_mesh(vertices, normals, weights, morphs)
 	last_ms = Time.get_ticks_msec() - start
 
 
@@ -112,16 +120,53 @@ func _exit_tree() -> void:
 	_tasks.clear()
 
 
-func _set_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, weights: PackedFloat32Array) -> void:
+func _set_mesh(vertices: PackedVector3Array, normals: PackedVector3Array, weights: PackedFloat32Array,
+		morphs: Dictionary) -> void:
 	var arrays := _arrays.duplicate()
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
-	var styled := ArrayMesh.new()
-	styled.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh = styled
+	mesh = MeshBaker.with_morphs(arrays, morphs)  # D11a: las correctivas, a 0
 	material_override = source.material_override
 	_weights = weights
 	show_if_current()
+	pose_correctives()
+
+
+## D11a: pesos de las formas correctivas según la pose del esqueleto (cada fotograma, desde body_view.gd).
+func pose_correctives() -> void:
+	if mesh == null or not visible:
+		return
+	var values := ShoulderCorrectives.weights_of(_skeleton)
+	for name: String in values:
+		var shape := find_blend_shape_by_name(name)
+		if shape >= 0:
+			set_blend_shape_value(shape, values[name])
+
+
+## D11a: lo que ShoulderCorrectives.compute pide del esqueleto, en el espacio de la malla (los binds de la piel, que el
+## reajuste de los deslizadores rehace). Se lee en el hilo principal.
+func _rig() -> Dictionary:
+	var names := PackedStringArray()
+	var parents := PackedInt32Array()
+	var globals: Array[Transform3D] = []
+	for bone in _skeleton.get_bone_count():
+		names.append(_skeleton.get_bone_name(bone))
+		parents.append(_skeleton.get_bone_parent(bone))
+		globals.append(_skeleton.get_bone_global_rest(bone))
+	var binds := PackedInt32Array()
+	for i in source.skin.get_bind_count():
+		var bone := source.skin.get_bind_bone(i)
+		if bone < 0:
+			bone = _skeleton.find_bone(source.skin.get_bind_name(i))
+		binds.append(bone)
+		if bone >= 0:
+			globals[bone] = source.skin.get_bind_pose(i).affine_inverse()
+	return {"names": names, "parents": parents, "globals": globals, "binds": binds}
+
+
+func _correctives(vertices: PackedVector3Array, rig: Dictionary) -> Dictionary:
+	return ShoulderCorrectives.compute(vertices, _arrays[Mesh.ARRAY_BONES], _arrays[Mesh.ARRAY_WEIGHTS], rig["binds"],
+		rig["parents"], rig["names"], rig["globals"])
 
 
 func _shape_weights() -> PackedFloat32Array:

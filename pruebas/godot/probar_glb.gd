@@ -28,6 +28,9 @@ var with_eyes := "--ojos" in OS.get_cmdline_user_args()  # paso AC.6b
 var with_hair := "--pelo" in OS.get_cmdline_user_args()  # paso PE.5
 # Las formas VRM que puede llevar el .glb: las de blender/expresiones.json, en su orden (9.7.3 y 9.8).
 var EXPRESSIONS: Array = preload("recetas_expresiones.gd").vrm_names(ProjectSettings.globalize_path("res://").path_join("../..").simplify_path())
+# D11a (D82): y las 6 formas correctivas del hombro, detrás, en las mallas con peso en los brazos.
+const CORRECTIVES := ["corr_shoulder_up_r", "corr_shoulder_down_r", "corr_shoulder_forward_r", "corr_shoulder_up_l",
+	"corr_shoulder_down_l", "corr_shoulder_forward_l"]
 
 const EYE_MESHES := ["ojo_l", "ojo_r", "linea_l", "linea_r", "linea_inferior_l", "linea_inferior_r", "pliegue_l", "pliegue_r",
 	"ceja_l", "ceja_r"]  # AC.6c: las cejas
@@ -166,11 +169,13 @@ func _check_mesh(scene: Node) -> void:
 
 func _check_body(instance: MeshInstance3D) -> void:
 	var mesh: Mesh = instance.mesh
-	check("una sola superficie y sin formas sueltas (solo expresiones VRM, paso 9.7.3)", mesh.get_surface_count() == 1
-		and _only_expressions(mesh), str(_shape_names(mesh)))
+	check("una sola superficie y sin formas sueltas (solo expresiones VRM y correctivas del hombro, pasos 9.7.3 y D11a)",
+		mesh.get_surface_count() == 1 and _only_expressions(mesh), str(_shape_names(mesh)))
+	check("el cuerpo lleva las 6 formas correctivas del hombro, al final (D11a)",
+		_shape_names(mesh).slice(-CORRECTIVES.size()) == CORRECTIVES, str(_shape_names(mesh)))
 	if with_eyes:  # datos con expresiones (paso 9.7.1)
-		check("el cuerpo lleva las %d expresiones VRM de expresiones.json" % EXPRESSIONS.size(), _shape_names(mesh) == EXPRESSIONS,
-			str(_shape_names(mesh)))
+		check("el cuerpo lleva las %d expresiones VRM de expresiones.json" % EXPRESSIONS.size(),
+			_shape_names(mesh).slice(0, -CORRECTIVES.size()) == EXPRESSIONS, str(_shape_names(mesh)))
 	var arrays := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
@@ -190,9 +195,10 @@ func _shape_names(mesh: Mesh) -> Array:
 	return names
 
 
-## Paso 9.7.3: el .glb solo lleva formas de expresión (D31); las de identidad se hornean.
+## Paso 9.7.3: el .glb solo lleva formas de expresión (D31) y, desde D11a, las correctivas del hombro; las de
+## identidad se hornean.
 func _only_expressions(mesh: Mesh) -> bool:
-	return _shape_names(mesh).all(func(n: String) -> bool: return n in EXPRESSIONS)
+	return _shape_names(mesh).all(func(n: String) -> bool: return n in EXPRESSIONS or n in CORRECTIVES)
 
 
 ## El mayor desvío de 1 en la suma de pesos de un vértice.

@@ -112,7 +112,11 @@ func _check_arrays(label: String, view, root_dir: String) -> void:
 	check("%s: mismos índices, huesos, pesos y color" % label, styled[Mesh.ARRAY_INDEX] == arrays[Mesh.ARRAY_INDEX]
 		and styled[Mesh.ARRAY_BONES] == arrays[Mesh.ARRAY_BONES] and styled[Mesh.ARRAY_WEIGHTS] == arrays[Mesh.ARRAY_WEIGHTS]
 		and styled[Mesh.ARRAY_COLOR] == arrays[Mesh.ARRAY_COLOR])
-	check("%s: la copia no tiene formas" % label, view.style.mesh.get_blend_shape_count() == 0)
+	var shapes := []  # D11a: solo las correctivas del hombro (las 6 y las «_far» de la pose A)
+	for shape in view.style.mesh.get_blend_shape_count():
+		shapes.append(String(view.style.mesh.get_blend_shape_name(shape)))
+	check("%s: la copia solo lleva formas correctivas del hombro" % label, shapes.size() >= 6
+		and shapes.all(func(n: String) -> bool: return n.begins_with("corr_shoulder_")), str(shapes))
 
 
 ## Un deslizador de Forma: el primero que, al máximo, cambia algún peso de forma.

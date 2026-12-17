@@ -23,6 +23,8 @@ extends RefCounted
 ## incrustados) sale en <nombre>_pelo.tres; SETUP lo pone a la malla del pelo y le da hair_head cada fotograma (la banda
 ## sigue a la cabeza). En ese .tres, las mechas (M22) salen del color por vértice del .glb (allí no hay UV2). El .glb no
 ## cambia; sin peinado, todo como antes.
+## D11a (ficha `ruta/pasos/D11_hombro_brazo_arriba.md`): cada fotograma, SETUP pone los pesos de las formas correctivas
+## del hombro (corr_shoulder_*) con la cuenta de ShoulderCorrectives.weights_of copiada (deben dar lo mismo).
 
 const PoseRetarget := preload("pose_retarget.gd")
 const TEMP := "user://escena_exportada.tscn"
@@ -40,6 +42,7 @@ const SETUP := """extends AnimationPlayer
 
 var _skeleton: Skeleton3D
 var _head := -1
+var _corrected: Array[MeshInstance3D] = []  # D11a: mallas con formas correctivas del hombro
 
 
 func _ready() -> void:
@@ -55,6 +58,9 @@ func _ready() -> void:
 		_skeleton = skeletons[0]
 		_head = _skeleton.find_bone('Head')
 		_undo_motion_scale(_skeleton.motion_scale)
+		for item in _skeleton.find_children('*', 'MeshInstance3D', true, false):
+			if item.mesh != null and item.find_blend_shape_by_name('corr_shoulder_up_r') >= 0:
+				_corrected.append(item)
 
 
 ## F123: la posición de la cadera va en metros; Godot la multiplicará por motion_scale. Una vez por animación (compartida
@@ -77,6 +83,11 @@ func _undo_motion_scale(scale: float) -> void:
 ## D29: la sombra de cara limpia sigue a la cabeza (como en el editor): mundo → cabeza, con origen en su centro.
 ## D29b: y la banda del pelo.
 func _process(_delta: float) -> void:
+	if not _corrected.is_empty():  # D11a
+		var values := shoulder_weights(_skeleton)
+		for item in _corrected:
+			for name in values:
+				item.set_blend_shape_value(item.find_blend_shape_by_name(name), values[name])
 	var shader := material as ShaderMaterial
 	var face: bool = shader != null and shader.get_shader_parameter('face_sdf') is float \
 			and shader.get_shader_parameter('face_sdf') > 0.0
@@ -89,6 +100,41 @@ func _process(_delta: float) -> void:
 		shader.set_shader_parameter('hair_head', head)
 	if band != null:
 		band.set_shader_parameter('hair_head', head)
+
+
+## D11a: copia de ShoulderCorrectives.weights_of (pesos de las formas corr_shoulder_*, de 0 a 1).
+static func shoulder_weights(skeleton: Skeleton3D) -> Dictionary:
+	var out := {}
+	var chest := skeleton.find_bone('UpperChest')
+	if chest < 0:
+		return out
+	var chest_rest := skeleton.get_bone_global_rest(chest).basis.orthonormalized()
+	var chest_pose := _pose_of(skeleton, chest).basis.orthonormalized()
+	var sides := {'r': ['RightUpperArm', 'RightLowerArm'], 'l': ['LeftUpperArm', 'LeftLowerArm']}
+	var poses := {'up': Vector3.UP, 'down': Vector3.DOWN, 'forward': Vector3.BACK}
+	for side in sides:
+		var arm := skeleton.find_bone(sides[side][0])
+		var elbow := skeleton.find_bone(sides[side][1])
+		if arm < 0 or elbow < 0:
+			continue
+		var rest_dir: Vector3 = chest_rest.inverse() * (skeleton.get_bone_global_rest(elbow).origin
+			- skeleton.get_bone_global_rest(arm).origin).normalized()
+		var dir: Vector3 = chest_pose.inverse() * (_pose_of(skeleton, elbow).origin - _pose_of(skeleton, arm).origin).normalized()
+		for pose in poses:
+			var target: Vector3 = chest_rest.inverse() * (poses[pose] as Vector3)
+			var span := minf(rest_dir.angle_to(target), deg_to_rad(90.0))
+			var progress := clampf((rest_dir.angle_to(target) - dir.angle_to(target)) / span, 0.0, 1.0) if span > 0.01 else 0.0
+			out['corr_shoulder_%s_%s' % [pose, side]] = progress * progress if progress > 0.001 else 0.0
+	return out
+
+
+static func _pose_of(skeleton: Skeleton3D, bone: int) -> Transform3D:
+	var pose := skeleton.get_bone_pose(bone)
+	var parent := skeleton.get_bone_parent(bone)
+	while parent >= 0:
+		pose = skeleton.get_bone_pose(parent) * pose
+		parent = skeleton.get_bone_parent(parent)
+	return pose
 """
 
 ## D29b: en el .glb el pelo no lleva UV2; las mechas (M22) van pintadas en su color por vértice (HairColors.paint).

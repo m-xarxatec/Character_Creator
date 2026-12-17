@@ -1446,6 +1446,18 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ☰ › �
 - [ ] Elfo: ¿pálido, esbelto, con orejas de elfo?
 - [ ] ¿Las miniaturas del desplegable se ven bien?
 
+### D11a — Hombro que no se hunde
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, y posar el brazo arriba, abajo (pegado al cuerpo) y adelante; también con un cuerpo muy musculoso o grueso. Exportar y abrir `heroe.tscn` en un proyecto vacío con «Reposo».
+
+- [x] ¿El hombro y la axila conservan el volumen, sin hundirse, con el brazo arriba, abajo y adelante?
+- [x] ¿No sale ningún bulto raro, sobre todo en la axila con el brazo pegado al cuerpo?
+- [x] ¿Se ve natural a medio camino (brazo a 45°) y en diagonal (arriba y adelante a la vez)?
+- [ ] En el juego (`heroe.tscn`), ¿se ve igual que en el Estudio?
+- [x] Vista principal (pestaña Cuerpo): poner el clip «Atacar» y la pose T; ¿el hombro no se hunde? Al mover un deslizador se ve un momento sin corrección (normal). Medido: brazo muy arriba 5,7 mm y adelante 4,6 mm (más que el límite de 4): ¿aceptable?
+- [x] D11b, pesos del hombro: descartado (empeora todo salvo la pose T).
+- [x] Límite `MAX_SINK_MM` de `probar_hombro_correctivo.gd`: **6 mm, aprobado** 2026-12-17 (medido 0,9–1,9 mm neutro y 1,4–3,2 mm extremo).
+
 ### F123 — La cadera se mueve en el clip exportado
 
 - [ ] Exporto un personaje con piernas largas, abro la `.tscn` en un proyecto de Godot vacío y juego «Reposo»: los pies pisan el suelo.

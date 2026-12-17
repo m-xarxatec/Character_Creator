@@ -5,6 +5,7 @@ extends SubViewportContainer
 # Paso 4.6: se ve con las normales del estilo (style_view.gd); se recalculan al dejar quietas las formas RESTYLE_WAIT s.
 # Paso 5.1: set_animation() reproduce un clip de datos/animaciones (AnimationSet) sobre el maniquí (PoseRetarget).
 # Paso 5.2: set_animation() también pone las poses fijas del mismo archivo (StaticPose).
+# D11a: cada fotograma, la copia del estilo (style_view.gd) pone sus formas correctivas del hombro según la pose.
 # Paso 5.4: check_report() revisa el personaje que se exporta (CharacterChecks) y su malla en la pose o el clip en marcha
 # (MeshChecks, sobre una copia horneada en pose T; un clip se mide en REPORT_INSTANTS momentos y queda el peor).
 # Paso P.8a: con Ctrl pulsado, el cursor sobre la vista es una mano (desplazar la cámara).
@@ -332,6 +333,8 @@ func _process(delta: float) -> void:
 	life_step(delta)
 	_update_gaze()
 	grip_hands()
+	if style != null:  # D11a: formas correctivas del hombro según la pose
+		(style as StyleView).pose_correctives()
 	light_time += delta
 	for light: Light3D in get_tree().get_nodes_in_group(PieceLight.GROUP):  # M39: también las del estudio
 		PieceLight.flicker(light, light_time)

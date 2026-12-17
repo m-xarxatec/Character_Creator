@@ -33,6 +33,7 @@ y sus `.png` / `.png.import`, `pruebas/godot/generar_miniaturas.gd` (argumento),
 Humano + 3; con Orco solo se ve su tarjeta; elegirla pone su cuerpo y piel verde sin ruta. También `probar_inicio.gd`
 (la ventana sigue cabiendo).
 
-## 5. Fuera (al listado)
+## 5. Fuera
 
-Colmillos, barba, pelo y orejas como piezas; gigante; variantes por género de cada especie.
+Colmillos, barba, pelo y orejas como piezas; gigante; variantes por género. Decisión del usuario (2026-12-17):
+las especies se quedan sencillas; no se apuntan en el listado.

@@ -151,10 +151,12 @@ func _compare(label: String, skeleton: Skeleton3D, mesh: MeshInstance3D, memory_
 		_only_expressions(mesh.mesh) and not eight and weights.size() == 4 * vertices.size() and wrong == 0
 		and arrays[Mesh.ARRAY_COLOR] != null and mesh.mesh.get_surface_count() == 1, "%d vértices no suman 1" % wrong)
 
-## Pasos 9.7.3 y 9.8: el personaje horneado solo puede llevar como formas las expresiones de VRM (FORMATO.md).
+## Pasos 9.7.3 y 9.8: el personaje horneado solo puede llevar como formas las expresiones de VRM (FORMATO.md) y, desde
+## D11a, las correctivas del hombro (corr_shoulder_*).
 func _only_expressions(mesh: Mesh) -> bool:
 	for i in mesh.get_blend_shape_count():
-		if not String(mesh.get_blend_shape_name(i)) in ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkRight",
-				"aa", "ih", "ou", "ee", "oh"]:
+		var shape := String(mesh.get_blend_shape_name(i))
+		if not shape in ["happy", "angry", "sad", "surprised", "blinkLeft", "blinkRight",
+				"aa", "ih", "ou", "ee", "oh"] and not shape.begins_with("corr_shoulder_"):
 			return false
 	return true

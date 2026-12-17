@@ -166,12 +166,14 @@ static func _sockets(skeleton: Skeleton3D, sockets: Array) -> Dictionary:
 	return _result("anclajes", "error", "Anclajes que faltan o están mal: " + ", ".join(missing), bones)
 
 
-## Pasos 9.7.3 y 9.8 (D31): solo pueden quedar las expresiones de VRM (sin el prefijo expr_ de los datos).
+## Pasos 9.7.3 y 9.8 (D31): solo pueden quedar las expresiones de VRM (sin el prefijo expr_ de los datos) y, desde
+## D11a (D82), las correctivas del hombro (corr_*).
 static func _no_shapes(mesh: MeshInstance3D) -> Dictionary:
 	var count: int = mesh.mesh.get_blend_shape_count() if mesh.mesh is ArrayMesh else 0
 	var loose := 0
 	for i in count:
-		if not String(mesh.mesh.get_blend_shape_name(i)) in EXPRESSIONS:
+		var shape := String(mesh.mesh.get_blend_shape_name(i))
+		if not shape in EXPRESSIONS and not shape.begins_with("corr_"):
 			loose += 1
 	if loose == 0:
 		return _result("sin_formas", "bien", "Sin formas sueltas: todo horneado" + (" (y %d expresiones)" % count if count > 0 else ""))

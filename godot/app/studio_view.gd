@@ -50,6 +50,7 @@ const WorldPose := preload("../addons/creador/world_pose.gd")
 const BodyView := preload("body_view.gd")
 const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.7
 const JointLimits := preload("../addons/creador/joint_limits.gd")  # F22
+const ShoulderCorrectives := preload("../addons/creador/shoulder_correctives.gd")  # D11a
 const BoneLabels := preload("bone_labels.gd")  # M11: los huesos que se pueden elegir
 const StudioPhoto := preload("../addons/creador/studio_photo.gd")  # M13
 const ApngWriter := preload("../addons/creador/apng_writer.gd")  # M54g
@@ -773,9 +774,10 @@ func follow_head() -> void:
 	follow(hair, skeleton, head_axes)
 
 
-## M53: la banda del pelo de esas mallas, a la cabeza de ese esqueleto. D23b: y la sombra de cara limpia de su cuerpo
+## M53: la banda del pelo de esas mallas, a la cabeza de ese esqueleto. D11a: y las formas correctivas del hombro. D23b: y la sombra de cara limpia de su cuerpo
 ## (la primera malla del horneado, como en paint).
 static func follow(hair_meshes: Array[MeshInstance3D], baked: Skeleton3D, axes: Basis) -> void:
+	ShoulderCorrectives.apply(baked)  # D11a: el hombro con la pose de ahora
 	var head := BodyView.head_of(baked, axes)
 	var root: Node = baked.owner if baked.owner != null else baked
 	var body: Array[Node] = root.find_children("*", "MeshInstance3D", true, false)
