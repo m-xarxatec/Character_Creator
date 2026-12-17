@@ -131,6 +131,16 @@ PO.3b (interfaz): abrir el editor `(ulimit -v 8000000; timeout 900 godot --path 
 - [ ] Ctrl+Z / Ctrl+Y: ¿cada arrastre o cambio se deshace de una vez?
 - [ ] Una carpeta tuya con PNG en `tatuajes/`: ¿sale como biblioteca y sus diseños se ponen bien?
 
+### D1c — Colocar un tatuaje con un clic
+
+Pestaña **Estilo**, sección «Tatuajes»: botón «Colocar con clic».
+
+- [ ] Elijo un tatuaje, pulso «Colocar con clic» y hago clic en el brazo, la espalda o la pierna: el tatuaje salta ahí, centrado donde hice clic.
+- [ ] Con una pose o con el cuerpo cambiado, también cae donde hago clic.
+- [ ] Clic lejos de una zona de tatuaje o fuera del cuerpo: no cambia nada y el panel dice «Ahí no hay zona de tatuaje».
+- [ ] Mientras el botón está encendido, el clic no me cambia de pestaña.
+- [ ] Deshacer quita la colocación de una vez.
+
 ### M23 — Cicatrices, lunares y marcas
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña **Estilo**, estilo anime; sección «Tatuajes» (en Piel, tras «Pintura facial»), Biblioteca **Cicatrices y marcas**. Cada diseño sale con su zona y tamaño de serie. El color sale de la piel (no del selector de color). Prueba con una piel clara y otra oscura (el color de piel se cambia en Colores).
@@ -510,6 +520,16 @@ exportar el personaje a `.glb` y abrirlo en otro visor (Blender, o importarlo en
 - [ ] Límites provisionales de `probar_ojo_tres_cuartos` como en el `.glb`: 0,7 % neutro y 3,9 % el peor (medido 0,62 y 3,88).
 
 
+### M68 — Dientes
+
+Pestaña **Accesorios**, pieza «Dientes» (pack `claude_dientes`). Los colmillos no están (pendientes).
+
+- [ ] Boca cerrada: los dientes no se ven.
+- [ ] Abro la boca con las visemas (aa, oh…) y las expresiones: los de arriba siguen a la cabeza y los de abajo a la mandíbula.
+- [ ] Estilo anime: arcada lisa; clásico y semirrealista: dientes separados. Al cambiar de estilo con la pieza puesta, no pierden su color.
+- [ ] Con labios grandes, ningún diente atraviesa los labios.
+- [ ] Guardo, reabro y exporto el `.glb`: los dientes siguen y se mueven con la boca.
+
 ## Bloque 3 — Cuerpo y medidas
 
 ### F5 — Medidas en cm
@@ -699,6 +719,15 @@ la animación de correr o atacar (los cortos casi quietos; coletas y trenza más
 - [ ] Trenza: ¿te lo quedas?
 - [ ] Mechones: ¿se ven poco, bien o demasiado? En la coronilla se juntan en un remolino: ¿queda bien?
 - [ ] Orejas › Altura al máximo con un peinado que las tape: ¿el pelo se deforma raro?
+
+### M63 — Texturas de los peinados Quaternius
+
+Pestaña **Pelo**, los 5 peinados de Quaternius.
+
+- [ ] Se ven los mechones (su textura), teñidos del color de pelo que elijo; pruebo varios colores.
+- [ ] En anime y en clásico; también con el pelo de dos colores.
+- [ ] ¿Los mechones se notan lo justo? (si se ven poco o demasiado, se cambia el contraste).
+- [ ] Exporto el `.glb`: el peinado lleva su textura como en el editor.
 
 ## Bloque 5 — Ropa, piezas y física
 
@@ -968,6 +997,28 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Acceso
 - [ ] Las piezas que guardé antes de este cambio también se pueden poner.
 - [ ] Exporto el `.glb` y lo abro en otro programa: la espada sale en la mano y se mueve con ella.
 - [ ] Todo lo anterior, en tema claro y en tema oscuro.
+
+### F115 — Contorno elegido en las piezas puestas después
+
+- [ ] En Acabado elijo un color de contorno para «piezas» y después me pongo una prenda y un accesorio: salen con ese color, no con el del estilo.
+- [ ] Guardo, reabro el proyecto: las piezas conservan ese color de contorno.
+- [ ] En el Estudio traigo ese personaje: igual.
+- [ ] Sin colores elegidos, el contorno de las piezas es el de siempre.
+
+### D8 — Contorno en el borde de la ropa pegada
+
+- [ ] Estilo anime y clásico, prenda base de lado: la línea junto a la prenda es del color de la prenda, sin piel colándose.
+- [ ] Leotardo (pack «Leotardos (pruebas)») y top sobre la malla: el borde de las perneras, la sisa y el escote lleva línea entera, de cerca y de lejos.
+- [ ] Decisión: con el arreglo, el dobladillo de las prendas de borde grueso lleva línea entera (antes salía a trozos). ¿Te vale, o prefieres sin línea en el dobladillo?
+
+### M66 — Armas CC0 (Quaternius y KayKit)
+
+Pestaña **Accesorios**: packs `quaternius_armas` (24 armas) y `kaykit_armas` (6). Tú decides con cuáles te quedas.
+
+- [ ] Me pongo cada arma: sale en la mano que toca (escudos y arcos en la izquierda), del tamaño adecuado y con sus colores.
+- [ ] La mano se cierra sobre el mango según su grosor y el arma no sale por la piel de la mano.
+- [ ] Cada zona del arma se puede cambiar de color en «Zonas ▾».
+- [ ] Apunto cuáles quito o cambio.
 
 ## Bloque 6 — Taller
 
@@ -1300,6 +1351,18 @@ Con la etiqueta `estudio` (modo móvil en el PC), pestaña Estudio:
 ### F103 — Marco de la foto del Estudio
 - [ ] El marco blanco de la foto del Estudio se ve igual que antes (blanco casi opaco, 2 px); su color ahora sale de `tema/tokens.gd` (`MARCO_FOTO`).
 
+### D9 — Pies al suelo al animar
+
+- [ ] En el Estudio, con «Caminar», «Correr», «Atacar» y «Sentarse»: los pies pisan el suelo, sin flotar ni hundirse.
+- [ ] Igual con piernas largas, cortas, cuerpo bajo y alto, y una pierna más larga.
+- [ ] Al correr, ¿hay algún tirón al despegar el pie?
+
+### D2c — Piercings en el Estudio
+
+- [ ] Traigo al Estudio («Escena») un proyecto con piercings: el personaje sale con sus piercings.
+- [ ] El personaje vivo vuelve con los suyos (o sin ninguno, si no tenía).
+- [ ] Un proyecto sin piercings se trae como siempre.
+
 ## Bloque 8 — Exportar y juego
 
 ### F11 — Exportar en lote
@@ -1353,6 +1416,12 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle e
 - [ ] ¿La piel y la ropa siguen sin brillo raro (igual que en el normal)?
 - [ ] Con la piel de «Metal» (Acabado) y la prenda base, ¿la piel brilla y la prenda no, como en el normal?
 - [ ] Sabido: las líneas del ojo siguen con recorte y el optimizado sigue sin `.tres` toon (idea M40b2).
+
+### F123 — La cadera se mueve en el clip exportado
+
+- [ ] Exporto un personaje con piernas largas, abro la `.tscn` en un proyecto de Godot vacío y juego «Reposo»: los pies pisan el suelo.
+- [ ] Igual con BoneMap (importado como humanoide).
+- [ ] «Sentarse» o una animación con rodillas dobladas: la cadera baja y los pies no flotan.
 
 ## Bloque 9 — Interfaz, ventana y archivos
 
@@ -1486,6 +1555,10 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M54g — Giro animado: `GIRO_FRAMES` 12 vistas y `GIRO_DELAY_MS` 150 ms (medido: 12 vistas de 811 × 456 en 16:9 a 1× = APNG de 220 KB).
 - [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
 - [ ] M61c — Pintar zonas: `RAY_MS` 50 ms por punto del rayo en `probar_pintar_zonas.gd` (medido 2,8 casco y 3,2 vestido); mapa nuevo de 1024 px si la pieza no trae textura; pincel de 2 a 64 px (de serie 8); las zonas propias empiezan en la 8.
+- [ ] D8 — Contorno de la ropa pegada: `SKIN_IN_LINE` 10 px (medido 4) y `HEM_RATIO` 0,5 (medido 0,19 y 0,23) de `probar_contorno_ropa_pegada.gd`.
+- [ ] D9 — Pies al suelo: `FLOAT_MM` 3 mm de `probar_pies_animados.gd` (antes del arreglo, de 10 a 96 mm de error).
+- [ ] F123 — Cadera exportada: `FLOOR_MM` 3 mm de `probar_cadera_exportada.gd` (medido 0,7 mm; antes 74,7).
+- [ ] M68 — Dientes: `TOUCH` 1 mm (dos labios se tocan) de `probar_dientes.gd`.
 - [ ] M71b — Alargar prendas: `HEM_KEEP` 0,03 m, `RING_STEP` 0,02 m, `MIN_GAP` 0,002 m y `FOLLOW_TOL` 0,01 m (`garment_length.gd` y `probar_largo_prendas.gd`; medido: 0 m bajo la piel).
 - [ ] D2 — Piercings: espejos a < 2 mm (medido 0,000), seguir a la piel < 0,5 mm (medido 0,064), bolita hundida ≥ −0,5 mm (medido −0,056), ≤ 600 triángulos por pieza (medido 552), máx. 12 piercings, tamaño 3–30 mm, grosor 0,5–4 mm, expresión añadida si mueve el punto ≥ 0,1 mm (`probar_piercings.gd`, `piercing_piece.gd`).
 - [ ] D4 — Piezas del Taller: `GRIP_MAX` 1 mm, el mango en el origen del agarre (medido 0,000 mm; `probar_equipar_taller.gd`).
