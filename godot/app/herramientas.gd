@@ -12,7 +12,7 @@ const TOOLS := [
 		"partes": [["Global", ["plantilla", "forma", "malla"]], ["Cabeza", ["cabeza", "cuello"]],
 			["Torso", ["hombros", "tronco", "pecho", "cintura"]], ["Cadera", ["caderas", "gluteos"]],
 			["Brazos", ["brazos", "manos", "dedos"]], ["Piernas", ["piernas", "pies"]],
-			["Piel", ["color", "rubor", "pecas", "pecas_zona", "tatuajes", "dibujo", "piercings", "mojada", "relieve",
+			["Piel", ["color", "rubor", "pecas", "pecas_zona", "tatuajes", "dibujo", "runas", "piercings", "mojada", "relieve",
 				"relieve_musculos", "relieve_surcos", "avanzado"]]]},  # M69c: relieve
 	{"id": "cara", "nombre": "Cara", "ayuda": "Forma, ojos, nariz, boca, orejas, maquillaje y gestos", "atajo": "Alt+2",
 		"icono": "cara", "grupo": "personaje", "tipo": "panel", "plataformas": ["pc", "android"],
@@ -59,6 +59,7 @@ const TITLES := {
 	"gluteos": "Glúteos", "brazos": "Brazos", "manos": "Manos", "dedos": "Dedos", "piernas": "Piernas", "pies": "Pies",
 	"color": "Color", "rubor": "Rubor", "pecas": "Pecas", "pecas_zona": "Pecas por zona", "tatuajes": "Tatuajes",
 	"dibujo": "Manchas y rayas",  # D19c
+	"runas": "Runas y venas",  # D20c2
 	"piercings": "Piercings", "mojada": "Mojada", "relieve": "Relieve", "relieve_musculos": "Músculos por zona",
 	"relieve_surcos": "Surcos por zona", "avanzado": "Avanzado", "cara": "Cara", "mandibula": "Mandíbula",
 	"editar": "Editar", "iris": "Iris", "pupila": "Pupila", "brillos": "Brillos", "nariz": "Nariz", "labios": "Labios",

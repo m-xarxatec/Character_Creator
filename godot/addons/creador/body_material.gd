@@ -25,6 +25,8 @@ extends RefCounted
 ##   BodyMaterial.set_tattoos(species.mesh, lista)        # PO.3a: tatuajes (TattooLibrary); devuelve los avisos
 ##   BodyMaterial.set_pattern(species.mesh, dibujo)       # D19a: manchas, rayas o escamas (SkinPattern), bajo los tatuajes
 ##   BodyMaterial.pattern_grooves(species.mesh)           # D19b: surcos del dibujo para el .glb (null si el estilo no tiene relieve)
+##   BodyMaterial.set_glow(species.mesh, brillo)          # D20c: venas o runas que brillan (SkinGlow), aparte de los tatuajes
+##   BodyMaterial.glow_emission(species.mesh)             # D20c: su textura de emisión para el .glb (null sin brillo)
 ##   BodyMaterial.use_skin_library(view.materials)        # M75: la biblioteca de materiales que ve la piel (la de la app)
 ##   BodyMaterial.set_own_skin_material(species.mesh, "metal_mio")  # M75: un material propio en la piel (false: no está)
 ##   BodyMaterial.set_skin_clear(species.mesh, 0.5)       # D20a: piel transparente (0 opaca; SkinClear), en los dos estilos
@@ -43,6 +45,7 @@ const TattooPaint := preload("tattoo_paint.gd")  # PO.3a: tatuajes
 const StyleNormals := preload("style_normals.gd")  # D17b: las normales que pide el estilo
 const TattooLibrary := preload("tattoo_library.gd")
 const SkinPattern := preload("skin_pattern.gd")  # D19a: el dibujo de la piel, en la misma capa que los tatuajes
+const SkinGlow := preload("skin_glow.gd")  # D20c: el brillo de la piel, en su propia capa
 const MaterialLibrary := preload("material_library.gd")  # M26: materiales de la piel
 const SKIN_MATERIALS := 13  # D20b: con «Fantasma»; M26: los de serie de materiales.json (el máximo de «skin_material»; lo vigila la prueba)
 const SKIN_MATERIAL_KEYS := {"skin_mat_gloss": "zone_gloss", "skin_mat_metal": "zone_metal", "skin_mat_rim": "zone_rim",
@@ -121,6 +124,7 @@ const SOFT_DEFAULTS := {
 	"relief_shift": 0.35, "relief_tint": 0.15, "relief_dark": 0.6,  # M69b y M69e: por revisar (ficha §8)
 	"relief_bump": 0.0,  # D17c: el relieve inclina la normal (lo pone el estilo)
 	"pattern_bump": 0.0,  # D19b: «Relieve» del dibujo (lo pone _set_pattern_relief)
+	"skin_glow_color": Color(1.0, 0.45, 0.1), "skin_glow_strength": 0.0,  # D20c: lo pone set_glow
 	"def_chest": 1.0, "def_abs": 1.0, "def_back": 1.0, "def_shoulders": 1.0, "def_arms": 1.0, "def_glutes": 1.0,
 	"def_thighs": 1.0, "def_calves": 1.0, "fold_breast": 1.0, "fold_buttocks": 1.0, "fold_armpit": 1.0, "fold_groin": 1.0,
 	"fold_navel": 1.0, "fold_collar": 1.0}
@@ -300,6 +304,8 @@ static func set_style(mesh: MeshInstance3D, soft: bool, piece := false, style :=
 	if material.has_meta("dibujo_relieve_textura"):  # D19b: igual, la altura del dibujo (el clásico no la tiene)
 		_set_both(mesh, "pattern_relief", material.get_meta("dibujo_relieve_textura"))
 		_set_both(mesh, "pattern_bump", material.get_meta("dibujo_piel")["relieve"])
+	if material.has_meta("brillo_textura"):  # D20c: igual, el brillo (el clásico no lo tiene)
+		_put_glow(mesh)
 	var finish: Dictionary = style.get("acabado", default_finish(soft))
 	for name: String in finish:
 		set_finish(mesh, name, finish[name])
@@ -653,6 +659,57 @@ static func _paint_layer(mesh: MeshInstance3D) -> Array:
 	return image.get_meta("avisos", [])
 
 
+## D20c: el brillo de la piel (SkinGlow.clean; {} = ninguno). Pinta su capa en skin_glow_layer. Devuelve los avisos.
+static func set_glow(mesh: MeshInstance3D, glow: Dictionary) -> Array:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null:
+		return []
+	glow = SkinGlow.clean(glow)
+	material.set_meta("brillo_piel", glow)
+	material.remove_meta("brillo_capa")
+	material.remove_meta("brillo_textura")
+	var warnings := []
+	if not glow.is_empty():
+		var cover := SkinGlow.layer(mesh, glow, material.get_shader_parameter("skin_regions"))
+		warnings = cover.get_meta("avisos", [])
+		if warnings.is_empty():
+			var mipmapped := cover.duplicate()
+			mipmapped.generate_mipmaps()
+			material.set_meta("brillo_capa", cover)
+			material.set_meta("brillo_textura", ImageTexture.create_from_image(mipmapped))
+	_put_glow(mesh)
+	return warnings
+
+
+## D20c: el brillo de la piel ({} si no tiene).
+static func get_glow(mesh: MeshInstance3D) -> Dictionary:
+	var material := mesh.material_override as ShaderMaterial
+	return material.get_meta("brillo_piel", {}).duplicate(true) if material != null else {}
+
+
+## D20c: la capa, el color y la fuerza del brillo en el shader; sin capa, los de serie (no brilla).
+static func _put_glow(mesh: MeshInstance3D) -> void:
+	var material := mesh.material_override as ShaderMaterial
+	if not material.has_meta("brillo_textura"):
+		for name: String in ["skin_glow_layer", "skin_glow_color", "skin_glow_strength"]:
+			_set_both(mesh, name, null)
+		return
+	var glow: Dictionary = material.get_meta("brillo_piel")
+	_set_both(mesh, "skin_glow_layer", material.get_meta("brillo_textura"))
+	_set_both(mesh, "skin_glow_color", Color(glow["color"][0], glow["color"][1], glow["color"][2]))
+	_set_both(mesh, "skin_glow_strength", glow["brillo"])
+
+
+## D20c: la textura de emisión del .glb (SkinGlow.emission: color × cobertura); null sin brillo, con brillo 0 o en un
+## estilo que no lo dibuja (el clásico).
+static func glow_emission(mesh: MeshInstance3D) -> Image:
+	var material := mesh.material_override as ShaderMaterial
+	if material == null or not material.has_meta("brillo_capa") or not is_soft(mesh):
+		return null
+	var glow: Dictionary = material.get_meta("brillo_piel")
+	return SkinGlow.emission(material.get_meta("brillo_capa"), glow) if glow["brillo"] > 0.0 else null
+
+
 ## D19b: la altura del dibujo en pattern_relief y su «Relieve» en pattern_bump (toon_soft la suma al relieve si el
 ## estilo tiene relief_bump). Sin dibujo o con «Relieve» 0, ninguna (el material de antes).
 static func _set_pattern_relief(mesh: MeshInstance3D, pattern: Dictionary) -> void:
@@ -935,6 +992,11 @@ static func _used_skin_maps(copy: ShaderMaterial, source: ShaderMaterial) -> voi
 		small.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)
 		small.generate_mipmaps()
 		copy.set_shader_parameter("tattoo_layer", ImageTexture.create_from_image(small))
+	if source.has_meta("brillo_capa"):  # D20c: solo si hay brillo, reducida
+		var cover: Image = (source.get_meta("brillo_capa") as Image).duplicate()
+		cover.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)
+		cover.generate_mipmaps()
+		copy.set_shader_parameter("skin_glow_layer", ImageTexture.create_from_image(cover))
 	if source.has_meta("dibujo_relieve") and copy.get_shader_parameter("relief_bump") > 0.0:  # D19b: solo si se ve, reducida
 		var high: Image = (source.get_meta("dibujo_relieve") as Image).duplicate()
 		high.resize(EXPORT_TATTOO_SIZE, EXPORT_TATTOO_SIZE, Image.INTERPOLATE_LANCZOS)

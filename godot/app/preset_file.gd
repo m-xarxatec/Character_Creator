@@ -37,7 +37,8 @@ static func to_dict(preset_name: String, view: SubViewportContainer, values: Dic
 	return Preset.to_dict(preset_name, view.SPECIES, values, colors, BodyMaterial.is_garment_visible(mesh),
 		BodyMaterial.get_finish(mesh), BodyMaterial.style_id(mesh), BodyMaterial.get_skin(mesh),
 		EyeStyle.style(view.eyes), BodyMaterial.get_tattoos(mesh), BodyMaterial.get_line_colors(mesh), view.piercings,
-		BodyMaterial.get_pattern(mesh), BodyMaterial.own_skin_material(mesh), BodyMaterial.skin_clear(mesh))  # PO.3a; M70; PO.4a; D19a; M75; D20a
+		BodyMaterial.get_pattern(mesh), BodyMaterial.own_skin_material(mesh), BodyMaterial.skin_clear(mesh),
+		BodyMaterial.get_glow(mesh))  # PO.3a; M70; PO.4a; D19a; M75; D20a; D20c
 
 
 static func read(path: String, view: SubViewportContainer) -> Dictionary:

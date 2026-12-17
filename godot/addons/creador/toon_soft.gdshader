@@ -104,6 +104,9 @@ uniform float relief_bump : hint_range(0.0, 1.0) = 0.0;  // D17c: 0 = el relieve
 uniform sampler2D pattern_relief : hint_default_black, filter_linear_mipmap, repeat_disable;  // D19b: altura del dibujo de la piel (SkinPattern.relief)
 uniform float pattern_bump : hint_range(0.0, 1.0) = 0.0;  // D19b: «Relieve» del dibujo (0 = plano)
 uniform sampler2D tattoo_layer : source_color, hint_default_transparent, filter_linear_mipmap, repeat_disable;  // PO.3a: tatuajes (tattoo_paint.gd)
+uniform sampler2D skin_glow_layer : hint_default_black, filter_linear_mipmap, repeat_disable;  // D20c: venas o runas (skin_glow.gd), cobertura en R
+uniform vec3 skin_glow_color : source_color = vec3(1.0, 0.45, 0.1);  // D20c
+uniform float skin_glow_strength : hint_range(0.0, 3.0) = 0.0;  // D20c: 0 = no brilla
 // M24a: pintura facial (face_paint.gd). Trazos en unidades de la cara: paint_frame.xy el centro entre los ojos (UV),
 // .zw hacia la barbilla con largo = media distancia entre ojos; x hacia la izquierda del personaje. Dos vec4 por trazo:
 // [a, b] y [r0, r1]. paint_side: 0 los dos lados, 1 solo el izquierdo, 2 solo el derecho.
@@ -615,6 +618,9 @@ void fragment() {
 	through_amount = unlit ? 0.0 : texture(skin_thickness, UV).r * translucency * skin;  // SL.3
 	if (mat_on > 0.0 && skin_mat_emission > 0.0) {
 		EMISSION = color * skin_mat_emission * mat_on * 3.0;  // M26: neón (PieceShader.EMISSION_SCALE)
+	}
+	if (skin_glow_strength > 0.0 && !unlit) {  // D20c: el brillo de la piel (los tatuajes no brillan)
+		EMISSION += skin_glow_color * texture(skin_glow_layer, UV).r * skin_glow_strength * skin;
 	}
 	if (unlit) {
 		ALBEDO = vec3(0.0);

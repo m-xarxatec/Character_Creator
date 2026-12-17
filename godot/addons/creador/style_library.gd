@@ -30,7 +30,8 @@ const OPTIONAL := ["piel", "normales"]  # D17a, D17b
 const NORMALS := {"suavizado": [0, 10], "cara": [0.0, 1.0]}  # D17b: su rango
 const SHADINGS := {"toon": false, "toon_soft": true}  # → soft
 ## No son del estilo: los elige el usuario o la vista (colores, piel, interruptores, boca D58, banda del pelo, cabeza).
-const NOT_STYLE := ["unlit", "mouth_color", "hair_head", "hair_band_strength", "pattern_bump"]  # F121: el «Relieve» del dibujo es del usuario
+const NOT_STYLE := ["unlit", "mouth_color", "hair_head", "hair_band_strength", "pattern_bump",  # F121: el «Relieve» del dibujo es del usuario
+	"skin_glow_color", "skin_glow_strength"]  # D20c: el brillo de la piel también
 static var folder := ""  # "" = estilos/ junto a este script; las pruebas ponen otra
 
 

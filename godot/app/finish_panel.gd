@@ -23,6 +23,7 @@ extends VBoxContainer
 # PO.3b: tras «Pintura facial», la sección «Tatuajes» (tattoo_panel.gd), con Deshacer si se le da el editor.
 # PO.4b: tras «Tatuajes», la sección «Piercings» (piercing_panel.gd), con Deshacer si se le da el editor.
 # D19c: tras «Tatuajes», la sección «Manchas y rayas» (pattern_panel.gd), con Deshacer si se le da el editor.
+# D20c2: tras «Manchas y rayas», la sección «Runas y venas» (glow_panel.gd), con Deshacer si se le da el editor.
 # M69c (ruta/pasos/M69_definicion_muscular.md): sección «Relieve» (Definición muscular, Surcos y uno por zona: RELIEF_ZONES).
 # D20a (ruta/pasos/D20_pieles_especiales.md): tras «Material», «Transparencia» (BodyMaterial.set_skin_clear; 0 opaca), en
 # los dos estilos; elegir un material transparente la pone a su valor. Con Deshacer y Restablecer (vuelve a 0).
@@ -36,6 +37,7 @@ const FaceMakeup := preload("../addons/creador/face_makeup.gd")  # M24b
 const TattooPanel := preload("tattoo_panel.gd")  # PO.3b
 const PiercingPanel := preload("piercing_panel.gd")  # PO.4b
 const PatternPanel := preload("pattern_panel.gd")  # D19c
+const GlowPanel := preload("glow_panel.gd")  # D20c2
 const Seccion := preload("seccion_plegable.gd")  # IB.4
 const LINE_TITLES := {"cuerpo": ["Cuerpo", "Color de la línea del cuerpo"], "cara": ["Cara", "Color de la línea de la cara"],
 	"manos": ["Manos", "Color de la línea de las manos"], "pelo": ["Pelo", "Color de la línea del pelo"],
@@ -143,7 +145,8 @@ const PARTS := [
 	["cuerpo/Piel/pecas_zona", [["freckle_face", "Cara"], ["freckle_cheeks", "Mejillas"], ["freckle_neck", "Cuello"],
 		["freckle_shoulders", "Hombros"], ["freckle_chest", "Pecho"], ["freckle_back", "Espalda"], ["freckle_arms", "Brazos"],
 		["freckle_hands", "Manos"], ["freckle_legs", "Piernas"]]],
-	["cuerpo/Piel/tatuajes", [["tattoos", ""]]], ["cuerpo/Piel/dibujo", [["pattern", ""]]], ["cuerpo/Piel/piercings", [["piercings", ""]]],
+	["cuerpo/Piel/tatuajes", [["tattoos", ""]]], ["cuerpo/Piel/dibujo", [["pattern", ""]]],
+	["cuerpo/Piel/runas", [["glow", ""]]], ["cuerpo/Piel/piercings", [["piercings", ""]]],
 	["cuerpo/Piel/mojada", [["wet_mode", "Tipo"], ["wet_amount", "Cantidad"]]],
 	["cuerpo/Piel/relieve", [["muscle_definition", "Músculos"], ["fold_amount", "Surcos"]]],  # M69c
 	["cuerpo/Piel/relieve_musculos", [["def_chest", "Pecho"], ["def_abs", "Abdomen"], ["def_back", "Espalda"],
@@ -194,6 +197,7 @@ var named_labels := {}  # M24a: clave de NAMED → Label con el nombre de su val
 var tattoos: VBoxContainer  # PO.3b
 var piercings: VBoxContainer  # PO.4b
 var patterns: VBoxContainer  # D19c
+var glows: VBoxContainer  # D20c2
 var editor  # F75: BodyEditor (o null): cada gesto del panel es un paso de Deshacer
 var clear_slider: HSlider  # D20a: «Transparencia» de la piel (fuera de la sección Piel: vale en los dos estilos)
 var anime_rows: Array[Control] = []  # IB.4: filas que antes iban en la sección Piel (solo se ven en estilo anime)
@@ -263,6 +267,9 @@ func setup(body_view: SubViewportContainer, editor_in = null) -> void:
 			patterns = PatternPanel.new()  # D19c
 			skin_box.add_child(patterns)
 			patterns.setup(view, editor)
+			glows = GlowPanel.new()  # D20c2
+			skin_box.add_child(glows)
+			glows.setup(view, editor)
 			piercings = PiercingPanel.new()  # PO.4b
 			skin_box.add_child(piercings)
 			piercings.setup(view, editor)
@@ -316,6 +323,8 @@ func _row_of(key: String) -> Control:
 			return piercings
 		"pattern":
 			return patterns
+		"glow":  # D20c2
+			return glows
 		"skin_clear":  # D20a
 			return clear_slider.get_parent()
 	if key.begins_with("line_") and line_buttons.has(key.trim_prefix("line_")):
@@ -347,6 +356,7 @@ func refresh() -> void:
 		row.visible = anime
 	tattoos.refresh()  # PO.3b
 	patterns.refresh()  # D19c
+	glows.refresh()  # D20c2
 	piercings.refresh()  # PO.4b
 	var skin: Dictionary = BodyMaterial.get_skin(mesh)
 	skin_sliders["skin_material"].set_value_no_signal(0.0)  # M75: así cambiar el máximo no recorta (ni avisa)

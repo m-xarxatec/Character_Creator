@@ -22,6 +22,7 @@ class_name Preset
 ## entonces piel.skin_material = 0); al leer, "" si falta o no es texto. apply_look lo pone si la biblioteca lo tiene.
 ## D20a: "transparencia_piel" (opcional): transparencia de la piel (0 a SkinClear.MAX); se escribe solo si es > 0; al
 ## leer, 0 si falta o no es un número, recortada si se sale. Sin subir VERSION.
+## D20c: "brillo_piel" (opcional): venas o runas de SkinGlow; como "dibujo_piel". Sin subir VERSION.
 ##
 ## Formato (version 4: la del formato del preset, no la del manifiesto de datos/ ni la del .gmolde):
 ##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
@@ -49,6 +50,7 @@ const StyleLibrary := preload("style_library.gd")  # M8
 const TattooLibrary := preload("tattoo_library.gd")  # PO.3a
 const PiercingPiece := preload("piercing_piece.gd")  # PO.4a
 const SkinPattern := preload("skin_pattern.gd")  # D19a
+const SkinGlow := preload("skin_glow.gd")  # D20c
 const Proportions := preload("proportions.gd")
 const ShapeWeights := preload("shape_weights.gd")
 
@@ -56,7 +58,7 @@ const VERSION := 4  # F63: 4 añade "ojos"
 const FIELDS := ["version", "especie", "nombre", "valores", "colores", "prenda_visible", "acabado", "estilo", "piel", "ojos"]
 ## PO.3a (D77): campos opcionales, sin subir VERSION: si faltan, su valor por defecto; se escriben solo si no lo son.
 ## Para que uno deje de ser opcional: pasarlo a FIELDS y escribirlo siempre (los presets viejos, con _migrate).
-const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": [], "dibujo_piel": {}, "material_piel": "", "transparencia_piel": 0.0}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
+const OPTIONAL_FIELDS := {"tatuajes": [], "contorno": {}, "piercings": [], "dibujo_piel": {}, "material_piel": "", "transparencia_piel": 0.0, "brillo_piel": {}}  # M70: colores del contorno por zona que cambian los del estilo; PO.4a: piercings
 ## Claves de "acabado" que guardaba el formato v1 y ya no existen (F56). Se retiraron en el paso 3.10c (la sombra se calcula
 ## del color base) sin subir la versión del preset, así que los archivos viejos las conservan: al cargar se ignoran en silencio.
 ## Cualquier otra clave desconocida se sigue rechazando.
@@ -69,7 +71,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}, own_skin := "", clear := 0.0) -> Dictionary:
+		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}, own_skin := "", clear := 0.0, glow := {}) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -110,6 +112,9 @@ static func to_dict(preset_name: String, species_id: String, values: Dictionary,
 		rounded_skin["skin_material"] = 0.0
 	if clear > 0.0:  # D20a: opcional
 		out["transparencia_piel"] = snappedf(clear, DECIMALS)
+	var clean_glow := SkinGlow.clean(glow)  # D20c: opcional
+	if not clean_glow.is_empty():
+		out["brillo_piel"] = clean_glow
 	return out
 
 
@@ -187,7 +192,8 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		"piercings": PiercingPiece.clean(data.get("piercings", OPTIONAL_FIELDS["piercings"])),  # PO.4a: lectura tolerante
 		"dibujo_piel": SkinPattern.clean(data.get("dibujo_piel", OPTIONAL_FIELDS["dibujo_piel"])),  # D19a: lectura tolerante
 		"material_piel": _own_skin(data.get("material_piel")),  # M75: lectura tolerante
-		"transparencia_piel": _clear(data.get("transparencia_piel"))}  # D20a: lectura tolerante
+		"transparencia_piel": _clear(data.get("transparencia_piel")),  # D20a: lectura tolerante
+		"brillo_piel": SkinGlow.clean(data.get("brillo_piel", OPTIONAL_FIELDS["brillo_piel"]))}  # D20c: lectura tolerante
 
 
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
@@ -213,6 +219,7 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 	BodyMaterial.set_tattoos(mesh, loaded.get("tatuajes", []))  # PO.3a: se ven solo en anime (D77)
 	BodyMaterial.set_line_colors(mesh, loaded.get("contorno", {}))  # M70, M70b: la vista llama luego a sync_lines
 	BodyMaterial.set_skin_clear(mesh, loaded.get("transparencia_piel", 0.0))  # D20a: en los dos estilos
+	BodyMaterial.set_glow(mesh, loaded.get("brillo_piel", {}))  # D20c: se ve solo en anime y semirrealista
 
 
 ## Un preset viejo pasa a la versión 4: la 1 recibe "acabado" vacío (valores por defecto); la 1 y la 2, estilo

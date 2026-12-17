@@ -47,6 +47,8 @@ extends RefCounted
 ## M61b2: una pieza con mapa de zonas sale con las zonas opacas horneadas en texturas y el cristal aparte (zone_map_bake.gd).
 ## M40: job["game"] = true (lo pone quien llama tras start) junta todo en una malla, un material y un atlas (game_merge.gd)
 ## al final de finish. Sin él, igual que antes.
+## D20c: con brillo de la piel (venas o runas, anime y semirrealista), el material del cuerpo lleva emissiveTexture y
+## KHR_materials_emissive_strength; sin brillo, el archivo sale igual que antes.
 ## M39b (ruta/pasos/M39b_luces_en_glb.md): las luces de las piezas (PieceLight) salen como KHR_lights_punctual, hijas del
 ## nodo del anclaje o del hueso de su pieza (también con «game»). Sin piezas de luz, el archivo sale igual que antes.
 ## D20a (ruta/pasos/D20_pieles_especiales.md): con la piel transparente (BodyMaterial.skin_clear > 0), el material del
@@ -162,6 +164,10 @@ static func start(mesh: MeshInstance3D, skeleton: Skeleton3D, socket_names: Arra
 					params[name] = value
 			job["paint"] = {"zones": image, "params": params, "regions": _map_image(mesh, "skin_regions"),
 				"makeup": _map_image(mesh, "skin_makeup"), "relief": _map_image(mesh, "skin_relief")}  # M4; M69d: relieve
+		var glow := BodyMaterial.glow_emission(mesh)  # D20c: venas o runas, en emissiveTexture
+		if glow != null:
+			job["glow"] = glow
+			job["glow_strength"] = BodyMaterial.get_glow(mesh)["brillo"]
 		var skin_values := BodyMaterial.skin_values(mesh)  # M75: también un material propio
 		if not skin_values.is_empty():  # M26: metal y rugosidad de la piel, como una zona de pieza (sin alfa ni emisión)
 			skin_values.merge({"color": Color.WHITE, "zone_alpha": 0.0, "zone_emission": 0.0}, true)
@@ -305,6 +311,13 @@ static func compute(job: Dictionary) -> void:
 	if job.has("skin_pbr") and job["garment_visible"]:  # M26: metal y rugosidad solo en la piel (G rugosidad, B metal)
 		job["orm"] = GarmentTexture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], colors, arrays[Mesh.ARRAY_INDEX], TEXTURE_SIZE,
 			Color(1.0, job["skin_pbr"][1], job["skin_pbr"][0]), Color(1.0, 1.0, 0.0), null)
+	if job.has("glow"):  # D20c: del tamaño de la textura y apagado bajo la prenda (negro, como la prenda del ORM)
+		var glow: Image = job["glow"]
+		if glow.get_width() != TEXTURE_SIZE:
+			glow.resize(TEXTURE_SIZE, TEXTURE_SIZE, Image.INTERPOLATE_BILINEAR)
+		if job["garment_visible"]:
+			job["glow"] = GarmentTexture.bake_arrays(arrays[Mesh.ARRAY_TEX_UV], colors, arrays[Mesh.ARRAY_INDEX],
+				TEXTURE_SIZE, Color.BLACK, Color.BLACK, glow)
 	var clear: float = job.get("clear", 0.0)  # D20a
 	for i in colors.size():  # 9.8b: el RGB, blanco salvo en la boca (el verde de los datos es 0 en su bolsa)
 		var light := lerpf(MOUTH_DARK, 1.0, colors[i].g)
@@ -489,6 +502,11 @@ static func _material(job: Dictionary) -> StandardMaterial3D:
 		material.albedo_texture = ImageTexture.create_from_image(job["image"])
 	else:
 		material.albedo_color = job["skin"]
+	if job.has("glow"):  # D20c: emissiveTexture (color × cobertura) × KHR_materials_emissive_strength (el brillo)
+		material.emission_enabled = true
+		material.emission = Color.WHITE
+		material.emission_energy_multiplier = job["glow_strength"]
+		material.emission_texture = ImageTexture.create_from_image(job["glow"])
 	if job.get("clear", 0.0) > 0.0 and not job.get("game", false):  # D20a: glTF alphaMode BLEND (el alfa, en COLOR_0)
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.vertex_color_use_as_albedo = true

@@ -102,7 +102,7 @@ renderizador, pruebas viejas y sus límites.
   `probar_materiales.gd` (13 de serie, 14 con la copia) y `probar_materiales_piel_nuevos.gd` (Porcelana y Piedra justo
   antes de Fantasma). Prueba: ampliada `probar_piel_transparente.gd` (último de serie, borde y emisión, pone 0,6, piel
   normal tras él → 0); control negativo: sin «transparencia» en Fantasma → 2 FALLOS.
-- **D20c — Runas o venas que brillan: sin empezar (grande).** Hace falta: tipos nuevos de `SkinPattern` (venas: un
+- **D20c — Runas o venas que brillan: hecho con su ficha, `D20c_runas_venas.md`.** Esbozo original: Hace falta: tipos nuevos de `SkinPattern` (venas: un
   campo ramificado como las rayas; runas: glifos repartidos por la piel, cuenta nueva en 3D), un campo «brillo» en el
   dibujo, una capa de brillo aparte de `tattoo_layer` (si no, los tatuajes también brillarían) con su uniform en
   `toon_soft` (toca el shader del cuerpo y todas sus pruebas de imagen), la barra en el panel D19c y la emisión en el
@@ -114,4 +114,4 @@ Sí: lo juzga el usuario (`revision-visual.md`, sección D20a).
 
 ## Estado
 
-D20a y D20b hechos el 2026-12-16 (falta revisión visual). D20c sin empezar (necesita su ficha, §8).
+D20a y D20b hechos el 2026-12-16 (falta revisión visual). D20c hecho el 2026-12-17 (ficha propia, falta revisión visual).

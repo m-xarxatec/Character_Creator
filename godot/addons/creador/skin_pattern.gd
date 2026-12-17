@@ -17,6 +17,8 @@ extends RefCounted
 ## Cobertura y altura van en caché por forma (tipo, tamaño, irregularidad, semilla, zonas, solo_encima): color, tono y
 ## opacidad solo recomponen. La cuenta va repartida en bandas de filas en WorkerThreadPool.
 ## Escamas: celdas de Worley en 3D (sin rejilla hexagonal: se deforma en zonas curvas; ficha §9).
+## D20c (ruta/pasos/D20c_runas_venas.md): GLOW_TYPES (venas y runas) usan la misma cuenta para la capa de brillo de
+## SkinGlow (skin_glow.gd); coverage() acepta sus tipos, layer() y relief() no.
 
 const TattooPaint := preload("tattoo_paint.gd")
 const TattooLibrary := preload("tattoo_library.gd")
@@ -34,6 +36,12 @@ const TYPES := {
 	"cebra": {"kind": 2, "period": 0.055, "warp": [0.1, 0.4], "noise": 0.12},
 	"serpiente": {"kind": 0, "cell": 0.013, "jitter": [0.15, 0.45], "noise": 0.1},
 	"dragon": {"kind": 0, "cell": 0.032, "jitter": [0.25, 0.5], "noise": 0.12}}
+## D20c: los del brillo. kind 3 venas (bordes de Worley a dos escalas: "cell" troncos, "fine" ramas; "warp" deforma
+## la posición para que no salga un panal), kind 4 runas (una por celda de Worley con probabilidad "density").
+const GLOW_TYPES := {
+	"venas": {"kind": 3, "cell": 0.07, "fine": 0.028, "jitter": [0.7, 0.3], "noise": 0.05, "warp": 0.35},
+	"runas": {"kind": 4, "cell": 0.075, "jitter": [0.5, 0.4], "noise": 0.1, "density": 0.45}}
+const RUNE_GRID := 9  # D20c: puntos de la rejilla 3×3 de cada runa
 const DEFAULT := {"tipo": "tigre", "color": [0.12, 0.08, 0.06], "tono": -0.6, "usar_tono": true, "tamano": 1.0,
 	"irregular": 0.5, "opacidad": 1.0, "semilla": 0, "zonas": [0, 1, 1, 1, 1, 1, 1, 1, 1], "solo_encima": true,  # la cara, apagada
 	"relieve": 0.5}  # D19b
@@ -59,23 +67,24 @@ static var _regions := {}  # id de la textura → PackedByteArray (R8 de su tama
 
 ## Tolerante: {} si no es un diccionario con "tipo" de texto; lo que falta, de serie; números recortados. Un tipo
 ## desconocido se conserva (no se pinta y avisa).
-static func clean(value: Variant) -> Dictionary:
+## D20c: defaults y ranges, los de otro tipo de dibujo (SkinGlow).
+static func clean(value: Variant, defaults := DEFAULT, ranges := RANGES) -> Dictionary:
 	if not value is Dictionary or not value.get("tipo") is String or value["tipo"] == "":
 		return {}
-	var out: Dictionary = DEFAULT.duplicate(true)
-	for key: String in DEFAULT:
+	var out: Dictionary = defaults.duplicate(true)
+	for key: String in defaults:
 		var given: Variant = value.get(key)
-		if DEFAULT[key] is String and given is String:
+		if defaults[key] is String and given is String:
 			out[key] = given
-		elif DEFAULT[key] is bool and given is bool:
+		elif defaults[key] is bool and given is bool:
 			out[key] = given
-		elif RANGES.has(key):  # también el de serie, redondeado: igual que al leerlo del JSON
-			var number: float = given if _is_number(given) else DEFAULT[key]
-			out[key] = snappedf(clampf(number, RANGES[key][0], RANGES[key][1]), DECIMALS)
+		elif ranges.has(key):  # también el de serie, redondeado: igual que al leerlo del JSON
+			var number: float = given if _is_number(given) else defaults[key]
+			out[key] = snappedf(clampf(number, ranges[key][0], ranges[key][1]), DECIMALS)
 		elif key == "semilla" and _is_number(given):
 			out[key] = clampi(int(given), 0, MAX_SEED)
 		elif key == "color":
-			out[key] = _color(given)
+			out[key] = _color(given, defaults["color"])
 		elif key == "zonas" and given is Array and given.size() == ZONES:
 			out[key] = given.map(func(v: Variant) -> int: return 1 if (v is bool and v) or (_is_number(v) and v > 0.5) else 0)
 	return out
@@ -182,7 +191,7 @@ static func coverage(mesh: MeshInstance3D, pattern: Dictionary, regions: Texture
 
 
 static func _job(base: Dictionary, pattern: Dictionary, regions: Texture2D) -> Dictionary:
-	var spec: Dictionary = TYPES[pattern["tipo"]]
+	var spec: Dictionary = TYPES[pattern["tipo"]] if TYPES.has(pattern["tipo"]) else GLOW_TYPES[pattern["tipo"]]
 	var size: float = pattern["tamano"]
 	var irregular: float = pattern["irregular"]
 	var zone_on := PackedByteArray()
@@ -194,9 +203,14 @@ static func _job(base: Dictionary, pattern: Dictionary, regions: Texture2D) -> D
 	var job := {"base": base, "type": TYPES.keys().find(pattern["tipo"]), "kind": spec["kind"], "seed": pattern["semilla"],
 		"irregular": irregular, "under": pattern["solo_encima"], "zone_on": zone_on, "noise": spec["noise"] * size,
 		"regions": _region_bytes(regions), "rw": regions.get_width() if regions != null else 0}
-	if spec["kind"] == 0:
+	if spec["kind"] in [0, 3, 4]:
 		job["cell"] = spec["cell"] * size
 		job["jitter"] = minf(1.0, spec["jitter"][0] + spec["jitter"][1] * irregular)
+	if spec["kind"] == 3:  # D20c: venas
+		job["fine"] = spec["fine"] * size
+		job["warp"] = spec["warp"] * spec["cell"] * size
+	elif spec["kind"] == 4:  # D20c: runas
+		job["density"] = spec["density"]
 	elif spec["kind"] == 2:
 		job["period"] = spec["period"] * size
 		job["warp"] = spec["warp"][0] + spec["warp"][1] * irregular
@@ -235,6 +249,11 @@ static func _vertices(job: Dictionary) -> void:
 		for slot: Dictionary in results:
 			all.append_array(slot[name])
 		job[name] = all
+	if job["kind"] == 3:  # D20c: la posición deformada de las venas
+		var moved := PackedVector3Array()
+		for slot: Dictionary in results:
+			moved.append_array(slot["w"])
+		job["w"] = moved
 
 
 static func _vertex_chunk(job: Dictionary, slot: Dictionary, from: int, to: int) -> void:
@@ -249,6 +268,7 @@ static func _vertex_chunk(job: Dictionary, slot: Dictionary, from: int, to: int)
 	var fade := PackedFloat32Array()
 	var a := PackedFloat32Array()
 	var b := PackedFloat32Array()
+	var w := PackedVector3Array()  # D20c: venas
 	for i in range(from, to):
 		var p := points[i]
 		var near := _nearest(segs, p)  # [i1, i2, w2]
@@ -265,6 +285,11 @@ static func _vertex_chunk(job: Dictionary, slot: Dictionary, from: int, to: int)
 			u += job["warp"] * 2.0 * (_fbm(q * 0.8, seed + 11, 1.0) - 0.5)
 			a.append(u)
 			b.append(_fbm(q, seed + 23, 0.5 + irregular))
+		elif kind == 3:  # D20c: venas: grosor (a), ramas (b) y la posición deformada
+			var bend := Vector3(_noise(q * 0.6, seed + 51), _noise(q * 0.6, seed + 53), _noise(q * 0.6, seed + 57)) - Vector3(0.5, 0.5, 0.5)
+			w.append(p + bend * 2.0 * job["warp"])
+			a.append(_fbm(q, seed + 61, 0.5 + irregular))
+			b.append(_fbm(q * 0.7, seed + 67, 1.0))
 		elif kind == 1:
 			var warp := Vector3(_noise(q * 0.5, seed + 31), _noise(q * 0.5, seed + 37), _noise(q * 0.5, seed + 41)) - Vector3(0.5, 0.5, 0.5)
 			a.append(_fbm(q + warp * 2.0 * irregular, seed + 5, 0.3 + 0.7 * irregular))
@@ -275,6 +300,7 @@ static func _vertex_chunk(job: Dictionary, slot: Dictionary, from: int, to: int)
 	slot["fade"] = fade
 	slot["a"] = a
 	slot["b"] = b
+	slot["w"] = w
 
 
 ## Los segmentos de hueso en reposo, con la coordenada de las rayas seguida de padre a hijo.
@@ -382,6 +408,8 @@ static func _band(job: Dictionary, slot: Dictionary, k: int) -> void:
 	var type: int = job["type"]
 	var cell: float = job.get("cell", 1.0)
 	var irregular: float = job["irregular"]
+	var moved: PackedVector3Array = job.get("w", PackedVector3Array())  # D20c: venas
+	var normals: PackedVector3Array = base["n"]  # D20c: runas
 	for t: int in job["bands"][k]:
 		var i0 := tri[t]
 		var i1 := tri[t + 1]
@@ -404,7 +432,16 @@ static func _band(job: Dictionary, slot: Dictionary, k: int) -> void:
 		var p0 := points[i0]
 		var p1 := points[i1]
 		var p2 := points[i2]
-		var cand := _candidates(job, p0, p1, p2) if kind == 0 else PackedVector4Array()
+		var cand := PackedVector4Array()
+		var fine := PackedVector4Array()  # D20c: las ramas finas de las venas
+		if kind == 0 or kind == 4:
+			cand = _candidates(job, p0, p1, p2)
+		elif kind == 3:
+			p0 = moved[i0]
+			p1 = moved[i1]
+			p2 = moved[i2]
+			cand = _candidates(job, p0, p1, p2)
+			fine = _candidates(job, p0, p1, p2, job["fine"], 5)
 		for y in range(ya, yb + 1):
 			var row := (y - y0) * SIZE
 			var rrow := (y * rw / SIZE) * rw
@@ -428,6 +465,12 @@ static func _band(job: Dictionary, slot: Dictionary, k: int) -> void:
 				var value := Vector2.ZERO  # cobertura y altura
 				if kind == 0:
 					value = _cells(type, p0 * l0 + p1 * l1 + p2 * l2, cand, cell, ua, irregular)
+				elif kind == 3:
+					value = _veins(p0 * l0 + p1 * l1 + p2 * l2, cand, fine, cell, job["fine"], ua,
+						vb[i0] * l0 + vb[i1] * l1 + vb[i2] * l2, irregular)
+				elif kind == 4:
+					var n := (normals[i0] * l0 + normals[i1] * l1 + normals[i2] * l2).normalized()
+					value = _rune(p0 * l0 + p1 * l1 + p2 * l2, n, cand, cell, job["density"], irregular)
 				elif kind == 1:
 					var cow := smoothstep(0.545, 0.565, ua)
 					value = Vector2(cow, cow)
@@ -445,10 +488,12 @@ static func _band(job: Dictionary, slot: Dictionary, k: int) -> void:
 
 
 ## Puntos de Worley (xyz) y su número al azar (w) que pueden ser el 1.º o el 2.º más cercano en el triángulo.
-static func _candidates(job: Dictionary, p0: Vector3, p1: Vector3, p2: Vector3) -> PackedVector4Array:
-	var cell: float = job["cell"]
+## D20c: cell (> 0) y seed_add, para otra rejilla (las ramas de las venas).
+static func _candidates(job: Dictionary, p0: Vector3, p1: Vector3, p2: Vector3, cell := -1.0, seed_add := 0) -> PackedVector4Array:
+	if cell <= 0.0:
+		cell = job["cell"]
 	var jitter: float = job["jitter"]
-	var seed: int = job["seed"]
+	var seed: int = job["seed"] + seed_add * (MAX_SEED + 1)
 	var low := (p0.min(p1).min(p2) / cell).floor()
 	var top := (p0.max(p1).max(p2) / cell).floor()
 	var center := (p0 + p1 + p2) / 3.0
@@ -474,21 +519,10 @@ static func _candidates(job: Dictionary, p0: Vector3, p1: Vector3, p2: Vector3) 
 
 ## Manchas y escamas: Worley (F1, F2 en celdas) → cobertura y altura.
 static func _cells(type: int, p: Vector3, cand: PackedVector4Array, cell: float, noise: float, irregular: float) -> Vector2:
-	var f1 := INF
-	var f2 := INF
-	var r1 := 0.0
-	for k in cand.size():
-		var v := cand[k]
-		var d := p.distance_squared_to(Vector3(v.x, v.y, v.z))
-		if d < f1:
-			f2 = f1
-			f1 = d
-			r1 = v.w
-		elif d < f2:
-			f2 = d
-	f1 = sqrt(f1) / cell
-	f2 = sqrt(f2) / cell
-	var edge := f2 - f1
+	var found := _f12(p, cand, cell)
+	var f1 := found.x
+	var r1 := found.z
+	var edge := found.y - f1
 	match type:
 		0:  # leopardo: rosetas (anillo roto con centro tintado) y alguna mancha llena
 			var grow := 1.0 + (r1 - 0.5) * 0.5 * irregular
@@ -511,6 +545,78 @@ static func _cells(type: int, p: Vector3, cand: PackedVector4Array, cell: float,
 			var border := 1.0 - smoothstep(0.05, 0.12, edge)
 			var tint := (0.2 + 0.5 * clampf(f1 * 1.2, 0.0, 1.0)) * (1.0 + (r1 - 0.5) * 0.3 * irregular)
 			return Vector2(maxf(border, tint), smoothstep(0.03, 0.45, edge))
+
+
+## Worley: (F1, F2 en celdas, número al azar del más cercano).
+static func _f12(p: Vector3, cand: PackedVector4Array, cell: float) -> Vector3:
+	var f1 := INF
+	var f2 := INF
+	var r1 := 0.0
+	for k in cand.size():
+		var v := cand[k]
+		var d := p.distance_squared_to(Vector3(v.x, v.y, v.z))
+		if d < f1:
+			f2 = f1
+			f1 = d
+			r1 = v.w
+		elif d < f2:
+			f2 = d
+	return Vector3(sqrt(f1) / cell, sqrt(f2) / cell, r1)
+
+
+## D20c: venas: los bordes de Worley (F2 − F1 pequeño) a dos escalas. thick (0–1, ruido) engorda o afina los troncos;
+## branch (0–1, ruido) enciende las ramas finas solo a trozos (si no, todo sería un panal).
+static func _veins(p: Vector3, cand: PackedVector4Array, fine: PackedVector4Array, cell: float, fine_cell: float,
+		thick: float, branch: float, irregular: float) -> Vector2:
+	var trunk_edge := _f12(p, cand, cell)
+	var width := 0.035 + 0.05 * clampf(0.5 + (thick - 0.5) * (1.0 + 2.0 * irregular), 0.0, 1.0)
+	var trunk := 1.0 - smoothstep(width, width + 0.03, trunk_edge.y - trunk_edge.x)
+	var fine_edge := _f12(p, fine, fine_cell)
+	var twig := (1.0 - smoothstep(0.05, 0.1, fine_edge.y - fine_edge.x)) * smoothstep(0.45, 0.6, branch)
+	var vein := maxf(trunk, twig * 0.8)
+	return Vector2(vein, vein)
+
+
+## D20c: runas: en la celda de Worley más cercana (si su número pasa density), 2–4 trazos sobre una rejilla 3×3 en el
+## plano tangente (normal n; «arriba» = Y o, si la piel mira arriba o abajo, Z), girada y escalada con irregular.
+static func _rune(p: Vector3, n: Vector3, cand: PackedVector4Array, cell: float, density: float, irregular: float) -> Vector2:
+	var best := INF
+	var center := Vector4.ZERO
+	for k in cand.size():
+		var d := p.distance_squared_to(Vector3(cand[k].x, cand[k].y, cand[k].z))
+		if d < best:
+			best = d
+			center = cand[k]
+	if center.w >= density:
+		return Vector2.ZERO
+	var rel := p - Vector3(center.x, center.y, center.z)
+	if absf(rel.dot(n)) > 0.5 * cell:  # un centro al otro lado de un brazo o una pierna
+		return Vector2.ZERO
+	var up := Vector3.UP if absf(n.y) < 0.8 else Vector3.BACK
+	var tangent := (up - n * n.dot(up)).normalized()
+	var bitangent := n.cross(tangent)
+	var id := int(center.w * 16777216.0)
+	var angle := (_rand(id, 1, 0, 0) - 0.5) * PI * irregular
+	var size := 0.2 * cell * (1.0 + (_rand(id, 2, 0, 0) - 0.5) * 0.6 * irregular)
+	var local := Vector2(rel.dot(tangent), rel.dot(bitangent)).rotated(angle) / size
+	if absf(local.x) > 1.4 or absf(local.y) > 1.4:
+		return Vector2.ZERO
+	var near := INF
+	for s in 2 + int(_rand(id, 3, 0, 0) * 3.0):
+		var from := int(_rand(id, 4, s, 0) * RUNE_GRID)
+		var to := int(_rand(id, 5, s, 0) * RUNE_GRID)
+		if to == from:
+			to = (from + 4) % RUNE_GRID
+		near = minf(near, _segment(local, Vector2(from % 3 - 1, floori(from / 3.0) - 1), Vector2(to % 3 - 1, floori(to / 3.0) - 1)))
+	var line := 1.0 - smoothstep(0.1, 0.17, near)
+	return Vector2(line, line)
+
+
+## Distancia de q al segmento a–b.
+static func _segment(q: Vector2, a: Vector2, b: Vector2) -> float:
+	var ab := b - a
+	var t := clampf((q - a).dot(ab) / maxf(ab.length_squared(), 1e-9), 0.0, 1.0)
+	return q.distance_to(a + ab * t)
 
 
 ## Rayas: u en periodos (fract → raya), w ruido de grosor (el tigre las afina y las corta; la cebra, regulares).
@@ -554,11 +660,11 @@ static func _rand(x: int, y: int, z: int, seed: int) -> float:
 
 
 ## [r, g, b] sRGB recortado y redondeado (igual al leerlo del JSON); si no vale, el de serie.
-static func _color(value: Variant) -> Array:
+static func _color(value: Variant, fallback: Array = DEFAULT["color"]) -> Array:
 	if value is Color:
 		value = [value.r, value.g, value.b]
 	if not (value is Array and value.size() == 3 and value.all(func(v: Variant) -> bool: return _is_number(v))):
-		value = DEFAULT["color"]
+		value = fallback
 	return value.map(func(v: float) -> float: return snappedf(clampf(v, 0.0, 1.0), DECIMALS))
 
 

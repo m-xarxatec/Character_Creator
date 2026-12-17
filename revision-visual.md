@@ -384,6 +384,20 @@ En **Cuerpo › Piel › Material**, el último es **«Fantasma»**.
 - [ ] Como material de una prenda o pieza: ¿se ve bien?
 - [ ] Vuelve a «Piel normal»: ¿el cuerpo vuelve a ser opaco?
 
+### D20c — Runas y venas que brillan (rama `trabajo-b`)
+
+Abre el editor y ve a **Cuerpo › Piel › Runas y venas** (debajo de «Manchas y rayas»; con los estilos Anime y
+Semirrealista). Para mirar el brillo, baja la luz de la escena.
+
+- [ ] Elige **Venas** y luego **Runas**: ¿te gusta cómo se ven, en piel clara y oscura? ¿Las venas parecen venas y no un panal?
+- [ ] Mueve Brillo, Tamaño e Irregularidad y cambia el color: ¿cambia al soltar y no tarda demasiado (las venas, ~1,8 s)?
+- [ ] Pulsa «Otro»: ¿cambia el reparto? Apaga zonas y pon «Solo por encima»: ¿se quita donde esperas?
+- [ ] Ponlas junto a rayas de tigre y un tatuaje: ¿se ven las tres cosas y el tatuaje no brilla?
+- [ ] Con la prenda base puesta: ¿no brilla lo que tapa la prenda?
+- [ ] En Clásico no se ven (como las manchas y los tatuajes): ¿te vale así?
+- [ ] Ctrl+Z tras cada cambio; guarda, pon «Ninguno» y abre: ¿vuelve?
+- [ ] Exporta el `.glb` y míralo en otro visor: ¿brillan las venas o las runas?
+
 ### D2 — Piercings (PO.4a y PO.4b)
 
 Pestaña **Acabado**, sección **Piercings** (justo debajo de «Tatuajes»).
@@ -1571,6 +1585,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D19b — Relieve del dibujo: escama ≥ 0,3 mm más alta que su surco (`MIN_STEP`; medido 1 mm) y surco del `.glb` ≥ 8/255 más oscuro (`MIN_DARK`; medido 14).
 - [ ] D20a — Piel transparente: transparencia máxima 0,95 (`SkinClear.MAX`), prepasada 2 mm hacia el fondo (`PUSH`); en `probar_piel_transparente_vista.gd`, `BLUE_SEEN` 0,25 (medido 0,53) y `PREPASS_GAIN` 0,1 (medido 0,29–0,33); alfa del `.glb` ±0,01.
 - [ ] D20b — «Fantasma»: transparencia 0,6, borde 0,8, emisión 0,2, suavidad 0,5 (`materiales.json`).
+- [ ] D20c — Runas y venas (`probar_brillo_piel.gd`): recalcular ≤ 2 s (`MAX_MS`; medido venas 1,85 s, runas 1,1 s), al menos 50 000 texels por tipo (`MIN_PAINTED`; medido 785 094 y 53 432), costuras `SEAM_STEP` 32/255 y `SEAM_SHARE` 3 % (medido 0 de 1133), con la prenda brilla ≤ 95 % (`DRESSED_SHARE`; medido 84 %). `MAX_MS`, `MIN_PAINTED` y `DRESSED_SHARE` aprobados por mí el 2026-12-17; las costuras siguen provisionales, como en D19. Valores de serie (color naranja, brillo 1, cara, mejillas y manos apagadas) por revisar.
 - [ ] D14 — Huesos largos y gruesos: recorridos de las 4 barras (`deslizadores.csv`); grosor medio ±3 % (`GIRTH_TOLERANCE`; medido hasta 0,6 %) y como mucho 10 triángulos dados la vuelta en los extremos (`FLIP_EXTRA`; medido 3 y 4) en `probar_huesos_largos_gruesos.gd`.
 - [ ] D14b — Pies en el suelo: a menos de 5 mm (`FLOOR_MM`; medido < 0,1 mm) en `probar_pies_en_el_suelo.gd`; a menos de 0,1 mm el editor no lo mueve (`FootGround.GROUNDED`).
 - [ ] M34 — Ojos con vida: parpadeo cada 2,5–6 s, ojos hasta 1,5°, 120°/s, 15 % de doble parpadeo.
