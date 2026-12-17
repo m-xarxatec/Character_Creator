@@ -16,6 +16,9 @@ extends SceneTree
 # Que detecta el fallo: en HandGrip.posture_of, sin mirar «postura» (todas en «puno») -> 14 FALLOS: «no sale por la piel»
 # en las 6 de KayKit y en 7 de Quaternius, y «la mano la rodea» en la bomba; además, la prueba lo mira sola con la espada
 # de KayKit («control»).
+# F117 (ruta/pasos/F117_puno_fino.md): la flecha de Quaternius (mango de 4,6 mm) con «puno_fino» la rodea; control: con
+# «puno» no (dedos a 4–9 mm). Que detecta el fallo: sin «postura» la flecha no se mira con «la mano la rodea»; el control
+# mira que «puno» no basta.
 
 const RigidPiece := preload("res://../../godot/addons/creador/rigid_piece.gd")
 const HandGrip := preload("res://../../godot/addons/creador/hand_grip.gd")
@@ -155,6 +158,9 @@ func _check_grips(view) -> void:
 	var fist: Dictionary = await _grip(view, box, "kaykit_armas/espada_kaykit", "puno")
 	check("control: la espada de KayKit en «puno» sale por la piel (> %d)" % OUT_MAX, fist["fuera"] > OUT_MAX,
 		str(fist["fuera"]))
+	var thin: Dictionary = await _grip(view, box, "quaternius_armas/flecha", "puno")
+	check("control F117: la flecha en «puno» no la rodea (< %d dedos a ≤ %.0f mm)" % [TOUCHING, TOUCH_MM],
+		thin["dedos"].filter(func(mm: float) -> bool: return mm <= TOUCH_MM).size() < TOUCHING, str(thin["dedos"]))
 
 
 ## Pone la pieza sola (con su postura o con forced y su sitio) y mide: {"fuera": celdas, "dedos": [mm por dedo]}.

@@ -99,7 +99,7 @@ ZONES_KAYKIT = {"Black": ("Negro", "metal")}  # en KayKit el negro es el cuerpo 
 SMOOTH_COS = math.cos(math.radians(40.0))
 # M66b: postura por categoria (None = sin «postura»: la de agarres.json) o, si no esta aqui, por el radio del mango (mm).
 POSTURE_BY_CATEGORY = {"escudo": None, "bomba": "bola"}
-POSTURE_BY_RADIUS = ((20.0, None), (40.0, "puno_medio"))  # hasta ese radio (None = «puno»); despues, «puno_ancho»
+POSTURE_BY_RADIUS = ((8.0, "puno_fino"), (20.0, None), (40.0, "puno_medio"))  # hasta ese radio (None = «puno»); despues, «puno_ancho» (F117: puno_fino)
 HANDLE_NEAR = 0.07  # m: lo que queda mas lejos del eje no es el mango (cuerda del arco, filo del hacha)
 
 

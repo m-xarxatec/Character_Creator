@@ -1019,6 +1019,7 @@ Pestaña **Accesorios**: packs `quaternius_armas` (24 armas) y `kaykit_armas` (6
 - [ ] La mano se cierra sobre el mango según su grosor y el arma no sale por la piel de la mano.
 - [ ] Cada zona del arma se puede cambiar de color en «Zonas ▾».
 - [ ] Apunto cuáles quito o cambio.
+- [ ] F117: la flecha de Quaternius (mango muy fino): la mano la agarra cerrada, sin dedos que la atraviesen ni que queden flotando.
 
 ## Bloque 6 — Taller
 
