@@ -31,11 +31,14 @@ extends SubViewportContainer
 # M22: un peinado puesto lleva coordenadas raíz → punta (HairColors, UV2); hair_colors_of y set_hair_colors.
 # PO.4a: set_piercings() pone la lista de piercings (PiercingPiece): mallas con piel que se recolocan al cambiar las
 #   formas (set_values) y se exportan como piezas. Sin piercings, el árbol de nodos es el de antes.
+# M61c: con zone_brush puesto, arrastrar sobre esa pieza pinta su zona en un mapa de zonas propio (painted_maps;
+#   ZonePaint, PieceRay); un trazo empieza y acaba con zone_stroke (Deshacer). Un clic fuera de la pieza gira la cámara.
 
 ## Paso IU.7a: clic sin arrastrar en el cuerpo, con touch_zones encendido.
 signal zone_touched(zone: String)
 signal pieces_changed  # paso AB.13: se puso o se quitó una pieza
 signal packs_changed  # paso 13.3d: se volvió a leer la biblioteca (rescan_packs)
+signal zone_stroke(started: bool)  # M61c: empieza (true) o acaba (false) un trazo del pincel de zonas
 
 const PreviewLight := preload("preview_light.gd")  # SL.6
 const Platform := preload("platform.gd")  # M50: packs del usuario, solo donde los hay
@@ -89,6 +92,10 @@ const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 const PiercingPiece := preload("../addons/creador/piercing_piece.gd")  # PO.4a
 const PiercingPoints := preload("../addons/creador/piercing_points.gd")  # PO.4a
+const ZonePaint := preload("../addons/creador/zone_paint.gd")  # M61c
+const PieceRay := preload("piece_ray.gd")  # M61c
+const PAINT_SIZE := 1024  # M61c: lado del mapa de zonas que se crea al pintar una pieza sin textura ni mapa
+const FIRST_OWN_ZONE := 8  # M61c: «Zona nueva» toma la primera libre desde aquí (las 0–7 son las del color por vértice)
 ## Paso AB.6: capa de cada ranura (más alta = más por fuera): se adelanta BodyMaterial.PIECE_PULL × capa.
 const LAYERS := {"ropa_interior": 1, "ropa_torso": 2, "ropa_piernas": 2, "pelo": 2, "ropa_pies": 3, "ropa_exterior": 3,
 	"cabeza": 3, "accesorio": 4}
@@ -167,6 +174,11 @@ var touch_zones := false  # paso IU.7a (apagado por defecto: Ajustes)
 var zone_ray  # ZoneRay; se prepara al encender touch_zones (~190 ms, medido): así el primer clic no espera
 var press_at := Vector2.INF
 var skin_click := Callable()  # D1c: (vértice) → nada; puesto, el clic sobre el cuerpo va aquí (tattoo_panel.gd)
+var zone_brush := {}  # M61c: {"key", "code", "radius" (px del mapa)}; puesto, arrastrar sobre la pieza pinta
+var painted_maps := {}  # M61c: "pack/pieza" → Image R8, el mapa de zonas pintado por el usuario
+var paint_ray := PieceRay.new()  # M61c
+var stroke_uv := Vector2.INF  # M61c: último punto del trazo en curso (UV); INF si no toca o no hay trazo
+var stroking := false  # M61c
 var hover_timer: Timer  # paso IU.7b
 var hover_at := Vector2.ZERO
 var highlighted := ""  # zona teñida ahora; "" = ninguna
@@ -548,6 +560,9 @@ func _on_first_rotation() -> void:
 ## D1c: con skin_click puesto, el clic va a él (el vértice tocado, o −1) en lugar de a zone_touched, aunque «Tocar
 ## zonas» esté apagado.
 func _gui_input(event: InputEvent) -> void:
+	if not zone_brush.is_empty() and species != null and _paint_input(event):  # M61c
+		accept_event()
+		return
 	if skin_click.is_valid() and species != null and event is InputEventMouseButton \
 			and event.button_index == MOUSE_BUTTON_LEFT and not event.ctrl_pressed:
 		if event.pressed:
@@ -570,6 +585,20 @@ func _gui_input(event: InputEvent) -> void:
 		var zone := zone_at(event.position)
 		if zone != "":
 			zone_touched.emit(zone)
+
+
+## M61c: el pincel de zonas. Pulsar sobre la pieza empieza un trazo; fuera, no (la cámara gira). true si lo usó.
+func _paint_input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.ctrl_pressed:
+		if event.pressed:
+			return begin_zone_stroke(event.position)
+		if stroking:
+			end_zone_stroke()
+			return true
+	elif event is InputEventMouseMotion and stroking:
+		continue_zone_stroke(event.position)
+		return true
+	return false
 
 
 ## Paso IU.7b: con un botón pulsado (girar, desplazar) no hay tinta; quieto, se lanza el rayo al acabar el Timer.
@@ -1472,6 +1501,7 @@ func own_materials_used() -> Array[String]:
 ## derivadas del cuerpo y las de generador son siempre una zona: su color por vértice no son zonas.
 ## M61b3: con «mapa_zonas», la zona sale del mapa (id por píxel); si no vale, aviso y sus zonas por vértice.
 func _set_zones(key: String, card: Dictionary, meshes: Array, color: Color) -> void:
+	painted_maps.erase(key)  # M61c: recién puesta, sin lo pintado de antes
 	var zones := {}
 	var declared: bool = card.has("zonas") and not card.has("derivada") and card.get("generador") == null
 	if declared:
@@ -1510,6 +1540,133 @@ func _zone_map(key: String, meshes: Array) -> Texture2D:
 		push_warning("pieza %s: %s; va sin él (zonas por vértice)" % [key, read["error"]])
 		return null
 	return ImageTexture.create_from_image(read["imagen"])
+
+
+## M61c: ¿se pueden pintar sus zonas? Puesta, con «zonas» en su pack (no derivada ni de generador) y UV en todas sus
+## mallas. Las de terceros (sin «zonas») y las 9 claude_* sin UV, no (P3-a de la ficha).
+func can_paint_zones(key: String) -> bool:
+	var card: Dictionary = library.piece(key.get_base_dir(), key.get_file())
+	if not piece_zones.has(key) or not card.has("zonas") or card.has("derivada") or card.get("generador") != null:
+		return false
+	for mesh: MeshInstance3D in meshes_of(key):
+		for surface in mesh.mesh.get_surface_count():
+			if (mesh.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
+				return false
+	return true
+
+
+## M61c: el mapa pintado de la pieza (Image R8) o null si no se ha pintado.
+func painted_map(key: String) -> Image:
+	return painted_maps.get(key)
+
+
+## M61c: pone el mapa pintado (una copia de image) en todas sus mallas; null lo quita y vuelve el del pack (o las
+## zonas por vértice). Las zonas no cambian aquí.
+func set_painted_map(key: String, image: Image) -> void:
+	var meshes := meshes_of(key)
+	if image == null:
+		painted_maps.erase(key)
+		var card: Dictionary = library.piece(key.get_base_dir(), key.get_file())
+		var map: Texture2D = _zone_map(key, meshes) if card.has("mapa_zonas") else null
+		for mesh: MeshInstance3D in meshes:
+			PieceShader.set_zone_map(mesh, map)
+		return
+	painted_maps[key] = image.duplicate()
+	var texture := ImageTexture.create_from_image(painted_maps[key])
+	for mesh: MeshInstance3D in meshes:
+		PieceShader.set_zone_map(mesh, texture)
+
+
+## M61c: el mapa pintado; si aún no hay, se crea desde el del pack o, sin él, desde las zonas por vértice (del tamaño
+## de la textura de la pieza o PAINT_SIZE).
+func _painted_or_new(key: String) -> Image:
+	if painted_maps.has(key):
+		return painted_maps[key]
+	var meshes := meshes_of(key)
+	var material := meshes[0].material_override as ShaderMaterial
+	var image: Image
+	if material.get_shader_parameter("has_zone_map"):
+		image = (material.get_shader_parameter("zone_map") as Texture2D).get_image()
+		image.convert(Image.FORMAT_R8)
+	else:
+		var texture: Image = library.texture(key.get_base_dir(), key.get_file())
+		var size := Vector2i(PAINT_SIZE, PAINT_SIZE) if texture == null else texture.get_size().mini(PackLibrary.ZONE_MAP_MAX)
+		var list := []
+		for mesh: MeshInstance3D in meshes:
+			for surface in mesh.mesh.get_surface_count():
+				list.append(mesh.mesh.surface_get_arrays(surface))
+		image = ZonePaint.from_vertices(list, size)
+	set_painted_map(key, image)
+	return painted_maps[key]
+
+
+## M61c: añade una zona propia («Zona N», tela, blanca): la primera libre desde FIRST_OWN_ZONE, o code. Crea el mapa
+## pintado si no lo hay (las zonas de 8 en adelante solo existen con mapa). -1 si no se puede.
+func add_zone(key: String, code := -1) -> int:
+	if not can_paint_zones(key):
+		return -1
+	if code < 0:
+		for free in range(FIRST_OWN_ZONE, PieceShader.ZONES):
+			if not piece_zones[key].has(free):
+				code = free
+				break
+	if code < 0 or code >= PieceShader.ZONES or piece_zones[key].has(code):
+		return -1
+	_painted_or_new(key)
+	piece_zones[key][code] = {"nombre": "Zona %d" % code, "material": MaterialLibrary.DEFAULT, "color": Color.WHITE,
+		"propia": true}
+	_paint_zone(key, code)
+	return code
+
+
+## M61c: quita una zona propia (las del pack, no). false si no es propia.
+func remove_own_zone(key: String, code: int) -> bool:
+	if not piece_zones.has(key) or not piece_zones[key].get(code, {}).get("propia", false):
+		return false
+	piece_zones[key].erase(code)
+	return true
+
+
+## M61c: empieza un trazo del pincel (zone_brush) en at (coordenadas de la vista), con la pose de ahora. false (y nada
+## empieza) si no toca la pieza.
+func begin_zone_stroke(at: Vector2) -> bool:
+	var key: String = zone_brush.get("key", "")
+	if not is_on(key) or not piece_zones[key].has(zone_brush.get("code", -1)):
+		return false
+	paint_ray.refresh(meshes_of(key), species.skeleton)
+	if not paint_ray.hit(camera.project_ray_origin(at), camera.project_ray_normal(at)):
+		return false
+	stroking = true
+	stroke_uv = Vector2.INF
+	zone_stroke.emit(true)
+	continue_zone_stroke(at)
+	return true
+
+
+## M61c: sigue el trazo hasta at. Une con el punto anterior si está cerca en el mapa (4 radios): lejos es otra isla
+## de UV y la línea cruzaría el mapa.
+func continue_zone_stroke(at: Vector2) -> void:
+	var key: String = zone_brush["key"]
+	if not stroking or not is_on(key) or not paint_ray.hit(camera.project_ray_origin(at), camera.project_ray_normal(at)):
+		stroke_uv = Vector2.INF
+		return
+	var map := _painted_or_new(key)
+	var radius: float = zone_brush["radius"]
+	var size := Vector2(map.get_size())
+	if stroke_uv != Vector2.INF and ((paint_ray.hit_uv - stroke_uv) * size).length() <= 4.0 * radius:
+		ZonePaint.stroke(map, stroke_uv, paint_ray.hit_uv, radius, zone_brush["code"])
+	else:
+		ZonePaint.stamp(map, paint_ray.hit_uv, radius, zone_brush["code"])
+	stroke_uv = paint_ray.hit_uv
+	var material := meshes_of(key)[0].material_override as ShaderMaterial
+	(material.get_shader_parameter("zone_map") as ImageTexture).update(map)
+
+
+func end_zone_stroke() -> void:
+	if stroking:
+		stroking = false
+		stroke_uv = Vector2.INF
+		zone_stroke.emit(false)
 
 
 func _paint_zone(key: String, code: int) -> void:

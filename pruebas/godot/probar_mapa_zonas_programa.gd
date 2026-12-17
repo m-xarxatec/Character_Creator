@@ -126,6 +126,7 @@ func _check_panel(main: Control, key: String) -> void:
 		return
 	panels[0].show_zones(key, true)
 	var rows: int = panels[0].zone_boxes[key].get_child_count() if panels[0].zone_boxes.has(key) else 0
+	rows -= 1 if panels[0].zone_boxes.has(key) and panels[0].zone_boxes[key].has_node("Pintar") else 0  # M61c: sin «Pintar»
 	check("«Zonas ▾»: una fila por zona (6)", rows == 6, str(rows))
 	panels[0].show_zones(key, false)
 

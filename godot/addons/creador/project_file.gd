@@ -27,7 +27,8 @@ const MAX_THUMBNAIL := 400 * 1024  # caracteres de base64 (PNG de 256 px)
 const MAX_CHARACTERS := 8
 const FIELDS := ["formato", "version", "programa", "nombre", "miniatura", "personajes", "escena", "materiales"]  # MZ.4: materiales (opcional)
 const CHARACTER_FIELDS := ["id", "preset", "piezas", "pose", "capas", "posicion", "giro_y"]
-const PIECE_FIELDS := ["pack", "pieza", "sha256", "ranura", "hueso", "transform", "colores", "parametros", "zonas"]  # MZ.4: zonas (opcional)
+const PIECE_FIELDS := ["pack", "pieza", "sha256", "ranura", "hueso", "transform", "colores", "parametros", "zonas",  # MZ.4: zonas (opcional)
+	"mapa_zonas"]  # M61c: mapa de zonas pintado (opcional), PNG en base64
 const SCENE_FIELDS := ["fondo", "luces", "camaras", "camara_activa"]
 const LIGHT_TYPES := ["direccional", "omni", "foco"]
 const BACKGROUND_TYPES := ["color", "degradado"]
@@ -196,7 +197,15 @@ static func _check_piece(pieces: Array, index: int, warnings: Array[String]) -> 
 	if piece.has("zonas") and not _is_zones(piece["zonas"]):  # MZ.4: opcional; mal escrito, se quita con aviso
 		piece.erase("zonas")
 		warnings.append("la pieza %d: 'zonas' no es válido (se ignora)" % (index + 1))
+	if piece.has("mapa_zonas") and not _is_png_text(piece["mapa_zonas"]):  # M61c: opcional; mal escrito, se quita
+		piece.erase("mapa_zonas")
+		warnings.append("la pieza %d: 'mapa_zonas' no es válido (se ignora)" % (index + 1))
 	return ""
+
+
+## M61c: un texto base64 que empieza por la firma de un PNG (lo demás lo comprueba quien lo pone).
+static func _is_png_text(text: Variant) -> bool:
+	return typeof(text) == TYPE_STRING and Marshalls.base64_to_raw(text).slice(0, 8).hex_encode() == "89504e470d0a1a0a"
 
 
 ## MZ.4: [{"codigo": [0/1 ×3], "material": texto, "color": [r, g, b]}, …], de 1 a 8.

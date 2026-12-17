@@ -66,7 +66,8 @@ func _check_format() -> void:
 func _check_panel(main: Control, view, panel, key: String) -> void:
 	panel.show_zones(key, true)
 	var box: VBoxContainer = panel.zone_boxes.get(key)
-	check("panel: una fila por zona", box != null and box.get_child_count() == view.zones_of(key).size(), str(view.zones_of(key).size()))
+	var rows: int = box.get_child_count() - (1 if box.has_node("Pintar") else 0) if box != null else 0  # M61c: sin «Pintar»
+	check("panel: una fila por zona", rows == view.zones_of(key).size(), str(view.zones_of(key).size()))
 	if box == null:
 		return
 	var row: HBoxContainer = box.get_child(1)  # zona 1: el visor

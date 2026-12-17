@@ -173,6 +173,8 @@ static func worn_pieces(view: SubViewportContainer) -> Array:
 			"colores": {} if own else {"principal": [color.r, color.g, color.b]}, "parametros": _worn_params(view, key)})
 		if card.has("zonas") and view.piece_zones.has(key):  # MZ.4
 			worn[-1]["zonas"] = worn_zones(view.zones_of(key))
+		if view.painted_map(key) != null:  # M61c: el mapa pintado, PNG en base64
+			worn[-1]["mapa_zonas"] = painted_text(view, key)
 	return worn
 
 
@@ -245,6 +247,12 @@ static func worn_zones(zones: Dictionary) -> Array:
 	return list
 
 
+## M61c: el mapa pintado de la pieza como va en el proyecto (PNG gris en base64); "" si no está pintada.
+static func painted_text(view: SubViewportContainer, key: String) -> String:
+	var map: Image = view.painted_map(key)
+	return "" if map == null else Marshalls.raw_to_base64(map.save_png_to_buffer())
+
+
 ## Paso AB.13: quita las piezas de la vista y pone las del proyecto, con su color y, en los accesorios, su hueso y
 ## colocación (13.1c; con «Root», el anclaje de serie). Devuelve avisos de las piezas o huesos que faltan y de las
 ## colocaciones no válidas (la pieza se queda en su anclaje de serie).
@@ -280,7 +288,8 @@ static func _dress(view: SubViewportContainer, piece: Dictionary) -> Array[Strin
 	var color: Variant = piece["colores"].get("principal")
 	if color is Array and color.size() == 3:
 		view.set_piece_color(key, PackLibrary.to_color(color))
-	var warnings := _wear_zones(view, key, piece.get("zonas", []))
+	var warnings := _wear_painted(view, key, piece)  # M61c: antes que las zonas (las propias necesitan el mapa)
+	warnings.append_array(_wear_zones(view, key, piece.get("zonas", [])))
 	warnings.append_array(_wear_hem(view, key, piece["parametros"].get("dobladillo", false)))  # M71a: antes que los largos
 	warnings.append_array(_wear_lengths(view, key, piece["parametros"].get("largos", {})))
 	warnings.append_array(_wear_adjust(view, key, piece["parametros"].get("ajuste", {})))  # M17
@@ -353,6 +362,8 @@ static func _restore_look(view: SubViewportContainer, key: String, piece: Dictio
 	var color: Variant = piece["colores"].get("principal")
 	if color is Array and color.size() == 3 and view.piece_color(key) != PackLibrary.to_color(color):
 		view.set_piece_color(key, PackLibrary.to_color(color))
+	if piece.get("mapa_zonas", "") != painted_text(view, key):  # M61c
+		_wear_painted(view, key, piece)
 	if piece.has("zonas") and view.piece_zones.has(key) and worn_zones(view.zones_of(key)) != piece["zonas"]:
 		_wear_zones(view, key, piece["zonas"])
 	var holder: BoneAttachment3D = view.accessories.get(key)
@@ -363,15 +374,46 @@ static func _restore_look(view: SubViewportContainer, key: String, piece: Dictio
 
 ## MZ.4: pone a una pieza puesta las zonas del proyecto. Una zona que la pieza ya no tiene, o un material que no
 ## existe, se queda como viene en el pack (con aviso).
+## M61c: las zonas propias que no están en la lista se quitan, y las que faltan se crean si la pieza tiene mapa pintado.
 static func _wear_zones(view: SubViewportContainer, key: String, zones: Array) -> Array[String]:
 	var warnings: Array[String] = []
+	var listed := {}
+	for zone: Dictionary in zones:
+		listed[PackLibrary.zone_code(zone["codigo"])] = true
+	for code: int in view.zones_of(key):
+		if not listed.has(code):
+			view.remove_own_zone(key, code)
 	for zone: Dictionary in zones:
 		var code := PackLibrary.zone_code(zone["codigo"])
+		if view.painted_map(key) != null and not view.zones_of(key).has(code):
+			view.add_zone(key, code)
 		if not view.set_zone_color(key, code, PackLibrary.to_color(zone["color"])):
 			warnings.append("la pieza %s ya no tiene la zona %s" % [key.get_file(), str(zone["codigo"])])
 		elif not view.set_zone_material(key, code, zone["material"]):
 			warnings.append("la pieza %s: falta el material «%s» (se queda el del pack)" % [key.get_file(), zone["material"]])
 	return warnings
+
+
+## M61c: pone a una pieza puesta el mapa pintado del proyecto o, sin él, le quita el que tenga. Uno que no se lee, con
+## ids que no son zonas de la pieza ni del proyecto o en una pieza que no se puede pintar: aviso y sin él.
+static func _wear_painted(view: SubViewportContainer, key: String, piece: Dictionary) -> Array[String]:
+	var text: Variant = piece.get("mapa_zonas")
+	if text == null:
+		if view.painted_map(key) != null:
+			view.set_painted_map(key, null)
+		return []
+	if not view.can_paint_zones(key):
+		return ["la pieza %s no admite zonas pintadas (se ignoran)" % key.get_file()]
+	var codes := {0: true}
+	for code: int in view.zones_of(key):
+		codes[code] = true
+	for zone: Dictionary in piece.get("zonas", []):
+		codes[PackLibrary.zone_code(zone["codigo"])] = true
+	var read: Dictionary = PackLibrary.read_zone_map(Marshalls.base64_to_raw(text), codes)
+	if read["imagen"] == null:
+		return ["la pieza %s: %s; va sin sus zonas pintadas" % [key.get_file(), read["error"]]]
+	view.set_painted_map(key, read["imagen"])
+	return []
 
 
 ## M15: pone los largos del proyecto a una pieza puesta. Uno que la pieza no admite, que no es un número o (M71b)

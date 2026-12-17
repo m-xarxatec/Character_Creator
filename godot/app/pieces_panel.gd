@@ -20,6 +20,9 @@ extends ScrollContainer
 # D4 (ruta/pasos/D4_equipar_taller.md): al final de Accesorios, el apartado «Taller» con las piezas guardadas en el
 # Taller (por su carpeta, PackLibrary.is_workshop), por nombre; no salen en la lista general. reload_packs() lo rehace
 # al guardar o borrar en el Taller: las puestas vuelven a ponerse con su malla nueva, en su hueso y sitio.
+# M61c (ruta/pasos/M61c_pintar_zonas.md): en «Zonas ▾» de una pieza que se puede pintar (body_view.can_paint_zones),
+# la fila «Pintar» (arrastrar sobre la pieza pinta la zona elegida; Esc acaba), la zona, «Tamaño» y «Zona nueva». Cada
+# trazo es un cambio de Deshacer (body_view.zone_stroke).
 # Uso: panel.setup(body_view, "pelo", editor)
 
 ## MZ.4: «Editar» de una zona: abrir el editor de materiales con el suyo.
@@ -73,6 +76,9 @@ var sectioned := false  # IB.4: los desplegables van en secciones (Material, Lar
 var section_boxes := {}  # IB.4: tipo de desplegable → VBoxContainer de su sección
 var blocks := {}  # IB.4: "tipo|pack/pieza" → VBoxContainer con el nombre de la pieza y lo suyo
 var import_button: Button  # M78
+var painting := ""  # M61c: "pack/pieza" con el pincel puesto ("" = ninguno)
+var brush_codes := {}  # M61c: "pack/pieza" → zona elegida para pintar
+var brush_radius := 8.0  # M61c: px del mapa de zonas
 
 
 func _init() -> void:
@@ -94,6 +100,7 @@ func setup(body_view: SubViewportContainer, type: String, body_editor = null) ->
 		view.rescan_packs()
 	_fill()
 	view.pieces_changed.connect(refresh)
+	view.zone_stroke.connect(_on_zone_stroke)  # M61c
 
 
 func _fill() -> void:
@@ -367,6 +374,8 @@ func show_zones(key: String, on: bool) -> void:
 	zone_buttons[key].set_pressed_no_signal(on and view.is_on(key))
 	zone_buttons[key].text = "Zonas ▾" if zone_buttons[key].button_pressed else "Zonas ▸"
 	if not zone_buttons[key].button_pressed:
+		if painting == key:  # M61c: cerrar sus zonas (o quitar la pieza) apaga el pincel
+			_stop_painting()
 		return
 	_close_other_submenus("show_zones", key)
 	var box := VBoxContainer.new()
@@ -375,6 +384,8 @@ func show_zones(key: String, on: bool) -> void:
 	codes.sort()
 	for code: int in codes:
 		box.add_child(_zone_row(key, code, zones[code]))
+	if view.can_paint_zones(key):  # M61c
+		box.add_child(_paint_row(key, zones, codes))
 	_put_box("zonas", key, box)
 	zone_boxes[key] = box
 
@@ -596,6 +607,108 @@ func _zone_row(key: String, code: int, zone: Dictionary) -> Control:
 	edit.pressed.connect(func() -> void: edit_material.emit(key, code))
 	row.add_child(edit)
 	return row
+
+
+## M61c: «Pintar», la zona del pincel, su tamaño y «Zona nueva».
+func _paint_row(key: String, zones: Dictionary, codes: Array) -> Control:
+	if not zones.has(brush_codes.get(key, 0)):  # p. ej. Deshacer quitó la zona propia elegida
+		_set_brush(key, 0)
+	brush_codes[key] = brush_codes.get(key, 0)
+	var row := HBoxContainer.new()
+	row.name = "Pintar"
+	var paint := Button.new()
+	paint.name = "BotonPintar"
+	paint.text = "Pintar"
+	paint.toggle_mode = true
+	paint.button_pressed = painting == key
+	paint.tooltip_text = "Pinta la zona elegida arrastrando sobre la pieza en la vista (Esc para acabar)"
+	paint.toggled.connect(func(on: bool) -> void:
+		if on:
+			_start_painting(key)
+		elif painting == key:
+			_stop_painting())
+	row.add_child(paint)
+	var option := OptionButton.new()
+	option.name = "ZonaPincel"
+	option.size_flags_horizontal = SIZE_EXPAND_FILL
+	option.tooltip_text = "Zona que pinta el pincel"
+	for code: int in codes:
+		option.add_item(zones[code]["nombre"], code)
+		if code == brush_codes[key]:
+			option.select(option.item_count - 1)
+	option.item_selected.connect(func(index: int) -> void:
+		_set_brush(key, option.get_item_id(index)))
+	row.add_child(option)
+	var size := HSlider.new()
+	size.name = "TamanoPincel"
+	size.min_value = 2
+	size.max_value = 64
+	size.step = 1
+	size.value = brush_radius
+	size.custom_minimum_size.x = 80
+	size.size_flags_vertical = SIZE_SHRINK_CENTER
+	size.tooltip_text = "Tamaño del pincel"
+	size.value_changed.connect(func(value: float) -> void:
+		brush_radius = value
+		if painting == key:
+			view.zone_brush["radius"] = value)
+	row.add_child(size)
+	var add := Button.new()
+	add.name = "ZonaNueva"
+	add.text = "Zona nueva"
+	add.tooltip_text = "Añade una zona para pintarla (hasta %d por pieza)" % view.PieceShader.ZONES
+	add.disabled = zones.size() >= view.PieceShader.ZONES
+	add.pressed.connect(func() -> void: add_zone(key))
+	row.add_child(add)
+	return row
+
+
+## M61c: «Zona nueva»: un cambio de Deshacer; el pincel pasa a la zona nueva y la lista se rehace. -1 si no se pudo.
+func add_zone(key: String) -> int:
+	var made := [-1]
+	_recorded(func() -> void: made[0] = view.add_zone(key))
+	if made[0] >= 0:
+		_set_brush(key, made[0])
+		show_zones(key, true)
+	return made[0]
+
+
+func _set_brush(key: String, code: int) -> void:
+	brush_codes[key] = code
+	if painting == key:
+		view.zone_brush["code"] = code
+
+
+func _start_painting(key: String) -> void:
+	if painting != "" and painting != key:
+		_stop_painting()
+	painting = key
+	view.zone_brush = {"key": key, "code": brush_codes.get(key, 0), "radius": brush_radius}
+
+
+func _stop_painting() -> void:
+	var key := painting
+	painting = ""
+	view.end_zone_stroke()
+	view.zone_brush = {}
+	if zone_boxes.has(key):  # el botón «Pintar», suelto (también con Esc)
+		show_zones(key, true)
+
+
+## M61c: cada trazo, un cambio de Deshacer (solo el panel que tiene el pincel).
+func _on_zone_stroke(started: bool) -> void:
+	if painting == "" or editor == null:
+		return
+	if started:
+		editor.begin_change()
+	else:
+		editor.end_change()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if painting != "" and event.is_action_pressed("ui_cancel"):  # M61c: Esc apaga el pincel
+		_stop_painting()
+		get_viewport().set_input_as_handled()
 
 
 ## M72: mientras el selector está abierto, todos sus cambios son uno solo: empieza al pulsarlo y acaba al cerrarlo.

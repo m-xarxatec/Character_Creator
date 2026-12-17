@@ -1073,6 +1073,22 @@ Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (
 - [ ] Exporto el `.glb` y lo abro: el casco se ve igual que en el editor (cristal transparente incluido).
 - [ ] Los cascos y las prendas de siempre se ven igual que antes.
 
+### M61c — Zonas pintadas por mí
+
+Qué es: en el editor de zonas de una pieza («Zonas ▾») hay una fila nueva «Pintar»: botón «Pintar», zona del pincel, tamaño del pincel y «Zona nueva». Pieza para probar: **«Casco felino neón (v2)»** (Accesorios). Solo sale en piezas con zonas y UV (no en las generadas ni derivadas).
+
+- [ ] Me pongo el casco y abro «Zonas ▾»: la fila «Pintar» cabe y se ve bien.
+- [ ] «Zona nueva» añade «Zona 8» a la lista (blanca) y la deja elegida en el pincel.
+- [ ] Pulso «Pintar» y arrastro sobre el casco: la zona se pinta donde paso el ratón, sin saltos raros ni retraso que moleste.
+- [ ] Arrastrar fuera del casco sigue girando la cámara.
+- [ ] Muevo el tamaño del pincel: el trazo se hace más grueso o más fino.
+- [ ] Cambio el color y el material de «Zona 8»: solo cambia lo pintado.
+- [ ] Esc (o pulsar otra vez «Pintar») deja de pintar.
+- [ ] Deshacer quita el trazo entero; Rehacer lo vuelve a poner.
+- [ ] Guardo el proyecto, lo cierro y lo abro: lo pintado y la zona nueva siguen.
+- [ ] Exporto el `.glb` y lo abro: lo pintado se ve como en el editor.
+- [ ] En una prenda grande (por ejemplo un vestido) pintar va con soltura.
+
 ### M78 — Importar una pieza desde la interfaz
 
 - [ ] Pestaña Accesorios: arriba de la lista está «Importar pieza…» (Pelo y Ropa no lo llevan) y el visor no ha encogido.
@@ -1469,6 +1485,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M60a — `VIEW_PIXEL_MIN` 0,9 y `VIEW_PIXEL_MAX` 0,1 (medido: 1,0 y 0,0) y `UV_BAKED_MAX` 1e-4 (medido 2,3e-5: Godot guarda en 16 bits las UV fuera de 0..1) de `probar_textura_pieza.gd`.
 - [ ] M54g — Giro animado: `GIRO_FRAMES` 12 vistas y `GIRO_DELAY_MS` 150 ms (medido: 12 vistas de 811 × 456 en 16:9 a 1× = APNG de 220 KB).
 - [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
+- [ ] M61c — Pintar zonas: `RAY_MS` 50 ms por punto del rayo en `probar_pintar_zonas.gd` (medido 2,8 casco y 3,2 vestido); mapa nuevo de 1024 px si la pieza no trae textura; pincel de 2 a 64 px (de serie 8); las zonas propias empiezan en la 8.
 - [ ] M71b — Alargar prendas: `HEM_KEEP` 0,03 m, `RING_STEP` 0,02 m, `MIN_GAP` 0,002 m y `FOLLOW_TOL` 0,01 m (`garment_length.gd` y `probar_largo_prendas.gd`; medido: 0 m bajo la piel).
 - [ ] D2 — Piercings: espejos a < 2 mm (medido 0,000), seguir a la piel < 0,5 mm (medido 0,064), bolita hundida ≥ −0,5 mm (medido −0,056), ≤ 600 triángulos por pieza (medido 552), máx. 12 piercings, tamaño 3–30 mm, grosor 0,5–4 mm, expresión añadida si mueve el punto ≥ 0,1 mm (`probar_piercings.gd`, `piercing_piece.gd`).
 - [ ] D4 — Piezas del Taller: `GRIP_MAX` 1 mm, el mango en el origen del agarre (medido 0,000 mm; `probar_equipar_taller.gd`).
