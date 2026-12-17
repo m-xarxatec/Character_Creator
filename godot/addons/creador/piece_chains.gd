@@ -28,6 +28,7 @@ const HairChains := preload("hair_chains.gd")
 const HairPhysics := preload("hair_physics.gd")
 const GarmentLength := preload("garment_length.gd")  # D6b: los huesos del brazo
 const MeshBaker := preload("mesh_baker.gd")
+const RigidShapes := preload("rigid_shapes.gd")  # M47a: las piezas rígidas no tienen formas; su X va en las binds
 
 const PREFIX := "x_"  # todos los huesos añadidos (pelo y piezas) empiezan así
 const FADE := 0.03  # metros desde «desde» en que se pasa del peso del cuerpo a la cadena (como el pelo)
@@ -155,7 +156,7 @@ static func build(piece: MeshInstance3D, skeleton: Skeleton3D, entries: Array[Di
 			line += 1
 		for chain in made:
 			var names := _add_bones(chain["points"], "%s%d_" % [prefix, chains.size()], skeleton,
-				skeleton.find_bone(valid[e]["raiz"]), piece.skin)
+				skeleton.find_bone(valid[e]["raiz"]), piece.skin, RigidShapes.transform_of(piece))
 			chain["binds"] = PackedInt32Array(range(piece.skin.get_bind_count() - names.size(), piece.skin.get_bind_count()))
 			chains.append(chain)
 			result.append(names)
@@ -276,8 +277,10 @@ static func _joints(line: PackedVector3Array, c: int, count: int, base: PackedVe
 	return {"points": points, "spacing": spacing}
 
 
-## Crea los huesos (el 0, hijo de root) y sus binds en la piel. Devuelve sus nombres.
-static func _add_bones(points: Array[Vector3], prefix: String, skeleton: Skeleton3D, root: int, skin: Skin) -> PackedStringArray:
+## Crea los huesos (el 0, hijo de root) y sus binds en la piel (M47a: × x, la X de la pieza rígida, como en
+## BodyPiece.follow). Devuelve sus nombres.
+static func _add_bones(points: Array[Vector3], prefix: String, skeleton: Skeleton3D, root: int, skin: Skin,
+		x := Transform3D.IDENTITY) -> PackedStringArray:
 	var names := PackedStringArray()
 	var parent := root
 	var parent_global := skeleton.get_bone_global_rest(root)
@@ -291,7 +294,7 @@ static func _add_bones(points: Array[Vector3], prefix: String, skeleton: Skeleto
 		skeleton.set_bone_parent(bone, parent)
 		skeleton.set_bone_rest(bone, parent_global.affine_inverse() * global)
 		skeleton.reset_bone_pose(bone)
-		skin.add_bind(bone, global.affine_inverse())
+		skin.add_bind(bone, global.affine_inverse() * x)
 		skin.set_bind_name(skin.get_bind_count() - 1, bone_name)
 		names.append(bone_name)
 		parent = bone
@@ -300,14 +303,15 @@ static func _add_bones(points: Array[Vector3], prefix: String, skeleton: Skeleto
 
 
 ## Como HairChains._shaped_points, sin dejar las formas de la malla en la caché del fotograma (MeshBaker.shape_arrays):
-## con un vestido son cientos de MB y la prueba de los largos se quedaba sin memoria (D6b).
+## con un vestido son cientos de MB y la prueba de los largos se quedaba sin memoria (D6b). M47a: con la X de la pieza
+## rígida (sus formas).
 static func _shaped_points(piece: MeshInstance3D, arrays: Array) -> PackedVector3Array:
 	var points: PackedVector3Array = (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).duplicate()
 	var normals: PackedVector3Array = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array).duplicate()
 	var active := MeshBaker.active_shapes(piece)
 	MeshBaker.add_shape_arrays(points, normals, active, MeshBaker.read_shapes(piece.mesh, MeshBaker.kept_shapes(piece.mesh),
 		active.keys()))
-	return points
+	return RigidShapes.transform_of(piece) * points
 
 
 ## D6b: por vértice, el anillo (índice de la entrada) del que es: por debajo de su «centro», a menos de «radio» del

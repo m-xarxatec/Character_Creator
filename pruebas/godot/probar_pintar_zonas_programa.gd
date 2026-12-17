@@ -14,7 +14,7 @@ const ProjectIO := preload("res://../../godot/app/project_io.gd")
 const ProjectFile := preload("res://../../godot/addons/creador/project_file.gd")
 const KEY := "claude_cascos_felinos_v2/casco_felino_v2"
 const OUT := "user://prueba_pintar_zonas_programa.glb"
-const REF_GLB := "b0c55f5f07c2d9e1cc27a2f9f85382ed14036789a1dd06460f3e0b3d5ad6e8fb"  # = probar_mapa_zonas_programa
+const REF_GLB := "fb6e1bbf0b726129e73d9c71e5c46b737e4f948e213a82bc915a4e78c1ecd6b9"  # = probar_mapa_zonas_programa
 const REF_GMOLDE := "a7df7628e97ea4fc322f90999c75c2e6d401423a8d1c8bf71826bde5edfffaf8"
 const NOT_PAINTABLE := ["makehuman/", "claude_escudos/"]  # sin «zonas»; sin UV
 const CHECKS := 16  # sin ventana, 15: la textura del material no se puede leer (renderizador de mentira)

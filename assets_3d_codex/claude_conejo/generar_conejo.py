@@ -83,7 +83,8 @@ def chains():
     """D6c: «fisica», una cadena por oreja por el centro de sus secciones (de la raíz hundida a la punta). La misma en
     las dos piezas: el interior se mueve igual que la oreja."""
     import fisica_pack
-    return [fisica_pack.cadena(ear_rings(side, False)[0].mean(1), "Head", CHAIN["segmentos"], CHAIN["radio"])
+    return [fisica_pack.cadena(ear_rings(side, False)[0].mean(1), "Head", CHAIN["segmentos"], CHAIN["radio"],
+                               rigidez=1.0, rigidez_punta=0.4)  # M47: como el pelo (decisión del usuario)
             for side in (1, -1)]
 
 

@@ -21,7 +21,7 @@ const OUT := "user://prueba_mapa_zonas_programa.glb"
 const SIZE := 256  # lado del mapa
 const STRIPES := [[0, 0.0, "Carcasa", "tela"], [3, 0.1, "Franja", "tela"], [12, 0.2, "Orejas", "tela"],
 	[9, 1.0 / 3.0, "Visera", "cristal"], [20, 2.0 / 3.0, "Neón", "neon"], [31, 0.85, "Metal", "metal"]]  # id, u inicial…
-const REF_GLB := "b0c55f5f07c2d9e1cc27a2f9f85382ed14036789a1dd06460f3e0b3d5ad6e8fb"  # medidos antes de M61b3
+const REF_GLB := "fb6e1bbf0b726129e73d9c71e5c46b737e4f948e213a82bc915a4e78c1ecd6b9"  # medido antes de M61b3; al día el 2026-12-17: D11 añade las formas corr_* del hombro y M47a quita las expresiones del casco
 const REF_GMOLDE := "a7df7628e97ea4fc322f90999c75c2e6d401423a8d1c8bf71826bde5edfffaf8"  # F124: la entrada del casco en el .gmolde (7 zonas, sin mapa; 2026-12-16)
 const CHECKS := 12
 

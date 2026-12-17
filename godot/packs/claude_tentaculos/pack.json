@@ -74,7 +74,8 @@
      ],
      "segmentos": 8,
      "radio": 0.041,
-     "rigidez": 1.0,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -124,7 +125,8 @@
      ],
      "segmentos": 8,
      "radio": 0.04,
-     "rigidez": 1.0,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -174,7 +176,8 @@
      ],
      "segmentos": 5,
      "radio": 0.028,
-     "rigidez": 1.0,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -224,7 +227,8 @@
      ],
      "segmentos": 8,
      "radio": 0.042,
-     "rigidez": 1.0,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -274,7 +278,8 @@
      ],
      "segmentos": 8,
      "radio": 0.04,
-     "rigidez": 1.0,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -324,7 +329,8 @@
      ],
      "segmentos": 5,
      "radio": 0.027,
-     "rigidez": 1.0,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
      "arrastre": 0.4,
      "gravedad": 0.0
     }

@@ -3,7 +3,7 @@
 Nivel: fuerte. Ficha del 2026-12-10, escrita tras medir todos los `.glb` de `godot/packs/claude_*` y leer
 `addons/creador/body_piece.gd`, `body_fit.gd`, `pack_library.gd`, `assets_3d_codex/herramientas/mapa.py` y los
 `write` de `generar_colas.py`, `generar_cola_tiburon.py` y `generar_piezas_crecen.py`. Relacionada con M21 (memoria),
-sin aplicarla. **Parada al final del paso 2: el ahorro grande exige cambiar el formato de los packs (decide el responsable).**
+sin aplicarla. **Decidido el 2026-12-17 (usuario): opción B = la 2 (M47a, memoria) y después la 3 (M47b, disco).**
 
 ## 1. Cómo se guarda hoy
 Las piezas «sigue_al_cuerpo» sin mapa llevan en su `.glb` una forma glTF por forma del cuerpo con el desplazamiento
@@ -56,3 +56,44 @@ del núcleo (señal 1): necesita aprobación. No se tocan: presets, manifiesto, 
 cuerpos (deslizadores al mínimo, al máximo, mezcla y Altura ×0,65), antes y después: diferencia ≤ 0,01 mm
 (PROVISIONAL); mide el búfer ahorrado. Más `probar_packs`, `probar_piezas` y las de exportación que carguen esas
 piezas. Control negativo: falsear un vector de una forma y ver que salta.
+
+## 7. Decisiones (2026-12-17, usuario)
+
+- **B:** primero **M47a** (opción 2: solo en memoria, sin cambiar el formato) y después **M47b** (opción 3: los
+  generadores escriben el `.glb` sin formas y el vector o la caja por forma va en la ficha de `pack.json`; sube la
+  versión del formato; M47a sigue leyendo los packs viejos).
+- **Rigidez (pedido del usuario, hecho el 2026-12-17):** las piezas con física son más rígidas que el pelo:
+  `fisica_pack.RIGIDEZ` 3,0 y `RIGIDEZ_PUNTA` 1,5 (el pelo, 1,0 y 0,4); las orejas de conejo, como antes (1,0 y 0,4,
+  decisión del usuario: con 3,0 su punta se movía 14–17 mm al andar, por debajo de `SWING_MM`). Solo cambia `pack.json`.
+
+## 8. M47a — diseño
+
+- **Detección** (núcleo nuevo `godot/addons/creador/rigid_shapes.gd`): `detect(mesh) -> {forma: [t, s]}` (vacío si alguna
+  forma no es traslación ni caja con ≤ 0,01 mm de residuo, o si la malla no tiene formas). `strip(mesh_instance, shapes)`:
+  la misma malla sin formas (mismas superficies, material y piel), guarda `shapes` en meta `rigid_shapes`. Se llama en
+  `BodyPiece.attach` (las piezas sin mapa ni «corte»/«derivada»; la detección decide sola: las que no cumplen, igual).
+- **Seguir al cuerpo:** `BodyPiece.follow`: X = escala por ejes `1 + Σ w·(s − 1)` y traslación `Σ w·t` (las formas son
+  lineales: exacto); cada bind pose = la del cuerpo (o el reposo del hueso de cadena) **× X**.
+- **Lo que lee las formas de la pieza** (con X ya en la piel, hornear y exportar con la piel de la pieza sale igual sin
+  tocarlo). Revisar uno a uno: `MeshBaker`, `CharacterBaker`/exportación, `PieceChains._shaped_points` (D6a: coloca las
+  articulaciones con las formas: con X), `PieceAdjust` (M17) y `HairChains`. Lo que no use la piel, con X.
+- **Trampa (D6a):** colas y tiburón tienen cadenas: sus binds `x_*` también llevan × X; sus pesos no son ya 100 % de un
+  hueso (da igual: X es la misma para todos los vértices).
+- **Prueba** `pruebas/godot/probar_piezas_rigidas.gd` (§6): las 10 piezas, 4 cuerpos, posición final antes/después
+  ≤ 0,01 mm (PROVISIONAL); con cadenas (colas, tiburón) también en reposo y en el `.glb` exportado; mide la memoria de
+  formas ahorrada; control negativo (falsear el vector de una forma).
+
+## 9. M47a — lo que cambió (2026-12-17)
+
+- **Núcleo:** `rigid_shapes.gd` (nuevo), `body_piece.gd` (`attach` quita las formas; `follow` pone X en las binds),
+  `piece_chains.gd` (`_shaped_points` y `_add_bones` con X). Lo que va por la piel (hornear, exportar), sin tocar.
+- **Expresiones (decisión del usuario):** las `expr_*` de una pieza rígida se quitan: los cascos y el sombrero no se
+  mueven al abrir la boca, ni en el editor ni en el `.glb` (antes `expr_aa` bajaba el casco hasta 38 mm).
+- **Filtro (aprobado):** solo se miran las piezas que cuelgan enteras de un hueso (no se leen las formas de las prendas
+  grandes: traje EVA, 0,36 s).
+- **Normales de las cajas (aprobado, revisión visual):** con la inversa traspuesta cambian hasta 9° con el cuerpo al
+  máximo (cinta del sombrero); en traslación pura, igual.
+- **12 piezas**, ~108 MB de memoria de vídeo menos puestas (cornudo 28,5; medieval 21,9; colas 19,9; felino 18,8;
+  sombrero 15,0…); posiciones ≤ 0,01 mm de antes con 4 cuerpos, con cadenas y en el `.glb`.
+- **Huella del `.glb` del casco** (`probar_mapa_zonas_programa`, `probar_pintar_zonas_programa`): rota desde D11
+  (`31b2611`, formas `corr_*`, por bisección) y otra vez por M47a; puesta al día con OK del usuario.

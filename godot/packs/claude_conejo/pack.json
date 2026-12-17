@@ -74,6 +74,7 @@
      "segmentos": 4,
      "radio": 0.02,
      "rigidez": 1.0,
+     "rigidez_punta": 0.4,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -124,6 +125,7 @@
      "segmentos": 4,
      "radio": 0.02,
      "rigidez": 1.0,
+     "rigidez_punta": 0.4,
      "arrastre": 0.4,
      "gravedad": 0.0
     }
@@ -226,6 +228,7 @@
      "segmentos": 4,
      "radio": 0.02,
      "rigidez": 1.0,
+     "rigidez_punta": 0.4,
      "arrastre": 0.4,
      "gravedad": 0.0
     },
@@ -276,6 +279,7 @@
      "segmentos": 4,
      "radio": 0.02,
      "rigidez": 1.0,
+     "rigidez_punta": 0.4,
      "arrastre": 0.4,
      "gravedad": 0.0
     }

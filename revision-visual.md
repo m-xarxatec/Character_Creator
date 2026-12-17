@@ -904,6 +904,24 @@ Pestaña **Accesorios**: me pongo las orejas de conejo y en la pose elijo «cami
 - [ ] La parte de dentro de la oreja se mueve junto con la oreja, sin separarse.
 - [ ] Quietas se ven exactamente igual que antes.
 
+### M47 — Piezas con física más rígidas
+
+Pestaña **Accesorios** y **Ropa**: me pongo una cola (kitsune o tiburón), los tentáculos, una falda o un vestido, el leotardo blanco con mangas o la chaqueta negra, y en la pose elijo «caminar».
+
+- [ ] Se mueven menos que el pelo, sin el vaivén blando del cabello (rigidez 3,0 y punta 1,5; el pelo, 1,0 y 0,4).
+- [ ] Siguen moviéndose algo al andar (no van pegadas como una pieza fija).
+- [ ] Las orejas de conejo se mueven como antes (se quedaron con la rigidez del pelo).
+
+### M47a — Cascos y piezas rígidas sin formas
+
+Pestaña **Accesorios**: me pongo un casco (cornudo, medieval o felino) o el sombrero de bruja, y después las colas o los cuernos.
+
+- [ ] Con el cuerpo muy cambiado (Altura, cabeza o todo al máximo), el casco y el sombrero siguen bien colocados en la cabeza.
+- [ ] La luz les da bien con el cuerpo muy cambiado (las normales cambian hasta 9° con todo al máximo, sobre todo la cinta del sombrero).
+- [ ] En el Estudio, al abrir la boca o poner una expresión (alegre, sorpresa, parpadeo), el casco y el sombrero no se mueven.
+- [ ] Exporto el `.glb` con un casco: en el juego, el casco tampoco se mueve con las expresiones.
+- [ ] Las colas y los cuernos siguen al cuerpo como antes.
+
 ### F88 — Linterna y orbe: zona 0 = metal
 
 - [ ] Poner la linterna y el orbe (pack `claude_luces`): el metal se ve gris plata como antes (ahora es la zona 0 y el color de la pieza es gris).
