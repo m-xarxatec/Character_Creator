@@ -33,9 +33,11 @@ const PresetFile := preload("preset_file.gd")
 const ProjectIO := preload("project_io.gd")  # paso 10.2
 const ProjectFile := preload("../addons/creador/project_file.gd")  # paso F7
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
+const PolyLevels := preload("../addons/creador/poly_levels.gd")  # D16
 const BLENDER_OPTION := "Para Blender"  # F41: casilla del diálogo de exportar
 const CULL_OPTION := "Borrar la piel tapada"  # M14: casilla del diálogo de exportar (apagada por defecto: ropa que no se quita)
 const DAMAGE_OPTION := "Zonas de daño"  # M36: casilla del diálogo de exportar (apagada: una forma de choque por zona)
+const POLY_OPTION := "Polígonos"  # D16: lista del diálogo de exportar (Completo por defecto; PolyLevels.LEVELS)
 const GAME_OPTION := "Optimizado para juego"  # M40: casilla del diálogo de exportar (apagada: una malla, un material y un atlas)
 const SettingsFile := preload("settings_file.gd")
 const CharacterCode := preload("../addons/creador/character_code.gd")  # paso F8
@@ -475,13 +477,15 @@ func _on_file_selected(path: String) -> void:
 	var cull: bool = file_dialog.get_selected_options().get(CULL_OPTION, false)
 	var damage: bool = file_dialog.get_selected_options().get(DAMAGE_OPTION, false)
 	var game: bool = file_dialog.get_selected_options().get(GAME_OPTION, false)
-	var job: Dictionary = view.start_export(true, for_blender, cull, damage, game)
+	var poly_index: int = file_dialog.get_selected_options().get(POLY_OPTION, 0)  # D16
+	var poly_ratio: float = PolyLevels.LEVELS.values()[poly_index]
+	var job: Dictionary = view.start_export(true, for_blender, cull, damage, game, poly_ratio)
 	if not await _in_thread(GlbExporter.compute_bake.bind(job)):  # OPT.3b: formas y huesos
 		return
 	GlbExporter.after_bake(job)
 	if not await _in_thread(GlbExporter.compute.bind(job)):
 		return
-	_export_done(path, await _finish_in_thread(job, path), for_blender, game)
+	_export_done(path, await _finish_in_thread(job, path), for_blender, game, job.get("poly_triangles", -1))
 
 
 ## Paso F11: lo mismo que _on_file_selected, sin botón ni aviso (el lote exporta muchos). Devuelve el error; si se
@@ -536,7 +540,8 @@ func _exit_tree() -> void:
 		export_thread = null
 
 
-func _export_done(path: String, error: Error, for_blender := false, game := false) -> void:
+## D16: triangles ≥ 0 = se exportó con menos polígonos (los que quedaron).
+func _export_done(path: String, error: Error, for_blender := false, game := false, triangles := -1) -> void:
 	export_button.text = "Exportar .glb"
 	export_button.disabled = false
 	if error == OK and game:  # M40
@@ -548,6 +553,8 @@ func _export_done(path: String, error: Error, for_blender := false, game := fals
 			path.get_basename() + ".tscn"])
 	else:
 		_tell("Exportar .glb", "No se pudo exportar a\n%s\n(error %d: %s)" % [path, error, error_string(error)])
+	if error == OK and triangles >= 0:  # D16
+		message.dialog_text += "\nCon %d triángulos." % triangles
 
 
 func _button(text: String, action: Callable) -> Button:
@@ -583,6 +590,7 @@ func _add_export_dialog() -> void:
 	file_dialog.add_option(BLENDER_OPTION, PackedStringArray(), 0)  # F41: apagada; huesos para Blender, solo el .glb
 	file_dialog.add_option(CULL_OPTION, PackedStringArray(), 0)  # M14: apagada; se enciende con ropa fija y opaca
 	file_dialog.add_option(DAMAGE_OPTION, PackedStringArray(), 0)  # M36: apagada; formas de choque para el juego
+	file_dialog.add_option(POLY_OPTION, PackedStringArray(PolyLevels.LEVELS.keys()), 0)  # D16: Completo
 	file_dialog.add_option(GAME_OPTION, PackedStringArray(), 0)  # M40: apagada; una malla, un material y un atlas
 	file_dialog.file_selected.connect(_remember_folder)
 	file_dialog.file_selected.connect(_on_file_selected)

@@ -1426,6 +1426,17 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle e
 - [ ] Con la piel de «Metal» (Acabado) y la prenda base, ¿la piel brilla y la prenda no, como en el normal?
 - [ ] Sabido: las líneas del ojo siguen con recorte y el optimizado sigue sin `.tres` toon (idea M40b2).
 
+### D16 — Niveles de polígonos al exportar
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle pelo y ropa; «Exportar .glb» cuatro veces, con «Polígonos» en Completo, Medio, Ligero y Low-poly (a nombres distintos). Abrir los `.glb` en Godot o en un visor glTF.
+
+- [ ] ¿Medio y Ligero se ven bien de lejos (silueta, cara, manos)?
+- [ ] ¿El borde de la prenda pintada no sale demasiado dentado en Low-poly?
+- [ ] Expresiones (`aa`, `happy`, `blinkLeft`) en Low-poly: ¿la boca y los párpados se ven aceptables?
+- [ ] Sabido: Low-poly sale al 12,5 % (el simplificador va a mitades); ropa de menos de 500 triángulos, ojos, piercings y rígidas no se reducen.
+- [ ] Límite `RATIO_TOL` 0,05 de `probar_niveles_poligonos.gd` (PROVISIONAL; medido 0,50 / 0,25 / 0,125 del cuerpo y del pelo).
+- [ ] Vista previa en el Estudio: pestaña Estudio › Foto › «Polígonos». Al cambiar de nivel, el personaje se rehace (~1 s) con la misma pose; abajo dice cuántos triángulos quedan. ¿Se ve igual que el `.glb` exportado con ese nivel? ¿Te sirve para decidir?
+
 ### F123 — La cadera se mueve en el clip exportado
 
 - [ ] Exporto un personaje con piernas largas, abro la `.tscn` en un proyecto de Godot vacío y juego «Reposo»: los pies pisan el suelo.

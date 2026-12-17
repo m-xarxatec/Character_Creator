@@ -419,8 +419,10 @@ func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
 ## OPT.3a: con las formas de la caché de la vista; use_cache = false las pide a la malla (para comparar en las pruebas).
 ## F41: for_blender = perfil Blender (GlbExporter, D64): huesos sin los ejes del perfil y solo el .glb.
 ## M14: cull = borrar la piel tapada por la ropa (GlbExporter, SkinCull). M36: damage = zonas de daño (DamageZones).
+## D16: poly_ratio < 1 = menos triángulos en el cuerpo, las prendas y el pelo (PolyLevels).
 ## M40: game = optimizado para juego (una malla, un material y un atlas: GameMerge); solo el .glb.
-func start_export(use_cache := true, for_blender := false, cull := false, damage := false, game := false) -> Dictionary:
+func start_export(use_cache := true, for_blender := false, cull := false, damage := false, game := false,
+		poly_ratio := 1.0) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
 	var job := GlbExporter.start(species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true,
 		pieces.values() + piercing_meshes, accessories.values(), eyes, species.eyes, cache, for_blender, cull, damage)  # AC.6b: con los ojos; PO.4a
@@ -430,6 +432,9 @@ func start_export(use_cache := true, for_blender := false, cull := false, damage
 		func(state: Dictionary) -> Dictionary: return HairScene.read(state["simulador"]))  # D6a
 	if game:  # M40
 		job["game"] = true
+	if poly_ratio < 1.0:  # D16: las piezas (prendas y pelo); ni ojos, ni piercings, ni accesorios rígidos
+		job["poly_ratio"] = poly_ratio
+		job["poly_names"] = pieces.values().map(func(p: MeshInstance3D) -> StringName: return p.name)
 	return job
 
 

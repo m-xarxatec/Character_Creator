@@ -70,6 +70,7 @@ const DamageZones := preload("damage_zones.gd")  # M36
 const GameMerge := preload("game_merge.gd")  # M40
 const ZoneMapBake := preload("zone_map_bake.gd")  # M61b2
 const PieceLight := preload("piece_light.gd")  # M39b
+const PolyLevels := preload("poly_levels.gd")  # D16
 const TEXTURE_SIZE := 2048  # 1 píxel ≈ 0,9 mm en el borde de la prenda (medido en el paso 3.6.6)
 const EYE_SINK := 0.001  # metros: lo que se hunde la bolsa del cuerpo detrás del ojo (AC.3b §5.7)
 const MOUTH_DARK := 0.06  # 9.8b (D58): el color por vértice del interior de la boca en el .glb (× la textura: casi negro)
@@ -319,6 +320,10 @@ static func compute(job: Dictionary) -> void:
 		job["arrays"] = culled["arrays"]
 		job["morphs"] = culled["morphs"]
 		job["kept"] = culled["kept"]
+	if job.get("poly_ratio", 1.0) < 1.0:  # D16: al final, sobre los arrays ya hechos
+		var reduced := PolyLevels.reduce_arrays(job["arrays"], job["morphs"], job["poly_ratio"])
+		job["arrays"] = reduced["arrays"]
+		job["morphs"] = reduced["morphs"]
 
 
 ## AC.6b: hunde la bolsa del cuerpo detrás de cada ojo, después de las normales del estilo (que así no cambian).
@@ -441,6 +446,12 @@ static func finish(job: Dictionary) -> Node3D:
 				ZoneMapBake.dress(piece, job["zone_maps"][name])
 		if job.get("damage", false):  # M36
 			DamageZones.add(character, job["arrays"])
+		if job.get("poly_ratio", 1.0) < 1.0:  # D16: las prendas y el pelo (no ojos, piercings ni rígidas)
+			for name: StringName in job.get("poly_names", []):
+				var piece := character.find_child(String(name), true, false) as MeshInstance3D
+				if piece != null:
+					PolyLevels.reduce_mesh(piece, job["poly_ratio"])
+			job["poly_triangles"] = PolyLevels.triangles(character)
 		if job.get("game", false):  # M40: al final, sobre el personaje ya hecho
 			GameMerge.apply(character)
 	return character

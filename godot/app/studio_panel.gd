@@ -32,6 +32,8 @@ extends VBoxContainer
 #   panel.clear_reference()
 # M54f (ficha ruta/pasos/M54f_rejilla_perspectiva.md): rejilla de perspectiva (suelo a cuadros y horizonte).
 #   panel.set_grid(true)    panel.set_grid_cell(0.5)    panel.set_grid_in_photo(true)
+# D16 (ficha ruta/pasos/D16_niveles_poligonos.md): lista «Polígonos» en Foto: ver el personaje con la calidad de exportar.
+#   panel.set_poly_level(2)    (índice de PolyLevels.LEVELS: Completo, Medio, Ligero, Low-poly)
 
 const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const StudioView := preload("studio_view.gd")
@@ -62,6 +64,7 @@ const StudioCast := preload("studio_cast.gd")  # M53
 const Platform := preload("platform.gd")  # M53
 const ProjectIO := preload("project_io.gd")  # M53
 const SettingsFile := preload("settings_file.gd")  # M53
+const PolyLevels := preload("../addons/creador/poly_levels.gd")  # D16
 const PLACE_RANGE := 4.0  # M53: metros a cada lado para colocar personajes y objetos
 
 var studio := StudioView.new()
@@ -84,6 +87,7 @@ var _touch_was := false  # «Tocar zonas» antes de entrar
 var _opened := false  # open() sin su close()
 var _press_at := Vector2.INF
 var mode_list: OptionButton  # M13
+var poly_list: OptionButton  # D16
 var ortho_box: CheckBox
 var lens_slider: HSlider
 var lens_label: Label
@@ -466,6 +470,15 @@ func _say_saved(error: Error, path: String, done: String) -> void:
 		ProjectSettings.globalize_path(path)]
 
 
+## D16: el personaje con otra calidad (índice de PolyLevels.LEVELS); se vuelve a hornear con la misma pose.
+func set_poly_level(index: int) -> void:
+	poly_list.select(index)
+	if studio.character != null or studio.busy():
+		_set_ready(false)
+		status.text = "Preparando el personaje en «%s»…" % poly_list.get_item_text(index)
+	studio.set_poly_ratio(PolyLevels.LEVELS.values()[index])
+
+
 func _on_entered(error: Error) -> void:
 	if error != OK:
 		status.text = "No se pudo preparar el estudio."
@@ -476,6 +489,8 @@ func _on_entered(error: Error) -> void:
 	if bone < 0 or bone >= studio.skeleton.get_bone_count():
 		bone = studio.skeleton.find_bone(BoneLabels.BONES[bone_list.selected if bone_list.selected >= 0 else 0])
 	select_bone(bone)
+	if poly_list.selected > 0:  # D16: con menos polígonos, cuántos quedan
+		status.text = "%s: %d triángulos" % [poly_list.get_item_text(poly_list.selected), studio.triangles]
 
 
 ## Toque sin arrastrar en la vista (como body_view con las zonas): elige el hueso más cercano.
@@ -592,6 +607,11 @@ func _build_photo() -> void:
 	mode_list.item_selected.connect(func(index: int) -> void:
 		studio.set_draw_mode(mode_list.get_item_metadata(index))
 		status.text = "Dibujo: " + mode_list.get_item_text(index))
+	poly_list = _option("Polígonos")  # D16: la calidad con la que se exportaría, para verla antes
+	for level: String in PolyLevels.LEVELS:
+		poly_list.add_item(level)
+	poly_list.tooltip_text = "Ver el personaje con menos polígonos, como saldría al exportar\ncon esa calidad (Completo, Medio, Ligero o Low-poly)"
+	poly_list.item_selected.connect(set_poly_level)
 	ortho_box = CheckBox.new()
 	ortho_box.text = "Vista ortográfica (sin perspectiva)"
 	ortho_box.custom_minimum_size.y = Tokens.ALTO_MINIMO

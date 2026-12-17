@@ -38,6 +38,9 @@ extends RefCounted
 # M54d (ficha ruta/pasos/M54d_hoja_expresiones.md): await studio.save_expressions(ruta, 1.0)   # la cara con cada expresión
 # M54e (ficha ruta/pasos/M54e_referencia_fondo.md): la referencia de studio.scene no sale en las fotos ni en las capas
 #   salvo con scene.reference["in_photo"]; entonces las capas llevan «0_referencia.png» debajo de todo.
+# D16 (ficha ruta/pasos/D16_niveles_poligonos.md): el horneado con menos polígonos, para ver si sirve antes de exportar.
+#   studio.set_poly_ratio(0.25)   # PolyLevels.LEVELS; si ya está puesto, lo vuelve a hornear con la misma pose (luces,
+#                                 # escena, lente y personajes extra se quedan) y emite entered; studio.triangles al ponerlo
 # M54f (ficha ruta/pasos/M54f_rejilla_perspectiva.md): la rejilla de studio.scene no sale en las fotos salvo con
 #   scene.grid["in_photo"]; si está puesta, las capas llevan «7_rejilla.png» encima de todo (en el .ora, oculta).
 # M54g (ficha ruta/pasos/M54g_giro_animado.md): await studio.save_turn(carpeta, 1.0)   # carpeta/000.png… y carpeta.png (APNG)
@@ -56,6 +59,7 @@ const HandGrip := preload("../addons/creador/hand_grip.gd")  # M38
 const StudioLights := preload("../addons/creador/studio_lights.gd")  # M52
 const StudioScene := preload("../addons/creador/studio_scene.gd")  # M53
 const StudioCast := preload("studio_cast.gd")  # M53
+const PolyLevels := preload("../addons/creador/poly_levels.gd")  # D16
 
 const PICK_PX := 24.0  # M11: distancia máxima en pantalla del toque al hueso (cómoda con el dedo)
 const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento sigue al cuello × esto
@@ -93,6 +97,8 @@ var pixel_view: TextureRect  # M32: la vista en pixel art, encima de la vista (n
 var lights := StudioLights.new()  # M52: las luces de color; los datos sobreviven a salir (solo en la sesión)
 var scene := StudioScene.new()  # M53: objetos, fondo y efectos; los datos sobreviven a salir (solo en la sesión)
 var cast := StudioCast.new()  # M53: los otros personajes; se van al salir
+var poly_ratio := 1.0  # D16: fracción de triángulos del horneado (1 = completo); sobrevive a salir (solo en la sesión)
+var triangles := 0  # D16: los del horneado puesto (todas sus mallas)
 
 
 func enter(body_view: SubViewportContainer) -> Error:
@@ -184,12 +190,12 @@ static func _drop(job: Dictionary) -> void:
 
 
 func _start_job() -> Dictionary:
-	return start_job(view)
+	return start_job(view, true, poly_ratio)
 
 
 ## M53: el trabajo del horneado del estudio. use_cache false: sin la caché de formas del estilo (otro personaje, M53).
-static func start_job(view: SubViewportContainer, use_cache := true) -> Dictionary:
-	var job: Dictionary = view.start_export(use_cache)
+static func start_job(view: SubViewportContainer, use_cache := true, poly_ratio := 1.0) -> Dictionary:
+	var job: Dictionary = view.start_export(use_cache, false, false, false, false, poly_ratio)  # D16
 	job.erase("paint")  # el cuerpo lleva encima el toon de la vista: sin su textura del .glb (de 1,7 s a 0,8 s, medido)
 	job["garment_visible"] = false
 	return job
@@ -214,6 +220,7 @@ func _place(baked: Node3D) -> Error:
 	HandGrip.apply(skeleton, view.grips)  # M38
 	follow_head()
 	modes = DrawModes.new(character, character.find_children("*", "MeshInstance3D", true, false)[0])  # M13
+	triangles = PolyLevels.triangles(character)  # D16
 	if focal > 0.0 or orthographic:
 		_apply_lens()
 	if draw_mode != "normal":
@@ -232,10 +239,7 @@ func leave() -> void:
 	_wanted = false
 	if character == null:
 		return
-	pose["huesos"] = WorldPose.to_data(WorldPose.capture(skeleton))
-	for side: String in view.grips:  # M38: los dedos de la mano que agarra los pone el agarre
-		for name: String in HandGrip.bones(side):
-			pose["huesos"].erase(name)
+	_keep_pose()
 	character.free()
 	lights.detach()  # M52
 	scene.detach()  # M53
@@ -247,6 +251,33 @@ func leave() -> void:
 	_show_live(true)
 	_restore_view()  # M13
 	_show_pixel(false)  # M32
+
+
+func _keep_pose() -> void:
+	pose["huesos"] = WorldPose.to_data(WorldPose.capture(skeleton))
+	for side: String in view.grips:  # M38: los dedos de la mano que agarra los pone el agarre
+		for name: String in HandGrip.bones(side):
+			pose["huesos"].erase(name)
+
+
+## D16: otra calidad. Puesto, se cambia solo el horneado (el vivo sigue oculto); a mitad de horneado, se descarta y
+## se empieza otro con la calidad nueva (el turno sube).
+func set_poly_ratio(value: float) -> void:
+	if is_equal_approx(value, poly_ratio):
+		return
+	poly_ratio = value
+	if _thread != null:
+		_turn += 1
+		return
+	if character == null:
+		return
+	_keep_pose()
+	character.free()
+	character = null
+	skeleton = null
+	modes = null
+	hair.clear()
+	enter_async(view)
 
 
 ## Vuelve a la pose T.
