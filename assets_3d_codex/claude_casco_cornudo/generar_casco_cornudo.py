@@ -10,6 +10,7 @@ Escribe godot/packs/claude_cascos_cornudos/: casco_cornudo, **una sola pieza** e
   vuelo y arista, placas laterales con filigrana, ribetes, florón, remate y remaches. Cuernos: tubo por la curva.
 - Zonas en COLOR_0: (0,0,0) carcasa, r ribete, g rejilla, b cuernos, r+g adornos.
 - 100 % del hueso Head; formas afines de la caja de la cabeza (como el medieval).
+- M47b: el .glb sale sin formas; su caja por forma va en «rigida» de la ficha (herramientas/rigida_pack.py).
 """
 import json, math, sys
 from pathlib import Path
@@ -19,6 +20,8 @@ from scipy.interpolate import PchipInterpolator
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "claude_casco_medieval"))
 import generar_casco_medieval as md
+sys.path.insert(0, str(HERE.parent / "herramientas"))
+import rigida_pack  # M47b
 
 cs, tr, v2 = md.cs, md.tr, md.v2
 OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_cascos_cornudos"
@@ -469,12 +472,13 @@ def main():
     jr = np.tile(np.array([head, 0, 0, 0]), (len(v), 1))
     w = np.tile(np.array([1.0, 0, 0, 0]), (len(v), 1))
     pid = "casco_cornudo"
-    sha = tr.write_glb(OUT / (pid + ".glb"), v, cs.vertex_normals(v, f), f, jr, w,
-                       {k: md.deltas(v, fields[k]) for k in names}, pid, c)
+    rigid = rigida_pack.separar(v, {k: md.deltas(v, fields[k]) for k in names})  # M47b: en la ficha, no en el .glb
+    sha = tr.write_glb(OUT / (pid + ".glb"), v, cs.vertex_normals(v, f), f, jr, w, {}, pid, c)
     print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
         pid, len(v), len(f), len(names), (OUT / (pid + ".glb")).stat().st_size / 1e6))
     cards = [tr.card(pid, "Casco cornudo medieval", sha, [0.36, 0.38, 0.40], "accesorio", "cabeza", cubre=["pelo"])]
-    pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cascos_cornudos",
+    cards[0]["rigida"] = rigid
+    pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_cascos_cornudos",
             "nombre": "Cascos cornudos (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))

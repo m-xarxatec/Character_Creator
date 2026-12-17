@@ -133,7 +133,8 @@ PO.3b (interfaz): abrir el editor `(ulimit -v 8000000; timeout 900 godot --path 
 
 ### D1c — Colocar un tatuaje con un clic
 
-Pestaña **Estilo**, sección «Tatuajes»: botón «Colocar con clic».
+Herramienta **Cuerpo › Piel › Tatuajes** (antes, pestaña Estilo): botón «Colocar con clic».
+- [ ] Arreglado el 2026-12-17: con «Colocar con clic» encendido, cambio de herramienta y se apaga (un clic en el cuerpo ya no pone un tatuaje).
 
 - [ ] Elijo un tatuaje, pulso «Colocar con clic» y hago clic en el brazo, la espalda o la pierna: el tatuaje salta ahí, centrado donde hice clic.
 - [ ] Con una pose o con el cuerpo cambiado, también cae donde hago clic.
@@ -1176,6 +1177,7 @@ Qué es: en el editor de zonas de una pieza («Zonas ▾») hay una fila nueva �
 - [ ] Muevo el tamaño del pincel: el trazo se hace más grueso o más fino.
 - [ ] Cambio el color y el material de «Zona 8»: solo cambia lo pintado.
 - [ ] Esc (o pulsar otra vez «Pintar») deja de pintar.
+- [ ] Arreglado el 2026-12-17: pintando, cambio de herramienta y el pincel se apaga.
 - [ ] Deshacer quita el trazo entero; Rehacer lo vuelve a poner.
 - [ ] Guardo el proyecto, lo cierro y lo abro: lo pintado y la zona nueva siguen.
 - [ ] Exporto el `.glb` y lo abro: lo pintado se ve como en el editor.
@@ -1406,7 +1408,9 @@ Con la etiqueta `estudio` (modo móvil en el PC), pestaña Estudio:
 
 ### D10 — Posar arrastrando manos y pies
 
-Pestaña Estudio, con el cuerpo neutro y luego con «Hueso largo» de brazos y piernas.
+Herramienta **«Pose» (Alt+7)** (antes, pestaña Estudio), con el cuerpo neutro y luego con «Hueso largo» de brazos y piernas.
+Arreglado el 2026-12-17: con la interfaz B no salían los círculos, ni el arrastre, ni el gizmo, ni el toque en los huesos de la vista.
+- [ ] Al entrar en «Pose» se ven los círculos; tocar un hueso en la vista lo elige; al salir de «Pose» desaparecen.
 - [ ] Hay un círculo blanco en cada mano y cada pie; arrastrar desde uno mueve el brazo o la pierna; desde otro sitio, la cámara gira como siempre.
 - [ ] El codo y la rodilla se doblan de forma natural (codo atrás, rodilla delante), de frente, de lado y con la vista en espejo.
 - [ ] Al estirar del todo (arrastrar lejos) no hay saltos.

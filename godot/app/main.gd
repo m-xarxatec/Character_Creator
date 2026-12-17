@@ -269,6 +269,9 @@ func select_tool(id: String) -> void:
 	tool = id
 	for panel: Node in piece_panels.values():  # IB.4: sin gizmo de «Colocar» fuera de Extras
 		panel.close_place()
+		panel.stop_painting()  # M61c: sin pincel de zonas en otra herramienta
+	if finish_panel != null and finish_panel.tattoos != null:
+		finish_panel.tattoos.stop_placing()  # D1c: sin «Colocar con clic» en otra herramienta
 	capa.bar.set_active(id)
 	if capa.panel.tool_id != id:
 		capa.panel.show_tool(id)

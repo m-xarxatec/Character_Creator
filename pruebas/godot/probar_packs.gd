@@ -338,7 +338,7 @@ func _check_rejected() -> void:
 	var cases := {
 		"licencia CC-BY": {"licencia": "CC-BY-4.0"},
 		"sin autor": {"autor": ""},
-		"versión más nueva": {"version": 2},
+		"versión más nueva": {"version": library_script.VERSION + 1},  # M47b: la 2 ya vale
 		"otro formato": {"formato": "otra-cosa"},
 		"ranura desconocida": {"piezas": [{"id": "a", "tipo": "ropa", "ranura": "cola", "archivo": "falda.glb"}]},
 		"falta el archivo": {"piezas": [{"id": "a", "tipo": "ropa", "ranura": "pelo", "archivo": "no.glb"}]},

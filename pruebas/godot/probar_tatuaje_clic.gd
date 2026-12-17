@@ -6,9 +6,10 @@ extends SceneTree
 # - Con pose y Altura cambiadas, un clic (rayo desde la cámara) sobre el ancla del antebrazo da la misma zona.
 # - Panel: «Colocar con clic» + clic en la vista (eventos del ratón) mueve el tatuaje elegido en un paso de Deshacer,
 #   no emite zone_touched y apaga el modo; un clic fuera de zona no cambia nada y avisa; sin tatuajes, añade uno.
+#   Cambiar de herramienta (interfaz B) apaga el modo.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_tatuaje_clic.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
 # Que detecta el fallo: en tattoo_paint.gd place_at, «y = d.dot(frame["r"])» en vez de «u» → «a 5 cm a la derecha y
-# 3 cm arriba».
+# 3 cm arriba»; sin stop_placing en main.select_tool → «cambiar de herramienta apaga».
 
 const TattooPaint := preload("res://../../godot/addons/creador/tattoo_paint.gd")
 const TattooLibrary := preload("res://../../godot/addons/creador/tattoo_library.gd")
@@ -121,6 +122,11 @@ func _check_panel(main: Control, view: SubViewportContainer, panel, base: Dictio
 	check("sin tatuajes, el clic añade uno en esa zona", list.size() == 1 and list[0]["zona"] == ZONE, str(list))
 	check("y apaga el modo", not panel.is_placing() and not panel.place_button.button_pressed)
 	check("con el modo, el clic no salta a otra parte (zone_touched)", touched[0] == 0)
+	# Interfaz B: el panel vive oculto; cambiar de herramienta apaga el modo (main.select_tool).
+	panel.place_button.toggled.emit(true)
+	main.select_tool("materiales")
+	check("cambiar de herramienta apaga «Colocar con clic»", not panel.is_placing() and not view.skin_click.is_valid())
+	main.select_tool("cuerpo")
 	# Pose y Altura cambiadas: el clic sobre el ancla posada sigue dando su zona y su sitio.
 	var values: Dictionary = view.values.duplicate()
 	values["height"] = 0.8

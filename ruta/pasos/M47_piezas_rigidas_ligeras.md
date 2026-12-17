@@ -97,3 +97,31 @@ piezas. Control negativo: falsear un vector de una forma y ver que salta.
   sombrero 15,0…); posiciones ≤ 0,01 mm de antes con 4 cuerpos, con cadenas y en el `.glb`.
 - **Huella del `.glb` del casco** (`probar_mapa_zonas_programa`, `probar_pintar_zonas_programa`): rota desde D11
   (`31b2611`, formas `corr_*`, por bisección) y otra vez por M47a; puesta al día con OK del usuario.
+
+## 10. M47b — diseño (2026-12-17)
+
+- **Formato:** `PackLibrary.VERSION` 1 → 2 (lee 1 y 2). Campo opcional de la ficha de una pieza, `"rigida"`:
+  `{forma: [[tx, ty, tz], [sx, sy, sz]]}` (metros; s = [1, 1, 1] en traslación pura), sin las expresiones (M47a). Solo
+  en piezas «sigue_al_cuerpo» sin «mapa», «corte», «derivada» ni «generador»; se valida en `scan`. Los packs que lo
+  llevan escriben `"version": 2`.
+- **Carga:** `load_piece` pone `"rigida"` en el meta `rigid_shapes` de la malla; `BodyPiece.attach` no detecta si ya lo
+  trae (el `.glb` no tiene formas). Sin el campo, M47a como hoy (packs viejos y del usuario).
+- **Generadores** (`claude_colas`, `claude_cola_tiburon`, `claude_piezas_crecen`, `claude_casco_cornudo`,
+  `claude_casco_medieval`, `claude_casco_felino_v2`, `claude_sombrero`): herramienta nueva
+  `assets_3d_codex/herramientas/rigida_pack.py` (`separar(v, targets)`: [t, s] por forma, ajuste como
+  `RigidShapes.fit_shape`, residuo ≤ 0,01 mm o error; quita las `expr_*`); el `.glb` sale sin formas y la ficha con
+  `"rigida"`. Las demás piezas de esos packs, igual.
+- **Prueba** (`probar_piezas_rigidas.gd`): «antes» = la misma malla con las formas rehechas desde `"rigida"`; las 12
+  piezas traen el campo; un `"rigida"` mal escrito no vale en `scan`. Antes de regenerar, las posiciones de las 12 con
+  los 4 cuerpos se guardan (scratchpad) y después se comparan: ≤ 0,01 mm.
+
+## 11. M47b — lo que cambió (2026-12-17)
+
+- **Hecho como §10.** 12 `.glb` sin formas y «rigida» en 7 `pack.json` (version 2): **67,9 MB menos de disco**
+  (cornudo 17,9; medieval 13,8; colas 12,5; felino 11,9; sombrero 9,4…). A ≤ 0,0006 mm de los packs v1.
+- **De más (una línea cada uno):** `claude_orejas/generar_orejas.py` (`write_glb` sin `"targets": []`, que no es glTF
+  válido; lo usa el sombrero) y `probar_packs.gd` (versión «más nueva» = `VERSION + 1`).
+- **Verdad independiente:** `pruebas/godot/datos/piezas_rigidas_ref.json` (16 vértices × 4 cuerpos × 12 piezas, medidos
+  con los packs v1): un `t` falseado da FALLO.
+- **Huellas del casco** (`probar_mapa_zonas_programa`, `probar_pintar_zonas_programa`): al día con OK del usuario
+  (redondeo de t y s: ≤ 0,00012 mm; el `.gmolde` guarda el sha256 de la pieza).

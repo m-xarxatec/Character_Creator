@@ -3,12 +3,14 @@ extends SceneTree
 # horneado del Estudio, cuerpo neutro y con brazos y piernas largos (y una pierna distinta, D14). D10b: círculos y
 # arrastre en el Estudio (studio_view.gd), con y sin espejo, y en el panel (studio_panel.gd) con eventos de ratón y una
 # parte bloqueada. D10c: mover por un eje y girar el extremo (gizmo), elegir y quitar el gizmo desde el panel, y el
-# gizmo con la vista en espejo. Sin ventana.
+# gizmo con la vista en espejo. Con el editor de verdad (main.gd, interfaz B): en la herramienta «Pose» el panel vive en
+# el almacén oculto y aun así hay círculos, arrastrar mueve la mano y sale el gizmo. Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path godot -s ../pruebas/godot/probar_posar_arrastrando.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
 # Que detecta el fallo: sin el paso keep_end de LimbIK.reach -> falla «la mano no gira»; con el lado del codo cambiado
 # de signo (_bend_side) -> falla «se dobla del mismo lado»; sin el espejo en StudioView.drag_end -> falla «con espejo»;
 # sin mirar locked() en StudioPanel._drag_handle -> falla «bloqueado no se mueve»; sin _unmirrored en TransformGizmo ->
-# falla «gizmo con espejo»; turn_end sin parent_turn.inverse() -> falla «girar la mano».
+# falla «gizmo con espejo»; turn_end sin parent_turn.inverse() -> falla «girar la mano»; con is_visible_in_tree() en
+# StudioPanel._active (como antes del arreglo) -> fallan las del editor.
 
 const LimbIK := preload("res://addons/creador/limb_ik.gd")
 const REACH_MM := 1.0  # PROVISIONAL: el extremo, del punto pedido (a su alcance)
@@ -44,6 +46,8 @@ func _initialize() -> void:
 		if studio.character != null:
 			_check_core(studio.skeleton, "largos")
 			studio.leave()
+		view.free()
+		await _check_editor()
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -195,6 +199,38 @@ func _motion(at: Vector2) -> InputEventMouseMotion:
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	event.position = at
 	return event
+
+
+## El editor de verdad: herramienta «Pose» (el panel en el almacén oculto, IB.3): círculos, arrastre y gizmo.
+func _check_editor() -> void:
+	var main: Control = load("res://app/main.gd").new()
+	root.add_child(main)
+	await process_frame
+	var panel = main.studio_panel
+	main.select_tool("pose")
+	if not panel.is_open():
+		await panel.studio.entered
+	var studio = panel.studio
+	check("Editor: el panel del Estudio está en el almacén oculto", not panel.is_visible_in_tree())
+	studio.reset_pose()
+	var hand: int = studio.skeleton.find_bone("RightHand")
+	var handles: Dictionary = studio.handles()
+	check("Editor: en «Pose» hay círculos en manos y pies", handles.has(hand) and panel._active(), "%d" % handles.size())
+	if handles.has(hand):
+		var start: Vector3 = LimbIK.posed_globals(studio.skeleton)[hand].origin
+		var at: Vector2 = handles[hand]
+		_mouse(panel, at, true)
+		_move(panel, at + Vector2(30, 60))
+		_move(panel, at + Vector2(60, 120))
+		_mouse(panel, at + Vector2(60, 120), false)
+		var moved: float = LimbIK.posed_globals(studio.skeleton)[hand].origin.distance_to(start)
+		check("Editor: arrastrar el círculo mueve la mano", moved > MOVED_MIN, "%.4f m" % moved)
+		panel._place_gizmo()
+		check("Editor: la mano queda elegida con el gizmo", panel.chosen_end == hand and panel.gizmo != null
+			and panel.gizmo.visible)
+	main.select_tool("cuerpo")
+	check("Editor: al salir de «Pose» no quedan círculos", not panel._active())
+	main.free()
 
 
 func _mouse(panel, at: Vector2, pressed: bool) -> void:

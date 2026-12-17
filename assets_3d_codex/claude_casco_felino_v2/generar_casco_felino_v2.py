@@ -11,6 +11,7 @@ Escribe godot/packs/claude_cascos_felinos_v2/: casco_felino_v2, **una sola pieza
 - Zonas en COLOR_0 (los materiales de la ficha agrupados): (0,0,0) carcasa, r visor, g neón, b galones,
   r+g oscuro (tomas, rejilla, forro, correa, hebilla), r+b franjas rosas (y panel de la oreja), g+b metal.
 - 100 % del hueso Head; con cada forma se estira y se mueve como la caja de la cabeza (como el v1).
+- M47b: el .glb sale sin formas; su caja por forma va en «rigida» de la ficha (herramientas/rigida_pack.py).
 Usa de otros generadores solo la infraestructura: cuerpo y formas (claude_casco) y el .glb (claude_traje).
 """
 import json, math, sys
@@ -22,6 +23,8 @@ for d in ("claude_casco", "claude_traje"):
     sys.path.insert(0, str(HERE.parent / d))
 import generar_casco as cs
 import generar_traje as tr
+sys.path.insert(0, str(HERE.parent / "herramientas"))
+import rigida_pack  # M47b
 
 OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_cascos_felinos_v2"
 D = math.radians
@@ -907,13 +910,14 @@ def main():
     jr = np.tile(np.array([head, 0, 0, 0]), (len(v), 1))
     w = np.tile(np.array([1.0, 0, 0, 0]), (len(v), 1))
     pid = "casco_felino_v2"
-    sha = tr.write_glb(OUT / (pid + ".glb"), v, cs.vertex_normals(v, f), f, jr, w,
-                       {k: deltas(v, fields[k]) for k in names}, pid, c)
+    rigid = rigida_pack.separar(v, {k: deltas(v, fields[k]) for k in names})  # M47b: en la ficha, no en el .glb
+    sha = tr.write_glb(OUT / (pid + ".glb"), v, cs.vertex_normals(v, f), f, jr, w, {}, pid, c)
     print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
         pid, len(v), len(f), len(names), (OUT / (pid + ".glb")).stat().st_size / 1e6))
     cards = [tr.card(pid, "Casco felino neón (v2)", sha, [0.14, 0.10, 0.13], "accesorio", "cabeza",
                      cubre=["pelo"])]                       # quita el peinado sin ser pelo (sin su física)
-    pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cascos_felinos_v2",
+    cards[0]["rigida"] = rigid
+    pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_cascos_felinos_v2",
             "nombre": "Cascos felinos v2 (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))

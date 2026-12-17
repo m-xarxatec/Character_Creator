@@ -191,7 +191,7 @@ def write_glb(path, pos, nrm, tris, tg_all, name):
         "scene": 0, "scenes": rig["scenes"], "nodes": rig["nodes"],
         "skins": [{**rig["skins"][0], "inverseBindMatrices": ibm_acc}],
         "meshes": [{"name": name, "extras": {"targetNames": names},
-                    "primitives": [{"attributes": attrs, "indices": ind, "targets": tg, "mode": 4}]}],
+                    "primitives": [{"attributes": attrs, "indices": ind, **({"targets": tg} if tg else {}), "mode": 4}]}],
         "accessors": accs, "bufferViews": views, "buffers": [{"byteLength": len(blob)}],
     }
     doc["nodes"][next(i for i, nd in enumerate(doc["nodes"]) if "mesh" in nd)]["name"] = name

@@ -14,10 +14,10 @@ const ProjectIO := preload("res://../../godot/app/project_io.gd")
 const ProjectFile := preload("res://../../godot/addons/creador/project_file.gd")
 const KEY := "claude_cascos_felinos_v2/casco_felino_v2"
 const OUT := "user://prueba_pintar_zonas_programa.glb"
-const REF_GLB := "fb6e1bbf0b726129e73d9c71e5c46b737e4f948e213a82bc915a4e78c1ecd6b9"  # = probar_mapa_zonas_programa
-const REF_GMOLDE := "a7df7628e97ea4fc322f90999c75c2e6d401423a8d1c8bf71826bde5edfffaf8"
+const REF_GLB := "05020dea4f0e0c544a817c556296ce829a896bc919de68cb6cb9c4c00a691b9c"  # = probar_mapa_zonas_programa
+const REF_GMOLDE := "c5814ac3104cd9e12b62b642658e0ce0e3865a7557738b7c6fca3da49e2c62e3"
 const NOT_PAINTABLE := ["makehuman/", "claude_escudos/"]  # sin «zonas»; sin UV
-const CHECKS := 16  # sin ventana, 15: la textura del material no se puede leer (renderizador de mentira)
+const CHECKS := 17  # sin ventana, 16 (+1: el pincel se apaga al cambiar de herramienta): la textura del material no se puede leer (renderizador de mentira)
 
 var failures := 0
 var checks := 0
@@ -57,6 +57,9 @@ func _initialize() -> void:
 		and view.painted_map(KEY).get_data().count(8) == painted)
 	_check_project(view, painted)
 	_check_export(view)
+	panel._start_painting(KEY)
+	main.select_tool("materiales")  # interfaz B: el panel vive oculto; cambiar de herramienta apaga el pincel
+	check("cambiar de herramienta apaga el pincel", panel.painting == "" and view.zone_brush.is_empty())
 	panel._stop_painting()
 	main.free()
 	DirAccess.remove_absolute(OUT)

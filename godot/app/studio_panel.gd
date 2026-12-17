@@ -321,6 +321,12 @@ func is_open() -> bool:
 	return studio.character != null
 
 
+## Si el Estudio está abierto (herramienta «Pose»). No vale is_visible_in_tree(): con la interfaz B (IB.3) el panel
+## vive en el almacén oculto y solo sus controles salen en la herramienta (D10 dejaba sin círculos, toques ni gizmo).
+func _active() -> bool:
+	return _opened and is_open()
+
+
 func select_bone(index: int) -> void:
 	bone = index
 	if bone < 0:
@@ -499,7 +505,7 @@ func _draw_frame() -> void:
 	if studio.ratio > 0.0:
 		var rect := StudioPhoto.frame_rect(Vector2i(frame.size), studio.ratio)
 		frame.draw_rect(Rect2(rect), Tokens.MARCO_FOTO, false, 2.0)
-	if not is_visible_in_tree():
+	if not _active():
 		return
 	var all: Dictionary = studio.handles()  # D10: los círculos de manos y pies
 	for end: int in all:
@@ -551,7 +557,7 @@ func _on_entered(error: Error) -> void:
 ## Toque sin arrastrar en la vista (como body_view con las zonas): elige el hueso más cercano.
 ## M52: con «Mover la luz arrastrando», arrastrar mueve la luz elegida y la vista no gira (el evento se acepta aquí).
 func _on_view_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or studio.character == null:
+	if not _active():
 		return
 	if _drag_handle(event):  # D10
 		view.accept_event()
@@ -623,7 +629,7 @@ func set_gizmo_mode(mode: int) -> void:
 func _place_gizmo() -> void:
 	if gizmo == null:
 		return
-	gizmo.visible = chosen_end >= 0 and is_open() and is_visible_in_tree()
+	gizmo.visible = chosen_end >= 0 and _active()
 	if gizmo.visible:
 		gizmo.target = studio.end_frame(chosen_end)
 
@@ -820,7 +826,7 @@ func _build_lights() -> void:
 
 
 func _process(delta: float) -> void:
-	if is_open() and is_visible_in_tree():  # D10: los círculos siguen a la cámara
+	if _active():  # D10: los círculos siguen a la cámara
 		frame.queue_redraw()
 	_place_gizmo()  # D10c
 	if studio.character != null and not studio.lights.entries.is_empty():

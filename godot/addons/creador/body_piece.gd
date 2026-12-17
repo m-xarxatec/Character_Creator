@@ -5,6 +5,7 @@ extends RefCounted
 ## cuerpo (la mueve la GPU, como al cuerpo, también con la pose T y las animaciones) y follow() le copia los pesos de
 ## forma del cuerpo (por nombre) y sus bind poses (las que SkeletonRefit acaba de reajustar). Nada se copia por vértice.
 ## M47a: si todas sus formas son traslación o caja (RigidShapes), attach la deja sin ellas y follow pone su X en las binds.
+## M47b: si la malla ya trae sus formas rígidas (meta de «rigida», PackLibrary.load_piece), no se detectan.
 ## Uso:
 ##   var mesh := BodyPiece.attach(library.load_piece("base", "tights"), species.skeleton)  # o null
 ##   BodyPiece.follow(mesh, species.mesh)   # después de cada CharacterUpdater.update (lo hace el updater)
@@ -44,7 +45,8 @@ static func attach(piece: Node3D, skeleton: Skeleton3D) -> MeshInstance3D:
 	piece.free()
 	mesh.skin = skin
 	mesh.transform = place
-	RigidShapes.strip(mesh, RigidShapes.detect(mesh.mesh))
+	if not mesh.has_meta(RigidShapes.SHAPES_META):  # M47b: con «rigida», su .glb ya viene sin formas
+		RigidShapes.strip(mesh, RigidShapes.detect(mesh.mesh))
 	hang(mesh, skeleton)
 	return mesh
 

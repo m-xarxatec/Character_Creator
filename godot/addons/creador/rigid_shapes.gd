@@ -11,6 +11,7 @@ extends RefCounted
 ## mueve al abrir la boca, ni en el editor ni en el .glb. No se miran (se quedan con sus formas) las que no cuelgan
 ## enteras de un solo hueso (las rígidas de la ficha sí; así no se leen de la tarjeta las formas de las prendas grandes,
 ## cientos de MB; aprobado por el usuario).
+## M47b: una pieza con «rigida» en su ficha trae ya el meta (PackLibrary.load_piece) y un .glb sin formas: no se detecta.
 ## Uso:
 ##   var shapes := RigidShapes.detect(mesh_instance.mesh)   # {forma: [t, s]} o {} (no todas rígidas, o sin formas)
 ##   RigidShapes.strip(mesh_instance, shapes)                # la misma malla sin formas; shapes en el meta

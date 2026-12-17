@@ -1,6 +1,6 @@
 {
  "formato": "gamemolde-pack",
- "version": 1,
+ "version": 2,
  "id": "claude_colas",
  "nombre": "Colas (pruebas)",
  "autor": "GameMolde",
@@ -11,7 +11,7 @@
    "id": "colas_kitsune",
    "nombre": "Nueve colas de kitsune",
    "archivo": "colas_kitsune.glb",
-   "sha256": "434e7522f8952717929a10d18e71aeca3d6e233bff05b947abb5d92227ae979f",
+   "sha256": "a0527f11dc58607e859b3728f431d8d816e91896e01f92711f5152b9bb622570",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "cola",
@@ -500,6 +500,236 @@
      0,
      1,
      1
+    ]
+   },
+   "rigida": {
+    "gender_decr": [
+     [
+      0.0,
+      -0.0542765,
+      0.0046932
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr": [
+     [
+      0.0,
+      0.0542766,
+      -0.0046932
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr": [
+     [
+      0.0,
+      0.0029351,
+      -0.0190627
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_incr": [
+     [
+      0.0,
+      -0.0056741,
+      0.0063297
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "waist_width_decr": [
+     [
+      0.0,
+      0.0,
+      0.011725
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "waist_width_incr": [
+     [
+      0.0,
+      0.0,
+      -0.011725
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "waist_height_decr": [
+     [
+      0.0,
+      -0.02145,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "hip_depth_decr": [
+     [
+      0.0,
+      0.0,
+      0.023375
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "hip_depth_incr": [
+     [
+      0.0,
+      0.0,
+      -0.0256
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "buttocks_volume_incr": [
+     [
+      0.0,
+      0.0055875,
+      -0.007325
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr*weight_decr": [
+     [
+      0.0,
+      -0.0071488,
+      0.0429469
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr*weight_incr": [
+     [
+      0.0,
+      -0.0074492,
+      -0.0473263
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_decr*weight_decr": [
+     [
+      0.0,
+      0.0110137,
+      -0.0064963
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_decr*weight_incr": [
+     [
+      0.0,
+      0.0244068,
+      -0.004429
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_decr*weight_decr": [
+     [
+      0.0,
+      -0.0110137,
+      0.0064963
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_decr*weight_incr": [
+     [
+      0.0,
+      -0.0244067,
+      0.004429
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "buttocks_height_decr": [
+     [
+      0.0,
+      -0.0223735,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "buttocks_height_incr": [
+     [
+      0.0,
+      0.0223735,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "buttocks_roundness_incr": [
+     [
+      0.0,
+      0.0030968,
+      -0.0075
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
     ]
    },
    "zonas": [

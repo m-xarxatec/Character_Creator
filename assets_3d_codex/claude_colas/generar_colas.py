@@ -12,6 +12,7 @@ Escribe godot/packs/claude_colas/: colas_kitsune, las nueve en **una sola pieza*
 - Rígidas: 100 % Hips; con las formas del cuerpo cada cola se mueve entera con su raíz (solo las formas que mueven la
   raíz ≥ ROOT_MIN_MOVE).
 - D6a: «fisica», una cadena por cola por su camino (herramientas/fisica_pack.py): el programa les pone huesos y muelles.
+- M47b: el .glb sale sin formas; su traslación por forma va en «rigida» de la ficha (herramientas/rigida_pack.py).
 Zonas en COLOR_0: (0,0,0) blanco; r = 1 punta roja.
 """
 import json, math, sys
@@ -24,6 +25,8 @@ for d in ("claude_sudadera", "claude_traje"):
     sys.path.insert(0, str(HERE.parent / d))
 import generar_sudadera as sud
 import generar_traje as tr
+sys.path.insert(0, str(HERE.parent / "herramientas"))
+import rigida_pack  # M47b
 
 OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_colas"
 PID = "colas_kitsune"
@@ -204,19 +207,21 @@ def write(v, f, zc, near):
         moved = d[near].mean(0)                                          # todas, enteras con la raíz
         if np.linalg.norm(moved) >= ROOT_MIN_MOVE:
             targets[name] = np.tile(moved, (len(v), 1)).astype(np.float32)
+    rigid = rigida_pack.separar(v, targets)                              # M47b: en la ficha, no en el .glb
     path = OUT / (PID + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, PID, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        PID, len(v), len(f), len(targets), path.stat().st_size / 1e6))
-    return sha
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, {}, PID, zc)
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas rígidas, %.2f MB" % (
+        PID, len(v), len(f), len(rigid), path.stat().st_size / 1e6))
+    return sha, rigid
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     v, f, zc, near, axes = build()
-    sha = write(v, f, zc, near)
+    sha, rigid = write(v, f, zc, near)
     cards = [tr.card(PID, "Nueve colas de kitsune", sha, [0.96, 0.92, 0.92], "accesorio", "accesorio")]
-    pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_colas", "nombre": "Colas (pruebas)",
+    cards[0]["rigida"] = rigid
+    pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_colas", "nombre": "Colas (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza

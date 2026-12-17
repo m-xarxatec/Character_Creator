@@ -9,6 +9,7 @@ Reutiliza claude_orejas/generar_orejas.py (cráneo, tubo y .glb). Escribe en god
 - Ranura «accesorio»: va encima de cualquier peinado. La copa deja HOLGURA_* sobre la piel para el pelo.
 - 100 % del hueso Head. Formas del cuerpo: el sombrero entero se estira y se mueve con la caja de la cabeza (afín
   por ejes, como el casco), así no se abolla.
+- M47b: los .glb salen sin formas; su caja por forma va en «rigida» de cada ficha (herramientas/rigida_pack.py).
 """
 import json, math, sys
 from pathlib import Path
@@ -16,6 +17,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "claude_orejas"))
 import generar_orejas as G
+sys.path.insert(0, str(Path(__file__).parents[1] / "herramientas"))
+import rigida_pack  # M47b
 
 D = math.radians
 OUT = Path(__file__).resolve().parents[2] / "godot" / "packs" / "claude_sombreros"
@@ -262,13 +265,15 @@ def tilt(v):
     return O + np.stack([d[:, 0], d[:, 1] * c + d[:, 2] * s, -d[:, 1] * s + d[:, 2] * c], 1)
 
 
-def export(pid, mesh, fields):
+def export(pid, mesh, fields, nombre, color):
     v, f = tilt(mesh[0]), mesh[1]
-    tg = targets(v, fields)
-    sha = G.write_glb(OUT / (pid + ".glb"), v, G.vertex_normals(v, f), f, tg, pid)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
-        pid, len(v), len(f), len(tg), (OUT / (pid + ".glb")).stat().st_size / 1e6))
-    return sha
+    rigid = rigida_pack.separar(v, targets(v, fields))  # M47b: en la ficha, no en el .glb
+    sha = G.write_glb(OUT / (pid + ".glb"), v, G.vertex_normals(v, f), f, {}, pid)
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas rígidas, %.2f MB" % (
+        pid, len(v), len(f), len(rigid), (OUT / (pid + ".glb")).stat().st_size / 1e6))
+    card = G.card(pid, nombre, sha, color)
+    card["rigida"] = rigid
+    return card
 
 
 def main():
@@ -277,12 +282,10 @@ def main():
     (cv, cf), r_crown = crown()
     hat = merge([(cv, cf), brim()])
     cinta, front_r = band(r_crown)
-    cards = [G.card("sombrero_bruja", "Sombrero de bruja", export("sombrero_bruja", hat, fields), [0.2, 0.18, 0.22]),
-             G.card("sombrero_bruja_cinta", "Sombrero de bruja: cinta",
-                    export("sombrero_bruja_cinta", cinta, fields), [0.11, 0.1, 0.11]),
-             G.card("sombrero_bruja_hebilla", "Sombrero de bruja: hebilla",
-                    export("sombrero_bruja_hebilla", buckle(front_r), fields), [0.66, 0.52, 0.3])]
-    pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_sombreros", "nombre": "Sombreros (pruebas)",
+    cards = [export("sombrero_bruja", hat, fields, "Sombrero de bruja", [0.2, 0.18, 0.22]),
+             export("sombrero_bruja_cinta", cinta, fields, "Sombrero de bruja: cinta", [0.11, 0.1, 0.11]),
+             export("sombrero_bruja_hebilla", buckle(front_r), fields, "Sombrero de bruja: hebilla", [0.66, 0.52, 0.3])]
+    pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_sombreros", "nombre": "Sombreros (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza

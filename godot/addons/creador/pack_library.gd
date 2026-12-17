@@ -27,6 +27,10 @@ extends RefCounted
 ##   ese estilo (los que no están, su «archivo»); lo dan piece_file y load_piece con el estilo.
 ## - D4 (TA.6): «especies»: ["*"] = cualquier especie (las piezas del Taller). Un pack del Taller (user://packs/taller_*)
 ##   se reconoce con is_workshop.
+## - M47b (ruta/pasos/M47_piezas_rigidas_ligeras.md §10; pack «version» 2): «rigida» (opcional): {forma: [[tx, ty, tz],
+##   [sx, sy, sz]]} (metros; s > 0): las formas de una pieza que se mueve entera (RigidShapes), sin expresiones; su .glb
+##   no trae formas. Solo en una pieza que sigue al cuerpo, sin «mapa», «corte», «derivada» ni «generador»; load_piece
+##   lo pone en el meta RigidShapes.SHAPES_META de la malla ({forma: [Vector3 t, Vector3 s]}).
 ## Uso:
 ##   var library := PackLibrary.new()
 ##   var warnings := library.scan(PackedStringArray(["res://packs", "user://packs"]))
@@ -34,7 +38,7 @@ extends RefCounted
 ##   var node := library.load_piece("base", "tights")    # null si falta o si el sha256 no coincide
 
 const FORMAT := "gamemolde-pack"
-const VERSION := 1
+const VERSION := 2  # M47b: «rigida»; sigue leyendo la 1
 const LICENSES := ["CC0-1.0", "propia"]  # CC-BY solo si se aprueba D19
 const TYPES := ["pelo", "ropa", "accesorio", "ojos", "cejas"]
 const SLOTS := ["pelo", "cejas", "ojos", "ropa_interior", "ropa_torso", "ropa_piernas", "ropa_pies", "ropa_exterior",
@@ -48,6 +52,7 @@ const ZONE_MAP_MAX := 2048  # PROVISIONAL (M61b3): lado máximo del mapa de zona
 const PNG_SIGNATURE := "89504e470d0a1a0a"  # M61b3: la firma de un PNG; sin ella no se intenta leer
 const PieceShader := preload("piece_shader.gd")  # M61b3: ZONES, las zonas que admite una pieza
 const PieceChains := preload("piece_chains.gd")  # D6a: entradas de «fisica» con «desde»
+const RigidShapes := preload("rigid_shapes.gd")  # M47b: el meta de «rigida»
 
 var packs := {}  # id → {"carpeta": String, "datos": Dictionary}
 var hidden := {}  # "pack/pieza" → true: piezas ocultas; quien usa la biblioteca la rellena. Un id que no esté se ignora
@@ -136,7 +141,21 @@ func load_piece(pack_id: String, piece_id: String, style := "") -> Node3D:
 	var state := GLTFState.new()
 	if document.append_from_file(path, state) != OK:
 		return null
-	return document.generate_scene(state) as Node3D
+	var scene := document.generate_scene(state) as Node3D
+	var rigid: Variant = piece(pack_id, piece_id).get("rigida")
+	if scene == null or rigid == null:
+		return scene
+	var meshes := scene.find_children("*", "MeshInstance3D", true, false)
+	if meshes.size() == 1:  # M47b: sus formas rígidas, de la ficha
+		var shapes := {}
+		for name: String in rigid:
+			shapes[name] = [_vector(rigid[name][0]), _vector(rigid[name][1])]
+		meshes[0].set_meta(RigidShapes.SHAPES_META, shapes)
+	return scene
+
+
+static func _vector(values: Array) -> Vector3:
+	return Vector3(values[0], values[1], values[2])
 
 
 ## La ruta del archivo de la pieza, o "" si no tiene, si falta o si su sha256 no coincide con la ficha.
@@ -329,6 +348,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 		error = _check_texture(card, folder, id)  # M63
 	if error == "":
 		error = _check_styles(card, folder, id)  # M68
+	if error == "":
+		error = _check_rigid(card, id)  # M47b
 	if error != "":
 		return error
 	var lengths: Variant = card.get("largos", [])  # M15: largos que admite (GarmentLength); los desconocidos se ignoran
@@ -345,6 +366,25 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 		return "pieza %s: «color» no son 3 números" % id
 	card["color"] = card.get("color", [0.8, 0.8, 0.8])  # color de partida (RGB de 0 a 1)
 	return _check_zones(card, id)
+
+
+## M47b: «rigida» bien escrita ({forma: [[3 números], [3 números > 0]]}, no vacía), en una pieza que sigue al cuerpo
+## con su propio .glb y sin mapa.
+static func _check_rigid(card: Dictionary, id: Variant) -> String:
+	var rigid: Variant = card.get("rigida")
+	if rigid == null:
+		return ""
+	if typeof(rigid) != TYPE_DICTIONARY or rigid.is_empty() or not card["sigue_al_cuerpo"]:
+		return "pieza %s: «rigida» no es válida, o la pieza no sigue al cuerpo" % id
+	for name: Variant in rigid:
+		var fit: Variant = rigid[name]
+		if typeof(fit) != TYPE_ARRAY or fit.size() != 2 or not _is_numbers(fit[0], 3) or not _is_numbers(fit[1], 3) \
+				or fit[1].any(func(scale: Variant) -> bool: return scale <= 0):
+			return "pieza %s: «rigida»: la forma %s no es [[tx, ty, tz], [sx, sy, sz]] (s > 0)" % [id, name]
+	for other: String in ["mapa", "corte", "derivada", "generador"]:
+		if card.has(other):
+			return "pieza %s: «rigida» no vale con «%s»" % [id, other]
+	return ""
 
 
 ## M63: «textura» bien escrita, con su archivo, en una pieza con su propio .glb. El PNG no se abre aquí.

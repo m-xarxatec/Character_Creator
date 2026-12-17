@@ -6,6 +6,7 @@ Escribe godot/packs/claude_piezas_crecen/: cuatro piezas rígidas (100 % un hues
 «Largo» (categorias.json). Todas salen de un punto del cuerpo y se abren en abanico: el eje del Largo es de la raíz a la
 media de sus vértices. Los cuernos y las placas, en pareja (izquierda y derecha: el eje es el vertical).
 Medidas en metros. Base hundida 1,5 cm en el cuerpo. Zona única (0,0,0).
+M47b: los .glb salen sin formas; su traslación por forma va en «rigida» de cada ficha (herramientas/rigida_pack.py).
 """
 import json, math, sys
 from pathlib import Path
@@ -18,6 +19,7 @@ for d in ("claude_sudadera", "claude_traje", "claude_colas"):
 import generar_sudadera as sud
 import generar_traje as tr
 import generar_colas as colas
+import rigida_pack  # M47b (generar_colas ya puso herramientas/ en sys.path)
 
 OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_piezas_crecen"
 P0 = sud.P0
@@ -100,20 +102,22 @@ def write(pid, bone, parts):
         if np.linalg.norm(moved) >= 0.008:
             targets[name] = np.tile(moved, (len(v), 1)).astype(np.float32)
     zc = np.tile(ZONES["principal"], (len(v), 1))
+    rigid = rigida_pack.separar(v, targets)           # M47b: en la ficha, no en el .glb
     path = OUT / (pid + ".glb")
-    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, targets, pid, zc)
-    print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.1f KB, y %.2f a %.2f" % (
-        pid, len(v), len(f), len(targets), path.stat().st_size / 1e3, v[:, 1].min(), v[:, 1].max()))
-    return sha
+    sha = tr.write_glb(path, v, sud.vertex_normals(v, f), f, jr, weights, {}, pid, zc)
+    print("MEDIDA %s: %d vértices, %d triángulos, %d formas rígidas, %.1f KB, y %.2f a %.2f" % (
+        pid, len(v), len(f), len(rigid), path.stat().st_size / 1e3, v[:, 1].min(), v[:, 1].max()))
+    return sha, rigid
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     cards = []
     for pid, (name, bone, color, parts) in pieces().items():
-        sha = write(pid, bone, parts)
+        sha, rigid = write(pid, bone, parts)
         cards.append(tr.card(pid, name, sha, color, "accesorio", "accesorio"))
-    pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_piezas_crecen", "nombre": "Piezas que crecen (pruebas)",
+        cards[-1]["rigida"] = rigid
+    pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_piezas_crecen", "nombre": "Piezas que crecen (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack

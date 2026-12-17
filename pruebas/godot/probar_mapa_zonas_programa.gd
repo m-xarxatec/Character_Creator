@@ -21,8 +21,8 @@ const OUT := "user://prueba_mapa_zonas_programa.glb"
 const SIZE := 256  # lado del mapa
 const STRIPES := [[0, 0.0, "Carcasa", "tela"], [3, 0.1, "Franja", "tela"], [12, 0.2, "Orejas", "tela"],
 	[9, 1.0 / 3.0, "Visera", "cristal"], [20, 2.0 / 3.0, "Neón", "neon"], [31, 0.85, "Metal", "metal"]]  # id, u inicial…
-const REF_GLB := "fb6e1bbf0b726129e73d9c71e5c46b737e4f948e213a82bc915a4e78c1ecd6b9"  # medido antes de M61b3; al día el 2026-12-17: D11 añade las formas corr_* del hombro y M47a quita las expresiones del casco
-const REF_GMOLDE := "a7df7628e97ea4fc322f90999c75c2e6d401423a8d1c8bf71826bde5edfffaf8"  # F124: la entrada del casco en el .gmolde (7 zonas, sin mapa; 2026-12-16)
+const REF_GLB := "05020dea4f0e0c544a817c556296ce829a896bc919de68cb6cb9c4c00a691b9c"  # medido antes de M61b3; al día el 2026-12-17: D11 añade las formas corr_* del hombro y M47a quita las expresiones del casco; M47b, el casco sin formas (pack v2: redondeo, ≤ 0,00012 mm)
+const REF_GMOLDE := "c5814ac3104cd9e12b62b642658e0ce0e3865a7557738b7c6fca3da49e2c62e3"  # F124: la entrada del casco en el .gmolde (7 zonas, sin mapa; 2026-12-16)
 const CHECKS := 12
 
 var failures := 0

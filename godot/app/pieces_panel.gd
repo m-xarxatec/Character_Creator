@@ -686,6 +686,12 @@ func _start_painting(key: String) -> void:
 	view.zone_brush = {"key": key, "code": brush_codes.get(key, 0), "radius": brush_radius}
 
 
+## Apaga el pincel de zonas si está puesto (main.gd, al cambiar de herramienta: con la interfaz B el panel no se oculta).
+func stop_painting() -> void:
+	if painting != "":
+		_stop_painting()
+
+
 func _stop_painting() -> void:
 	var key := painting
 	painting = ""

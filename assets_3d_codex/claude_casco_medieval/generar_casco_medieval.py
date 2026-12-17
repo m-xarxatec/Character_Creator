@@ -10,6 +10,7 @@ Escribe godot/packs/claude_cascos_medievales/: casco_medieval, **una sola pieza*
   del ala, marco de la cresta), la cresta, el medallón y los remaches.
 - Zonas en COLOR_0: (0,0,0) carcasa, r ribete, g rejilla, b forro, r+g adornos.
 - 100 % del hueso Head; formas afines de la caja de la cabeza (como el casco felino v2).
+- M47b: el .glb sale sin formas; su caja por forma va en «rigida» de la ficha (herramientas/rigida_pack.py).
 Usa las herramientas genéricas del casco felino v2 (slab, contornos, tubos) y la infraestructura de claude_casco y
 claude_traje (cuerpo, formas y .glb).
 """
@@ -24,6 +25,8 @@ for d in ("claude_casco", "claude_traje", "claude_casco_felino_v2"):
 import generar_casco as cs
 import generar_traje as tr
 import generar_casco_felino_v2 as v2
+sys.path.insert(0, str(HERE.parent / "herramientas"))
+import rigida_pack  # M47b
 
 OUT = HERE.resolve().parents[1] / "godot" / "packs" / "claude_cascos_medievales"
 D = math.radians
@@ -678,13 +681,14 @@ def main():
     jr = np.tile(np.array([head, 0, 0, 0]), (len(v), 1))
     w = np.tile(np.array([1.0, 0, 0, 0]), (len(v), 1))
     pid = "casco_medieval"
-    sha = tr.write_glb(OUT / (pid + ".glb"), v, cs.vertex_normals(v, f), f, jr, w,
-                       {k: deltas(v, fields[k]) for k in names}, pid, c)
+    rigid = rigida_pack.separar(v, {k: deltas(v, fields[k]) for k in names})  # M47b: en la ficha, no en el .glb
+    sha = tr.write_glb(OUT / (pid + ".glb"), v, cs.vertex_normals(v, f), f, jr, w, {}, pid, c)
     print("MEDIDA %s: %d vértices, %d triángulos, %d formas, %.2f MB" % (
         pid, len(v), len(f), len(names), (OUT / (pid + ".glb")).stat().st_size / 1e6))
     cards = [tr.card(pid, "Casco medieval de rejilla", sha, [0.17, 0.18, 0.19], "accesorio", "cabeza",
                      cubre=["pelo"])]
-    pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_cascos_medievales",
+    cards[0]["rigida"] = rigid
+    pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_cascos_medievales",
             "nombre": "Cascos medievales (pruebas)", "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "",
             "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))

@@ -1,6 +1,6 @@
 {
  "formato": "gamemolde-pack",
- "version": 1,
+ "version": 2,
  "id": "claude_piezas_crecen",
  "nombre": "Piezas que crecen (pruebas)",
  "autor": "GameMolde",
@@ -11,7 +11,7 @@
    "id": "cuernos_muestra",
    "nombre": "Cuernos de muestra",
    "archivo": "cuernos_muestra.glb",
-   "sha256": "9c61853468135414b5be63f78e29ca89f8ecda15fffdf46e5eaf8946b60ba59d",
+   "sha256": "546373570d8d1d2ef7436a952e7d6ebaa607d2f0f2005514aadddb7f1918d6d8",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "cuernos",
@@ -42,6 +42,104 @@
      1
     ]
    },
+   "rigida": {
+    "gender_decr": [
+     [
+      0.0,
+      -0.06943,
+      -0.0053221
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr": [
+     [
+      0.0,
+      0.06943,
+      0.0053221
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "head_height_decr": [
+     [
+      0.0,
+      -0.0224999,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "head_height_incr": [
+     [
+      0.0,
+      0.0224999,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "neck_length_decr": [
+     [
+      0.0,
+      -0.03,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "neck_length_incr": [
+     [
+      0.0,
+      0.03,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_decr": [
+     [
+      0.0,
+      -0.0465001,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_incr": [
+     [
+      0.0,
+      0.0779999,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ]
+   },
    "zonas": [
     {
      "codigo": [
@@ -63,7 +161,7 @@
    "id": "puas_muestra",
    "nombre": "Púas de muestra",
    "archivo": "puas_muestra.glb",
-   "sha256": "83649d9b2160489e48f58e845e9d9431eb9f9ffd715caf30f75dd12a9aa93105",
+   "sha256": "ce16c036378e8e836ec96368d7cf073c80b9732fbc26fd270dfe3a55c4a1e9da",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "puas",
@@ -94,6 +192,116 @@
      1
     ]
    },
+   "rigida": {
+    "gender_decr": [
+     [
+      0.0001132,
+      -0.0652241,
+      0.005128
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr": [
+     [
+      -0.0001132,
+      0.0652241,
+      -0.005128
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "head_height_decr": [
+     [
+      0.0,
+      0.011,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "head_height_incr": [
+     [
+      0.0,
+      -0.011,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "neck_length_decr": [
+     [
+      0.0,
+      -0.03,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "neck_length_incr": [
+     [
+      0.0,
+      0.03,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_decr": [
+     [
+      0.0,
+      -0.0465001,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_incr": [
+     [
+      0.0,
+      0.0779999,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr*weight_incr": [
+     [
+      -0.0018262,
+      0.0005287,
+      -0.0122551
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ]
+   },
    "zonas": [
     {
      "codigo": [
@@ -115,7 +323,7 @@
    "id": "placas_muestra",
    "nombre": "Placas de muestra",
    "archivo": "placas_muestra.glb",
-   "sha256": "6352f07cf629449d93bbf6b87f05e83ac7219456cfdf546598f8a45ce7fb532e",
+   "sha256": "a4cf0166e77ebf6699cde8431a19971d770736e2f20c9d8e223455543f8f8925",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "placas",
@@ -146,6 +354,116 @@
      1
     ]
    },
+   "rigida": {
+    "gender_decr": [
+     [
+      0.0,
+      -0.0613903,
+      -0.0025074
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr": [
+     [
+      0.0,
+      0.0613903,
+      0.0025074
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "head_height_decr": [
+     [
+      0.0,
+      0.0117,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "head_height_incr": [
+     [
+      0.0,
+      -0.0117,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "neck_length_decr": [
+     [
+      0.0,
+      -0.03,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "neck_length_incr": [
+     [
+      0.0,
+      0.03,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_decr": [
+     [
+      0.0,
+      -0.0465001,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_incr": [
+     [
+      0.0,
+      0.0779999,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "chin_tall_incr": [
+     [
+      0.0,
+      -0.0203999,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ]
+   },
    "zonas": [
     {
      "codigo": [
@@ -167,7 +485,7 @@
    "id": "cristales_muestra",
    "nombre": "Cristales de muestra",
    "archivo": "cristales_muestra.glb",
-   "sha256": "e8c9be6be4e1c86ca1c4ac06f760cb27fee5b028ec35b11e2964d250c64635a0",
+   "sha256": "e18aeb2f817b2a53fba1c060002e9100ca47fb55895204144348555c31b6c971",
    "tipo": "accesorio",
    "ranura": "accesorio",
    "categoria": "cristales",
@@ -196,6 +514,260 @@
      0,
      1,
      1
+    ]
+   },
+   "rigida": {
+    "gender_decr": [
+     [
+      0.0058721,
+      -0.058171,
+      0.0176325
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr": [
+     [
+      -0.0058721,
+      0.0581712,
+      -0.0176325
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr": [
+     [
+      0.0014706,
+      0.0011765,
+      -0.0112256
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_incr": [
+     [
+      -0.0019608,
+      -0.0150982,
+      -0.0064216
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_decr": [
+     [
+      0.0,
+      -0.0243,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_length_incr": [
+     [
+      0.0,
+      0.0409,
+      0.0
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_depth_decr": [
+     [
+      0.0,
+      0.0,
+      0.013
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "torso_depth_incr": [
+     [
+      0.0,
+      0.0,
+      -0.0278
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_decr": [
+     [
+      0.0010573,
+      0.000769,
+      0.0080259
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_incr": [
+     [
+      0.0022107,
+      0.0178781,
+      -4.81e-05
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_decr": [
+     [
+      -0.0010573,
+      -0.0007689,
+      -0.0080259
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_incr": [
+     [
+      -0.0022107,
+      -0.0178781,
+      4.81e-05
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr*weight_decr": [
+     [
+      0.0039889,
+      -0.0119187,
+      0.0245102
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_decr*weight_incr": [
+     [
+      -0.0096118,
+      -0.0059594,
+      -0.0419557
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "muscle_incr*weight_incr": [
+     [
+      -0.0017782,
+      -0.0099002,
+      -0.027586
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_decr*weight_decr": [
+     [
+      -0.0043819,
+      0.009235,
+      -0.0090465
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_decr*weight_incr": [
+     [
+      -0.002827,
+      -0.0004712,
+      -0.0279405
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_decr*muscle_incr*weight_incr": [
+     [
+      -0.0019318,
+      -0.0077273,
+      -0.0130044
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_decr*weight_decr": [
+     [
+      0.0043819,
+      -0.0092349,
+      0.0090465
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_decr*weight_incr": [
+     [
+      0.002827,
+      0.0004712,
+      0.0279405
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "gender_incr*muscle_incr*weight_incr": [
+     [
+      0.0019318,
+      0.0077271,
+      0.0130044
+     ],
+     [
+      1.0,
+      1.0,
+      1.0
+     ]
     ]
    },
    "zonas": [
