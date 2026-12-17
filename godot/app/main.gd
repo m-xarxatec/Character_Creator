@@ -221,7 +221,7 @@ func _setup_character() -> void:
 	zone_picker.gallery.template_chosen.connect(editor.load_values)
 	start_screen = StartScreen.new()  # paso PL.4
 	add_child(start_screen)
-	start_screen.setup(zone_picker.gallery)
+	start_screen.setup(zone_picker.gallery, species.folder.path_join("presets/especies"))  # paso D15: especies
 	start_screen.template_chosen.connect(editor.load_values)
 	start_screen.recent_chosen.connect(body_actions.open_preset)
 	zone_picker.gallery.random_requested.connect(randomize_body)  # paso PL.5
@@ -231,6 +231,7 @@ func _setup_character() -> void:
 	zone_picker.exaggerate_changed.connect(exaggerate_body)
 	zone_picker.exaggerate_ended.connect(editor.end_change)
 	start_screen.random_requested.connect(randomize_body)
+	start_screen.species_chosen.connect(func(path: String) -> void: body_actions.open_example(path))  # paso D15
 	start_screen.open_requested.connect(func() -> void: body_actions.popup_file_dialog(body_actions.open_dialog))
 	body_view.zone_touched.connect(_on_zone_touched)  # paso IU.7a: va a su parte
 	body_actions.setup(body_view, editor)

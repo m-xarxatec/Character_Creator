@@ -3,6 +3,7 @@ extends SceneTree
 # hechas con el núcleo del editor: toon con contorno, valores en reposo, luz de la vista y cámara de tres cuartos.
 # Necesita ventana (no --headless). Escribe también <id>.png.import con importer="keep" (viajan tal cual en el .pck).
 # Uso: (ulimit -v 4000000; timeout 300 godot --path pruebas/godot -s generar_miniaturas.gd 2>&1 | grep -E 'GUARDADO|ERROR')
+# Paso D15: con «-- especies», solo los de presets/especies/ (no rehace los de serie).
 
 const SIZE := 256
 const FOV := 35.0  # el de la cámara de la vista (orbit_camera.gd)
@@ -33,6 +34,8 @@ func _initialize() -> void:
 	var updater = load(addon.path_join("character_updater.gd")).new(species)
 	load(addon.path_join("body_material.gd")).apply(species.mesh)
 	var presets := folder.path_join("presets")
+	if "especies" in OS.get_cmdline_user_args():  # paso D15
+		presets = presets.path_join("especies")
 	for file: String in DirAccess.get_files_at(presets):
 		if file.get_extension() != "json":
 			continue

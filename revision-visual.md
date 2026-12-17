@@ -1437,6 +1437,15 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle p
 - [ ] Límite `RATIO_TOL` 0,05 de `probar_niveles_poligonos.gd` (PROVISIONAL; medido 0,50 / 0,25 / 0,125 del cuerpo y del pelo).
 - [ ] Vista previa en el Estudio: pestaña Estudio › Foto › «Polígonos». Al cambiar de nivel, el personaje se rehace (~1 s) con la misma pose; abajo dice cuántos triángulos quedan. ¿Se ve igual que el `.glb` exportado con ese nivel? ¿Te sirve para decidir?
 
+### D15 — Especies sencillas
+
+Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ☰ › «Nuevo…», desplegable «Especie».
+
+- [ ] Orco: ¿verde, robusto, panzón y grueso?
+- [ ] Enano: ¿bajo y ancho, con manos y pies grandes, sin parecer un niño?
+- [ ] Elfo: ¿pálido, esbelto, con orejas de elfo?
+- [ ] ¿Las miniaturas del desplegable se ven bien?
+
 ### F123 — La cadera se mueve en el clip exportado
 
 - [ ] Exporto un personaje con piernas largas, abro la `.tscn` en un proyecto de Godot vacío y juego «Reposo»: los pies pisan el suelo.
