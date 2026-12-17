@@ -1386,6 +1386,18 @@ Con la etiqueta `estudio` (modo móvil en el PC), pestaña Estudio:
 - [ ] El personaje vivo vuelve con los suyos (o sin ninguno, si no tenía).
 - [ ] Un proyecto sin piercings se trae como siempre.
 
+### D10 — Posar arrastrando manos y pies
+
+Pestaña Estudio, con el cuerpo neutro y luego con «Hueso largo» de brazos y piernas.
+- [ ] Hay un círculo blanco en cada mano y cada pie; arrastrar desde uno mueve el brazo o la pierna; desde otro sitio, la cámara gira como siempre.
+- [ ] El codo y la rodilla se doblan de forma natural (codo atrás, rodilla delante), de frente, de lado y con la vista en espejo.
+- [ ] Al estirar del todo (arrastrar lejos) no hay saltos.
+- [ ] «Mantener el giro de manos y pies»: encendida, la mano no gira; apagada, gira con el antebrazo. ¿Cuál prefieres de serie?
+- [ ] Con «Brazo derecho» en «Bloquear», su círculo no se arrastra y el mensaje lo dice.
+- [ ] Con los límites encendidos, la mano se queda algo lejos del cursor cuando la articulación no da más: ¿te vale?
+- [ ] D10c: al tocar un círculo sale encima el gizmo (roja a su lado, verde arriba, azul hacia donde mira el personaje). «Mover»: arrastrar una flecha mueve la mano solo por ese eje; «Girar»: los anillos giran solo la mano o el pie.
+- [ ] D10c: un toque fuera del personaje quita el gizmo; con la vista en espejo, las flechas se cogen donde se ven (también al colocar piezas rígidas).
+
 ## Bloque 8 — Exportar y juego
 
 ### F11 — Exportar en lote
@@ -1627,3 +1639,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D17c — Relieve de verdad: `MIN_DIFF` 0,02 de `probar_relieve_bump.gd` (diferencia mínima de N·L entre una pared del surco y lo plano; medido 0,14–0,21); `RELIEF_HEIGHT` 0,004 m en `toon_soft`.
 - [ ] D29 — Cabeza en el juego: `ROT_MAX_DEG` 0,5°, `POS_MAX_MM` 1 mm y `TURN_TOL_DEG` 1° de `probar_cabeza_juego.gd` (medido 0,04°, 0,0002 mm y 90,000°).
 - [ ] D29b — Pelo toon en el juego: `TURN_TOL_DEG` 1° de `probar_pelo_toon_juego.gd` (medido 90,000°).
+- [ ] D10 — Posar arrastrando: `REACH_MM` 1 mm y `STRETCH_MM` 2 mm de `probar_posar_arrastrando.gd` (medido 0,0002 mm al alcance; estirado, < 1 mm); círculos de 9 px y toque a 24 px.

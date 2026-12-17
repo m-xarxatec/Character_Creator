@@ -3,6 +3,7 @@ extends Node3D
 ## de la vista después de la cámara (así recibe la entrada antes). Pulsar en un asa la coge; arrastrar emite el
 ## incremento desde el evento anterior; soltar emite released. Fuera de un asa, el evento sigue (la cámara gira).
 ## Las cuentas son estáticas y sin cámara: se prueban sin ventana (pruebas/godot/probar_gizmo.gd).
+## D10c: con la cámara en espejo (OrbitCamera.mirrored) lee el ratón volteado, como BodyView.zone_at.
 ## Uso:
 ##   const TransformGizmo := preload("transform_gizmo.gd")
 ##   var gizmo := TransformGizmo.new(); view.viewport.add_child(gizmo)
@@ -65,6 +66,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or not is_visible_in_tree() or camera.is_position_behind(target.origin):
 		return
+	if event is InputEventMouse:  # D10c: la vista en espejo voltea la imagen, no el ratón
+		event = event.duplicate()
+		event.position = _unmirrored(camera, event.position)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_dragging = pick(_screen_handles(camera), event.position, PICK_PX)
@@ -79,6 +83,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_drag(camera, _last, event.position)
 		_last = event.position
 		get_viewport().set_input_as_handled()
+
+
+## D10c: el asa bajo ese punto de la vista (lo que ve el usuario, con el espejo), o -1; oculto, -1.
+func handle_at(at: Vector2) -> int:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null or not is_visible_in_tree() or camera.is_position_behind(target.origin):
+		return -1
+	return pick(_screen_handles(camera), _unmirrored(camera, at), PICK_PX)
+
+
+func _unmirrored(camera: Camera3D, at: Vector2) -> Vector2:
+	if camera.get("mirrored") == true:
+		at.x = get_viewport().get_visible_rect().size.x - at.x
+	return at
 
 
 ## Emite el incremento de un arrastre de from a to (en píxeles del viewport).

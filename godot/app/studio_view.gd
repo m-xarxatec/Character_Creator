@@ -44,6 +44,12 @@ extends RefCounted
 # M54f (ficha ruta/pasos/M54f_rejilla_perspectiva.md): la rejilla de studio.scene no sale en las fotos salvo con
 #   scene.grid["in_photo"]; si está puesta, las capas llevan «7_rejilla.png» encima de todo (en el .ora, oculta).
 # M54g (ficha ruta/pasos/M54g_giro_animado.md): await studio.save_turn(carpeta, 1.0)   # carpeta/000.png… y carpeta.png (APNG)
+# D10 (ficha ruta/pasos/D10_posar_arrastrando.md): manos y pies que se arrastran (LimbIK, núcleo).
+#   studio.handles()                       # extremo → píxel en la vista (con espejo); los círculos
+#   var end := studio.pick_handle(event.position)    # −1 si no hay círculo cerca
+#   studio.begin_drag(end); studio.drag_end(end, event.position, true)   # en el plano de la pantalla; true = la mano no gira
+#   D10c: gizmo.target = studio.end_frame(end)   # ejes del personaje en el extremo
+#   studio.move_end(end, eje, metros, true); studio.turn_end(end, eje, radianes)   # eje en el mundo (el del gizmo)
 
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
 const WorldPose := preload("../addons/creador/world_pose.gd")
@@ -61,8 +67,10 @@ const StudioLights := preload("../addons/creador/studio_lights.gd")  # M52
 const StudioScene := preload("../addons/creador/studio_scene.gd")  # M53
 const StudioCast := preload("studio_cast.gd")  # M53
 const PolyLevels := preload("../addons/creador/poly_levels.gd")  # D16
+const LimbIK := preload("../addons/creador/limb_ik.gd")  # D10
 
 const PICK_PX := 24.0  # M11: distancia máxima en pantalla del toque al hueso (cómoda con el dedo)
+const HANDLE_PX := 24.0  # D10: distancia máxima del toque al círculo de una mano o un pie (como PICK_PX)
 const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento sigue al cuello × esto
 const MIN_FOCAL := 24.0  # M13: mm
 const MAX_FOCAL := 135.0
@@ -100,6 +108,8 @@ var scene := StudioScene.new()  # M53: objetos, fondo y efectos; los datos sobre
 var cast := StudioCast.new()  # M53: los otros personajes; se van al salir
 var poly_ratio := 1.0  # D16: fracción de triángulos del horneado (1 = completo); sobrevive a salir (solo en la sesión)
 var triangles := 0  # D16: los del horneado puesto (todas sus mallas)
+var _drag_plane := Plane()  # D10: el plano de la pantalla por el extremo al empezar a arrastrarlo
+var _drag_end := -1  # D10: el extremo de ese plano
 
 
 func enter(body_view: SubViewportContainer) -> Error:
@@ -354,6 +364,71 @@ func pick_bone(at: Vector2) -> int:
 			best = bone
 			best_distance = distance
 	return best
+
+
+## D10: mano o pie → [píxel en la vista] (con el espejo); solo los que están delante de la cámara.
+func handles() -> Dictionary:
+	var heads := _posed_heads()
+	var result := {}
+	for name: String in LimbIK.ENDS:
+		var bone := skeleton.find_bone(name)
+		if bone >= 0 and not view.camera.is_position_behind(heads[bone]):
+			result[bone] = _on_screen(heads[bone])
+	return result
+
+
+## D10: el extremo cuyo círculo queda más cerca del toque (a ≤ HANDLE_PX), o -1.
+func pick_handle(at: Vector2) -> int:
+	var best := -1
+	var best_distance := HANDLE_PX
+	var all := handles()
+	for bone: int in all:
+		var distance := at.distance_to(all[bone])
+		if distance <= best_distance:
+			best = bone
+			best_distance = distance
+	return best
+
+
+## D10: fija el plano del arrastre: paralelo a la pantalla, por el extremo de ahora.
+func begin_drag(end: int) -> void:
+	_drag_end = end
+	_drag_plane = Plane(view.camera.global_basis.z, _posed_heads()[end])
+
+
+## D10: lleva el extremo bajo ese píxel de la vista (en el plano del arrastre), con los límites; keep_end = la mano o el
+## pie no giran en el mundo.
+func drag_end(end: int, at: Vector2, keep_end := true) -> void:
+	if end != _drag_end:
+		begin_drag(end)
+	if view.camera.mirrored:  # como BodyView.zone_at
+		at.x = view.size.x - at.x
+	var hit: Variant = _drag_plane.intersects_ray(view.camera.project_ray_origin(at), view.camera.project_ray_normal(at))
+	if hit == null:
+		return
+	LimbIK.reach(skeleton, end, skeleton.global_transform.affine_inverse() * (hit as Vector3), keep_end)
+	apply_limits()
+	follow_head()
+
+
+## D10c: dónde se dibuja el gizmo del extremo: los ejes del personaje, en el extremo.
+func end_frame(end: int) -> Transform3D:
+	return Transform3D(skeleton.global_basis.orthonormalized(), _posed_heads()[end])
+
+
+## D10c: mueve el extremo por un eje del mundo (el brazo o la pierna le siguen), con los límites.
+func move_end(end: int, axis: Vector3, meters: float, keep_end := true) -> void:
+	var target := _posed_heads()[end] + axis * meters
+	LimbIK.reach(skeleton, end, skeleton.global_transform.affine_inverse() * target, keep_end)
+	apply_limits()
+	follow_head()
+
+
+## D10c: gira solo el extremo sobre un eje del mundo, con los límites.
+func turn_end(end: int, axis: Vector3, radians: float) -> void:
+	LimbIK.turn_end(skeleton, end, skeleton.global_basis.orthonormalized().inverse() * axis, radians)
+	apply_limits()
+	follow_head()
 
 
 ## M11: guarda lo que se ve en la vista como PNG con fondo transparente (transparent_bg de la vista; en el estudio no

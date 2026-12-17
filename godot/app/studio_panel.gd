@@ -34,6 +34,12 @@ extends VBoxContainer
 #   panel.set_grid(true)    panel.set_grid_cell(0.5)    panel.set_grid_in_photo(true)
 # D16 (ficha ruta/pasos/D16_niveles_poligonos.md): lista «Polígonos» en Foto: ver el personaje con la calidad de exportar.
 #   panel.set_poly_level(2)    (índice de PolyLevels.LEVELS: Completo, Medio, Ligero, Low-poly)
+# D10 (ficha ruta/pasos/D10_posar_arrastrando.md): un círculo en cada mano y cada pie; arrastrar desde uno mueve el
+# miembro (studio_view.gd, LimbIK); desde otro sitio, la cámara gira. Casilla «Mantener el giro de manos y pies».
+# Una parte bloqueada no se arrastra.
+# D10c: el círculo tocado queda elegido (chosen_end) y lleva encima el gizmo de las piezas (TransformGizmo) con los
+# ejes del personaje: botones «Mover» (flechas, por un eje) y «Girar» (anillos, solo la mano o el pie). Un toque fuera
+# del personaje quita la elección.   panel.choose_end(hueso)   panel.set_gizmo_mode(TransformGizmo.Mode.TURN)
 
 const CasillaColor := preload("casilla_color.gd")  # IB.1: casilla y rueda de color propias
 const StudioView := preload("studio_view.gd")
@@ -47,6 +53,7 @@ const SECTION_STARTS := {"Biblioteca": "pose/Poses/biblioteca", "Espejo": "pose/
 	"Escena": "pose/Escena/elementos"}
 const SECTION_HEADINGS := ["Foto", "Luces", "Escena"]
 const PoseTools := preload("../addons/creador/pose_tools.gd")  # M12
+const TransformGizmo := preload("transform_gizmo.gd")  # D10c
 const WorldPose := preload("../addons/creador/world_pose.gd")  # M12
 
 const AXES := ["x", "y", "z"]
@@ -65,11 +72,17 @@ const Platform := preload("platform.gd")  # M53
 const ProjectIO := preload("project_io.gd")  # M53
 const SettingsFile := preload("settings_file.gd")  # M53
 const PolyLevels := preload("../addons/creador/poly_levels.gd")  # D16
+const HANDLE_RADIUS := 9.0  # D10: px del círculo de una mano o un pie
 const PLACE_RANGE := 4.0  # M53: metros a cada lado para colocar personajes y objetos
 
 var studio := StudioView.new()
 var view: SubViewportContainer  # BodyView
 var bone := -1  # el elegido, en el esqueleto del horneado
+var keep_box: CheckBox  # D10: «Mantener el giro de manos y pies»
+var dragging := -1  # D10: el extremo que se arrastra, o -1
+var chosen_end := -1  # D10c: el extremo con el gizmo, o -1
+var gizmo: TransformGizmo  # D10c: en view.viewport mientras el Estudio está abierto (si no, null)
+var gizmo_modes: Array[Button] = []  # D10c: Mover, Girar
 var status: Label
 var bone_list: OptionButton
 var sliders: Array[HSlider] = []
@@ -122,7 +135,7 @@ func _ready() -> void:
 	title.text = "Estudio de poses"
 	title.theme_type_variation = "TituloZona"
 	add_child(title)
-	status = _hint("Elige un hueso en la lista o tócalo en el personaje.")
+	status = _hint("Elige un hueso en la lista o tócalo en el personaje. Arrastra los círculos de manos y pies.")
 	bone_list = OptionButton.new()
 	for name: String in BoneLabels.BONES:
 		bone_list.add_item(BoneLabels.label(name))
@@ -131,6 +144,30 @@ func _ready() -> void:
 	bone_list.tooltip_text = "Elige qué hueso del personaje quieres girar"
 	add_child(bone_list)
 	buttons.append(bone_list)
+	keep_box = CheckBox.new()  # D10
+	keep_box.text = "Mantener el giro de manos y pies"
+	keep_box.button_pressed = true
+	keep_box.tooltip_text = "Al arrastrar una mano o un pie, conserva su orientación; apagada, gira con el brazo o la pierna"
+	keep_box.custom_minimum_size.y = Tokens.ALTO_MINIMO
+	add_child(keep_box)
+	buttons.append(keep_box)
+	var gizmo_row := _row()  # D10c
+	var group := ButtonGroup.new()
+	for mode: int in [TransformGizmo.Mode.MOVE, TransformGizmo.Mode.TURN]:
+		var button := Button.new()
+		button.text = "Mover" if mode == TransformGizmo.Mode.MOVE else "Girar"
+		button.tooltip_text = "Mano o pie elegido: flechas para moverlo por un eje" if mode == TransformGizmo.Mode.MOVE \
+				else "Mano o pie elegido: anillos para girarlo"
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_pressed = mode == TransformGizmo.Mode.MOVE
+		button.custom_minimum_size.y = Tokens.ALTO_MINIMO
+		button.toggled.connect(func(on: bool) -> void:
+			if on:
+				set_gizmo_mode(mode))
+		gizmo_row.add_child(button)
+		gizmo_modes.append(button)
+		buttons.append(button)
 	for axis: String in AXES:
 		_slider_row()
 	var row := _row()
@@ -249,6 +286,14 @@ func open() -> void:
 		_touch_was = view.touch_zones
 	_opened = true
 	view.set_touch_zones(false)  # un toque elige hueso, no zona (si no, saltaría a Cuerpo)
+	if gizmo == null:  # D10c
+		gizmo = TransformGizmo.new()
+		gizmo.visible = false
+		gizmo.mode = TransformGizmo.Mode.MOVE if gizmo_modes[0].button_pressed else TransformGizmo.Mode.TURN
+		gizmo.moved_by.connect(_on_gizmo_moved)
+		gizmo.turned_by.connect(_on_gizmo_turned)
+		gizmo.released.connect(_sync)
+		view.viewport.add_child(gizmo)  # después de la cámara: recibe la entrada antes
 	_fill_poses()
 	if studio.character != null:
 		_on_entered(OK)
@@ -262,6 +307,10 @@ func close() -> void:
 	if not _opened:
 		return
 	_opened = false
+	choose_end(-1)  # D10c
+	if gizmo != null:
+		gizmo.free()
+		gizmo = null
 	studio.leave()
 	_set_ready(false)
 	frame.queue_redraw()
@@ -445,10 +494,16 @@ func set_format(index: int) -> void:
 
 
 func _draw_frame() -> void:
-	if studio.ratio <= 0.0 or not is_open():
+	if not is_open():
 		return
-	var rect := StudioPhoto.frame_rect(Vector2i(frame.size), studio.ratio)
-	frame.draw_rect(Rect2(rect), Tokens.MARCO_FOTO, false, 2.0)
+	if studio.ratio > 0.0:
+		var rect := StudioPhoto.frame_rect(Vector2i(frame.size), studio.ratio)
+		frame.draw_rect(Rect2(rect), Tokens.MARCO_FOTO, false, 2.0)
+	if not is_visible_in_tree():
+		return
+	var all: Dictionary = studio.handles()  # D10: los círculos de manos y pies
+	for end: int in all:
+		frame.draw_circle(all[end], HANDLE_RADIUS, Tokens.MARCO_FOTO, end == dragging, 2.0)
 
 
 func chosen_scale() -> float:
@@ -498,6 +553,9 @@ func _on_entered(error: Error) -> void:
 func _on_view_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or studio.character == null:
 		return
+	if _drag_handle(event):  # D10
+		view.accept_event()
+		return
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not event.ctrl_pressed \
 			and drag_box.button_pressed and light_list.selected >= 0:
 		drag_light(event.relative)
@@ -508,11 +566,88 @@ func _on_view_input(event: InputEvent) -> void:
 	if event.button_index != MOUSE_BUTTON_LEFT or event.ctrl_pressed:
 		return
 	if event.pressed:
-		_press_at = event.position
+		_press_at = event.position if gizmo == null or gizmo.handle_at(event.position) < 0 else Vector2.INF  # D10c: el gizmo no es un toque
 	elif _press_at.distance_to(event.position) < view.CLICK_SLOP:
 		var picked: int = studio.pick_bone(event.position)
 		if picked >= 0:
 			select_bone(picked)
+		else:
+			choose_end(-1)  # D10c: un toque fuera del personaje quita el gizmo
+
+
+## D10: pulsar en un círculo empieza a arrastrar ese extremo, mover lo lleva, soltar acaba. true = el evento es suyo
+## (la cámara no gira). Con «Mover la luz arrastrando» puesta, manda la luz.
+func _drag_handle(event: InputEvent) -> bool:
+	if event is InputEventMouseMotion:
+		if dragging < 0 or not event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			return false
+		studio.drag_end(dragging, event.position, keep_box.button_pressed)
+		return true
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if not event.pressed:
+		if dragging < 0:
+			return false
+		dragging = -1
+		_sync()
+		return true
+	if event.ctrl_pressed or drag_box.button_pressed:
+		return false
+	var end: int = studio.pick_handle(event.position)
+	if end < 0:
+		return false
+	var name: String = studio.skeleton.get_bone_name(end)
+	if PoseTools.zone_of(name) in locked():
+		status.text = "%s está bloqueado." % PoseTools.ZONES[PoseTools.zone_of(name)]
+		_press_at = event.position  # al soltar sin mover, el toque elige el hueso como siempre
+		return true
+	dragging = end
+	choose_end(end)  # D10c
+	studio.begin_drag(end)
+	status.text = BoneLabels.label(name)
+	return true
+
+
+## D10c: el extremo que lleva el gizmo (-1: ninguno).
+func choose_end(end: int) -> void:
+	chosen_end = end
+	_place_gizmo()
+
+
+func set_gizmo_mode(mode: int) -> void:
+	if gizmo != null:
+		gizmo.mode = mode
+	gizmo_modes[0 if mode == TransformGizmo.Mode.MOVE else 1].set_pressed_no_signal(true)
+
+
+func _place_gizmo() -> void:
+	if gizmo == null:
+		return
+	gizmo.visible = chosen_end >= 0 and is_open() and is_visible_in_tree()
+	if gizmo.visible:
+		gizmo.target = studio.end_frame(chosen_end)
+
+
+func _on_gizmo_moved(axis: Vector3, meters: float) -> void:
+	if _end_free():
+		studio.move_end(chosen_end, axis, meters, keep_box.button_pressed)
+		_place_gizmo()
+
+
+func _on_gizmo_turned(axis: Vector3, radians: float) -> void:
+	if _end_free():
+		studio.turn_end(chosen_end, axis, radians)
+
+
+## D10c: hay extremo elegido y su parte no está bloqueada (si lo está, lo dice).
+func _end_free() -> bool:
+	if chosen_end < 0 or not is_open():
+		return false
+	var zone := PoseTools.zone_of(studio.skeleton.get_bone_name(chosen_end))
+	if zone in locked():
+		status.text = "%s está bloqueado." % PoseTools.ZONES[zone]
+		return false
+	return true
 
 
 ## Los deslizadores y sus valores, desde la pose de ahora (sin girar nada).
@@ -686,6 +821,9 @@ func _build_lights() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_open() and is_visible_in_tree():  # D10: los círculos siguen a la cámara
+		frame.queue_redraw()
+	_place_gizmo()  # D10c
 	if studio.character != null and not studio.lights.entries.is_empty():
 		light_clock += delta
 		studio.lights.step(light_clock)
