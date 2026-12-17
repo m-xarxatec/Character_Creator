@@ -466,6 +466,8 @@ static func finish(job: Dictionary) -> Node3D:
 					PolyLevels.reduce_mesh(piece, job["poly_ratio"])
 			job["poly_triangles"] = PolyLevels.triangles(character)
 		if job.get("game", false):  # M40: al final, sobre el personaje ya hecho
+			var body := character.find_children("*", "Skeleton3D", true, false)[0].get_child(0) as MeshInstance3D
+			job["game_body"] = {"mesh": body.mesh, "skin": body.skin}  # M40b2: la física se mide con el cuerpo, no la malla junta
 			GameMerge.apply(character)
 	return character
 

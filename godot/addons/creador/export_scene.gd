@@ -25,6 +25,8 @@ extends RefCounted
 ## cambia; sin peinado, todo como antes.
 ## D11a (ficha `ruta/pasos/D11_hombro_brazo_arriba.md`): cada fotograma, SETUP pone los pesos de las formas correctivas
 ## del hombro (corr_shoulder_*) con la cuenta de ShoulderCorrectives.weights_of copiada (deben dar lo mismo).
+## M40b2 (ficha `ruta/pasos/M40b2_toon_malla_junta.md`): con «Optimizado para juego», scene["atlas"] = true: el .tres es
+## el de GameToon y SETUP le pone (a él y a su contorno) la textura de color del material del .glb en base_tex.
 
 const PoseRetarget := preload("pose_retarget.gd")
 const TEMP := "user://escena_exportada.tscn"
@@ -39,6 +41,7 @@ const SETUP := """extends AnimationPlayer
 @export var head_up := 0.075  # D29: centro de la cabeza, en metros a lo largo del hueso Head
 @export var hair_material: Material  # D29b: el toon del pelo (<nombre>_pelo.tres)
 @export var hair := ''  # D29b: la malla del pelo
+@export var atlas := false  # M40b2: base_tex = la textura de color del .glb (malla junta)
 
 var _skeleton: Skeleton3D
 var _head := -1
@@ -48,6 +51,8 @@ var _corrected: Array[MeshInstance3D] = []  # D11a: mallas con formas correctiva
 func _ready() -> void:
 	var mesh := get_parent().find_child(body, true, false) as MeshInstance3D
 	if mesh != null:
+		if atlas:
+			_use_atlas(mesh)
 		mesh.material_override = material
 	var hair_mesh := get_parent().find_child(hair, true, false) as MeshInstance3D if hair != '' else null
 	if hair_mesh != null:
@@ -61,6 +66,15 @@ func _ready() -> void:
 		for item in _skeleton.find_children('*', 'MeshInstance3D', true, false):
 			if item.mesh != null and item.find_blend_shape_by_name('corr_shoulder_up_r') >= 0:
 				_corrected.append(item)
+
+
+## M40b2: la textura de color del .glb, en el material y en su contorno (antes del override).
+func _use_atlas(mesh: MeshInstance3D) -> void:
+	var source := mesh.get_active_material(0) as BaseMaterial3D
+	var pass_material := material as ShaderMaterial
+	while source != null and pass_material != null:
+		pass_material.set_shader_parameter('base_tex', source.albedo_texture)
+		pass_material = pass_material.next_pass as ShaderMaterial
 
 
 ## F123: la posición de la cadera va en metros; Godot la multiplicará por motion_scale. Una vez por animación (compartida
@@ -310,6 +324,7 @@ static func _player(scene: Dictionary) -> AnimationPlayer:
 	player.set("body", scene["body"])
 	player.set("head_axes", scene.get("head_axes", Basis()))  # D29
 	player.set("head_up", scene.get("head_up", 0.075))
+	player.set("atlas", scene.get("atlas", false))  # M40b2
 	if not scene.get("hair", {}).is_empty():  # D29b: el material lo pone save (ruta relativa)
 		player.set("hair", scene["hair"]["name"])
 	return player

@@ -46,6 +46,7 @@ const Platform := preload("platform.gd")  # M50: packs del usuario, solo donde l
 const SpeciesData := preload("../addons/creador/species_data.gd")
 const CharacterUpdater := preload("../addons/creador/character_updater.gd")
 const Preset := preload("../addons/creador/preset.gd")
+const GameToon := preload("../addons/creador/game_toon.gd")  # M40b2
 const BodyMaterial := preload("../addons/creador/body_material.gd")
 const StyleLibrary := preload("../addons/creador/style_library.gd")  # M8
 const GlbExporter := preload("../addons/creador/glb_exporter.gd")
@@ -423,7 +424,7 @@ func export_glb(path: String, use_cache := true, for_blender := false) -> Error:
 ## F41: for_blender = perfil Blender (GlbExporter, D64): huesos sin los ejes del perfil y solo el .glb.
 ## M14: cull = borrar la piel tapada por la ropa (GlbExporter, SkinCull). M36: damage = zonas de daño (DamageZones).
 ## D16: poly_ratio < 1 = menos triángulos en el cuerpo, las prendas y el pelo (PolyLevels).
-## M40: game = optimizado para juego (una malla, un material y un atlas: GameMerge); solo el .glb.
+## M40: game = optimizado para juego (una malla, un material y un atlas: GameMerge). M40b2: con su .tres (GameToon) y su .tscn.
 func start_export(use_cache := true, for_blender := false, cull := false, damage := false, game := false,
 		poly_ratio := 1.0) -> Dictionary:
 	var cache: Variant = style.shape_cache() if use_cache and style != null else null
@@ -435,6 +436,7 @@ func start_export(use_cache := true, for_blender := false, cull := false, damage
 		func(state: Dictionary) -> Dictionary: return HairScene.read(state["simulador"]))  # D6a
 	if game:  # M40
 		job["game"] = true
+		job["game_toon"] = GameToon.make(species.mesh)  # M40b2
 	if poly_ratio < 1.0:  # D16: las piezas (prendas y pelo); ni ojos, ni piercings, ni accesorios rígidos
 		job["poly_ratio"] = poly_ratio
 		job["poly_names"] = pieces.values().map(func(p: MeshInstance3D) -> StringName: return p.name)
@@ -457,21 +459,43 @@ func finish_export(job: Dictionary, path: String) -> Error:
 func finish_export_begin(job: Dictionary) -> Dictionary:
 	var character := GlbExporter.finish(job)
 	var ctx := {"character": character, "hair": null, "scene": {}, "fisica": []}
-	if job["for_blender"] or job.get("game", false) or character == null:  # F41 (D64) y M40: solo el .glb
+	if job["for_blender"] or character == null:  # F41 (D64): solo el .glb
 		return ctx
+	var game: bool = job.get("game", false)  # M40b2: la malla junta lleva el pelo; su toon va en game_toon
+	var stand_in := _body_stand_in(character, job.get("game_body", {}))  # M40b2: los choques, con el cuerpo solo
 	ctx["hair"] = HairScene.measure(job["hair"], character) if job["hair"] else null
 	ctx["fisica"] = job.get("fisica", []).map(func(data: Dictionary) -> SpringBoneSimulator3D: return HairScene.measure(data, character))
+	if stand_in:
+		stand_in.get_parent().remove_child(stand_in)
+		stand_in.free()
 	ctx["scene"] = ExportScene.read(character, animations, retarget.limits if retarget else {}, species.skeleton,
-		HEAD_CENTER_UP, job.get("hair_toon", {}))  # D29: los ejes y el centro de la cabeza; D29b: el toon del pelo
+		HEAD_CENTER_UP, {} if game else job.get("hair_toon", {}))  # D29: los ejes y el centro de la cabeza; D29b: el toon del pelo
+	if game:
+		ctx["scene"]["atlas"] = true
 	return ctx
+
+
+## M40b2: con la malla junta, una copia del cuerpo de antes de juntar como primer hijo del esqueleto (lo que mide
+## HairScene); null si no hace falta. Quitarla antes de leer la escena.
+func _body_stand_in(character: Node3D, body: Dictionary) -> MeshInstance3D:
+	if body.is_empty():
+		return null
+	var skeleton := character.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var stand_in := MeshInstance3D.new()
+	stand_in.mesh = body["mesh"]
+	stand_in.skin = body["skin"]
+	skeleton.add_child(stand_in)
+	skeleton.move_child(stand_in, 0)
+	return stand_in
 
 
 func finish_export_end(ctx: Dictionary, job: Dictionary, path: String, write_error: Error) -> Error:
 	var character: Node3D = ctx["character"]
 	if character == null:
 		return ERR_INVALID_DATA
-	var only_glb: bool = job["for_blender"] or job.get("game", false)
-	var error := GlbExporter.write_end(character, null if only_glb else job["toon"], path, write_error)
+	var only_glb: bool = job["for_blender"]
+	var toon: ShaderMaterial = job.get("game_toon", job["toon"])  # M40b2
+	var error := GlbExporter.write_end(character, null if only_glb else toon, path, write_error)
 	var hair: SpringBoneSimulator3D = ctx["hair"]
 	if error == OK and not only_glb:
 		error = ExportScene.save(path, ctx["scene"], HairScene.prepare(hair) if hair else null,

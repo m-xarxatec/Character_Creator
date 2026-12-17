@@ -1452,6 +1452,16 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle e
 - [ ] Con la piel de «Metal» (Acabado) y la prenda base, ¿la piel brilla y la prenda no, como en el normal?
 - [ ] Sabido: las líneas del ojo siguen con recorte y el optimizado sigue sin `.tres` toon (idea M40b2).
 
+### M40b2 — Material anime para la malla junta
+
+Abrir el editor `(ulimit -v 8000000; godot --path godot)`, ponerle ropa, peinado y el orbe; «Exportar .glb» con «Optimizado para juego» encendida. Copiar el `.glb`, el `.tres` y la `.tscn` a un proyecto de Godot vacío, abrir la `.tscn` y darle a «play» (F6).
+
+- [ ] ¿El aviso de «Guardado optimizado para juego» lista el `.glb`, el `.tres` y la `.tscn`?
+- [ ] Al jugar, ¿el personaje se ve anime (sombra en dos tonos), con su contorno, y con los colores de piel, ropa, pelo y maquillaje como en el editor?
+- [ ] ¿Las líneas del ojo y las pestañas se ven (sin cuadros) como en el `.glb`?
+- [ ] ¿Se anima (reposo) y el pelo con cadenas se mueve como en la exportación normal?
+- [ ] Sabido: en el toon no hay metal ni neón (el `.glb` sí los lleva), ni sombra de cara limpia, ni brillo de piel, ni el contorno más fino en cara y manos.
+
 ### D16 — Niveles de polígonos al exportar
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ponerle pelo y ropa; «Exportar .glb» cuatro veces, con «Polígonos» en Completo, Medio, Ligero y Low-poly (a nombres distintos). Abrir los `.glb` en Godot o en un visor glTF.
@@ -1639,4 +1649,5 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D17c — Relieve de verdad: `MIN_DIFF` 0,02 de `probar_relieve_bump.gd` (diferencia mínima de N·L entre una pared del surco y lo plano; medido 0,14–0,21); `RELIEF_HEIGHT` 0,004 m en `toon_soft`.
 - [ ] D29 — Cabeza en el juego: `ROT_MAX_DEG` 0,5°, `POS_MAX_MM` 1 mm y `TURN_TOL_DEG` 1° de `probar_cabeza_juego.gd` (medido 0,04°, 0,0002 mm y 90,000°).
 - [ ] D29b — Pelo toon en el juego: `TURN_TOL_DEG` 1° de `probar_pelo_toon_juego.gd` (medido 90,000°).
+- [ ] M40b2 — Toon de la malla junta: `MAX_TRES` 100 000 bytes de `probar_optimizado_toon.gd` (medido 63 014).
 - [ ] D10 — Posar arrastrando: `REACH_MM` 1 mm y `STRETCH_MM` 2 mm de `probar_posar_arrastrando.gd` (medido 0,0002 mm al alcance; estirado, < 1 mm); círculos de 9 px y toque a 24 px.

@@ -4,7 +4,7 @@ extends SceneTree
 # (rígida, 3 zonas). Con la casilla: 1 malla, 1 superficie, 1 material, 2 texturas (MASK; color y, por el hacha
 # metálica, metal/rugosidad de M40b1); mismos huesos y anclajes;
 # formas VRM presentes y a 0 (la del cuerpo, igual); pesos válidos y en su hueso; posiciones y color por vértice iguales;
-# el atlas da en cada vértice el color de su parte por separado; sin .tres ni .tscn. Sin la casilla, el .glb es el de
+# el atlas da en cada vértice el color de su parte por separado; con .tres y .tscn (M40b2, aprobado 2026-12-17). Sin la casilla, el .glb es el de
 # siempre (la ruta con game = false da el mismo archivo que export_glb; comprobado además contra un .glb de antes del
 # cambio, ficha §5). Mide el .glb y las mallas antes/después.
 # Uso:
@@ -83,8 +83,8 @@ func _check_export() -> void:
 	var start := Time.get_ticks_msec()
 	check("exportar optimizado", view.finish_export(_job(view, true), OUT_ON) == OK)
 	print("  MEDIDA exportar optimizado: %d ms" % (Time.get_ticks_msec() - start))
-	check("optimizado: sin .tres ni .tscn", not FileAccess.file_exists(OUT_ON.get_basename() + ".tres")
-		and not FileAccess.file_exists(OUT_ON.get_basename() + ".tscn"))
+	check("optimizado: con .tres y .tscn (M40b2)", FileAccess.file_exists(OUT_ON.get_basename() + ".tres")
+		and FileAccess.file_exists(OUT_ON.get_basename() + ".tscn"))
 	_check_files()
 	var parts: Node3D = exporter.finish(_job(view, false))
 	var job_on := _job(view, true)

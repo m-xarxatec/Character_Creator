@@ -9,7 +9,9 @@ extends RefCounted
 ##   FLAT px por color liso; las transparentes, con recorte (MASK) y las de dos caras, con los triángulos duplicados.
 ## - M40b1 (ficha `ruta/pasos/M40b_optimizado_completo.md`): metal y rugosidad en un atlas ORM (G rugosidad, B metal)
 ##   y la emisión en otro, con las mismas baldosas; cada uno solo si hace falta (algo no mate, algo que emite).
-## - Se pierden UV2, el borde suave de las líneas (recorte) y el alfa del color por vértice de las opacas.
+## - M40b2: la máscara del ojo del cuerpo (UV2.x, AC.3c) pasa a la malla junta (0 en las demás partes): el contorno no
+##   entra en los ojos.
+## - Se pierden el resto de UV2, el borde suave de las líneas (recorte) y el alfa del color por vértice de las opacas.
 
 const MeshBaker := preload("mesh_baker.gd")
 const ATLAS_SIZE := 2048
@@ -71,7 +73,7 @@ static func _surfaces(parts: Array, skeleton: Skeleton3D) -> Array:
 					moved[v] -= base[v]
 				deltas[String(part.mesh.get_blend_shape_name(k))] = moved
 			var material := part.mesh.surface_get_material(s) as BaseMaterial3D
-			out.append({"arrays": arrays, "deltas": deltas, "material": material, "bones": bones,
+			out.append({"arrays": arrays, "deltas": deltas, "material": material, "bones": bones, "eye_mask": part == parts[0],
 				"poses": range(part.skin.get_bind_count()).map(func(i: int) -> Transform3D: return part.skin.get_bind_pose(i)),
 				"two_sided": material != null and material.cull_mode == BaseMaterial3D.CULL_DISABLED})
 	return out
@@ -349,9 +351,9 @@ static func _merge(surfaces: Array, tiles: Array) -> Dictionary:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	var keys := [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR, Mesh.ARRAY_BONES,
-		Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX]
+		Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_INDEX, Mesh.ARRAY_TEX_UV2]
 	var empty := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array(),
-		PackedFloat32Array(), PackedInt32Array()]
+		PackedFloat32Array(), PackedInt32Array(), PackedVector2Array()]
 	for k in keys.size():
 		arrays[keys[k]] = empty[k]
 	var morphs := {}
@@ -393,6 +395,7 @@ static func _part(surface: Dictionary, tile: Dictionary, flipped: bool, first: i
 			normals[v] = -normals[v]
 	part[Mesh.ARRAY_NORMAL] = normals
 	part[Mesh.ARRAY_TEX_UV] = _uvs(arrays[Mesh.ARRAY_TEX_UV], count, tile)
+	part[Mesh.ARRAY_TEX_UV2] = _eye_mask(arrays[Mesh.ARRAY_TEX_UV2] if surface["eye_mask"] else null, count)
 	var source: Variant = arrays[Mesh.ARRAY_COLOR]
 	var colors := PackedColorArray()
 	colors.resize(count)
@@ -420,6 +423,16 @@ static func _part(surface: Dictionary, tile: Dictionary, flipped: bool, first: i
 		indices[t + 2] = first + (second if flipped else indices[t + 2])
 	part[Mesh.ARRAY_INDEX] = indices
 	return part
+
+
+## M40b2: UV2 con solo la máscara del ojo en x (la del cuerpo; ceros en las demás partes).
+static func _eye_mask(uv2: Variant, count: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	out.resize(count)
+	if uv2 != null and (uv2 as PackedVector2Array).size() == count:
+		for v in count:
+			out[v] = Vector2(uv2[v].x, 0.0)
+	return out
 
 
 ## Las UV en el atlas: dentro de la baldosa (textura) o en su centro (color liso o sin UV).

@@ -545,7 +545,8 @@ func _export_done(path: String, error: Error, for_blender := false, game := fals
 	export_button.text = "Exportar .glb"
 	export_button.disabled = false
 	if error == OK and game:  # M40
-		_tell("Exportar .glb", "Guardado optimizado para juego (una malla, un material y una textura):\n%s" % path)
+		_tell("Exportar .glb", "Guardado optimizado para juego (una malla y un material):\n%s\n%s\n%s" % [path,
+			path.get_basename() + ".tres", path.get_basename() + ".tscn"])  # M40b2: con su toon y su escena
 	elif error == OK and for_blender:
 		_tell("Exportar .glb", "Guardado para Blender:\n%s" % path)
 	elif error == OK:
