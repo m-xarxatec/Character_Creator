@@ -639,6 +639,7 @@ def main():
         p = np.vstack([h for h in hang if np.sign(h[:, 0].mean()) == s])
         cards[0].setdefault("fisica", []).append(
             fisica_pack.colgante(p, p[p[:, 1].argmax()], p[p[:, 1].argmin()], "Hips", 0.02))
+    fisica_pack.holgada(cards[0], OUT, "bajo")                                # D30: el bajo se mueve (sin las cintas)
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / (PID + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

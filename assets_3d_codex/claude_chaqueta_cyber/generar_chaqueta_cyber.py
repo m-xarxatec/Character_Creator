@@ -474,6 +474,8 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, ZONES)
+    import fisica_pack                                                       # D30: el bajo se mueve
+    fisica_pack.holgada(cards[0], OUT, "bajo")
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

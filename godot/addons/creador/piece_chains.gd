@@ -144,6 +144,8 @@ static func build(piece: MeshInstance3D, skeleton: Skeleton3D, entries: Array[Di
 		arcs.resize(base.size())
 		for i in base.size():
 			arcs[i] = _closest(lines[owners[i]], base[i])[0] if owners[i] >= 0 else 0.0
+			if owners[i] >= 0 and reaches[owners[i]] < INF:
+				rings[i] = -1  # D30: lo que cuelga con su «alcance» (cintas, mangas) no entra en el anillo del bajo
 	var chains: Array[Dictionary] = []
 	var line := 0
 	for e in valid.size():

@@ -29,7 +29,46 @@
     0.78
    ],
    "sigue_al_cuerpo": true,
-   "fisica": [],
+   "fisica": [
+    {
+     "raiz": "LeftLowerLeg",
+     "anillo": {
+      "centro": [
+       0.1802,
+       0.3944,
+       0.0041
+      ],
+      "radio": 0.153,
+      "alto": 0.2813,
+      "cadenas": 8
+     },
+     "segmentos": 3,
+     "radio": 0.05,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
+     "arrastre": 0.4,
+     "gravedad": 0.0
+    },
+    {
+     "raiz": "RightLowerLeg",
+     "anillo": {
+      "centro": [
+       -0.1801,
+       0.3944,
+       0.0042
+      ],
+      "radio": 0.1528,
+      "alto": 0.2813,
+      "cadenas": 8
+     },
+     "segmentos": 3,
+     "radio": 0.05,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
+     "arrastre": 0.4,
+     "gravedad": 0.0
+    }
+   ],
    "miniatura": "",
    "anclaje": {
     "hueso": "",

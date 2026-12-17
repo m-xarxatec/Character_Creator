@@ -937,6 +937,22 @@ subo Músculo al máximo con Grasa y Complexión al mínimo (lo que más marca b
 - [ ] Leotardo con mangas: el cuerpo igual; solo las mangas sueltas se suavizan.
 - [ ] Traje futurista y arnés de tiras van sin holgura (`"holgura": false`): idénticos a antes.
 - [ ] Ponerse la ropa no se nota más lento (+0,16 s la sudadera, +0,28 s el jersey).
+- [ ] D22c (radio elegido por recomendación, 3 cm): ¿basta el suavizado? Si quiero más, se pasa a 5 cm
+  (`LOOSE_RADIUS` en `body_fit.gd`: marca 25–44 % menos, algo más lento y el kigurumi entra algo más en el pecho).
+
+### D30 — Movimiento en la ropa holgada (recomendaciones aplicadas el 2026-12-17)
+
+Herramienta **Ropa** y luego **Pose** (o la animación de andar): sudadera, bomber, chaquetas (con capucha, tecno, cyber,
+negra), kigurumi y los dos pantalones cargo.
+
+- [ ] Al andar, el bajo de las sudaderas y chaquetas se balancea un poco; el resto de la prenda sigue al cuerpo.
+- [ ] Chaquetas cortas (con capucha y tecno): su bajo se mueve con el pecho (raíz UpperChest); ¿se mete en la piel?
+  (las cadenas entran hasta 13 mm; con la cadera como raíz entraban 30–43 mm).
+- [ ] Chaqueta negra: el bajo y las cintas se mueven cada uno lo suyo.
+- [ ] Perneras del kigurumi y de los cargo: el balanceo es grande (8–10 cm). ¿Demasiado? (Se puede subir la rigidez:
+  con el doble, el cargo baja a unos 5 cm.)
+- [ ] Quieta, ninguna prenda se mueve sola.
+- [ ] El jersey rosa queda sin movimiento (su anillo arrastraría el body ceñido): ¿vale así?
 
 ### F88 — Linterna y orbe: zona 0 = metal
 
@@ -1689,3 +1705,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M40b2 — Toon de la malla junta: `MAX_TRES` 100 000 bytes de `probar_optimizado_toon.gd` (medido 63 014).
 - [ ] D10 — Posar arrastrando: `REACH_MM` 1 mm y `STRETCH_MM` 2 mm de `probar_posar_arrastrando.gd` (medido 0,0002 mm al alcance; estirado, < 1 mm); círculos de 9 px y toque a 24 px.
 - [ ] D22b — Ropa holgada (`body_fit.gd`): R 3 cm, 24 vecinos, PEGADO 4 mm, SUELTO 25 mm, zona de 6 cm (percentil 10, de 8 a 12 mm); en `probar_ropa_holgada.gd`, la sudadera baja ≥ 20 % (medido 26 %).
+- [ ] D30 — Ropa holgada en movimiento: `MOVE_MM` 10 en `probar_fisica_holgadas.gd`; en `fisica_pack.py`, `ALTO_BAJO` 0,09 m y `BAJO_RODILLA` 0,08 m.

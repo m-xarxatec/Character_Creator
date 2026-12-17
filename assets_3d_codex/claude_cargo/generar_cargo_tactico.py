@@ -392,6 +392,8 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, ZONES)
+    import fisica_pack                                                       # D30: las perneras se mueven
+    fisica_pack.holgada(card, OUT, "perneras")
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / (PID + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

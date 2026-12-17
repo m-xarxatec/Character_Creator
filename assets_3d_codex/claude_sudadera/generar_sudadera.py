@@ -529,6 +529,8 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, None)
+    import fisica_pack                                                       # D30: el bajo se mueve
+    fisica_pack.holgada(pack["piezas"][0], OUT, "bajo")
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     print("MEDIDA %d vértices, %d triángulos, %d formas, %.2f MB; bajo a %.3f m" % (
         len(v), len(f), len(targets), (OUT / "sudadera_capucha.glb").stat().st_size / 1e6, v[:, 1].min()))

@@ -114,7 +114,27 @@
     0.95
    ],
    "sigue_al_cuerpo": true,
-   "fisica": [],
+   "fisica": [
+    {
+     "raiz": "UpperChest",
+     "anillo": {
+      "centro": [
+       0.0,
+       1.26,
+       0.0343
+      ],
+      "radio": 0.2298,
+      "alto": 0.09,
+      "cadenas": 24
+     },
+     "segmentos": 2,
+     "radio": 0.05,
+     "rigidez": 3.0,
+     "rigidez_punta": 1.5,
+     "arrastre": 0.4,
+     "gravedad": 0.0
+    }
+   ],
    "miniatura": "",
    "anclaje": {
     "hueso": "",

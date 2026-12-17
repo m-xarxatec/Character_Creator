@@ -117,3 +117,8 @@ cambiar el cuerpo: los cambios grandes (más alto, más ancho, más pecho, más 
   (0,0000 mm); tiempo +0,16 s (sudadera) a +0,74 s (peor pieza).
 - `probar_mapa_cuerpo`: sus referencias MP.1a, sin holgura (`fit_file(..., "", false)`; aprobado).
 - `probar_largo_prendas`: 4 fallos en la manga de `vestido_mangas`, ya presentes antes de D22 (comprobado en HEAD).
+
+## 12. D22c cerrado (2026-12-17, recomendación aplicada por orden del usuario)
+
+- Radio de serie: 3 cm (`LOOSE_RADIUS`); el jersey se queda en −12 %. Sin cambios de código. Si en la revisión visual
+  quiere más suavizado: `LOOSE_RADIUS` 0,05 (5 cm: −25 a −44 %, +0,3 a +1,3 s, el kigurumi entra algo más en el pecho).
