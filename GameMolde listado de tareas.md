@@ -14,7 +14,7 @@ Aquí está todo lo pendiente de GameMolde, ordenado de fácil a muy difícil. L
 
 ## Fáciles
 
-Cada una cabe en un paso corto. Hay 48.
+Cada una cabe en un paso corto. Hay 49.
 
 | Código | Tarea | Qué es |
 | --- | --- | --- |
@@ -66,6 +66,7 @@ Cada una cabe en un paso corto. Hay 48.
 | F122 | Idea: píxeles de piel en la silueta del leotardo (listo, falta revisión visual; ficha `ruta/pasos/F122_piel_silueta_leotardo.md`) | Visto en D8 (2026-12-16): quedan unos 17 px sueltos de la línea del cuerpo, color piel, en la silueta del leotardo (igual antes y después). Taparlos exige adelantar la línea de la pieza 2 cm o más, y entonces pinta sobre brazos y manos (ficha D8 §2.3). |
 | F123 | La cadera se mueve en el clip exportado (listo, falta revisión visual; ficha `ruta/pasos/F123_cadera_exportada.md`) | Visto en D9 (2026-12-16): `ExportScene._bake` solo guarda giros, así que en el juego la cadera no sube ni baja (sentarse, rodillas dobladas) y D9 no llega al `.glb`. Añadir la pista de posición de `Hips`. |
 | F124 | Batería: 11 pruebas en rojo de antes (listo; ficha `ruta/pasos/F124_bateria_en_rojo.md`) | Visto en la batería del 2026-12-16 (también con el código anterior a F121): `probar_ajuste_piezas` (deshacer tamaño en colas y tentáculos), `probar_codigo_personaje` (`arm_bone_length_l`, D14), `probar_fila`, `probar_inventario_b` y `probar_piercings_panel` (controles nuevos de D14, D19 y D20), `probar_linea_ojo`, `probar_luces`, `probar_mapa_zonas_programa`, `probar_plataforma`, `probar_quitar_piezas`, y en Blender `probar_glb_en_blender` y `probar_manifiesto_f78` (`cara_sombra.png`, `relieve.png`). Además, `probar_fisica_faldas` acaba con un error de memoria en `garment_length.gd:216`. Mirar cada una: arreglar el código o pedir aprobación para la prueba. |
+| F125 | Idea: cordón del kigurumi suelto de la capucha | Visto en D6d (2026-12-17): `sud.bridge_open` une los extremos abiertos del cordón con la capucha, así que el cordón no es una isla suelta y una cadena con «alcance» solo se llevaría el pompón (se separaría del cordón al andar). Cerrar los extremos del cordón en `generar_capucha.py` y darle su cadena (`fisica_pack.colgante`, raíz `UpperChest`). Para el repaso de los assets. |
 
 ## Medias
 
@@ -183,7 +184,7 @@ Cada una es una fase entera. Hay 33. D1 y D2 son de la Fase PO.
 | D6a | Física: núcleo, colas y tentáculos (listo, falta revisión visual) | Las colas de kitsune, la de tiburón y los tentáculos llevan cadenas de huesos con muelles (su eje lo escribe el generador en «fisica»): se mueven al posar y animar y salen en el `.glb` y la `.tscn`. |
 | D6b | Física: faldas y vestidos (listo, falta revisión visual) | La falda plisada, la de neos y los vestidos 1, 2 y 4 llevan un anillo de 24 cadenas que pasa la falda (también sus pesos de las piernas) a muelles que chocan con los muslos; el qipao, ajustado, no. |
 | D6c | Física: orejas largas, cintas, pompones, mangas y capas (listo, falta revisión visual) | Las orejas de conejo (y su interior, con las mismas cadenas) llevan una cadena de 4 huesos por oreja desde `Head`; las de gato son cortas y no cuelgan, y no hay capas. |
-| D6d | Física en las partes que cuelgan dentro de una prenda | Mangas sueltas del leotardo y de los vestidos 1, 2 y 4, cordones, pompones y orejas del kigurumi y cintas de la chaqueta negra: van en la misma malla que la prenda y el núcleo da la cadena a toda la malla (el cuerpo que cae a la altura del eje se iría con ella); hace falta que una entrada limite sus vértices (por distancia al eje o por zona). |
+| D6d | Física en las partes que cuelgan dentro de una prenda (**cerrado** 2026-12-17: revisado y aprobado por el usuario; ficha `ruta/pasos/D6d_fisica_dentro_prenda.md`; el kigurumi, sin física: F125) | Mangas sueltas del leotardo y de los vestidos 1, 2 y 4, cordones, pompones y orejas del kigurumi y cintas de la chaqueta negra: van en la misma malla que la prenda y el núcleo da la cadena a toda la malla (el cuerpo que cae a la altura del eje se iría con ella); hace falta que una entrada limite sus vértices (por distancia al eje o por zona). |
 | D7 | Pelo y piezas que se cruzan | Aplastar el pelo bajo la gorra, correas sobre el pelo y pernera dentro de la bota. Hacerlo con física cuando entren los cascos y demás assets: que aplasten el pelo e interactúen con él (hoy la gorra no oculta ni aplasta el pelo, visto en F15). |
 | D8 | Contorno en el borde de la ropa pegada (listo, falta revisión visual; ficha `ruta/pasos/D8_contorno_ropa_pegada.md`) | Hoy sale dentado o se cuela el color de la piel. |
 | D9 | Pies al suelo (listo, falta revisión visual; ficha `ruta/pasos/D9_pies_al_suelo.md`) | Que los pies no floten al animar con las rodillas dobladas. |

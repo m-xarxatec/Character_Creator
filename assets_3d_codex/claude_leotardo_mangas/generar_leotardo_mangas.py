@@ -6,7 +6,7 @@ Escribe godot/packs/claude_leotardo_mangas/: una sola pieza (ranura «ropa_torso
   pespuntes a trazos, costuras y arrugas en relieve. Cuello inclinado con forro.
 - Mangas: goma fruncida y campana de dos paños (generatrices de la cinta a la arista del brazo), apartada de la piel del
   brazo y la mano (clear_arm) y colgada de la piel del brazo con su altura (sigue al brazo si engorda); abierta por dentro entre
-  dos cintas. Pesos por t.
+  dos cintas. Pesos por t. D6d: «fisica», una cadena por manga desde el codo (herramientas/fisica_pack.py).
 Zonas (COLOR_0): (0,0,0) tela, r gasa, g cinta, b cuello, r+g forro, r+b costuras.
 """
 import json, math, sys
@@ -398,7 +398,7 @@ def sleeve(side, ring, kds):
 
 
 # ---------------- montaje y escritura ----------------
-def write(parts, out, pid, pack_id, pack_name, name, color, zones, min_move=MIN_MOVE):
+def write(parts, out, pid, pack_id, pack_name, name, color, zones, min_move=MIN_MOVE, fisica=None):
     """parts: (v, f, zona, anclas (si, sw), alturas o None, normales o None, t o None y lado)."""
     out.mkdir(parents=True, exist_ok=True)
     V, Fs, C, N, SI, SW, H, J, W, M, base = [], [], [], [], [], [], [], [], [], [], 0
@@ -423,6 +423,8 @@ def write(parts, out, pid, pack_id, pack_name, name, color, zones, min_move=MIN_
     print("MEDIDA %s: %d vértices, %d triángulos, %.2f MB + mapa %.2f MB" % (
         pid, len(V), len(Fa), path.stat().st_size / 1e6, (out / (pid + ".mapa")).stat().st_size / 1e6))
     card = tr.card(pid, name, sha, color, "ropa", "ropa_torso", ["ropa_piernas"], mapa=info)
+    if fisica:
+        card["fisica"] = fisica                                              # D6d
     pack = {"formato": "gamemolde-pack", "version": 1, "id": pack_id, "nombre": pack_name, "autor": "GameMolde",
             "licencia": "CC0-1.0", "origen": "", "piezas": [card]}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
@@ -505,18 +507,25 @@ def main():
     for mesh, zone in collar():
         mv = np.asarray(mesh[0], float)
         parts.append((mv, mesh[1], zone, sud.nearest_skin(mv, 8, neck), False, None, None, None))
+    fisica = []
     for side, s in sud.SIDES.items():
         (gv, gf), gt, ring = gum(side)
         arm = (sud.arm_w > 0.5) & (np.sign(P0[:, 0]) == s) & ~sud.hand_like
         parts.append((gv, gf, "gasa", sud.nearest_skin(gv, 8, arm), False, None, None, None))
         m = (np.sign(P0[:, 0]) == s) & ((sud.arm_w > 0.5) | sud.hand_like)
         b = (sud.arm_w < 0.1) & ~sud.hand_like & (sud.main_bone != "Head")
+        own = []
         for (mv, mf), t, zone in sleeve(side, ring, (cKDTree(P0[m]), cKDTree(P0[b]))):
             parts.append((mv, mf, zone, arm_anchor(side, mv), True, None, t, side))
+            own.append(mv)
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
+        import fisica_pack
+        fisica.append(fisica_pack.manga(np.vstack(own), side, sud.joint_pos))  # D6d: la manga, desde el codo
     for k, p in enumerate(parts):
         if len(p[0]) > 400:
             print("  ", p[2], len(p[0]), len(p[1]))
-    write(parts, OUT, PID, "claude_leotardo_mangas", "Leotardo con mangas sueltas (pruebas)", NAME, [0.90, 0.89, 0.93], ZONES)
+    write(parts, OUT, PID, "claude_leotardo_mangas", "Leotardo con mangas sueltas (pruebas)", NAME, [0.90, 0.89, 0.93], ZONES,
+          fisica=fisica)
 
 
 if __name__ == "__main__":

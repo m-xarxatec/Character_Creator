@@ -10,6 +10,7 @@ cuerpo; las formas del pecho, propias (la tela cuelga, como el qipao).
 - Mangas sueltas por el eje suave del brazo: puño fruncido, globo, volante negro y volante blanco.
 Zonas (COLOR_0): (0,0,0) falda, r mangas, g volantes, b corpiño, r+g ribetes.
 D6b: «fisica», un anillo de cadenas bajo la cadera (RING; herramientas/fisica_pack.py), también en el vestido 4.
+D6d: con el anillo, una cadena por manga desde el codo (fisica_pack.manga).
 """
 import json, math, sys
 from pathlib import Path
@@ -639,6 +640,8 @@ def write(body, arms, out, pid, pack_id, pack_name, name, color, zones, ring=Non
     if ring:                                                                 # D6b: (arriba, segmentos)
         import fisica_pack
         card["fisica"] = [fisica_pack.anillo(allv, *ring)]                   # sin las mangas
+        card["fisica"] += [fisica_pack.manga(np.vstack([a[0] for a in arms if a[3] == side]), side, sud.joint_pos)
+                           for side in sud.SIDES]                            # D6d: las mangas, desde el codo
     (out / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / (pid + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

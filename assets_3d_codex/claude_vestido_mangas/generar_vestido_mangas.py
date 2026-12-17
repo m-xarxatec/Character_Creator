@@ -11,6 +11,7 @@ Escribe godot/packs/claude_vestido_mangas/: vestido_mangas, una sola pieza (ranu
   eje suave del brazo, con radio impuesto (0,058 → 0,140) y 6 ondas en el bajo (t = 2,35), dos caras.
 - Zonas en COLOR_0: (0,0,0) falda, r mangas, g tiras, b corpiño.
 - D6b: «fisica», un anillo de cadenas desde las aberturas (y = Y_SLIT; herramientas/fisica_pack.py).
+- D6d: y una cadena por manga campana, desde el codo (fisica_pack.manga).
 """
 import json, math, sys
 from pathlib import Path
@@ -458,6 +459,8 @@ def main():
     zonas_pack.poner(pack, OUT, ZONES)
     import fisica_pack                                                       # D6b
     cards[0]["fisica"] = [fisica_pack.anillo(allv, Y_SLIT, RING_SEGMENTS)]  # sin las mangas
+    cards[0]["fisica"] += [fisica_pack.manga(np.vstack([s[0] for s in sleeves if s[3] == side and s[2] == "bell"]),
+                                             side, sud.joint_pos) for side in sud.SIDES]  # D6d
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / (PID + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

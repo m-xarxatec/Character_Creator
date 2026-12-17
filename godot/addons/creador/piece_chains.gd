@@ -9,6 +9,8 @@ extends RefCounted
 ## final del esqueleto (los del cuerpo no cambian de índice); pesos rehechos (≤ 4, suman 1) y binds en su Skin: en
 ## reposo la malla queda donde estaba. Cada isla de la malla va a la cadena más cercana; cada vértice, a los dos huesos
 ## más cercanos por el eje, y lo de antes de «desde» (y un poco después: fundido) se queda con su peso del cuerpo.
+## D6d (partes que cuelgan dentro de una prenda): con «alcance» (metros), la cadena solo se lleva las islas con el centro
+## a menos de «alcance» de su eje; las islas lejos de toda cadena conservan sus pesos.
 ## D6b (faldas): una entrada con «anillo» en vez de «desde»/«hasta» es un anillo de «cadenas» cadenas que bajan desde la
 ## altura de «centro» (el eje, vertical, pasa por él) hasta «alto» metros más abajo; son de la falda los vértices de
 ## debajo a menos de «radio» del eje que no van con los brazos (las mangas de un vestido, en pose A, bajan hasta ahí):
@@ -70,6 +72,8 @@ static func check_entry(entry: Dictionary) -> String:
 		var points: Array = [entry.get("desde"), entry.get("hasta")] + (entry.get("por", []) if entry.get("por", []) is Array else [null])
 		if points.any(func(p: Variant) -> bool: return not _is_point(p)):
 			return "«desde», «por» o «hasta» no son puntos [x, y, z]"
+		if entry.has("alcance") and not (_is_number(entry["alcance"]) and entry["alcance"] > 0.0):  # D6d
+			return "«alcance» no son metros"
 	if not _is_number(entry.get("segmentos")) or int(entry["segmentos"]) < 2 or int(entry["segmentos"]) > MAX_SEGMENTS:
 		return "«segmentos» no es un número de 2 a %d" % MAX_SEGMENTS
 	return ""
@@ -116,11 +120,13 @@ static func build(piece: MeshInstance3D, skeleton: Skeleton3D, entries: Array[Di
 	var result: Array[PackedStringArray] = []
 	var valid: Array[Dictionary] = []
 	var lines: Array[PackedVector3Array] = []
+	var reaches := PackedFloat32Array()  # D6d: «alcance» de cada eje (INF sin él)
 	for entry in entries:
 		if _valid(entry, skeleton):
 			valid.append(entry)
 			if not entry.has("anillo"):
 				lines.append(_polyline(entry))
+				reaches.append(entry.get("alcance", INF))
 	if valid.is_empty() or piece.mesh == null or piece.skin == null or piece.mesh.get_surface_count() != 1:
 		return result
 	if not piece.transform.is_equal_approx(Transform3D.IDENTITY):
@@ -133,10 +139,10 @@ static func build(piece: MeshInstance3D, skeleton: Skeleton3D, entries: Array[Di
 	var owners := PackedInt32Array()
 	var arcs := PackedFloat32Array()
 	if not lines.is_empty():
-		owners = _owners(base, arrays[Mesh.ARRAY_INDEX], lines)
+		owners = _owners(base, arrays[Mesh.ARRAY_INDEX], lines, reaches)
 		arcs.resize(base.size())
 		for i in base.size():
-			arcs[i] = _closest(lines[owners[i]], base[i])[0]
+			arcs[i] = _closest(lines[owners[i]], base[i])[0] if owners[i] >= 0 else 0.0
 	var chains: Array[Dictionary] = []
 	var line := 0
 	for e in valid.size():
@@ -220,8 +226,10 @@ static func _point_at(line: PackedVector3Array, along: float) -> Vector3:
 	return line[line.size() - 1]
 
 
-## Cadena de cada vértice: la más cercana al centro de su isla (soldada por posición, como el pelo).
-static func _owners(points: PackedVector3Array, indices: PackedInt32Array, lines: Array[PackedVector3Array]) -> PackedInt32Array:
+## Cadena de cada vértice: la más cercana al centro de su isla (soldada por posición, como el pelo); -1 si el centro
+## queda fuera del «alcance» de todas (D6d).
+static func _owners(points: PackedVector3Array, indices: PackedInt32Array, lines: Array[PackedVector3Array],
+		reaches: PackedFloat32Array) -> PackedInt32Array:
 	var parent := HairChains._islands(points, indices)
 	var sums := {}
 	for i in points.size():
@@ -231,10 +239,10 @@ static func _owners(points: PackedVector3Array, indices: PackedInt32Array, lines
 	for root: int in sums:
 		var sum: Vector4 = sums[root]
 		var center := Vector3(sum.x, sum.y, sum.z) / sum.w
-		var best := Vector2(0, INF)  # [cadena, distancia]
+		var best := Vector2(-1, INF)  # [cadena, distancia]
 		for c in lines.size():
 			var distance := _closest(lines[c], center).y
-			if distance < best.y:
+			if distance < best.y and distance <= reaches[c]:
 				best = Vector2(c, distance)
 		chosen[root] = int(best.x)
 	var owners := PackedInt32Array()
@@ -455,7 +463,7 @@ static func _reweight(piece: MeshInstance3D, arrays: Array, base: PackedVector3A
 			var pick := _between(chains, own, _angle(base[i], center))
 			into = clampf(depth / FADE, 0.0, 1.0)
 			parts = [[pick[0], depth, 1.0 - pick[2]], [pick[1], depth, pick[2]]]
-		elif not owners.is_empty():
+		elif not owners.is_empty() and owners[i] >= 0:
 			into = clampf(arcs[i] / FADE, 0.0, 1.0)
 			parts = [[line_chain[owners[i]], arcs[i], 1.0]]
 		else:

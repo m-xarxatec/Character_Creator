@@ -9,7 +9,7 @@ Usa las herramientas del bolero (../claude_bolero_luna/generar_bolero_luna.py).
 - Puños lisos con rodete rojo; cuello alto abierto delante (fuera negro, dentro rojo, ribete) con dos ojales; capucha
   bajada (fuera negra, forro rojo).
 - Cremalleras (delante, espalda, puños, bolsillos) con dientes; cursor y tirador delante (+X) y en los puños;
-  bolsillos de ribete; dos cintas que cuelgan del bajo delante (rígidas).
+  bolsillos de ribete; dos cintas que cuelgan del bajo delante (rígidas; D6d: con una cadena cada una).
 - Zonas en COLOR_0: (0,0,0) negro, r rojo, g metal, b cintas.
 """
 import json, math, sys
@@ -612,8 +612,10 @@ def main():
             parts.append((g, "negro", *bl.follow(g[0], TORSO_MASK)))
         for g in zp:
             parts.append((g, "metal", *bl.follow(g[0], TORSO_MASK)))
+    hang = []
     for g, top in straps(O, F):
         parts.append((g, "cintas", *bl.rigid(g[0], TORSO_MASK, top)))
+        hang.append(np.asarray(g[0], float))
     kd = cKDTree(P0[bl.NOHEAD])
     for k, ((pv, _), z, *_r) in enumerate(parts):
         if not np.isfinite(pv).all():
@@ -632,6 +634,11 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, ZONES)
+    import fisica_pack                                                       # D6d: una cadena por cinta
+    for s in (1, -1):
+        p = np.vstack([h for h in hang if np.sign(h[:, 0].mean()) == s])
+        cards[0].setdefault("fisica", []).append(
+            fisica_pack.colgante(p, p[p[:, 1].argmax()], p[p[:, 1].argmin()], "Hips", 0.02))
     (OUT / "pack.json").write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / (PID + ".glb.import")).write_text('[remap]\n\nimporter="keep"\n', encoding="utf-8")
 

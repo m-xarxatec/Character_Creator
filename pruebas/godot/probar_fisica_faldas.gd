@@ -53,14 +53,24 @@ func _initialize() -> void:
 
 
 func _ring(key: String) -> Dictionary:
-	return chains_script.entries_of(_card(key))[0]
+	return _rings(_card(key))[0]
+
+
+## D6d: las entradas de las mangas (con «alcance»).
+func _sleeves(key: String) -> Array[Dictionary]:
+	return chains_script.entries_of(_card(key)).filter(func(e: Dictionary) -> bool: return e.has("alcance"))
+
+
+## Las entradas con «anillo» (D6d: los vestidos traen también las de sus mangas, que mira probar_fisica_prendas).
+func _rings(card: Dictionary) -> Array[Dictionary]:
+	return chains_script.entries_of(card).filter(func(e: Dictionary) -> bool: return e.has("anillo"))
 
 
 ## Las faldas traen su anillo y uno mal escrito no vale.
 func _check_ring_entries() -> void:
 	for key: String in SKIRTS:
-		var entries: Array[Dictionary] = chains_script.entries_of(_card(key))
-		check("%s: trae un anillo en «fisica»" % key, entries.size() == 1 and entries[0].has("anillo"))
+		var entries: Array[Dictionary] = _rings(_card(key))
+		check("%s: trae un anillo en «fisica»" % key, entries.size() == 1)
 	var good: Dictionary = _ring(SKIRTS[0])
 	check("un anillo bueno vale", chains_script.check_entry(good) == "")
 	for wrong: Dictionary in [{"centro": [0, 1]}, {"radio": 0}, {"alto": "a"}, {"cadenas": 2}, {"cadenas": 99}]:
@@ -91,7 +101,7 @@ func _check_skirt(key: String) -> void:
 	updater.pieces.append(mesh)
 	var original: ArrayMesh = mesh.mesh
 	var before: PackedVector3Array = baker.bake(mesh, skeleton)["vertices"]
-	var entries: Array[Dictionary] = chains_script.entries_of(card)
+	var entries: Array[Dictionary] = _rings(card)
 	var ring: Dictionary = entries[0]["anillo"]
 	var members := _members(mesh, skeleton, entries)
 	var legs_before := _leg_share(mesh, skeleton, members, ring)
@@ -412,7 +422,7 @@ func _check_skirt_view() -> void:
 	var ring: Dictionary = _ring(LONG)
 	check("se pone el vestido largo con su simulador y sus cadenas", view.set_piece(LONG.get_base_dir(), LONG.get_file(), true)
 		and view.piece_physics.get(LONG, {}).get("simulador") != null
-		and view.piece_physics[LONG]["simulador"].setting_count == int(ring["anillo"]["cadenas"]))
+		and view.piece_physics[LONG]["simulador"].setting_count == int(ring["anillo"]["cadenas"]) + _sleeves(LONG).size())
 	for value: float in [0.5, 1.0]:
 		view.set_piece_length(LONG, "falda", value)
 		_check_view_weights(view, skeleton, LONG, "con la falda a %.1f" % value)
@@ -477,10 +487,14 @@ func _check_skirt_export(view, key: String) -> void:
 			if exported.get_bone_name(b).begins_with(chains_script.prefix_of(key)):
 				found += 1
 				var parent := exported.get_bone_name(exported.get_bone_parent(b))
-				parents_ok = parents_ok and (parent == "Hips" or parent.begins_with(chains_script.prefix_of(key)))
+				parents_ok = parents_ok and (parent in ["Hips", "LeftLowerArm", "RightLowerArm"]  # D6d: las mangas
+					or parent.begins_with(chains_script.prefix_of(key)))
 		scene.free()
 	var entry := _ring(key)
-	check("el .glb lleva los huesos de la falda, hijos de Hips", found == int(entry["anillo"]["cadenas"]) * int(entry["segmentos"])
+	var sleeve_bones := 0
+	for sleeve: Dictionary in _sleeves(key):
+		sleeve_bones += int(sleeve["segmentos"])
+	check("el .glb lleva los huesos de la falda, hijos de Hips", found == int(entry["anillo"]["cadenas"]) * int(entry["segmentos"]) + sleeve_bones
 		and parents_ok, "%d" % found)
 	var text := FileAccess.get_file_as_string(path.get_basename() + ".tscn")
 	check("la .tscn lleva el simulador de la falda", text.contains("Fisica_" + key.get_file())
