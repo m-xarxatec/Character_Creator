@@ -1,9 +1,9 @@
 extends SceneTree
 # Paso D8 (ruta/pasos/D8_contorno_ropa_pegada.md): contorno en el borde de la ropa pegada, en la vista del editor (4 tomas:
-# torso de lado, cadera, brazo y cuerpo), con la prenda base pintada y con el leotardo (prenda ceñida sin máscara de piel).
+# torso de lado, cadera, brazo y cuerpo), con la prenda base pintada y con el leotardo (prenda ceñida; con máscara de piel desde F122).
 # - «piel en la línea» (anime): píxeles de línea con tinte de piel (azul < 2 × rojo) junto a la prenda y sin piel cerca.
-#   La línea de la prenda base no mezcla piel y prenda (step, como el relleno). En el leotardo solo se mide (MEDIDA): la
-#   línea del cuerpo aún asoma en algún píxel suelto de su silueta (ficha D8, §6).
+#   La línea de la prenda base no mezcla piel y prenda (step, como el relleno). F122 (ruta/pasos/F122_piel_silueta_leotardo.md):
+#   en el leotardo, con su máscara de piel oculta, la línea del cuerpo apenas asoma en su silueta (17 px sin ella).
 # - «borde sin línea»: píxeles de prenda que tocan piel sin línea entre las dos (la línea del dobladillo a trozos).
 #   El contorno de la pieza se adelanta como la pieza (depth_pull): con él, menos de la mitad que con el contorno sin
 #   adelantar (el de antes de D8, poniéndolo a 0 en la prueba). Anime y clásico.
@@ -13,6 +13,7 @@ extends SceneTree
 # Que detecta el fallo: en outline.gdshader, quitar el step de `garment` -> falla «piel en la línea, prenda base»
 # (4 -> 507); quitar la línea `view.xyz -= … depth_pull` -> falla «borde sin línea»; en body_view.gd, volver a poner
 # depth_pull solo en el material (sin BodyMaterial.set_depth_pull) -> falla «el contorno se adelanta como la pieza».
+# F122: quitar «oculta» de claude_leotardos/pack.json -> falla «piel en la línea, leotardo» (9 -> 17).
 
 const CELL := Vector2i(420, 560)
 const SKIN := Color(0.96, 0.80, 0.70)
@@ -22,6 +23,7 @@ const PIECE := ["claude_leotardos", "leotardo_negro"]
 const SHOTS := [["torso_lado", 90.0, 0.0, Vector3(0, 1.25, 0), 0.7], ["cadera_34", 35.0, 0.0, Vector3(0.08, 0.95, 0), 0.7],
 	["brazo", 10.0, 0.0, null, 0.6], ["cuerpo", 30.0, 0.0, Vector3(0, 1.1, 0), 1.6]]
 const SKIN_IN_LINE := 10  # PROVISIONAL (D8): píxeles de «piel en la línea» de la prenda base en las 4 tomas (medido: 4)
+const SKIN_IN_LINE_LEOTARD := 12  # PROVISIONAL (F122): lo mismo en el leotardo, con su máscara (medido: 9; sin ella, 17)
 const HEM_RATIO := 0.5  # PROVISIONAL (D8): «borde sin línea» con adelanto / sin él, como mucho (medido: 0,19 y 0,23)
 
 var repo: String
@@ -73,6 +75,7 @@ func _run() -> void:
 		print("MEDIDA leotardo %s: borde sin línea %d (sin adelanto en el contorno: %d)" % [name, after.y, before.y])
 		if anime:
 			print("MEDIDA leotardo anime: piel en la línea %d (sin adelanto en el contorno: %d)" % [after.x, before.x])
+			_check("piel en la línea, leotardo (anime)", after.x <= SKIN_IN_LINE_LEOTARD, str(after.x))
 		_check("borde sin línea, leotardo (%s)" % name, after.y <= before.y * HEM_RATIO, "%d / %d" % [after.y, before.y])
 
 

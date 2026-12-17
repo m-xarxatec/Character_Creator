@@ -1011,6 +1011,14 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Acceso
 - [ ] Leotardo (pack «Leotardos (pruebas)») y top sobre la malla: el borde de las perneras, la sisa y el escote lleva línea entera, de cerca y de lejos.
 - [ ] Decisión: con el arreglo, el dobladillo de las prendas de borde grueso lleva línea entera (antes salía a trozos). ¿Te vale, o prefieres sin línea en el dobladillo?
 
+### F122 — Piel en la silueta del leotardo
+
+El leotardo («Leotardos (pruebas)») oculta ahora la piel que tapa, como las prendas de MakeHuman.
+
+- [ ] Leotardo puesto, de lado y de tres cuartos, en anime y clásico: ¿quedan puntos color piel en su silueta? (antes 17 px en las tomas de la prueba, ahora 9).
+- [ ] Con poses del Estudio y cuerpos extremos (muy grueso, muy delgado): ¿se ve piel o un hueco por algún sitio del leotardo?
+- [ ] Decisión: con una banda de 1 cm (en vez de 4 cm) junto al borde quedarían 2 px, con más riesgo de hueco en el borde. ¿Lo pruebo así?
+
 ### M66 — Armas CC0 (Quaternius y KayKit)
 
 Pestaña **Accesorios**: packs `quaternius_armas` (24 armas) y `kaykit_armas` (6). Tú decides con cuáles te quedas.
@@ -1557,6 +1565,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
 - [ ] M61c — Pintar zonas: `RAY_MS` 50 ms por punto del rayo en `probar_pintar_zonas.gd` (medido 2,8 casco y 3,2 vestido); mapa nuevo de 1024 px si la pieza no trae textura; pincel de 2 a 64 px (de serie 8); las zonas propias empiezan en la 8.
 - [ ] D8 — Contorno de la ropa pegada: `SKIN_IN_LINE` 10 px (medido 4) y `HEM_RATIO` 0,5 (medido 0,19 y 0,23) de `probar_contorno_ropa_pegada.gd`.
+- [ ] F122 — Leotardo: `SKIN_IN_LINE_LEOTARD` 12 px de `probar_contorno_ropa_pegada.gd` (medido 9; sin máscara, 17).
 - [ ] D9 — Pies al suelo: `FLOAT_MM` 3 mm de `probar_pies_animados.gd` (antes del arreglo, de 10 a 96 mm de error).
 - [ ] F123 — Cadera exportada: `FLOOR_MM` 3 mm de `probar_cadera_exportada.gd` (medido 0,7 mm; antes 74,7).
 - [ ] M68 — Dientes: `TOUCH` 1 mm (dos labios se tocan) de `probar_dientes.gd`.

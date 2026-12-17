@@ -63,7 +63,11 @@
       0.11
      ]
     }
-   ]
+   ],
+   "oculta": {
+    "archivo": "leotardo_negro_oculta.png",
+    "sha256": "f7632fb7de9fb7a2fd82baaaf0c6034c833311a968db0bea0c2a1344e491dc83"
+   }
   }
  ]
 }

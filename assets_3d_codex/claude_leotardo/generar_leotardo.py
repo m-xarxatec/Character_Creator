@@ -8,6 +8,8 @@ puente en la ingle). Bordes que bajan a la piel, sin ribete.
 - Cuello redondo alto (1 cm bajo la base del cuello) y sin mangas (sisa en |x| = 0,15; el hombro queda de tirante).
 - Delante, tipo bikini: sube por la ingle y se para en el pliegue (donde la piel pasa a ser muslo: L hecha).
 - Detrás, braguita de bikini en curva (pedida por el responsable).
+F122: el pack lleva además leotardo_negro_oculta.png (blender/ocultar_piel.py) y su campo «oculta» en pack.json, puesto a
+mano: al regenerarlo, volver a lanzar ocultar_piel.py en una copia del pack y poner de nuevo el campo con su sha256.
 """
 import sys
 from pathlib import Path
