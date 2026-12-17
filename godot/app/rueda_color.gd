@@ -51,6 +51,7 @@ var value_slider: HSlider
 var value_track: GradientTexture2D
 var after: ColorRect
 var hex_edit: LineEdit
+var hex_typed := false  # el usuario ha escrito en el código: solo entonces se aplica al salir
 var close_button: Button
 var dropper_button: Button
 var reset_button: Button
@@ -204,7 +205,7 @@ func _refresh(notify: bool) -> void:
 	after.color = color
 	value_slider.set_value_no_signal(val * 100.0)
 	value_track.gradient.set_color(1, from_hsv(Vector3(hue, sat, 1.0)))
-	if not hex_edit.has_focus():
+	if not hex_typed:  # con el cursor en el código, este seguía viejo y al salir devolvía el color anterior
 		hex_edit.text = color.to_html(false).to_upper()
 	if notify:
 		color_changed.emit(color)
@@ -350,6 +351,7 @@ func _hex_row() -> HBoxContainer:
 	hex_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hex_edit.tooltip_text = "Código del color"
 	hex_edit.add_theme_font_override("font", ThemeBuilder.font("valor"))
+	hex_edit.text_changed.connect(func(_text: String) -> void: hex_typed = true)
 	hex_edit.text_submitted.connect(func(_text: String) -> void: _apply_hex())
 	hex_edit.focus_exited.connect(_apply_hex)
 	row.add_child(hex_edit)
@@ -360,6 +362,9 @@ func _hex_row() -> HBoxContainer:
 
 
 func _apply_hex() -> void:
+	if not hex_typed:
+		return
+	hex_typed = false
 	var text := hex_edit.text.strip_edges().trim_prefix("#")
 	if text.length() == 6 and Color.html_is_valid(text):
 		set_color(Color.html(text))

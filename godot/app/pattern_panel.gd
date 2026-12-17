@@ -82,8 +82,7 @@ func setup(body_view: SubViewportContainer, body_editor = null) -> void:
 	var zones_title := Label.new()
 	zones_title.text = "Zonas"
 	edit_box.add_child(zones_title)
-	var grid := GridContainer.new()
-	grid.columns = 3
+	var grid := HFlowContainer.new()  # 3 columnas fijas no cabían en el panel
 	edit_box.add_child(grid)
 	for index: int in ZONE_NAMES.size():
 		var box := CheckBox.new()

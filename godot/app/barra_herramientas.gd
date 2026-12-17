@@ -146,12 +146,27 @@ func _max_height() -> float:
 	return maxf(Tokens.BARRA_BOTON * 2.0, size.y - Tokens.RESERVA_VERTICAL)
 
 
-## ▴ si hay algo arriba; ▾ si hay algo abajo (solo cuando no cabe todo).
+## ▴ si hay algo arriba; ▾ si hay algo abajo (solo cuando no cabe todo). Si no cabe, las dos guardan su sitio
+## aunque no hagan falta: si ▴ apareciera al bajar, le quitaría alto a los botones y el último quedaría a medias.
 func _name_arrows() -> void:
 	var overflow := _content_height() > _max_height() + 0.5
 	var shown := _max_height() - (2 * Tokens.BARRA_FLECHA if overflow else 0)
-	up_button.visible = overflow and scroll.scroll_vertical > 0
-	down_button.visible = overflow and scroll.scroll_vertical + shown < _content_height() - 1.0
+	up_button.visible = overflow
+	down_button.visible = overflow
+	_arrow_on(up_button, overflow and scroll.scroll_vertical > 0)
+	_arrow_on(down_button, overflow and scroll.scroll_vertical + shown < _content_height() - 1.0)
+
+
+## La flecha se ve y se pulsa solo si sirve; si no, queda transparente ocupando su sitio.
+func _arrow_on(button: Button, on: bool) -> void:
+	button.disabled = not on
+	button.modulate.a = 1.0 if on else 0.0
+	button.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+
+
+## La flecha está a la vista y se puede pulsar.
+func arrow_shown(button: Button) -> bool:
+	return button.visible and not button.disabled
 
 
 func _add_tip() -> void:

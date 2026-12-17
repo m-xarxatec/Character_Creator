@@ -4,10 +4,13 @@ extends SceneTree
 # - Color → HSV → color, error < 1/255; el disco: rojo arriba, verde a 120° (sentido horario), centro blanco.
 # - Esc, ✕, «Listo» y clic fuera cierran y emiten popup_closed; «Volver al anterior» devuelve el color.
 # - La casilla toma el color y emite color_changed; una sola rueda abierta a la vez.
+# - Con el cursor en el código hex, elegir en el disco y pulsar «Listo» o el brillo deja el color nuevo; escribir un
+#   código y salir sí lo aplica.
 # - Con la casilla en cada esquina y en el centro, la rueda queda dentro de la ventana y no tapa la casilla.
 # - El círculo de la casilla mide ≥ 18 px (tema claro y oscuro); no queda ningún ColorPickerButton en godot/app.
 # Uso: (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_rueda_color.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
-# Que detecta el fallo: Tokens.MARGEN_CASILLA_COLOR = 16 (el margen viejo) → «círculo ≥ 18 px».
+# Que detecta el fallo: Tokens.MARGEN_CASILLA_COLOR = 16 (el margen viejo) → «círculo ≥ 18 px»; sin hex_typed en
+# rueda_color.gd → «disco y Listo».
 
 const CasillaColor := preload("res://../../godot/app/casilla_color.gd")
 const RuedaColor := preload("res://../../godot/app/rueda_color.gd")
@@ -34,6 +37,7 @@ func _initialize() -> void:
 	await _check_swatch_size()
 	await _check_closing()
 	await _check_color()
+	await _check_hex_focus()
 	await _check_placement()
 	_check_no_picker_left()
 	sub.free()
@@ -144,6 +148,35 @@ func _check_color() -> void:
 	check("close_open cierra la abierta", RuedaColor.current == null and not other.is_open)
 	casilla.free()
 	other.free()
+
+
+## El fallo visto: el código hex tenía el cursor, no se actualizaba y al perderlo devolvía el color anterior.
+func _check_hex_focus() -> void:
+	var casilla := _new_casilla()
+	await process_frame
+	casilla.pressed.emit()
+	await process_frame
+	var wheel: Node = RuedaColor.current
+	wheel.hex_edit.grab_focus()
+	wheel._set_hsv(0.5, 1.0, 1.0)  # como un clic en el disco
+	wheel.value_slider.grab_focus()  # pulsar el brillo quita el cursor del código
+	check("disco y brillo: sigue el color nuevo", casilla.color.is_equal_approx(Color.CYAN))
+	wheel.hex_edit.grab_focus()
+	wheel._set_hsv(0.0, 1.0, 1.0)
+	wheel.done_button.grab_focus()
+	wheel.done_button.pressed.emit()
+	await process_frame
+	check("disco y Listo: la casilla se queda el color nuevo", casilla.color.is_equal_approx(Color.RED))
+	casilla.pressed.emit()
+	await process_frame
+	wheel = RuedaColor.current
+	wheel.hex_edit.grab_focus()
+	wheel.hex_edit.text = "00FF00"  # como teclearlo: texto y text_changed
+	wheel.hex_edit.text_changed.emit("00FF00")
+	wheel.done_button.grab_focus()
+	check("escribir un código y salir lo aplica", casilla.color.is_equal_approx(Color.GREEN))
+	RuedaColor.close_open()
+	casilla.free()
 
 
 func _check_placement() -> void:
