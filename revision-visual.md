@@ -959,15 +959,15 @@ negra), kigurumi y los dos pantalones cargo.
 Herramienta **Pelo** y **Accesorios** / **Ropa**: un peinado con la gorra holgada, la ajustada o el sombrero de bruja;
 un pantalón largo (cargo, cargo táctico, traje futurista) con las botas medievales o las futuristas.
 
-- [x] Con gorra o sombrero, el pelo de arriba queda dentro (sin atravesar la copa); flequillo, melena y coletas que salen
+- [ ] Con gorra o sombrero, el pelo de arriba queda dentro (sin atravesar la copa); flequillo, melena y coletas que salen
   por debajo del borde no cambian.
-- [x] Peinados altos (afro, moños, coletas atadas arriba): se meten bajo la gorra aunque queden raros (decisión 2b). ¿Vale?
-- [x] En el borde de la gorra no hay escalón en el pelo (franja de mezcla de ~2 cm).
-- [x] Al quitar la gorra, el pelo vuelve a estar como antes.
-- [x] La pernera entra en la caña de la bota y se recoge en los ~4 cm de encima; ¿se ve bien la transición?
-- [x] Cargos con física (D30): la pernera se balancea; ¿se sale de la bota al andar? (sin choque con la bota, 3b).
-- [x] El pelo con física: ¿atraviesa el ala del sombrero al animar? (3b: sin choque; si pasa, se añade.)
-- [x] Exportar con gorra: el `.glb` lleva el pelo metido.
+- [ ] Peinados altos (afro, moños, coletas atadas arriba): se meten bajo la gorra aunque queden raros (decisión 2b). ¿Vale?
+- [ ] En el borde de la gorra no hay escalón en el pelo (franja de mezcla de ~2 cm).
+- [ ] Al quitar la gorra, el pelo vuelve a estar como antes.
+- [ ] La pernera entra en la caña de la bota y se recoge en los ~4 cm de encima; ¿se ve bien la transición?
+- [ ] Cargos con física (D30): la pernera se balancea; ¿se sale de la bota al andar? (sin choque con la bota, 3b).
+- [ ] El pelo con física: ¿atraviesa el ala del sombrero al animar? (3b: sin choque; si pasa, se añade.)
+- [ ] Exportar con gorra: el `.glb` lleva el pelo metido.
 
 ### F88 — Linterna y orbe: zona 0 = metal
 
@@ -1721,4 +1721,4 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D10 — Posar arrastrando: `REACH_MM` 1 mm y `STRETCH_MM` 2 mm de `probar_posar_arrastrando.gd` (medido 0,0002 mm al alcance; estirado, < 1 mm); círculos de 9 px y toque a 24 px.
 - [ ] D22b — Ropa holgada (`body_fit.gd`): R 3 cm, 24 vecinos, PEGADO 4 mm, SUELTO 25 mm, zona de 6 cm (percentil 10, de 8 a 12 mm); en `probar_ropa_holgada.gd`, la sudadera baja ≥ 20 % (medido 26 %).
 - [ ] D30 — Ropa holgada en movimiento: `MOVE_MM` 10 en `probar_fisica_holgadas.gd`; en `fisica_pack.py`, `ALTO_BAJO` 0,09 m y `BAJO_RODILLA` 0,08 m.
-- [x] D7 — Pelo y piezas que se cruzan: en `probar_contener.gd`, `STILL_MAX` 1 mm (medido 0) y `MS_MAX` 1200 ms (medido ~100 ms un peinado, 959 ms un pantalón largo); en `piece_contain.gd`, `BAND` 3 celdas, `PIERCE` 1 cm y `HEAD_CENTER` (0; 4; 1,2) cm.
+- [ ] D7 — Pelo y piezas que se cruzan: en `probar_contener.gd`, `STILL_MAX` 1 mm (medido 0) y `MS_MAX` 1200 ms (medido ~100 ms un peinado, 959 ms un pantalón largo); en `piece_contain.gd`, `BAND` 3 celdas, `PIERCE` 1 cm y `HEAD_CENTER` (0; 4; 1,2) cm.
