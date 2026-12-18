@@ -287,6 +287,7 @@ def main():
              export("sombrero_bruja_hebilla", buckle(front_r), fields, "Sombrero de bruja: hebilla", [0.66, 0.52, 0.3])]
     pack = {"formato": "gamemolde-pack", "version": 2, "id": "claude_sombreros", "nombre": "Sombreros (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
+    cards[0]["contiene"] = {"ranuras": ["pelo"], "centro": "Head"}  # D7: mete el pelo bajo el sombrero
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))
     import zonas_pack                                                        # MZ.3: «zonas» de cada pieza
     zonas_pack.poner(pack, OUT, None)

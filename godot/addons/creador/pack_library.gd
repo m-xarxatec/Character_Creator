@@ -50,6 +50,7 @@ const USER_ROOT := "user://packs"  # los del usuario
 const OWN_PREFIX := "propia_"  # carpeta de una pieza importada (PieceImport): la única que se borra
 const WORKSHOP_PREFIX := "taller_"  # D4: carpeta de una pieza del Taller (AssetStore)
 const ANY_SPECIES := "*"  # D4: en «especies», vale para cualquiera
+const PieceContain := preload("piece_contain.gd")  # D7
 const ZONE_MAP_MAX := 2048  # PROVISIONAL (M61b3): lado máximo del mapa de zonas (y del horneado sin textura, M61b2)
 const PNG_SIGNATURE := "89504e470d0a1a0a"  # M61b3: la firma de un PNG; sin ella no se intenta leer
 const PieceShader := preload("piece_shader.gd")  # M61b3: ZONES, las zonas que admite una pieza
@@ -358,6 +359,8 @@ func _check_piece(item: Variant, folder: String, ids: Dictionary) -> String:
 	if typeof(lengths) != TYPE_ARRAY or lengths.any(func(kind: Variant) -> bool: return typeof(kind) != TYPE_STRING) \
 			or (not lengths.is_empty() and not card["sigue_al_cuerpo"]):
 		return "pieza %s: «largos» no es una lista de textos, o la pieza no sigue al cuerpo" % id
+	if PieceContain.check(card.get("contiene")) != "":  # D7
+		return "pieza %s: %s" % [id, PieceContain.check(card.get("contiene"))]
 	if typeof(card.get("categoria", "")) != TYPE_STRING:  # M17
 		return "pieza %s: «categoria» no es un texto" % id
 	if typeof(card.get("postura", "")) != TYPE_STRING:  # M66b

@@ -56,7 +56,13 @@
       0.2
      ]
     }
-   ]
+   ],
+   "contiene": {
+    "ranuras": [
+     "pelo"
+    ],
+    "centro": "Head"
+   }
   },
   {
    "id": "gorra_plana_ajustada",
@@ -107,7 +113,13 @@
       0.2
      ]
     }
-   ]
+   ],
+   "contiene": {
+    "ranuras": [
+     "pelo"
+    ],
+    "centro": "Head"
+   }
   },
   {
    "id": "gorra_plana_ajustada_gm",

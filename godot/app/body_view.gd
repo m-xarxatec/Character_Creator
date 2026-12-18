@@ -91,6 +91,7 @@ const PieceShader := preload("../addons/creador/piece_shader.gd")  # MZ.2
 const SkinCull := preload("../addons/creador/skin_cull.gd")  # F70
 const GarmentLength := preload("../addons/creador/garment_length.gd")  # M15
 const PieceAdjust := preload("../addons/creador/piece_adjust.gd")  # M17
+const PieceContain := preload("../addons/creador/piece_contain.gd")  # D7
 const HairColors := preload("../addons/creador/hair_colors.gd")  # M22
 const PiercingPiece := preload("../addons/creador/piercing_piece.gd")  # PO.4a
 const PiercingPoints := preload("../addons/creador/piercing_points.gd")  # PO.4a
@@ -131,6 +132,7 @@ var materials  # MZ.2: MaterialLibrary (los de serie y los propios)
 var piece_zones := {}  # MZ.2: "pack/pieza" → {código 0–31 (M61b3): {"nombre", "material", "color"}}
 var piece_lengths := {}  # M15: "pack/pieza" → {"valores": {largo: 0–2}, "entera", "medidas", "cortes", "mascara", "alargada"}
 var piece_adjusts := {}  # M17: "pack/pieza" → {"valores": {ajuste: valor}, "entera", "raiz"}
+var contained := {}  # D7: "pack/pieza" → {"original": malla sin meter, "metida": la puesta}
 var body_lengths := {}  # M15: GarmentLength.fields del cuerpo (se mide una vez)
 var hair := {}  # SH.6b: "pack/pieza" → MeshInstance3D de las piezas de ranura pelo (llevan la banda de brillo)
 var hair_physics := {}  # paso PE.4b: "pack/pieza" → SpringBoneSimulator3D del peinado (si cuelga)
@@ -949,7 +951,9 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 			piece_lengths.erase(key)  # M15
 			piece_adjusts.erase(key)  # M17
 			hair.erase(key)
+			contained.erase(key)  # D7
 			_update_hide()
+			_update_contain()  # D7: lo que esta tenía dentro vuelve a su malla
 			pieces_changed.emit()
 		return true
 	var card: Dictionary = library.piece(pack_id, piece_id)
@@ -1016,6 +1020,7 @@ func set_piece(pack_id: String, piece_id: String, on: bool) -> bool:
 		piece_physics[key] = {"simulador": null, "malla": mesh.mesh, "binds": mesh.skin.get_bind_count()}
 		_hang_chains(key)
 	_update_hide()
+	_update_contain()  # D7
 	pieces_changed.emit()
 	return true
 
@@ -1112,7 +1117,7 @@ func set_piece_hem(key: String, on: bool) -> bool:
 ## M15: lo guardado del largo de la pieza puesta (su malla entera y sus medidas, al primer uso).
 func _length_entry(key: String) -> Dictionary:
 	var mesh: MeshInstance3D = pieces[key]
-	var entry: Dictionary = piece_lengths.get_or_add(key, {"valores": {}, "entera": mesh.mesh})
+	var entry: Dictionary = piece_lengths.get_or_add(key, {"valores": {}, "entera": _unsqueezed(key)})  # D7: sin meter
 	if not entry.has("medidas"):
 		entry["medidas"] = GarmentLength.fields(entry["entera"].surface_get_arrays(0), mesh.skin, species.skeleton,
 			species.joints, lengths_of(key).keys())
@@ -1136,6 +1141,7 @@ func _retrim(key: String) -> void:
 		mesh.mesh = trimmed
 		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
 	_update_hide()
+	_update_contain()  # D7
 
 
 ## M71b: [malla entera alargada con los largos de más de 1, sus medidas] (la entera si no hay; guardada mientras no
@@ -1172,17 +1178,18 @@ func set_piece_adjust(key: String, name: String, value: float) -> bool:
 	var mesh: MeshInstance3D = pieces[key]
 	var limits: Array = PieceAdjust.sliders_of(library.piece(key.get_base_dir(), key.get_file()))[name]
 	var entry: Dictionary = piece_adjusts.get_or_add(key, {"valores": {},
-		"entera": piece_physics[key]["malla"] if piece_physics.has(key) else mesh.mesh})  # D6a: la de antes de las cadenas
+		"entera": piece_physics[key]["malla"] if piece_physics.has(key) else _unsqueezed(key)})  # D6a; D7: sin meter
 	if not entry.has("raiz"):
 		entry["raiz"] = PieceAdjust.root_of(entry["entera"], mesh.skin)
 	entry["valores"][name] = clampf(value, limits[0], limits[1])
 	if piece_physics.has(key):  # D6a: las cadenas, otra vez sobre la malla ajustada
 		_hang_chains(key)
-		return true
-	var adjusted: ArrayMesh = PieceAdjust.apply(entry["entera"], entry["raiz"], entry["valores"])
-	if adjusted != mesh.mesh:
-		mesh.mesh = adjusted
-		BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
+	else:
+		var adjusted: ArrayMesh = PieceAdjust.apply(entry["entera"], entry["raiz"], entry["valores"])
+		if adjusted != mesh.mesh:
+			mesh.mesh = adjusted
+			BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
+	_update_contain()  # D7
 	return true
 
 
@@ -1209,6 +1216,39 @@ func _refit_hair() -> void:
 		HairPhysics.refit(simulator, species.mesh)
 	for state: Dictionary in piece_physics.values():  # D6a
 		HairPhysics.refit(state["simulador"], species.mesh)
+	_update_contain()  # D7: con las formas nuevas
+
+
+## D7: la malla de la pieza puesta sin meter en ningún contenedor.
+func _unsqueezed(key: String) -> ArrayMesh:
+	var state: Dictionary = contained.get(key, {})
+	return state["original"] if not state.is_empty() and pieces[key].mesh == state["metida"] else pieces[key].mesh
+
+
+## D7 (ficha `ruta/pasos/D7_pelo_piezas_cruzan.md`): cada pieza puesta, metida en los contenedores puestos que
+## contienen su ranura (PieceContain), o con su malla sin meter si no hay ninguno. Si otro cambio rehízo la malla
+## (largo, ajuste, cadenas, estilo), esa es la nueva sin meter.
+func _update_contain() -> void:
+	var holders := {}  # ranura → [[MeshInstance3D, spec], …]
+	for key: String in pieces:
+		var spec := PieceContain.spec_of(library.piece(key.get_base_dir(), key.get_file()))
+		for slot: String in spec.get("ranuras", []):
+			holders.get_or_add(slot, []).append([pieces[key], spec])
+	for key: String in pieces:
+		var mesh: MeshInstance3D = pieces[key]
+		var state: Dictionary = contained.get(key, {})
+		if not state.is_empty() and mesh.mesh != state["metida"]:
+			state = {}
+		var original: ArrayMesh = state.get("original", mesh.mesh)
+		var inside: Array = holders.get(library.piece(key.get_base_dir(), key.get_file())["ranura"], [])
+		var result: ArrayMesh = PieceContain.apply(original, mesh, inside) if not inside.is_empty() else original
+		if result != mesh.mesh:
+			mesh.mesh = result
+			BodyPiece.follow(mesh, species.mesh)  # la malla nueva empieza con las formas a 0
+		if result == original:
+			contained.erase(key)
+		else:
+			contained[key] = {"original": original, "metida": result}
 
 
 ## D6a: cadenas y simulador de una pieza con cadenas en «fisica», sobre su malla de serie con su ajuste (M17). Al
@@ -1343,6 +1383,7 @@ func _restyle_pieces(style_name: String) -> void:
 			entry["raiz"] = PieceAdjust.root_of(mesh.mesh, mesh.skin)
 			mesh.mesh = PieceAdjust.apply(mesh.mesh, entry["raiz"], entry["valores"])
 		BodyPiece.follow(mesh, species.mesh)
+	_update_contain()  # D7
 
 
 ## SH.4b: las piezas y los accesorios llevan la línea teñida como el cuerpo (cada una, del color de la pieza).

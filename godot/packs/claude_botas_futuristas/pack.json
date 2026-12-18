@@ -130,7 +130,13 @@
       0.85
      ]
     }
-   ]
+   ],
+   "contiene": {
+    "ranuras": [
+     "ropa_piernas"
+    ],
+    "eje": "piernas"
+   }
   }
  ]
 }

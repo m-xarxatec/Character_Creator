@@ -378,6 +378,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     sha, _, mapa = build()
     cards = [tr.card(PID, "Botas blindadas medievales", sha, [0.42, 0.27, 0.16], "ropa", "ropa_pies", mapa=mapa)]
+    cards[0]["contiene"] = {"ranuras": ["ropa_piernas"], "eje": "piernas"}  # D7: la pernera, dentro de la bota
     pack = {"formato": "gamemolde-pack", "version": 1, "id": "claude_botas", "nombre": "Botas (pruebas)",
             "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": cards}
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas"))

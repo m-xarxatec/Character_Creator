@@ -382,7 +382,13 @@
       0.22
      ]
     }
-   ]
+   ],
+   "contiene": {
+    "ranuras": [
+     "pelo"
+    ],
+    "centro": "Head"
+   }
   },
   {
    "id": "sombrero_bruja_cinta",

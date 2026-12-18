@@ -62,7 +62,7 @@ Ejemplos: `generar_zapatillas_futuristas.py` (todo desde cero), `generar_zapatil
 | Asset | Estado | Notas |
 | --- | --- | --- |
 | Gorra plana (holgada + GM) | Aprobada | Para cualquier peinado; deja 1,8–2,8 cm de hueco |
-| Gorra plana ajustada (+ GM) | Probada (F15, falta revisión visual) | Sin pelo o rapado; hueco de 4–6 mm |
+| Gorra plana ajustada (+ GM) | Probada (F15, falta revisión visual) | Sin pelo o rapado; hueco de 4–6 mm. D7: mete el pelo dentro (`contiene`) |
 | Falda corta plisada | Aprobada | `claude_falda/`; talle bajo, 25 cm, 16 pliegues, cintura pegada a la piel; en Accesorios (en `ropa_piernas` quitaría los shorts). Adaptable al cuerpo (76 formas, 4,9 MB); aún 100 % `Hips` (pesos de piernas en C). D6b: `fisica`, un anillo de 24 cadenas (4 huesos) bajo la cinturilla: el programa pasa la falda a ellas y le pone muelles (choques en los muslos) |
 | Sudadera oversize con capucha | Aprobada | `claude_sudadera/`; ranura `ropa_exterior` (no sustituye nada); piel copiada e hinchada (pesos y formas del cuerpo), cae recta desde el pecho, bajo a ~0,95 m, mangas hasta los nudillos, capucha bajada, bolsillo; 268 formas dispersas, 6,8 MB. Conocido: 58 caras plegadas en las axilas |
 | Casco de astronauta | Aprobado | `claude_casco/`; 4 piezas: carcasa (ranura `cabeza` con `cubre: ["pelo"]`: quita el peinado), metal (anillo, orejeras, marco, cierre, remaches), acolchado y visor espejo (sin él, casco abierto). Burbuja de 14,3 cm de radio medida sobre la cabeza (5 mm de aire + 10 mm de acolchado); anillo con 6–8 mm de holgura a cuello y hombros. 32 formas afines (se estira con la caja de la cabeza; la base sigue a los hombros), 8,3 MB |
@@ -194,14 +194,14 @@ plano: la manga es la torera hasta pasado el codo y la banda naranja tapa la uni
 
 ## Pendiente: requiere tocar el núcleo (proponer a quien lleva el proyecto)
 
-### A. Cambiar sola de holgada a ajustada según el pelo
+### A. Cambiar sola de holgada a ajustada según el pelo — ya no hace falta (D7, 2026-12-18)
 
 Hoy las piezas solo se excluyen por ranura o con `cubre`; no hay variantes condicionales.
 Propuesta: un campo en `pack.json`, por ejemplo `"variante_sin_pelo": "gorra_plana_ajustada"`, y que
 `body_view.gd` (`set_piece`) cambie a esa variante cuando no hay pieza en la ranura `pelo`, y vuelva a la
 holgada al poner pelo. Pequeño, pero es código del programa.
 
-### B. Esconder el pelo bajo la gorra (la solución buena)
+### B. Esconder el pelo bajo la gorra (la solución buena) — hecho en D7 (2026-12-18): campo `contiene`, `piece_contain.gd`
 
 Al ponerse la gorra, el pelo que queda por encima de la banda se aplasta hacia dentro, justo bajo la tela
 (lo de abajo —melena, coleta, flequillo— no se toca), como hace una gorra de verdad.

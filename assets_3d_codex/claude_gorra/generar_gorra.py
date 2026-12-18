@@ -531,7 +531,7 @@ def main():
     pack = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
         "formato": "gamemolde-pack", "version": 1, "id": "claude_gorras", "nombre": "Gorras (pruebas)",
         "autor": "GameMolde", "licencia": "CC0-1.0", "origen": "", "piezas": []}
-    new = [card(pid, nombre, sha_cap, [0.106, 0.137, 0.2]),
+    new = [dict(card(pid, nombre, sha_cap, [0.106, 0.137, 0.2]), contiene={"ranuras": ["pelo"], "centro": "Head"}),  # D7: mete el pelo dentro
            card(pid + "_gm", nombre + ": monograma GM", sha_logo, [0.96, 0.96, 0.96])]
     ids = {c["id"] for c in new}
     pack["piezas"] = sorted([c for c in pack["piezas"] if c["id"] not in ids] + new, key=lambda c: c["id"])
