@@ -75,6 +75,8 @@ const HEAD_REACH := 1.6  # M11: la cabeza no tiene un hijo arriba: su segmento s
 const MIN_FOCAL := 24.0  # M13: mm
 const MAX_FOCAL := 135.0
 const LENS_MAX_DISTANCE := 40.0  # M13: metros; con 135 mm el encuadre pide ~12 m (la vista se queda en 8)
+const PHOTO_AWAY := 10.0  # m de las cámaras de las hojas (giro y expresiones) al personaje
+const PHOTO_REACH := 2.0  # PROVISIONAL (SH.14): m que ven por delante y por detrás de él
 const SHEET_TOP := 0.4  # M13: metros sobre el hueso más alto (cabeza, pelo) en la hoja de giro
 const SHEET_SIDE := 0.35  # y a los lados (dedos) y bajo los pies
 const DEPTH_MARGIN := 0.3  # M13: metros que el gris de profundidad abarca más allá de los huesos
@@ -584,9 +586,10 @@ func _face_camera() -> Camera3D:
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = FACE_SPAN * left.distance_to(right)
-	camera.far = 100.0
+	camera.near = PHOTO_AWAY - PHOTO_REACH  # SH.14: la sombra se reparte entre near y far: justos, sale nítida
+	camera.far = PHOTO_AWAY + PHOTO_REACH
 	view.viewport.add_child(camera)  # current sigue siendo la de la vista
-	camera.global_position = (left + right) / 2.0 + Vector3(0.0, 0.0, 10.0)
+	camera.global_position = (left + right) / 2.0 + Vector3(0.0, 0.0, PHOTO_AWAY)
 	return camera
 
 
@@ -735,9 +738,10 @@ func _sheet_camera() -> Camera3D:
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = maxf(high - low, 2.0 * (reach + SHEET_SIDE))
-	camera.far = 100.0
+	camera.near = PHOTO_AWAY - maxf(PHOTO_REACH, reach + SHEET_SIDE)  # SH.14: como en _face_camera, con sitio para los brazos
+	camera.far = PHOTO_AWAY + maxf(PHOTO_REACH, reach + SHEET_SIDE)
 	view.viewport.add_child(camera)  # current sigue siendo la de la vista
-	camera.global_position = Vector3(origin.x, (low + high) / 2.0, origin.z + 10.0)
+	camera.global_position = Vector3(origin.x, (low + high) / 2.0, origin.z + PHOTO_AWAY)
 	return camera
 
 

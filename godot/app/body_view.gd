@@ -116,7 +116,12 @@ const GLOW_THRESHOLD := 0.9  # SL.2: provisional, por revisar (con el traje blan
 const GLOW_MAX := 1.5  # intensidad con el deslizador a 1
 const LIGHT_ANGLES := Vector3(-40, 30, 0)  # desde arriba, delante y a un lado; set_light gira la Y
 ## SH.4: sombra proyectada de la luz del editor, solo en estilo anime (el clásico no la usa). Los de las hojas de SH.2.
-const SHADOW := {"max_distance": 6.0, "bias": 0.03, "normal_bias": 1.0, "blur": 1.0}
+const SHADOW := {"bias": 0.03, "normal_bias": 1.0, "blur": 1.0}
+const SHADOW_REACH := 1.5  # PROVISIONAL (SH.14): m por detrás del punto mirado hasta donde llega la sombra (brazos, alas)
+const SHADOW_STEP := 0.25  # SH.14: m; el alcance va a saltos, para que el borde no tiemble al acercar la cámara
+const CAMERA_NEAR := 0.05  # los de serie de Camera3D
+const CAMERA_FAR := 4000.0
+const ORTHO_REACH := 4.0  # PROVISIONAL (SH.14): m por delante y por detrás que ve la cámara ortográfica
 const HAIR_SLOT := "pelo"
 const HEAD_CENTER_UP := 0.075  # SH.6b: centro de la cabeza, en metros a lo largo del hueso Head (la mitad de su largo)
 const RESTYLE_WAIT := 0.3  # segundos sin cambios antes de recalcular las normales del estilo
@@ -316,6 +321,7 @@ func set_animation(id: String) -> bool:
 
 
 func _process(delta: float) -> void:
+	_fit_shadow()  # SH.14
 	if species != null and BodyMaterial.is_soft(species.mesh):  # SH.6b: la banda sigue a la cabeza; D23b: y la sombra de cara
 		var head := head_transform()
 		(species.mesh.material_override as ShaderMaterial).set_shader_parameter("hair_head", head)
@@ -1482,10 +1488,25 @@ func _copy_light(mesh: MeshInstance3D) -> void:
 func _set_shadow(on: bool) -> void:
 	light.shadow_enabled = on
 	light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	light.directional_shadow_max_distance = SHADOW["max_distance"]
+	light.directional_shadow_fade_start = 1.0  # SH.14: entera hasta el final de su alcance (_fit_shadow)
 	light.shadow_bias = SHADOW["bias"]
 	light.shadow_normal_bias = SHADOW["normal_bias"]
 	light.shadow_blur = SHADOW["blur"]
+
+
+## SH.14: el mapa de sombra se reparte por todo lo que ve la cámara hasta su alcance: con 6 m fijos, de cerca el borde
+## salía a dientes y, con un teleobjetivo (más de 6 m), no había sombra. Ahora llega hasta justo detrás del personaje.
+## En ortográfica Godot no mira ese alcance, sino el plano lejano de la cámara.
+func _fit_shadow() -> void:
+	if camera == null or light == null:
+		return
+	light.directional_shadow_max_distance = snappedf(camera.distance + SHADOW_REACH, SHADOW_STEP)
+	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		camera.near = maxf(CAMERA_NEAR, camera.distance - ORTHO_REACH)
+		camera.far = camera.distance + ORTHO_REACH
+	elif camera.far != CAMERA_FAR:
+		camera.near = CAMERA_NEAR
+		camera.far = CAMERA_FAR
 
 
 ## M8: si el estilo del cuerpo pide sombra proyectada («luz» de su archivo; si no se lee, sin sombra).

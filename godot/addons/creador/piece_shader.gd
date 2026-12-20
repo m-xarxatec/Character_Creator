@@ -84,7 +84,9 @@ void vertex() {
 	mt_normal = NORMAL;
 	VERTEX += NORMAL * zone_fur[zone_of(COLOR, UV)] * shell_t;
 	vec4 view = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	view.xyz -= normalize(view.xyz) * depth_pull;
+	if (!IN_SHADOW_PASS) {  // SH.14: en el mapa de sombra, en su sitio: adelantada hacia la luz, se daba sombra a sí misma
+		view.xyz -= normalize(view.xyz) * depth_pull;
+	}
 	POSITION = PROJECTION_MATRIX * view;
 }
 
