@@ -5,7 +5,7 @@ extends SceneTree
 # labios grandes (con boca_anime): 0 cruces con la piel de la boca salvo junto a la línea donde se tocan los labios
 # (±1,5 mm; la de reposo y donde un labio toca o atraviesa al otro); boca cerrada: dientes tapados. Se miden también (sin
 # fallar) labios grandes con cada expresión. 3) aa: los dientes de abajo bajan con la mandíbula. 4) Estilo: anime →
-# dientes_anime.glb; clásico y semirrealista → dientes.glb, sin perder el color; los dos cumplen el 2.
+# dientes_anime.glb; semirrealista → dientes.glb, sin perder el color; los dos cumplen el 2.
 # Uso: (ulimit -v 4000000; timeout 900 godot --headless --path pruebas/godot -s probar_dientes.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
 # Que detecta el fallo: en body_view sin _restyle_pieces → «estilo».
 
@@ -98,7 +98,7 @@ func _check_style(view) -> void:
 	var color: Variant = (mesh.material_override as ShaderMaterial).get_shader_parameter("garment_color")
 	var zones: Dictionary = view.piece_zones.get(TEETH, {}).duplicate(true)
 	var counts := {}
-	for style: String in ["anime", "clasico", "semirrealista", "anime"]:
+	for style: String in ["anime", "semirrealista", "anime"]:
 		view.set_style_name(style)
 		mesh = view.pieces.get(TEETH)
 		var file := "dientes_anime.glb" if style == "anime" else "dientes.glb"
@@ -108,8 +108,8 @@ func _check_style(view) -> void:
 			"%s, %d vértices" % [mesh.get_meta("archivo", "") if mesh != null else "", count])
 		check("estilo %s: conserva el color y las zonas" % style, mesh != null and view.piece_zones.get(TEETH, {}) == zones
 			and (mesh.material_override as ShaderMaterial).get_shader_parameter("garment_color") == color)
-	check("estilo: la malla cambia (lisa en anime, dientes separados en los demás)", counts["anime"] > 0
-		and counts["anime"] < counts["clasico"] and counts["clasico"] == counts["semirrealista"], str(counts))
+	check("estilo: la malla cambia (lisa en anime, dientes separados en el semirrealista)", counts["anime"] > 0
+		and counts["anime"] < counts["semirrealista"], str(counts))
 
 
 # ---------------- 2. Labios ----------------
@@ -117,7 +117,7 @@ func _check_style(view) -> void:
 ## Las piezas que se prueban: {nombre: {base, offsets, tris}}: los dientes de cada estilo.
 func _piece_meshes(view) -> Dictionary:
 	var found := {}
-	for style: String in ["anime", "clasico"]:
+	for style: String in ["anime", "semirrealista"]:
 		view.set_style_name(style)
 		var mesh: MeshInstance3D = view.pieces.get(TEETH)
 		found["dientes (%s)" % style] = _arrays(mesh.mesh) if mesh != null else {}
@@ -481,7 +481,7 @@ func _check_jaw(view, meshes: Dictionary) -> void:
 			lip += skin[i].y - body["base"][i].y
 			count += 1
 	lip /= maxf(count, 1)
-	for name: String in ["dientes (anime)", "dientes (clasico)"]:
+	for name: String in ["dientes (anime)", "dientes (semirrealista)"]:
 		var data: Dictionary = meshes.get(name, {})
 		if data.is_empty():
 			continue

@@ -49,7 +49,7 @@ static func read(path: String, view: SubViewportContainer) -> Dictionary:
 
 ## Valores al editor (un cambio para Deshacer) y aspecto al material y a los ojos (estos no entran en Deshacer).
 static func apply(loaded: Dictionary, view: SubViewportContainer, editor) -> void:
-	view.set_style_name(loaded.get("estilo", "clasico"))  # SH.7a: también las piezas; M8: por nombre
+	view.set_style_name(loaded.get("estilo", "anime"))  # SH.7a: también las piezas; M8: por nombre
 	Preset.apply_look(view.species.mesh, loaded)
 	EyeStyle.apply_style(view.eyes, loaded.get("ojos", {}))  # F63
 	view.set_piercings(loaded.get("piercings", []))  # PO.4a: antes de load_values, que los recoloca

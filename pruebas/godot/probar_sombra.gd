@@ -203,7 +203,7 @@ func _check_view() -> void:
 	await _wait(5)
 	_check(view.light.shadow_enabled, "SH.7: el personaje nuevo es anime y la luz del editor proyecta sombra")
 	view.set_anime_style(false)
-	_check(not view.light.shadow_enabled, "estilo clásico: la luz del editor no proyecta sombra")
+	_check(view.light.shadow_enabled, "estilo semirrealista: también (SH.10: el clásico, que no la tenía, se quitó)")
 	view.set_anime_style(true)
 	_check(view.light.shadow_enabled, "estilo anime: la luz del editor proyecta sombra")
 	view.stretch = false
@@ -214,8 +214,6 @@ func _check_view() -> void:
 	await _measure_cost()
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		await _make_sheets()
-	view.set_anime_style(false)
-	_check(not view.light.shadow_enabled, "vuelta al clásico: sin sombra")
 
 
 ## Tiempo medio por fotograma con y sin sombra (solo orientativo en esta máquina).

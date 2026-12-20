@@ -6,7 +6,7 @@ extends SceneTree
 #   en el leotardo, con su máscara de piel oculta, la línea del cuerpo apenas asoma en su silueta (17 px sin ella).
 # - «borde sin línea»: píxeles de prenda que tocan piel sin línea entre las dos (la línea del dobladillo a trozos).
 #   El contorno de la pieza se adelanta como la pieza (depth_pull): con él, menos de la mitad que con el contorno sin
-#   adelantar (el de antes de D8, poniéndolo a 0 en la prueba). Anime y clásico.
+#   adelantar (el de antes de D8, poniéndolo a 0 en la prueba). Solo en anime: el semirrealista no lleva contorno.
 # - El depth_pull del contorno es el de la pieza, al ponerla y tras cambiar de estilo.
 # Con ventana.
 # Uso: (ulimit -v 8000000; timeout 600 godot --path pruebas/godot -s probar_contorno_ropa_pegada.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
@@ -62,20 +62,21 @@ func _run() -> void:
 	var piece: MeshInstance3D = view.pieces[PIECE[0].path_join(PIECE[1])]
 	for anime: bool in [true, false]:
 		_style(anime, false)
-		var name := "anime" if anime else "clasico"
+		var name := "anime" if anime else "semirrealista"
 		var material := piece.material_override as ShaderMaterial
 		var line := material.get_meta("outline") as ShaderMaterial
 		var pull: float = material.get_shader_parameter("depth_pull")
 		_check("el contorno se adelanta como la pieza (%s)" % name, pull > 0.0
 			and is_equal_approx(line.get_shader_parameter("depth_pull"), pull), "%s / %s" % [pull, line.get_shader_parameter("depth_pull")])
+		if not anime:  # SH.10: el semirrealista no dibuja contorno: solo se mira el depth_pull
+			continue
 		var after := await _measure()
 		line.set_shader_parameter("depth_pull", 0.0)  # el contorno de antes de D8
 		var before := await _measure()
 		line.set_shader_parameter("depth_pull", pull)
 		print("MEDIDA leotardo %s: borde sin línea %d (sin adelanto en el contorno: %d)" % [name, after.y, before.y])
-		if anime:
-			print("MEDIDA leotardo anime: piel en la línea %d (sin adelanto en el contorno: %d)" % [after.x, before.x])
-			_check("piel en la línea, leotardo (anime)", after.x <= SKIN_IN_LINE_LEOTARD, str(after.x))
+		print("MEDIDA leotardo anime: piel en la línea %d (sin adelanto en el contorno: %d)" % [after.x, before.x])
+		_check("piel en la línea, leotardo (anime)", after.x <= SKIN_IN_LINE_LEOTARD, str(after.x))
 		_check("borde sin línea, leotardo (%s)" % name, after.y <= before.y * HEM_RATIO, "%d / %d" % [after.y, before.y])
 
 

@@ -1,7 +1,7 @@
 extends SceneTree
 # D20a (ruta/pasos/D20_pieles_especiales.md): la piel transparente en la vista. Con ventana. Sin guardar capturas.
 # Detrás del cuerpo, un panel azul sin luz; piel rojiza. En el centro del pecho (media de un cuadrado de BOX px):
-# - con 0, casi nada de azul; con CLEAR, el azul del panel se ve a través (anime y clásico);
+# - con 0, casi nada de azul; con CLEAR, el azul del panel se ve a través (anime y semirrealista);
 # - sin la prepasada, el contorno de las caras de atrás oscurece el pecho: con ella, más claro;
 # - volver a 0 deja la imagen igual que al principio.
 # Uso: (ulimit -v 8000000; timeout 300 xvfb-run -a godot --path pruebas/godot -s probar_piel_transparente_vista.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
@@ -43,7 +43,7 @@ func _initialize() -> void:
 		view.set_preview_light(light)
 		view.viewport.add_child(_blue_panel())
 		var mesh: MeshInstance3D = view.species.mesh
-		for style: String in ["anime", "clasico"]:
+		for style: String in ["anime", "semirrealista"]:
 			view.set_style_name(style)
 			bm.set_color(mesh, "skin_color", SKIN)
 			await _check_style(style, mesh)
@@ -64,8 +64,9 @@ func _check_style(style: String, mesh: MeshInstance3D) -> void:
 	var without := _chest(await _capture())
 	material.set_meta(bm.SkinClear.PRE_META, pre)
 	bm.SkinClear.link(material)
-	var gain := (clear.r + clear.g + clear.b) - (without.r + without.g + without.b)
-	check("%s: la prepasada tapa el contorno de atrás" % style, gain > PREPASS_GAIN, "%.3f" % gain)
+	if style == "anime":  # SH.10: el semirrealista no lleva contorno que tapar
+		var gain := (clear.r + clear.g + clear.b) - (without.r + without.g + without.b)
+		check("%s: la prepasada tapa el contorno de atrás" % style, gain > PREPASS_GAIN, "%.3f" % gain)
 	print("MEDIDA %s: pecho opaco %s, transparente %s, sin prepasada %s" % [style, opaque, clear, without])
 	bm.set_skin_clear(mesh, 0.0)
 	var back := _different(start, await _capture())

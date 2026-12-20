@@ -1,6 +1,6 @@
 extends SceneTree
 # Paso SL.0 (ruta/pasos/sl_piel_luminosa.md): capturas de referencia de la piel con el núcleo del editor: 5 escenas
-# (cuerpo, cara de frente, cara de tres cuartos, contraluz y mano) × 3 tonos de piel × anime y clásico, con pelo y top.
+# (cuerpo, cara de frente, cara de tres cuartos, contraluz y mano) × 3 tonos de piel × anime y semirrealista, con pelo y top.
 # Con ventana. Las de SL.1… se comparan con comparar_capturas.gd (con todas las mejoras a 0, idénticas).
 # Uso:
 #   (ulimit -v 8000000; timeout 600 godot --path pruebas/godot -s capturar_piel.gd -- <carpeta> [opciones] 2>&1 | grep -E 'MEDIDA|FALLO|RESULTADO|ERROR')
@@ -93,7 +93,7 @@ func _run(out: String) -> void:
 			for shot: Array in SHOTS:
 				view.light.rotation_degrees = BACK_LIGHT if shot[5] and not options.has("luz") else front
 				var image: Image = await _capture(shot)
-				image.save_png(out.path_join("%s_%s_%s.png" % [shot[0], tone, "anime" if anime else "clasico"]))
+				image.save_png(out.path_join("%s_%s_%s.png" % [shot[0], tone, "anime" if anime else "semirrealista"]))
 	view.light.rotation_degrees = front
 	if options.has("--fps"):
 		await _fps()

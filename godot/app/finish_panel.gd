@@ -386,11 +386,6 @@ func _named(key: String) -> Array:
 	return BodyMaterial.skin_choice_names() if key == "skin_material" else NAMED[key]
 
 
-## SH.7a: cuerpo y piezas al estilo anime o al clásico; el acabado vuelve al del estilo.
-func set_anime(on: bool) -> void:
-	set_style("anime" if on else "clasico")
-
-
 ## M8: cuerpo y piezas al estilo de ese nombre; el acabado vuelve al del estilo.
 func set_style(style_name: String) -> void:
 	_edit(func() -> void: view.set_style_name(style_name))

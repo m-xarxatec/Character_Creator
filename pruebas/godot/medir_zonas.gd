@@ -3,7 +3,7 @@ extends SceneTree
 # 1) Por cada pieza de godot/packs: los códigos de COLOR_0 (r, g, b redondeados), sus vértices y si todo es 0 o 1; y qué
 #    hace hoy con cada código la fórmula del cuerpo (toon y toon_soft): «prenda» (r y a ≥ 0,5), «boca» (g = 0 sin prenda:
 #    mouth_color, casi negro) o «piel».
-# 2) Con --capturas (con ventana): casco felino, máscara y bomber en anime y clásico, en pruebas/capturas/mz0/.
+# 2) Con --capturas (con ventana): casco felino, máscara y bomber en anime y semirrealista, en pruebas/capturas/mz0/.
 # 3) Con --capturas: ¿admite el renderizador arrays de uniform, transparencia sobre opaco y emisión? (píxel leído).
 # Uso:
 #   (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s medir_zonas.gd 2>&1 | grep -E 'MEDIDA|ZONAS|RESULTADO|ERROR')
@@ -123,7 +123,7 @@ func _captures() -> void:
 			view.set_anime_style(anime)
 			await _wait(6)
 			var image: Image = await _capture(shot)
-			var file := out.path_join("%s_%s_%s.png" % [shot[1], "anime" if anime else "clasico", RenderingServer.get_current_rendering_method()])
+			var file := out.path_join("%s_%s_%s.png" % [shot[1], "anime" if anime else "semirrealista", RenderingServer.get_current_rendering_method()])
 			image.save_png(file)
 			print("GUARDADO ", file)
 		view.set_piece(shot[0], shot[1], false)

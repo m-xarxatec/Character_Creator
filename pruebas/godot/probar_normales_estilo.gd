@@ -5,7 +5,7 @@ extends SceneTree
 # (CharacterBaker + Sockets, lo mismo que recibe GlbExporter), comparadas ya guardadas en una malla de Godot.
 # Que el porte desde las maquetas es exacto lo prueban sus capturas (probar_estilo y probar_normales_cara con --salida,
 # idénticas píxel a píxel); que llegan al leer el .glb, probar_exportar y las tres pruebas de normales del 3.13a-2.
-# D17b: las normales según el estilo (campo "normales"): anime y clásico (y un estilo sin el campo) dan las de hoy,
+# D17b: las normales según el estilo (campo "normales"): el anime (y un estilo sin el campo) da las de hoy,
 # idénticas vértice a vértice; el Semirrealista, las de la malla tal cual, también en el .glb exportado.
 # Que detecta el fallo (D17b): en glb_exporter, sin «job["normals"][0], job["normals"][1]» → «Semirrealista: el .glb» falla.
 
@@ -69,11 +69,11 @@ func _check_by_style(addon: String, species, arrays: Array, raw: PackedVector3Ar
 		== style.apply(vertices, raw, indices, head))
 	check("con 0 y 0, las de la malla tal cual", style.apply(vertices, raw, indices, head, 0, 0.0) == raw)
 	var wanted := {}
-	for name: String in ["anime", "clasico", "semirrealista"]:
+	for name: String in ["anime", "semirrealista"]:
 		library.use(species.mesh, name)
 		wanted[name] = material.style_normals(species.mesh)
-	check("anime y clásico piden las de hoy; Semirrealista, las de la malla", wanted["anime"] == [10, 1.0]
-		and wanted["clasico"] == [10, 1.0] and wanted["semirrealista"] == [0, 0.0], str(wanted))
+	check("el anime pide las de hoy; Semirrealista, las de la malla", wanted["anime"] == [10, 1.0]
+		and wanted["semirrealista"] == [0, 0.0], str(wanted))
 	check("sin material ni campo, las de hoy", material.style_normals(MeshInstance3D.new()) == [10, 1.0])
 	var exported: Node3D = load(addon.path_join("glb_exporter.gd")).build(
 		species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true)

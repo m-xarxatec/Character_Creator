@@ -131,7 +131,7 @@ func _check_view() -> void:
 	view.sync_lines()
 	_check(is_equal_approx(strength.call(hair_mesh), 1.5), "mover Brillo del pelo llega al pelo")
 	view.set_anime_style(false)
-	_check(not body_material.is_soft(hair_mesh), "vuelta al clásico: el pelo vuelve al toon clásico")
+	_check(body_material.style_id(hair_mesh) == "semirrealista", "otro estilo: el pelo también cambia")
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		await _make_sheet()
 

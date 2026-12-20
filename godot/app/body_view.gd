@@ -1326,16 +1326,16 @@ func _imported_parts(key: String, keep_colors := false) -> Array:
 	return read["partes"]
 
 
-## Color principal de una pieza puesta.
-## SH.7a: estilo anime (true) o clásico en el cuerpo, las piezas y los accesorios, sin perder colores. Las piezas
-## copian el acabado del cuerpo, como al ponerlas.
+## SH.7a: estilo anime (true) o semirrealista (SH.10: antes, clásico) en el cuerpo, las piezas y los accesorios, sin
+## perder colores. Las piezas copian el acabado del cuerpo, como al ponerlas. Solo lo usan las pruebas.
 func set_anime_style(on: bool) -> void:
-	set_style_name("anime" if on else "clasico")
+	set_style_name("anime" if on else "semirrealista")
 
 
 ## M8: cuerpo y piezas al estilo de ese nombre (StyleLibrary: estilos/<nombre>.json), y la sombra de la luz.
-## Devuelve "" o el error (y entonces no cambia nada).
+## Devuelve "" o el error (y entonces no cambia nada). SH.10: el de un estilo quitado pone el que lo sustituye.
 func set_style_name(style_name: String) -> String:
+	style_name = StyleLibrary.current(style_name)
 	if BodyMaterial.style_id(species.mesh) != style_name:
 		BodyMaterial.set_line_colors(species.mesh, {})  # M70: otro estilo, otros colores de línea
 	var error := StyleLibrary.use(species.mesh, style_name)

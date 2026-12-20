@@ -1,7 +1,7 @@
 extends SceneTree
 # Paso D17c (ruta/pasos/D17_estilo_semirrealista.md §5.3 y §6): el relieve de M69 como relieve de verdad (relief_bump).
 # Sin ventana: lo visual lo juzga el usuario.
-# - Clave y uniform (0 de serie, 0–1); Semirrealista 1; anime y clásico 0; el bloque del relieve de fragment() con
+# - Clave y uniform (0 de serie, 0–1); Semirrealista 1; anime 0; el bloque del relieve de fragment() con
 #   relief_bump 0 hace lo de hoy (la normal no se toca y el oscurecido no baja).
 # - relief_normal, leída del shader línea a línea y evaluada con Expression sobre un surco de prueba (una plancha que
 #   mira a +Z con un surco gaussiano a lo largo de Y, en píxeles de 1 mm): sin altura, la normal no cambia; con el surco,
@@ -28,11 +28,11 @@ func _initialize() -> void:
 	check("clave de BodyMaterial a 0", material.SOFT_DEFAULTS.get("relief_bump") == 0.0)
 	check("uniform relief_bump 0–1, de serie 0", code.contains("uniform float relief_bump : hint_range(0.0, 1.0) = 0.0;"))
 	var values := {}
-	for name: String in ["anime", "clasico", "semirrealista"]:
+	for name: String in ["anime", "semirrealista"]:
 		var style: Dictionary = library.read(name)
 		values[name] = material.SOFT_DEFAULTS.merged(style["material"], true).get("relief_bump") if style["soft"] \
 			else style["material"].get("relief_bump", 0.0)
-	check("Semirrealista 1; anime y clásico 0", values == {"anime": 0.0, "clasico": 0.0, "semirrealista": 1.0}, str(values))
+	check("Semirrealista 1; anime 0", values == {"anime": 0.0, "semirrealista": 1.0}, str(values))
 	check("con 0, la normal no se toca", code.contains("\tif (relief_bump > 0.0) {"))
 	check("con 0, el oscurecido de hoy", code.contains("\t\tdepth *= 1.0 - relief_bump;"))
 	var height := RegEx.create_from_string("const float RELIEF_HEIGHT = ([0-9.]+);").search(code)

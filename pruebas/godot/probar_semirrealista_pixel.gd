@@ -4,7 +4,7 @@ extends SceneTree
 # cambian). Con ventana.
 # Uso: (ulimit -v 8000000; DISPLAY=:1 timeout 300 godot --path pruebas/godot -s probar_semirrealista_pixel.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
 # Que detecta el fallo: semirrealista.json con "softness": 0.0 -> falla «menos bandas»; en StudioPhoto.pixelate,
-# steps = 255.0 -> fallan «paleta»; en StudioView._show_pixel, StyleLibrary.use(view.species.mesh, "clasico") -> falla
+# steps = 255.0 -> fallan «paleta»; en StudioView._show_pixel, StyleLibrary.use(view.species.mesh, "semirrealista") -> falla
 # «.glb igual».
 
 const ENTER_FRAMES := 1200  # fotogramas como mucho esperando el horneado (como probar_foto_estudio)

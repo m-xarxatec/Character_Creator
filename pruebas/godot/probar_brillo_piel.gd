@@ -5,7 +5,7 @@ extends SceneTree
 #   «brazos», nada fuera de su región de regiones.png.
 # - Sin costuras (como probar_dibujo_piel); sigue a la piel con formas y pose; misma semilla, misma capa; otra, otra.
 # - Shader: skin_glow_layer, color y fuerza; la capa de los tatuajes no cambia (los tatuajes no brillan); sigue tras
-#   pasar al clásico y volver; sin brillo, nada.
+#   pasar al semirrealista y volver; sin brillo, nada.
 # - Guardar y abrir: vuelve igual; sin brillo, el texto de antes; lectura tolerante.
 # - Exportar: el .glb lleva emissiveTexture (color × cobertura) y la fuerza; bajo la prenda, apagado; sin brillo, el
 #   archivo idéntico byte a byte al de antes de ponerlo y quitarlo. El .tres, la capa a 512² y la fuerza.
@@ -193,9 +193,9 @@ func _check_shader() -> void:
 		body_material.tattoo_image(mesh).get_data() == ink.get_data())
 	body_material.set_tattoos(mesh, [])
 	var style: String = body_material.style_id(mesh)
-	view.set_style_name("clasico")
+	view.set_style_name("semirrealista")
 	view.set_style_name(style)
-	check("tras pasar al clásico y volver, sigue el brillo", material.get_shader_parameter("skin_glow_layer") != null
+	check("tras pasar al semirrealista y volver, sigue el brillo", material.get_shader_parameter("skin_glow_layer") != null
 		and is_equal_approx(material.get_shader_parameter("skin_glow_strength"), 2.0), style)
 	body_material.set_glow(mesh, {})
 	var strength: Variant = material.get_shader_parameter("skin_glow_strength")
@@ -213,7 +213,7 @@ func _check_save() -> void:
 	var glow := _glow("runas", {"tamano": 1.4, "semilla": 9, "brillo": 2.5, "color": ORANGE})
 	var plain: String = preset.to_text(preset.to_dict("P", "humana", values, colors, true))
 	check("sin brillo: el preset no lleva «brillo_piel»", not plain.contains("brillo_piel"))
-	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [], {}, [], {}, "", 0.0, glow)
+	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "semirrealista", {}, {}, [], {}, [], {}, "", 0.0, glow)
 	var loaded: Dictionary = preset.from_text(preset.to_text(data), "humana", sliders)
 	check("preset: el brillo vuelve igual", loaded["error"] == "" and loaded["brillo_piel"] == glow, str(loaded["error"]))
 	var messy := data.duplicate(true)

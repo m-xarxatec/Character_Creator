@@ -271,8 +271,8 @@ func _check_save() -> void:
 	var colors := {"skin_color": Color(0.9, 0.8, 0.7), "garment_color": Color(0.1, 0.2, 0.3)}
 	var plain: String = preset.to_text(preset.to_dict("P", "humana", values, colors, true))
 	check("sin tatuajes: el preset no lleva «tatuajes» (el texto de antes)", not plain.contains("tatuajes")
-		and plain == preset.to_text(preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [])))
-	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, list)
+		and plain == preset.to_text(preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, [])))
+	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, list)
 	var loaded: Dictionary = preset.from_text(preset.to_text(data), "humana", sliders)
 	check("preset: los tatuajes vuelven igual", loaded["error"] == "" and loaded["tatuajes"] == list, str(loaded["error"]))
 	var old: Dictionary = preset.from_text(plain, "humana", sliders)

@@ -29,7 +29,7 @@ func _initialize() -> void:
 			panel.brow_button.color_changed.emit(Color(0.9, 0.1, 0.1)))
 		_round(editor, panel, "color elegido (rubor)", func() -> void:
 			panel.pick_buttons.values()[0].color_changed.emit(Color(0.1, 0.9, 0.1)))
-		_round(editor, panel, "estilo", func() -> void: panel.set_style("clasico"))
+		_round(editor, panel, "estilo", func() -> void: panel.set_style("semirrealista"))
 		_round(editor, panel, "restablecer acabado", func() -> void: panel.reset())
 		_check_drag(editor, panel)
 		_check_picker(editor, panel)

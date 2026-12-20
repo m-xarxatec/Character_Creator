@@ -1,8 +1,8 @@
 extends SceneTree
 # Paso SH.8c: SkinPaint pinta el rubor, los labios y las pecas en la textura del .glb (estilo anime). Constantes iguales
 # a las de toon_soft; con todo a 0 la piel es lisa; el rubor y los labios caen en sus zonas con el color de tint_of; las
-# pecas solo oscurecen, crecen con el nivel y nunca salen donde G = 0. El .glb exportado en anime las lleva; el
-# clásico sale como antes. Sin ventana.
+# pecas solo oscurecen, crecen con el nivel y nunca salen donde G = 0. El .glb exportado en anime las lleva; sin
+# rubor, la piel lisa. Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 600 godot --headless --path pruebas/godot -s probar_pintar_piel.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
 # Que detecta el fallo (en una copia, con -- --paint=<ruta>): FRECKLE_OPACITY = -0.6; `_paint_blush` sin `* blush`;
 # `var reach := 1.0` (el nivel 1 cubre todo).
@@ -288,7 +288,7 @@ func _check_relief_garment(size: int, plain: Image, full: Image) -> void:
 	_check(hidden > 0 and changed == 0, "M69d: en la prenda, sin cambio")
 
 
-## El .glb exportado en estilo anime lleva el rubor en su textura; en clásico, la piel lisa de siempre.
+## El .glb exportado lleva el rubor en su textura; sin rubor, la piel lisa de siempre.
 func _check_export() -> void:
 	var main: Control = load(repo.path_join("godot/app/main.gd")).new()
 	root.add_child(main)
@@ -297,16 +297,16 @@ func _check_export() -> void:
 	var material = load(repo.path_join("godot/addons/creador/body_material.gd"))
 	material.set_color(view.species.mesh, "skin_color", SKIN)
 	material.set_garment_visible(view.species.mesh, false)
-	view.set_anime_style(false)
-	var classic: Image = _exported_texture(view, "user://pintar_clasico.glb")
 	view.set_anime_style(true)
+	material.set_skin(view.species.mesh, "blush_amount", 0.0)
+	var plain: Image = _exported_texture(view, "user://pintar_lisa.glb")
 	material.set_skin(view.species.mesh, "blush_amount", 1.0)
 	material.set_skin(view.species.mesh, "freckles", 5)
 	var start := Time.get_ticks_msec()
 	var anime: Image = _exported_texture(view, "user://pintar_anime.glb")
 	print("MEDIDA exportar en anime (con la piel pintada a 2048 px): %d ms" % (Time.get_ticks_msec() - start))
 	var cheek := _peak(0)
-	_check(classic == null or _distance(_at(classic, cheek), SKIN) <= 1, "clásico: el .glb sin rubor (como antes)")
+	_check(plain == null or _distance(_at(plain, cheek), SKIN) <= 1, "sin rubor: la mejilla del .glb, del color de la piel")
 	_check(anime != null and _at(anime, cheek).s > SKIN.s + 0.05, "anime: el .glb lleva el rubor en la mejilla",
 		_bytes(_at(anime, cheek)) if anime != null else "sin textura")
 	material.set_skin(view.species.mesh, "muscle_definition", 1.0)  # M69d

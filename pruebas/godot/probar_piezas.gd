@@ -1242,12 +1242,12 @@ func _check_zones(view) -> void:
 	view.set_piece_color(key, Color(1, 1, 0))
 	check("MZ.2: set_piece_color cambia la zona 0", PieceShader.get_zone_color(material, 0).is_equal_approx(Color(1, 1, 0))
 		and view.get_zone_color(key, 0).is_equal_approx(Color(1, 1, 0)))
-	var soft: bool = view.is_anime_style()
-	view.set_anime_style(not soft)
+	view.set_anime_style(false)  # SH.10: el semirrealista (antes, el clásico)
 	check("MZ.2: al cambiar de estilo se quedan las zonas y el cristal", material.get_shader_parameter("has_zones") == true
 		and PieceShader.get_zone_color(material, 1).is_equal_approx(Color(0, 0, 1)) and PieceShader.glass_of(meshes[0]) != null
-		and PieceShader.glass_of(meshes[0]).shader.code == PieceShader.compose(not soft, true))
-	view.set_anime_style(soft)
+		and PieceShader.glass_of(meshes[0]).shader.code == PieceShader.compose(true, true)
+		and material.get_meta("estilo") == "semirrealista")
+	view.set_anime_style(true)
 	check("MZ.2: set_zone_material: el visor en tela quita la pasada transparente; uno que no existe, no",
 		view.set_zone_material(key, 1, "tela") and PieceShader.glass_of(meshes[0]) == null
 		and material.next_pass == material.get_meta("outline") and not view.set_zone_material(key, 1, "no_existe"))

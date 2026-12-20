@@ -1,11 +1,11 @@
 extends SceneTree
 # M63 (ruta/pasos/M63_texturas_pelo_quaternius.md): los 5 peinados de Quaternius con su textura. Con el programa entero
 # (main.gd): cada uno, puesto, lleva su textura (base_tex, la de pack.json) y sus UV; el color elegido cambia el tinte
-# y la textura sigue; sigue tras pasar a clásico y volver; exportado (un color y dos colores, M22), el material del
+# y la textura sigue; sigue tras pasar a semirrealista y volver; exportado (un color y dos colores, M22), el material del
 # peinado lleva la textura y la malla sus UV. Sin ventana.
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_textura_pelo.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
 # Que detecta el fallo: en body_view.set_piece, no poner la textura (BodyMaterial.set_base_texture) -> fallan «lleva
-# su textura», «sigue con otro color», «sigue en clásico» y «el .glb lleva la textura».
+# su textura», «sigue con otro color», «sigue en semirrealista» y «el .glb lleva la textura».
 
 const BodyMaterial := preload("res://../../godot/addons/creador/body_material.gd")
 const PACK := "quaternius"
@@ -79,10 +79,10 @@ func _check_hair(view, key: String) -> void:
 	var tint := _tint(mesh)
 	check(id + ": el color elegido tiñe y la textura sigue", tint.is_equal_approx(CHOSEN) and _has_texture(view, key, mesh),
 		str(tint))
-	view.set_style_name("clasico")
-	var classic := _has_texture(view, key, mesh)
+	view.set_style_name("semirrealista")
+	var other := _has_texture(view, key, mesh)
 	view.set_style_name("anime")
-	check(id + ": sigue en clásico y al volver a anime", classic and _has_texture(view, key, mesh))
+	check(id + ": sigue en semirrealista y al volver a anime", other and _has_texture(view, key, mesh))
 	var image := BodyMaterial.get_base_texture(mesh).get_image() if BodyMaterial.get_base_texture(mesh) != null else null
 	if image != null:
 		var total := 0.0

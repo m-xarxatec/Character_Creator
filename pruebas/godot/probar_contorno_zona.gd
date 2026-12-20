@@ -1,7 +1,7 @@
 extends SceneTree
 # Paso M9 (ruta/pasos/M9_contorno_zona.md): contorno por zona. En una esfera, el grosor (px) y el color de cada zona
 # (cara: A de skin_zones = 0; manos: región 8 de skin_regions; base: el resto) y el máximo en mm (adelgaza al alejarse).
-# En el cuerpo real (vista del editor, anime y clásico): píxeles de línea en la mano (de lejos y de cerca), en la cara y
+# En el cuerpo real (vista del editor, anime): píxeles de línea en la mano (de lejos y de cerca), en la cara y
 # en el torso, con zonas neutras (como antes de M9) y con las del estilo. Además: los .json de serie = las constantes,
 # los rotos dan error, el pelo usa su zona y el .tres lleva las zonas y sus mapas. Con ventana.
 # Uso: (ulimit -v 4000000; timeout 900 godot --path pruebas/godot -s probar_contorno_zona.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
@@ -174,10 +174,9 @@ func _check_sphere() -> void:
 
 func _check_files() -> void:
 	var color: Color = body_material.OUTLINE_DEFAULTS["outline_color"]
-	for id: String in ["anime", "clasico"]:
+	for id: String in ["anime"]:
 		var style: Dictionary = style_library.read(id)
-		var constants: Dictionary = body_material.SOFT_LINE_ZONES if id == "anime" else body_material.CLASSIC_LINE_ZONES
-		_check(style["error"] == "" and style["zonas_contorno"] == body_material.line_zones(constants, color),
+		_check(style["error"] == "" and style["zonas_contorno"] == body_material.line_zones(body_material.SOFT_LINE_ZONES, color),
 			"%s.json: sus zonas son las de BodyMaterial (%s)" % [id, style.get("zonas_contorno", style["error"])])
 	var temp := OS.get_user_data_dir().path_join("prueba_contorno_zona")
 	DirAccess.make_dir_recursive_absolute(temp)
@@ -226,7 +225,7 @@ func _check_body() -> void:
 	view.viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	view.camera.instant = true
 	var mesh: MeshInstance3D = view.species.mesh
-	for id: String in ["anime", "clasico"]:
+	for id: String in ["anime"]:
 		_check(view.set_style_name(id) == "", "vista: estilo " + id)
 		view.style.refresh()  # las normales del estilo, ya (la vista las rehace en un hilo, a destiempo)
 		await _wait(10)

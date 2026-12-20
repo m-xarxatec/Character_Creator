@@ -142,7 +142,7 @@ static func _restore(view: SubViewportContainer, before: Dictionary) -> void:
 ## Lo que hace PresetFile.apply, sin el editor (sus valores no cambian): estilo, aspecto, ojos, piercings, líneas y
 ## valores.
 static func _put(view: SubViewportContainer, preset: Dictionary, values: Dictionary) -> void:
-	view.set_style_name(preset.get("estilo", "clasico"))
+	view.set_style_name(preset.get("estilo", "anime"))
 	Preset.apply_look(view.species.mesh, preset)
 	EyeStyle.apply_style(view.eyes, preset.get("ojos", {}))
 	view.set_piercings(preset.get("piercings", []))  # D2c: antes de set_values, que los recoloca

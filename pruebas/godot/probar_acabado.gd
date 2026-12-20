@@ -63,14 +63,17 @@ func _check_anime(panel, view) -> void:
 	panel.refresh()
 	check("SH.7: el personaje nuevo empieza en estilo anime, con la sección Piel", _chosen(panel) == "anime"
 		and panel.skin_box.visible and BodyMaterial.is_soft(piece))
-	_choose(panel, "clasico")
-	check("apagado: el cuerpo y la pieza pasan al clásico, sin la sección Piel", not BodyMaterial.is_soft(mesh)
-		and not BodyMaterial.is_soft(piece) and not panel.skin_box.visible)
+	check("SH.10: el Clásico ya no está en la lista", range(panel.style_button.item_count).all(func(i: int) -> bool:
+		return panel.style_button.get_item_metadata(i) != "clasico"))
+	_choose(panel, "semirrealista")
+	check("otro estilo: el cuerpo y la pieza pasan al semirrealista", BodyMaterial.style_id(mesh) == "semirrealista"
+		and piece != null and BodyMaterial.style_id(piece) == "semirrealista")
 	var before: Material = mesh.material_override
 	_choose(panel, "anime")
 	check("encendido: el mismo material, con otro shader (StyleView lo ve sin refrescar)", mesh.material_override == before
 		and view.style.material_override == mesh.material_override)
-	check("encendido: el cuerpo y la pieza pasan al estilo anime", BodyMaterial.is_soft(mesh) and piece != null and BodyMaterial.is_soft(piece))
+	check("encendido: el cuerpo y la pieza pasan al estilo anime", BodyMaterial.style_id(mesh) == "anime" and piece != null
+		and BodyMaterial.style_id(piece) == "anime")
 	check("encendido: conserva el color de piel y el de la pieza", BodyMaterial.get_color(mesh, "skin_color").is_equal_approx(skin)
 		and BodyMaterial.get_color(piece, "skin_color").is_equal_approx(view.piece_color("makehuman/short02")))
 	check("encendido: se ve la sección Piel con la piel de partida", panel.skin_box.visible
@@ -91,10 +94,6 @@ func _check_anime(panel, view) -> void:
 	panel.reset()
 	check("Restablecer en estilo anime: la piel de partida, sin cambiar de estilo", BodyMaterial.is_soft(mesh)
 		and _skin_values(panel) == BodyMaterial.SKIN_START)
-	_choose(panel, "clasico")
-	check("apagado: el cuerpo y la pieza vuelven al clásico y se oculta Piel", not BodyMaterial.is_soft(mesh)
-		and not BodyMaterial.is_soft(piece) and not panel.skin_box.visible)
-	check("apagado: el acabado clásico", BodyMaterial.get_finish(mesh) == BodyMaterial.default_finish())
 	view.set_piece("makehuman", "short02", false)
 
 

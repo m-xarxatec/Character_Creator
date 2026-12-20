@@ -48,7 +48,7 @@ Medido en el 3.12: femenino 6,96, masculino 6,94; los rangos propuestos entonces
 
 ## 4. Sombreado toon
 
-Desde SH.7 (2026-11-23, D47–D54) el estilo por defecto es el **anime** (`toon_soft.gdshader`), parecido a VRoid: piel suave y rosada, sombra cálida, línea fina de color. Referencia del responsable: la imagen VRoid que adjuntó el 2026-11-23. El **clásico** (`toon.gdshader`, 3 tonos y contorno negro) sigue disponible apagando «Estilo anime» en Acabado.
+Desde SH.7 (2026-11-23, D47–D54) el estilo por defecto es el **anime** (`toon_soft.gdshader`), parecido a VRoid: piel suave y rosada, sombra cálida, línea fina de color. Referencia del responsable: la imagen VRoid que adjuntó el 2026-11-23. El **clásico** se quitó en SH.10; el otro estilo es el **semirrealista**.
 
 - **Tonos:** **2** (luz y sombra) con borde corto y suave (`softness` 0,09, editable como «Suavidad de la sombra»). D47.
 - **Color de sombra:** calculado desde el color de cada zona (más oscuro, más saturado y algo más rojo), para que cualquier color se vea bien. D48.
@@ -66,10 +66,12 @@ Desde SH.7 (2026-11-23, D47–D54) el estilo por defecto es el **anime** (`toon_
 ## 5. Contorno
 
 - **Grosor:** regulable de 0 a 10 px; en estilo anime, 1,25 px por defecto y la mitad en la cara («Línea en la cara» 0,5).
-- **Color:** en estilo anime, el de cada zona (piel, ropa o pelo) más oscuro («Color de la línea» 0,8); en el clásico, casi negro y algo cálido.
+- **Color:** en estilo anime, el de cada zona (piel, ropa o pelo) más oscuro («Color de la línea» 0,8).
 - Sin roturas en las costuras ni contornos "flotando" separados de la malla.
 
 ### Valores por defecto del estilo clásico
+
+El estilo se quitó en SH.10. Estos valores siguen en el código, sin uso, hasta la fase 2.
 
 `probar_material.gd` comprueba que el código (`BodyMaterial`) tiene estos valores. Todos se cambian en el editor. Los del estilo anime están en `BodyMaterial.SOFT_DEFAULTS`, `default_finish(true)` y `SKIN_START` (lista de arriba).
 

@@ -5,7 +5,7 @@ extends SceneTree
 #   leídas del shader y evaluadas con Expression sobre la altura de verdad de unas escamas: con relief_bump 1 el centro
 #   de la escama queda más alto que su surco; con relief_bump 0 (anime y clásico), «Relieve» 0 o en la prenda, nada.
 #   El clásico (toon.gdshader) no la lee.
-# - Material: con dibujo y «Relieve», textura y fuerza puestas (y vuelven tras pasar por el clásico); sin dibujo o con
+# - Material: con dibujo y «Relieve», textura y fuerza puestas (y vuelven tras pasar por el anime); sin dibujo o con
 #   «Relieve» 0, ninguna (el material de antes). Guardado: «relieve» de serie 0,5, recortado a 0–1.
 # - Exportar: semirrealista, el .glb más oscuro en un surco con relieve que sin él y el .tres con la altura a 512²;
 #   anime, el .glb idéntico con y sin relieve y el .tres sin ella.
@@ -122,10 +122,10 @@ func _check_material() -> void:
 	body_material.set_pattern(mesh, _pattern("serpiente", {"relieve": 0.8}))
 	check("con dibujo y relieve: textura y fuerza puestas", material.get_shader_parameter("pattern_relief") is Texture2D
 		and is_equal_approx(material.get_shader_parameter("pattern_bump"), 0.8))
-	view.set_style_name("clasico")
+	view.set_style_name("anime")
 	view.set_style_name("semirrealista")
 	material = mesh.material_override as ShaderMaterial
-	check("tras pasar por el clásico, vuelven", material.get_shader_parameter("pattern_relief") is Texture2D
+	check("tras pasar por el anime, vuelven", material.get_shader_parameter("pattern_relief") is Texture2D
 		and is_equal_approx(material.get_shader_parameter("pattern_bump"), 0.8))
 	body_material.set_pattern(mesh, _pattern("serpiente", {"relieve": 0.0}))
 	check("«Relieve» 0: ninguna", material.get_shader_parameter("pattern_relief") == null

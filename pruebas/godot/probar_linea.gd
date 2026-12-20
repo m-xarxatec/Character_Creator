@@ -158,9 +158,6 @@ func _check_view() -> void:
 	body_material.set_skin(mesh, "outline_tint", 0.2)
 	view.sync_lines()
 	_check(is_equal_approx(piece_outline.get_shader_parameter("outline_tint"), 0.2), "sync_lines copia el tinte a las piezas")
-	view.set_anime_style(false)
-	_check(piece_outline.get_shader_parameter("outline_tint") == 0.0 or not body_material.is_soft(piece),
-		"vuelta al clásico: línea negra")
 	view.set_piece("makehuman", "short02", false)
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		await _make_sheets()

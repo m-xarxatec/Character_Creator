@@ -88,9 +88,9 @@ func _run() -> void:
 
 	# Otro estilo y Restablecer: vuelven los del estilo.
 	BodyMaterial.set_line_colors(mesh, {"cara": RED})
-	view.set_style_name("clasico")
+	view.set_style_name("semirrealista")
 	_check(BodyMaterial.line_colors_of(mesh).is_empty(), "al cambiar de estilo se borran")
-	var classic: ShaderMaterial = (mesh.material_override as ShaderMaterial).get_meta("outline")
-	_check(not (classic.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "clásico: la cara no es roja")
+	var other: ShaderMaterial = (mesh.material_override as ShaderMaterial).get_meta("outline")
+	_check(not (other.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "semirrealista: la cara no es roja")
 	print("RESULTADO: TODO BIEN" if failures == 0 else "RESULTADO: %d FALLOS" % failures)
 	quit(0 if failures == 0 else 1)
