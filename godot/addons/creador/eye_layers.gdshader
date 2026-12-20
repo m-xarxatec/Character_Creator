@@ -200,9 +200,17 @@ void light() {
 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
 	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * (gloss + spot) + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
+	// SH.12: cuánto manda la sombra de esta luz: su «Specular» de Godot. 1 (de serie), luz principal: donde no llega pone su
+	// color de sombra, como siempre. 0, luz de acento (contraluz, luces de color): solo cuenta donde da; si no, su color
+	// de sombra teñía toda la piel, también la que no alcanza.
+	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);
+	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
+	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
+	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
 	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
 	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
+	SPECULAR_LIGHT += passed * ALBEDO;
 }
 // ==== Fin del común ====
 

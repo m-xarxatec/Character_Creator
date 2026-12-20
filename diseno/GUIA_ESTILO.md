@@ -57,7 +57,7 @@ Desde SH.7 (2026-11-23, D47–D54) el estilo por defecto es el **anime** (`toon_
 - **Brillo de piel:** satinado suave que multiplica el color de la piel donde da la luz (`gloss_strength` 0,35). D49 (cambia el «sin brillo» de antes).
 - **Rubor, labios y pecas:** zonas generadas desde la geometría (`piel.png`); rubor 0,35, labios 0,45, pecas de 0 a 10 (0 por defecto). D52 y D54.
 - **Cara:** sin sombra proyectada (`face_shadow_receive` 0; la nariz casi no se ve), un poco más de luz (`face_light` 0,15) y sin escalón en la sien (`StyleNormals.temple_blend` 0,35). D54.
-- **Sombra proyectada:** sí en el cuerpo (cuello, ropa, pelo), de la luz principal; ninguna luz suma a otra (manda la más fuerte). SH.3 y SH.4.
+- **Sombra proyectada:** sí en el cuerpo (cuello, ropa, pelo), de la luz principal; ninguna luz suma a otra (manda la más fuerte). Las luces de acento (Specular 0: contraluz, luces de color) solo cuentan donde dan (D84). SH.3, SH.4 y SH.12.
 - **Luz de contorno (rim):** fuerza 0,075 y ancho 0,3. **Pelo:** anillo de brillo («Brillo del pelo» 0,6), solo donde da la luz. SH.6b.
 - Todo lo anterior se regula con deslizadores en Acabado → Piel y viaja en el preset (versión 3).
 

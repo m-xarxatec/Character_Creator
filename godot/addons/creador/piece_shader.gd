@@ -145,8 +145,8 @@ static func compose(soft: bool, transparent := false, fur := false) -> String:
 	if soft:
 		code = _replace(code, "smoothstep(edge_from - softness, edge_from + softness,", "smoothstep(edge_from - softness - z_soft, edge_from + softness + z_soft,")
 		code = _replace(code, "rim_color * rim * rim_strength", "rim_color * rim * (rim_strength + z_rim)")
-		code = _replace(code, "	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);",
-			"	" + EXTRAS + "tone = mix(tone, full * vec3(z_bands) * reach, z_metal) + full * vec3(z_spec) * reach;\n\tDIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);")
+		code = _replace(code, "	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);",  # SH.12: antes de quitarle la sombra a las de acento
+			"	" + EXTRAS + "tone = mix(tone, full * vec3(z_bands) * reach, z_metal) + full * vec3(z_spec) * reach;\n\tfloat main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);")
 		code = _replace(code, "		ALBEDO = color * (1.0 - ground_weight * (0.5 - 0.5 * world_normal.y));\n\t}\n}", "		ALBEDO = color * (1.0 - ground_weight * (0.5 - 0.5 * world_normal.y));\n\t}\n" + _tail(transparent) + "}")
 	else:
 		code = _replace(code, "smoothstep(shadow_threshold - softness, shadow_threshold + softness, ndl)", "smoothstep(shadow_threshold - softness - z_soft, shadow_threshold + softness + z_soft, ndl)")

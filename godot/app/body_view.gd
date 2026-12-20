@@ -837,6 +837,7 @@ func _add_world() -> void:
 	viewport.add_child(light)
 	back_light = DirectionalLight3D.new()  # SL.6: sin sombra; apagado hasta que se le da intensidad
 	back_light.visible = false
+	back_light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
 	viewport.add_child(back_light)
 	camera = OrbitCamera.new()
 	camera.pick_point = point_at  # paso F13: zoom hacia el ratón y doble clic

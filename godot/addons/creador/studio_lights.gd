@@ -111,6 +111,7 @@ func _make(entry: Dictionary) -> OmniLight3D:
 	light.light_energy = ENERGY
 	light.omni_range = RANGE
 	light.shadow_enabled = false
+	light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
 	light.position = entry["position"]
 	holder.add_child(light)
 	return light

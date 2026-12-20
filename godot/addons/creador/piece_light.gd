@@ -42,6 +42,7 @@ static func attach(mesh: Node3D, card: Dictionary) -> Light3D:
 	var dir := Vector3(d[0], d[1], d[2]).normalized()
 	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
 	light.transform = Transform3D(Basis.looking_at(dir, up), at)
+	light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
 	light.set_meta("base_energy", light.light_energy)
 	light.set_meta("flicker", entry.get("parpadeo", 0.0))
 	light.add_to_group(GROUP)
@@ -68,6 +69,7 @@ static func make(data: Dictionary, name: String) -> Light3D:
 		light.spot_angle = data["angle"]
 	else:
 		light.omni_range = data["range"]
+	light.light_specular = 0.0  # SH.12
 	light.set_meta("base_energy", data["energy"])
 	light.set_meta("flicker", data["flicker"])
 	light.add_to_group(GROUP)
