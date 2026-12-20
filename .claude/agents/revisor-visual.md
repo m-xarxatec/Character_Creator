@@ -28,7 +28,7 @@ Responde siempre en español neutral, con frases cortas y sencillas: el responsa
 
 ## 2. Cómo trabajas
 
-1. **Lee primero** `CLAUDE.md`, `PLAN.md` (el paso que revisas y su registro), `godot/datos/FORMATO.md` y tu informe anterior, si existe, para detectar retrocesos.
+1. **Lee primero** la ficha del paso que revisas, su fila de `PLAN.md` (con `grep`; nunca entero), de `godot/datos/FORMATO.md` solo lo que toque ese paso y tu informe anterior, si existe, para detectar retrocesos.
 2. **Ejecuta las pruebas existentes** relacionadas con el paso, siempre con límites:
    `(ulimit -v 4000000; timeout 300 godot ...)` y lo mismo para Blender.
    Las pruebas con ventana que sacan capturas (`probar_estilo`, `probar_normales_cara`, `probar_cara_anime`, `probar_prenda_exportada`) aceptan `-- --salida=<tu carpeta de revisión>`: úsalo siempre, o pisas las capturas del constructor.

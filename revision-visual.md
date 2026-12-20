@@ -4,7 +4,33 @@ Lo que tengo que mirar yo en el editor. Cuando lo revise, marco la casilla.
 
 Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`
 
+Algunos apartados usan los nombres de la interfaz de antes. Ahora están aquí:
+
+| Antes | Ahora |
+| --- | --- |
+| Acabado: estilo, luz, contorno y brillos | Estilo |
+| Acabado › Piel | Cuerpo › Piel |
+| Acabado: maquillaje, sombra de ojos, delineado y pintura facial | Cara › Maquillaje |
+| Pestaña Accesorios | Extras |
+| Pestaña Estudio | Pose |
+
+Si algo falla, no marques la casilla: apunta el código del apartado (por ejemplo, M9) y qué viste.
+
 ## Bloque 1 — Piel y estilos
+
+### SH.10 a SH.15 — Luz, sombra y semirrealista nuevo
+
+Empieza por aquí: lo demás se mira con esta luz. Usa un personaje nuevo: los que guardaste en semirrealista conservan sus barras de antes y se ven más oscuros. Para comparar: `pruebas/capturas/sh10_muestras/`.
+
+- [ ] Estilo › Sombreado: en la lista «Estilo» solo salen Anime y Semirrealista. Un personaje guardado en Clásico se abre en Anime: ¿te vale cómo queda?
+- [ ] Semirrealista con la luz Héroe, con ropa y con armadura, de frente y de espaldas: ¿es el Overwatch que elegiste? Si no, ¿más o menos «Relleno» (0,7), «Brillo» (0,6), «Músculos» (0,45) o «Surcos» (0,4)?
+- [ ] Decisión D86: con la luz «Estudio», paso a Semirrealista y la luz cambia sola a Héroe; al volver al Anime, vuelve Estudio. Si elegí otra, por ejemplo Noche, se queda. ¿Lo quieres así?
+- [ ] Semirrealista en el PC: ¿la sombra suave de pliegues y contactos se nota lo justo, sin manchas? ¿Va fluido al girar?
+- [ ] Una luz roja detrás (Pose › Luces): en los dos estilos, la cara se queda con su color.
+- [ ] Sombra del cuello, de cerca: borde liso. Con la lente de 135 mm sigue habiendo sombra. En la hoja de giro es la misma que en el editor.
+- [ ] Ropa con la luz de lado: sin tramas ni manchas.
+- [ ] Ajustes › Luz de vista previa: la barra «A los dos lados» pone el contraluz también al otro lado.
+- [ ] Anime con la luz «Estudio»: igual que siempre.
 
 ### F26 — Sombra elegida a mano
 
@@ -14,7 +40,6 @@ Qué es: en Acabado, con el estilo anime, al final de la sección «Piel» hay u
 - [ ] Pongo la barra en 1 y elijo un color raro (por ejemplo azul): la piel en sombra se ve de ese color; el rubor y las pecas siguen viéndose.
 - [ ] Vuelvo la barra a 0: la sombra vuelve a ser como antes, aunque el color raro siga elegido.
 - [ ] Con la barra en 1, guardo el personaje, abro otro y reabro el guardado: la sombra elegida sigue igual.
-- [ ] Apago «Estilo anime»: el estilo clásico se ve como siempre y no aparece la opción.
 
 ### F27 — Tono medio de la cara
 
@@ -49,19 +74,18 @@ Qué es: lo último que quedaba de SH.7 (el anime como estilo por defecto): mira
 
 Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. El aspecto no debe cambiar (mismos valores, medido); cambia el control de Acabado.
 
-- [ ] Acabado: arriba sale la lista «Estilo» con «Anime» y «Clásico» (antes era el interruptor «Estilo anime»).
-- [ ] Elegir «Clásico»: sombra de 3 tonos y contorno negro, como antes. Volver a «Anime»: como antes, con la sección Piel.
+- [ ] Acabado: arriba sale la lista «Estilo» con «Anime» y «Semirrealista» (antes era el interruptor «Estilo anime»).
+- [ ] Elegir «Semirrealista»: luz continua y sin contorno. Volver a «Anime»: como antes.
 - [ ] Con una prenda puesta, cambiar de estilo: la prenda cambia con el cuerpo.
-- [ ] Guardar un preset en Clásico, abrirlo de nuevo: sale en Clásico y la lista lo marca.
+- [ ] Guardar un preset en Semirrealista, abrirlo de nuevo: sale en Semirrealista y la lista lo marca.
 
 ### M9 — Contorno por zona
 
-Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. Los números (grosor y máximo en mm de cada zona) están en `godot/addons/creador/estilos/anime.json` y `clasico.json`, bajo `"zonas"`: se cambian ahí si no gustan.
+Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, personaje nuevo. Los números (grosor y máximo en mm de cada zona) están en `godot/addons/creador/estilos/anime.json`, bajo `"zonas"`: se cambian ahí si no gustan.
 
 - [ ] Anime, cuerpo entero (de lejos): los dedos se ven separados, sin bolas de línea.
 - [ ] Anime, mano de cerca: la línea de los dedos es fina pero se ve (no a trozos).
 - [ ] Anime, cara de cerca: la línea de la cara es algo más fina que antes.
-- [ ] Clásico: lo mismo (dedos sin bolas, cara más fina); el resto del cuerpo, como antes.
 - [ ] Muñeca y cuello: la línea cambia de grosor sin escalón.
 - [ ] Pelo y ropa: la línea, como antes.
 
@@ -162,7 +186,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña 
 
 - [ ] Mover una barra de Acabado o de Piel (arrastrando) y pulsar Ctrl+Z: ¿vuelve de una vez a donde estaba? ¿Ctrl+Y la repone?
 - [ ] Elegir un color de piel, ceja, rubor o maquillaje en el selector y cerrarlo: ¿un solo Ctrl+Z lo deshace?
-- [ ] Cambiar de estilo (anime/clásico) y deshacer: ¿vuelve el estilo y su aspecto?
+- [ ] Cambiar de estilo (anime/semirrealista) y deshacer: ¿vuelve el estilo y su aspecto?
 - [ ] «Restablecer acabado» y Ctrl+Z: ¿vuelve todo lo de antes?
 - [ ] Piel mojada y material de piel: ¿se deshacen igual?
 
@@ -190,7 +214,7 @@ Materiales (por ejemplo, desde «Metal», cambia algo y Guardar).
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`.
 
-- [ ] Acabado › Estilo «Semirrealista»: ¿sombras suaves y continuas, sin bandas, y contorno fino? ¿Cara y manos bien?
+- [ ] Acabado › Estilo «Semirrealista»: ¿sombras suaves y continuas, sin bandas y sin contorno? ¿Cara y manos bien?
 - [ ] Con semirrealista: rubor, labios, maquillaje y pintura facial, tatuajes, piel mojada y materiales de piel: ¿se ven bien?
 - [ ] Semirrealista y exportar (Ctrl + E): ¿el `.glb` sale como con el anime (pintado igual)?
 - [ ] Estudio › Foto › Dibujo «Pixel art»: ¿la vista se ve pixelada y con pocos colores? ¿Con el espejo (M), también?
@@ -222,10 +246,10 @@ Abrir: `(ulimit -v 8000000; timeout 900 godot --path godot)`. Pestaña Estilo �
 - [ ] Traigo un personaje con contorno propio mientras el mío no tiene ninguno elegido: el mío no cambia de color.
 - [ ] Guardo y abro el proyecto: el color del contorno sigue; cambio de estilo: vuelve el del estilo.
 
-### M69 — Músculos y surcos en la piel (rama `trabajo-b`)
+### M69 — Músculos y surcos en la piel
 
-Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
-En **Cuerpo › Piel**: secciones **Relieve** (Músculos y Surcos, empiezan en 0), **Músculos por zona** y **Surcos por zona**.
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`.
+En **Cuerpo › Piel**: secciones **Relieve** (Músculos y Surcos; en Anime empiezan en 0; en Semirrealista, en 0,45 y 0,4), **Músculos por zona** y **Surcos por zona**.
 Ya lo aprobé una vez (2026-12-14); esta es la segunda mirada.
 
 - [ ] Con «Músculos» subido, ¿se marcan bien abdomen, pecho, espalda, hombros, brazos, glúteos, muslos y gemelos? ¿Fuerza justa o subirla?
@@ -237,11 +261,11 @@ Ya lo aprobé una vez (2026-12-14); esta es la segunda mirada.
 - [ ] ¿Se nota una raya en la columna o en la raja, donde cae la costura del mapa de la piel?
 - [ ] En la prenda pintada no debe salir relieve.
 - [ ] Exportar a `.glb` y abrirlo en otro programa: ¿se ve el relieve pintado en la piel (sin luz, más suave)?
-- [ ] Estilo clásico: ¿se nota también?
+- [ ] Estilo Semirrealista: ¿se nota bien, ahora que la luz lo levanta?
 
-### D23 — Sombra de cara limpia (rama `trabajo-b`)
+### D23 — Sombra de cara limpia
 
-Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`.
 En **Estilo › Sombreado › Luz**: **Cara limpia** (empieza en 0: la cara se ve como siempre) y **Borde cara**. En el
 panel **Acabado**, en Piel: «Sombra de cara limpia» y «Borde de la sombra de cara». Solo en estilo anime.
 
@@ -257,26 +281,24 @@ panel **Acabado**, en Piel: «Sombra de cara limpia» y «Borde de la sombra de 
 - [ ] Boca abierta o una expresión: ¿se ve algo raro en los labios?
 - [ ] «Borde cara»: ¿el borde de serie (0,02) está bien, o más suave / más nítido?
 - [ ] ¿La pongo de serie en el estilo anime?
-- [ ] Editor de materiales (vista previa de la esfera) y piezas puestas: ¿se ven bien? Con D23 el shader de las piezas
-  pasó de 32 «varyings» (el máximo de la tarjeta) a 33 y no compilaba; se juntaron los dos de D23 en uno y vuelve a
-  estar en 32, justo en el límite: una función nueva de la piel que añada otro romperá las piezas otra vez.
+- [ ] Editor de materiales (vista previa de la esfera) y piezas puestas: ¿se ven bien?
 
 Aceptado provisionalmente por el usuario el 2026-12-14, a falta de esta revisión.
 
-### D17a — Luz continua del estilo Semirrealista (rama `trabajo-b`)
+### D17a — Luz continua del estilo Semirrealista
 
-Abrir el editor de esa carpeta: `cd ../assets_extra_b && (ulimit -v 8000000; godot --path godot)`.
+Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`.
 Elige el estilo **Semirrealista** y ten a mano `diseno/referencia_estilo_quaternius.png`. Nuevo en **Estilo › Sombreado ›
 Luz**: **Continua** (en el panel **Acabado**, en Piel: «Luz continua»). Vale para el cuerpo, la ropa, el pelo y los ojos.
 
 - [ ] Gira la luz: ¿el cuerpo pasa de claro a oscuro poco a poco, sin ningún corte ni escalón?
 - [ ] ¿Sin contorno, y sin ningún parpadeo o línea pegada a la piel donde antes estaba?
 - [ ] ¿Sin la banda cálida ni los 3 tonos del anime?
-- [ ] Piel: ¿cálida y con un brillo suave? Valores de partida: relleno 0,25, brillo de piel 0,25, translucidez 0,35,
+- [ ] Piel: ¿cálida y con un brillo suave? Valores de serie desde SH.13: relleno 0,7, brillo de piel 0,6, translucidez 0,35,
   contraluz 0,3 y brillo del pelo 0,3. ¿Alguno sube o baja?
 - [ ] La parte sin luz: ¿queda bien de oscura o demasiado clara o negra?
 - [ ] «Continua» a 0 en el Semirrealista: ¿vuelve el corte de sombra de siempre?
-- [ ] Vuelve al **Anime** y al **Clásico**: ¿se ven exactamente igual que antes?
+- [ ] Vuelve al **Anime**: ¿se ve exactamente igual que antes?
 - [ ] «Restablecer» en Acabado con el Semirrealista puesto: ¿vuelve a su luz continua y no a la del anime?
 - [ ] Al cambiar al Semirrealista, ¿sale algún `SHADER ERROR` en la terminal? (No salió al arrancar.)
 - [ ] Exporta un `.glb` y un `.tres` en Semirrealista: ¿el `.tres` se ve con luz continua y sin contorno?
@@ -286,7 +308,7 @@ Luz**: **Continua** (en el panel **Acabado**, en Piel: «Luz continua»). Vale p
 #### D17b — Normales del Semirrealista
 
 Ahora, en el Semirrealista, la luz sigue la forma real de la malla (antes, la cara era un óvalo liso y el torso salía
-alisado). Anime y Clásico no cambian.
+alisado). El Anime no cambia.
 
 - [ ] Semirrealista, cara de frente y de ¾ con la luz girando: ¿se ven la nariz, los pómulos y los labios por la luz?
 - [ ] ¿Alguna mancha rara en las comisuras, los párpados o la sien? (Si sale, el plan B es una cara medio lisa.)
@@ -298,7 +320,7 @@ alisado). Anime y Clásico no cambian.
 #### D17c — Relieve de verdad en el Semirrealista
 
 En el Semirrealista, los músculos y surcos (Acabado › Relieve: Definición muscular y Surcos) ya no solo oscurecen: la
-luz los aclara por el lado que la mira y los sombrea por el otro. Anime y Clásico, como antes.
+luz los aclara por el lado que la mira y los sombrea por el otro. El Anime, como antes.
 
 - [ ] Sube Definición muscular y gira la luz: ¿el abdomen y el pecho cambian de lado de sombra según la luz?
 - [ ] ¿Se ve suave, o con dientes de sierra, ruido o brillos raros (sobre todo lejos o con la cámara alejada)?
@@ -306,7 +328,7 @@ luz los aclara por el lado que la mira y los sombrea por el otro. Anime y Clási
 - [ ] Surcos (bajo el pecho, nalgas, axilas): ¿bien o demasiado marcados?
 - [ ] El `.glb` exportado lleva el relieve pintado como antes (oscurecido fijo, sin luz): ¿te vale así?
 
-### D29 — Cabeza en el juego (rama `trabajo-b`)
+### D29 — Cabeza en el juego
 
 Exporta un personaje en estilo Anime con **Cara limpia** a 1 (Estilo › Sombreado › Luz) y abre `heroe.tscn` en un
 proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
@@ -316,7 +338,7 @@ proyecto de Godot vacío (o con el botón de probar en un juego, si lo usas).
 - [ ] Con el BoneMap humanoide al importar: ¿igual?
 - [ ] Con «Cara limpia» a 0: ¿el personaje se ve como antes?
 
-### D29b — Pelo toon en el juego (rama `trabajo-b`)
+### D29b — Pelo toon en el juego
 
 Exporta un personaje en estilo Anime con un peinado (mejor con mechas o puntas de otro color) y abre `heroe.tscn` en un
 proyecto de Godot vacío.
@@ -326,7 +348,7 @@ proyecto de Godot vacío.
 - [ ] Abre solo `heroe.glb` (sin la escena): ¿el pelo se ve como antes?
 - [ ] Sin peinado: ¿el personaje se ve como antes?
 
-### D19a — Manchas, rayas y escamas (rama `trabajo-b`)
+### D19a — Manchas, rayas y escamas
 
 Aún sin botones (llegan en D19c): abre el editor y, con «Abrir preset», carga uno de los 7 de muestra que deja
 `probar_dibujo_piel.gd` en `~/.local/share/godot/app_userdata/Prueba 0.4/dibujo_piel_<tipo>.json` (leopardo, jirafa,
@@ -338,17 +360,17 @@ vaca, tigre, cebra, serpiente y dragon). Para la piel oscura, cambia el color de
 - [ ] Un tatuaje encima de un dibujo: ¿se ve el tatuaje por encima?
 - [ ] Exporta uno: ¿el `.glb` lleva el dibujo igual que en el editor?
 
-### D19b — Relieve de manchas, rayas y escamas (rama `trabajo-b`)
+### D19b — Relieve de manchas, rayas y escamas
 
 Abre uno de los presets de muestra de D19a (mejor `dibujo_piel_dragon.json` o `dibujo_piel_serpiente.json`) y pon el
 estilo **Semirrealista** en Acabado. El relieve viene a la mitad de serie (la barra llega en D19c).
 
 - [ ] Gira la luz: ¿las escamas se notan levantadas, con el borde hundido, sin verse falsas?
 - [ ] Prueba también tigre y leopardo: ¿el relieve de rayas y manchas te gusta o sobra?
-- [ ] Cambia a Anime y a Clásico: ¿el dibujo se ve plano, igual que antes?
+- [ ] Cambia a Anime: ¿el dibujo se ve plano, igual que antes?
 - [ ] Exporta en Semirrealista: ¿el `.glb` lleva los bordes de las escamas un poco más oscuros?
 
-### D19c — Botones de manchas, rayas y escamas (rama `trabajo-b`)
+### D19c — Botones de manchas, rayas y escamas
 
 Abre el editor y ve a **Cuerpo › Piel › Manchas y rayas** (justo debajo de Tatuajes; se ve con los estilos Anime y
 Semirrealista).
@@ -361,13 +383,13 @@ Semirrealista).
 - [ ] Ctrl+Z tras cada cambio: ¿vuelve atrás de uno en uno?
 - [ ] Guarda el personaje, ponlo en «Ninguno» y ábrelo: ¿vuelve el dibujo y los botones lo muestran?
 
-### D20a — Piel transparente (rama `trabajo-b`)
+### D20a — Piel transparente
 
 Abre el editor y ve a **Cuerpo › Piel**: debajo de «Material» hay una barra nueva, **«Transparencia»** (a 0 de serie).
 Ponte una prenda y un peinado largo para ver lo de detrás.
 
 - [ ] Sube la barra poco a poco: ¿el cuerpo se va viendo a través (ropa, pelo y fondo de detrás) y a tope casi desaparece?
-- [ ] Mira de frente y de espaldas, con los tres estilos (Anime, Clásico, Semirrealista): ¿se ve bien en todos?
+- [ ] Mira de frente y de espaldas, con los dos estilos: ¿se ve bien en ambos?
 - [ ] Cruza un brazo delante del cuerpo (pose): ¿el brazo se ve igual de claro que el resto, sin zonas más oscuras?
 - [ ] El contorno: ¿se desvanece con la piel y no salen rayas oscuras dentro del cuerpo? (Si lo prefieres siempre fuerte, dilo.)
 - [ ] Los ojos, el iris, las cejas y las pestañas: ¿siguen opacos y bien? La prenda base pintada y el interior de la boca, ¿opacos?
@@ -377,7 +399,7 @@ Ponte una prenda y un peinado largo para ver lo de detrás.
 - [ ] Guarda el personaje, abre otro y reabre el guardado: ¿sigue igual de transparente?
 - [ ] Exporta el `.glb` y míralo en otro programa (Blender o un visor web): ¿la piel se ve transparente y la ropa opaca?
 
-### D20b — Piel «Fantasma» (rama `trabajo-b`)
+### D20b — Piel «Fantasma»
 
 En **Cuerpo › Piel › Material**, el último es **«Fantasma»**.
 
@@ -386,7 +408,7 @@ En **Cuerpo › Piel › Material**, el último es **«Fantasma»**.
 - [ ] Como material de una prenda o pieza: ¿se ve bien?
 - [ ] Vuelve a «Piel normal»: ¿el cuerpo vuelve a ser opaco?
 
-### D20c — Runas y venas que brillan (rama `trabajo-b`)
+### D20c — Runas y venas que brillan
 
 Abre el editor y ve a **Cuerpo › Piel › Runas y venas** (debajo de «Manchas y rayas»; con los estilos Anime y
 Semirrealista). Para mirar el brillo, baja la luz de la escena.
@@ -396,7 +418,6 @@ Semirrealista). Para mirar el brillo, baja la luz de la escena.
 - [ ] Pulsa «Otro»: ¿cambia el reparto? Apaga zonas y pon «Solo por encima»: ¿se quita donde esperas?
 - [ ] Ponlas junto a rayas de tigre y un tatuaje: ¿se ven las tres cosas y el tatuaje no brilla?
 - [ ] Con la prenda base puesta: ¿no brilla lo que tapa la prenda?
-- [ ] En Clásico no se ven (como las manchas y los tatuajes): ¿te vale así?
 - [ ] Ctrl+Z tras cada cambio; guarda, pon «Ninguno» y abre: ¿vuelve?
 - [ ] Exporta el `.glb` y míralo en otro visor: ¿brillan las venas o las runas?
 
@@ -542,7 +563,7 @@ Pestaña **Accesorios**, pieza «Dientes» (pack `claude_dientes`). Los colmillo
 
 - [ ] Boca cerrada: los dientes no se ven.
 - [ ] Abro la boca con las visemas (aa, oh…) y las expresiones: los de arriba siguen a la cabeza y los de abajo a la mandíbula.
-- [ ] Estilo anime: arcada lisa; clásico y semirrealista: dientes separados. Al cambiar de estilo con la pieza puesta, no pierden su color.
+- [ ] Estilo anime: arcada lisa; semirrealista: dientes separados. Al cambiar de estilo con la pieza puesta, no pierden su color.
 - [ ] Con labios grandes, ningún diente atraviesa los labios.
 - [ ] Guardo, reabro y exporto el `.glb`: los dientes siguen y se mueven con la boca.
 
@@ -634,7 +655,7 @@ Sin cambio visual: solo velocidad al poner prendas con mapa. Abre el editor y po
 - [ ] La prenda sigue al cuerpo como antes al mover deslizadores.
 - [ ] No hay avisos nuevos en la consola al ponerla.
 
-### D14 — Hueso largo y hueso grueso (rama `trabajo-b`)
+### D14 — Hueso largo y hueso grueso
 
 En **Cuerpo › Brazos** y **Cuerpo › Piernas** hay dos barras nuevas: **«Hueso largo»** y **«Hueso grueso»**, una por lado.
 
@@ -646,7 +667,7 @@ En **Cuerpo › Brazos** y **Cuerpo › Piernas** hay dos barras nuevas: **«Hue
 - [ ] Exporta el `.glb` con valores extremos y ábrelo en otro programa: ¿sale igual que en el editor?
 - [ ] ¿Los recorridos te parecen bien? (largo de ×0,7 a ×1,3; grosor de brazos de ×0,7 a ×1,6 y de piernas de ×0,75 a ×1,4)
 
-### D14b — Pies en el suelo en el editor (rama `trabajo-b`)
+### D14b — Pies en el suelo en el editor
 
 - [ ] Piernas › «Largo» a tope y a cero, Altura a tope y a cero, y las barras nuevas: ¿los pies se quedan siempre en el suelo (ni hundidos ni en el aire)?
 - [ ] Con una pierna más larga que la otra: ¿apoya la larga y la corta queda un poco en el aire?
@@ -710,7 +731,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña P
 - [ ] Durante el golpe el pelo largo aún puede entrar en la piel (medido: long01 27 mm). Anoto si se nota mucho: es lo que falta decidir.
 - [ ] De un clip a una pose fija o a «Sin animación» cambia al momento, como antes. Fallo: algo raro al cambiar.
 
-### M65 — Peinados de OverScore (rama `trabajo-b`)
+### M65 — Peinados de OverScore
 
 Qué es: 16 peinados nuevos (pack «Peinados OverScore»), para que elijas con cuáles te quedas; los que no, se quitan.
 Cómo abrirlo: `(ulimit -v 8000000; godot --path godot)`, pestaña Pelo. En cada uno mira: que gire la cabeza (y la
@@ -741,7 +762,7 @@ la animación de correr o atacar (los cortos casi quietos; coletas y trenza más
 Pestaña **Pelo**, los 5 peinados de Quaternius.
 
 - [ ] Se ven los mechones (su textura), teñidos del color de pelo que elijo; pruebo varios colores.
-- [ ] En anime y en clásico; también con el pelo de dos colores.
+- [ ] En anime y en semirrealista; también con el pelo de dos colores.
 - [ ] ¿Los mechones se notan lo justo? (si se ven poco o demasiado, se cambia el contraste).
 - [ ] Exporto el `.glb`: el peinado lleva su textura como en el editor.
 
@@ -810,7 +831,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, botón **
 
 - [ ] Trama de tela, metal rayado y escamas en la esfera y en el casco felino de la vista previa: ¿se reconoce cada una?
 - [ ] Fuerza y tamaño de 0 a 1: ¿el tamaño de serie (0,2) y el rango te parecen bien en una prenda?
-- [ ] Guardar el material (crea «(mío)»), ponerlo en una zona de una prenda o accesorio: ¿se ve igual en el personaje, de frente y de lado, en anime y en clásico?
+- [ ] Guardar el material (crea «(mío)»), ponerlo en una zona de una prenda o accesorio: ¿se ve igual en el personaje, de frente y de lado, en anime y en semirrealista?
 - [ ] Rayado sobre Metal y escamas sobre Cuero: ¿siguen leyéndose como metal y cuero?
 - [ ] En el estudio de poses, al animar: ¿se nota que el dibujo resbala por la pieza? (se calcula desde la malla, como el pelaje)
 - [ ] Desde M27b el dibujo sale en el `.glb` de las piezas con UV (sección M27b).
@@ -1087,7 +1108,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Acceso
 
 ### D8 — Contorno en el borde de la ropa pegada
 
-- [ ] Estilo anime y clásico, prenda base de lado: la línea junto a la prenda es del color de la prenda, sin piel colándose.
+- [ ] Estilo anime, prenda base de lado: la línea junto a la prenda es del color de la prenda, sin piel colándose.
 - [ ] Leotardo (pack «Leotardos (pruebas)») y top sobre la malla: el borde de las perneras, la sisa y el escote lleva línea entera, de cerca y de lejos.
 - [ ] Decisión: con el arreglo, el dobladillo de las prendas de borde grueso lleva línea entera (antes salía a trozos). ¿Te vale, o prefieres sin línea en el dobladillo?
 
@@ -1095,7 +1116,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. En Acceso
 
 El leotardo («Leotardos (pruebas)») oculta ahora la piel que tapa, como las prendas de MakeHuman.
 
-- [ ] Leotardo puesto, de lado y de tres cuartos, en anime y clásico: ¿quedan puntos color piel en su silueta? (antes 17 px en las tomas de la prueba, ahora 9).
+- [ ] Leotardo puesto, de lado y de tres cuartos, en anime: ¿quedan puntos color piel en su silueta? (antes 17 px en las tomas de la prueba, ahora 9).
 - [ ] Con poses del Estudio y cuerpos extremos (muy grueso, muy delgado): ¿se ve piel o un hueco por algún sitio del leotardo?
 - [ ] Decisión: con una banda de 1 cm (en vez de 4 cm) junto al borde quedarían 2 px, con más riesgo de hueco en el borde. ¿Lo pruebo así?
 
@@ -1210,7 +1231,7 @@ Pieza de prueba: pack «prueba_mapa_zonas», pieza **«Casco con mapa de zonas (
 - [ ] Me pongo el casco de prueba: las zonas salen con bordes limpios, cada una de su color, sin manchas ni bordes dentados.
 - [ ] La zona de cristal se ve transparente y sin contorno; la de neón brilla; la de metal parece metal.
 - [ ] En el editor de zonas aparecen las 6 en la lista y puedo cambiar el color y el material de las zonas 12, 20 y 31.
-- [ ] Cambio de estilo (anime y clásico): el casco conserva sus zonas.
+- [ ] Cambio de estilo (anime y semirrealista): el casco conserva sus zonas.
 - [ ] Guardo el proyecto, lo cierro y lo abro: el casco sale con los mismos colores.
 - [ ] Exporto el `.glb` y lo abro: el casco se ve igual que en el editor (cristal transparente incluido).
 - [ ] Los cascos y las prendas de siempre se ven igual que antes.
@@ -1256,10 +1277,10 @@ Qué es: botones y atajos para mirar al personaje de frente, de lado, de espalda
 
 ### F16 — Presets de luz
 
-Qué es: la luz de la vista previa (no del personaje) se elige en Ajustes, «Luz de vista previa». Nuevos: Mazmorra y Vela.
+Qué es: la luz de la vista previa (no del personaje) se elige en Ajustes, «Luz de vista previa». Nuevos: Héroe, Mazmorra y Vela.
 
-- [ ] En Ajustes, «Luz de vista previa», recorro Estudio, Día, Atardecer, Mazmorra, Noche, Neón y Vela: cada uno cambia el ambiente y se reconoce (día claro, atardecer naranja, mazmorra fría y tenue, neón rosa y cian, vela cálida).
-- [ ] En todos la piel y el pelo se ven bien: nada queda negro del todo ni quemado.
+- [ ] En Ajustes, «Luz de vista previa», recorro Estudio, Héroe, Día, Atardecer, Mazmorra, Noche, Neón y Vela: cada uno cambia el ambiente y se reconoce (héroe cálida con dos bordes fríos, día claro, atardecer naranja, mazmorra fría y tenue, neón rosa y cian, vela cálida).
+- [ ] En todos la piel y el pelo se ven bien: nada queda negro del todo ni quemado. Míralo en Anime y en Semirrealista.
 - [ ] El estilo anime (dos tonos con sombra) sigue viéndose limpio con cada luz, sin manchas raras.
 - [ ] Vela y Mazmorra: la cara se distingue (ojos, nariz, boca) aunque haya poca luz.
 - [ ] Vuelvo a «Estudio»: queda igual que al principio. Guardo el personaje: la luz no cambia nada en el archivo.
@@ -1359,7 +1380,7 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`. Con el pe
 ### M52 — Luces del estudio
 Abrir el editor: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, sección «Luces» (abajo del panel).
 - [ ] «Añadir luz» cuatro veces: salen 4 luces de color sobre el personaje; la quinta avisa «Como mucho 4 luces».
-- [ ] Elegir una luz y cambiar su color: el personaje se tiñe de ese color por ese lado.
+- [ ] Elegir una luz y cambiar su color: el personaje se tiñe de ese color por ese lado, y solo donde llega la luz.
 - [ ] Marcar «Mover la luz arrastrando» y arrastrar en la vista: la luz se mueve y la vista no gira; desmarcada, gira como siempre.
 - [ ] Animación: Órbita (da vueltas alrededor), Parpadeo (como una antorcha), Pulso (sube y baja despacio), Ninguna (quieta).
 - [ ] «Quitar luz» quita la elegida; salir y volver al Estudio: las luces siguen (solo mientras el programa está abierto).
@@ -1381,7 +1402,7 @@ Cómo abrirlo: `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña A
 - [ ] ¿El visor se ve como cristal: se ve la cara detrás, tintado y con algo de brillo?
 - [ ] ¿Sin raya oscura de contorno en el cristal, y con contorno en el resto del casco?
 - [ ] En las zonas de la pieza, cambia el cristal a «Tela» y vuelve a «Cristal»: ¿se ve bien las dos veces?
-- [ ] En estilo anime y clásico, ¿se ve bien?
+- [ ] En estilo anime y semirrealista, ¿se ve bien?
 - [ ] Exporta el `.glb` y ábrelo en otro visor (Blender o Godot): ¿el visor sale transparente?
 - [ ] Con «Borrar la piel tapada» y el casco puesto: ¿la cara detrás del visor sigue entera?
 - [ ] F70: pon una prenda con máscara (p. ej. medias) y cambia su material a «Cristal»: ¿se ve la piel a través, sin hueco? Vuelve a «Tela»: ¿la piel tapada se oculta otra vez?
@@ -1657,6 +1678,8 @@ Abrir el editor y mirar Cuerpo («Simetría»), Estilo, Cara y ojos, Taller («D
 
 Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `# PROVISIONAL` en el código).
 
+- [ ] SH.14 — Sombra nítida: `SHADOW_REACH` 1,5 m y `ORTHO_REACH` 4 m (`body_view.gd`) y `PHOTO_REACH` 2 m (`studio_view.gd`).
+- [ ] SH.15a — Luces de la vista: colores e intensidades de Héroe y Neón (`preview_light.gd`).
 - [ ] M56b, M57c y M57d — Receta v3: lados de 6 a 32 (`SIDES`), de 2 a 8 zonas (`ZONES`); en `zone_map.gd`, 256 px para buscar colores (`MAX_SAMPLES_SIDE`) y separación mínima 48 (`MIN_GAP`).
 
 - [ ] M22 — Pelo de varios colores: `COLOR_TOL` 0,02 y `PIXEL_TOL` 0,05.
@@ -1705,7 +1728,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] M61b3 — Mapa de zonas: tamaño máximo del mapa 2048 px de lado (`pack_library.gd`).
 - [ ] M61c — Pintar zonas: `RAY_MS` 50 ms por punto del rayo en `probar_pintar_zonas.gd` (medido 2,8 casco y 3,2 vestido); mapa nuevo de 1024 px si la pieza no trae textura; pincel de 2 a 64 px (de serie 8); las zonas propias empiezan en la 8.
 - [ ] D8 — Contorno de la ropa pegada: `SKIN_IN_LINE` 10 px (medido 4) y `HEM_RATIO` 0,5 (medido 0,19 y 0,23) de `probar_contorno_ropa_pegada.gd`.
-- [ ] F122 — Leotardo: `SKIN_IN_LINE_LEOTARD` 12 px de `probar_contorno_ropa_pegada.gd` (medido 9; sin máscara, 17).
+- [ ] F122 — Leotardo: `SKIN_IN_LINE_LEOTARD` 12 px de `probar_contorno_ropa_pegada.gd` (medido 9; sin máscara, 17). La medida cambia entre pasadas: a veces da 13 y la prueba falla, también antes de SH.10.
 - [ ] D9 — Pies al suelo: `FLOAT_MM` 3 mm de `probar_pies_animados.gd` (antes del arreglo, de 10 a 96 mm de error).
 - [ ] F123 — Cadera exportada: `FLOOR_MM` 3 mm de `probar_cadera_exportada.gd` (medido 0,7 mm; antes 74,7).
 - [ ] M68 — Dientes: `TOUCH` 1 mm (dos labios se tocan) de `probar_dientes.gd`.

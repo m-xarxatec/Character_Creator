@@ -7,20 +7,12 @@ Es la única lista de tareas e ideas. Solo lleva lo pendiente: lo hecho está en
 - Al terminar, pon `[x]` en tu fila y para.
 - Una idea nueva: una línea en «Para más adelante».
 
-## Ahora: luz y shader
+## Ahora: revisión visual
 
-Cómo se trabaja: `ruta/codigo/sh10_luz/INSTRUCCIONES.md`.
+La hace el responsable, bloque a bloque, en `revision-visual.md`. Lo que falle se apunta aquí con el código de su apartado, una fila por fallo, y se arregla con su ficha.
 
-| Hecho | Paso | Qué consigue | Ficha (`ruta/pasos/`) |
+| Hecho | Código | Qué falla | Ficha (`ruta/pasos/`) |
 | --- | --- | --- | --- |
-| [x] | SH.10a | Quitar el estilo Clásico: núcleo | `SH.10_quitar_clasico.md` |
-| [x] | SH.10b | Quitar el estilo Clásico: app y pruebas | la misma |
-| [x] | SH.11 | Huecos libres en el shader de la ropa | `SH.11_huecos_varying.md` |
-| [x] | SH.12 | Una luz de color no tiñe lo que no alcanza | `SH.12_luces_de_acento.md` |
-| [x] | SH.13 | Semirrealista tipo Overwatch | `SH.13_semirrealista_overwatch.md` |
-| [x] | SH.14 | Sombra nítida, también en las hojas | `SH.14_sombra_nitida.md` |
-| [x] | SH.15a | Luz Héroe y contraluz a los dos lados | `SH.15_luz_heroe.md` |
-| [x] | SH.15b | Cada estilo, con su luz | la misma |
 
 ## Para más adelante
 
