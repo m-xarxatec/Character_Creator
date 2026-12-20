@@ -10,7 +10,7 @@
 
 Siempre en este orden. No se salta ninguno.
 
-1. **Leer.** `CLAUDE.md` entero. La tarea en `GameMolde listado de tareas.md` y las 5 últimas filas del registro de `PLAN.md`. La ficha del paso en `ruta/pasos/`. De la ficha, el apartado 3 («Contexto mínimo») dice qué más leer: **eso y nada más**.
+1. **Leer.** `CLAUDE.md` (si ya lo tienes cargado, no lo abras otra vez) y tu fila en `GameMolde listado de tareas.md`. La ficha del paso en `ruta/pasos/`. De la ficha, el apartado 3 («Contexto mínimo») dice qué más leer: **eso y nada más** (regla 0 de `CLAUDE.md`).
 2. **Comprobar el nivel.** El apartado 2 de la ficha dice simple, medio o fuerte. Si el nivel es más alto que el tuyo, **dilo y para** (§2 de esta guía).
 3. **Comprobar las decisiones.** Si la ficha cita una decisión (`D…`) que en `ruta/DECISIONES.md` no está decidida ni tiene «supuesto», pregunta antes de proponer.
 4. **Proponer.** Con el formato de `CLAUDE.md`: `PROPUESTA — Paso X.Y` / Archivos / Qué hace / Cómo se prueba / Riesgos / ¿Apruebas? Máximo 10 líneas. Si la ficha parte el paso en subpasos (a, b, c), una propuesta por subpaso.

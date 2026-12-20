@@ -7,7 +7,7 @@
 - `GameMolde listado de tareas.md` — **la** lista de tareas e ideas.
 - `PLAN.md` — registro de lo hecho (historial).
 - `REGISTRO.md` — registro de las Fases 0 a 3 (búscalo con `grep`, no lo leas entero).
-- `ruta/` — el mapa después del traspaso. Antes de cada paso lee **su ficha** en `ruta/pasos/` y `ruta/GUIA_MODELOS.md` (protocolo y señales de alarma). El resto de `ruta/` solo si la ficha lo cita. No sustituye al listado.
+- `ruta/` — el mapa después del traspaso. Antes de cada paso lee **su ficha** en `ruta/pasos/`. De `ruta/GUIA_MODELOS.md`, solo los apartados 1 y 3 (protocolo y señales de alarma). El resto de `ruta/` solo si la ficha lo cita. No sustituye al listado.
 - `README.md` — qué es, para qué sirve cada carpeta y licencias.
 - `CREDITOS.md` — material de terceros.
 - `diseno/maqueta_v3.md` y `diseno/GUIA_INTERFAZ.md` — cómo es la interfaz.
@@ -15,6 +15,10 @@
 
 ## Reglas de oro (no negociables)
 
+0. **PRIORIDAD ALTA: no llenes tu contexto.** Lee solo la ficha de tu paso y los archivos y líneas que esa ficha cita. Nada más, salvo que yo te lo pida: ni otros documentos, ni otras fichas, ni código «por si acaso».
+   - `PLAN.md`, `REGISTRO.md`, `revision-visual.md` y `ruta/DECISIONES.md` no se abren nunca enteros: `grep` o `tail`. La fila nueva de `PLAN.md` se añade al final con `>>`, sin leerlo.
+   - De un archivo largo, solo las líneas que hacen falta. De una prueba, solo `FALLO`, `RESULTADO` y `ERROR`.
+   - Si crees que te falta un documento, dime cuál y por qué, y espera.
 1. **Nada sin mi aprobación.** Antes de crear, cambiar o borrar archivos, instalar algo, usar la red o ejecutar comandos que cambien el sistema: propón y espera mi "OK". Leer y ejecutar comandos de solo lectura sí está permitido.
    **Excepción, modelado 3D de assets extra** (`assets_3d_codex/`, sus packs en `godot/packs/claude_*`, su fila en
    `assets_3d_codex/plan_assets.md`, créditos y `CLAUDE_MAX_BYTES`): trabaja en automático, sin pedir OK ni proponer: plano → ficha
@@ -33,7 +37,6 @@
 
 - Respuestas cortas: lo que cambia y lo que tengo que decidir; el detalle, solo si lo pido.
 - Subagentes: cada uno vuelve a leer el contexto y entrega un informe que hay que leer, así que cuestan tiempo y tokens. Delega una tarea grande (mucho que leer o construir, como un asset con su generador); haz tú la que cabe en unas pocas lecturas y ediciones. Si delegas: uno por tarea, con el encargo completo a la primera, sin repetir su trabajo. El Claude principal revisa, verifica, registra en `PLAN.md` y abre el editor.
-- Lee solo los archivos y las líneas que necesitas.
 - Soy junior: cada decisión importante, en **una frase sencilla**.
 - Cada ficha dice su nivel (simple, medio o fuerte). Usa el Opus más reciente en high para lo fuerte; si un paso es sencillo, avísame para cambiar a un modelo más barato.
 - Propuesta: `PROPUESTA — Paso X.Y` / Archivos / Qué hace / Cómo se prueba / Riesgos / ¿Apruebas?

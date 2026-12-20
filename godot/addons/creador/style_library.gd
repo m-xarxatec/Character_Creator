@@ -3,8 +3,8 @@ extends RefCounted
 ## Paso M8 (ruta/pasos/M8_estilo_archivo.md): un estilo es un archivo, estilos/<nombre>.json junto a este script.
 ## Un estilo nuevo es un archivo nuevo: se lista y se aplica sin tocar código. Sin interfaz.
 ## Formato ("formato": "gamemolde-estilo", "version": 1; todos los campos obligatorios):
-##   "nombre": el de la lista de Acabado · "orden": número, el menor antes · "sombreado": "toon" (clásico) o
-##   "toon_soft" (anime) · "material": sombras y luz del shader (claves de BodyMaterial.DEFAULTS o SOFT_DEFAULTS que no
+##   "nombre": el de la lista de Acabado · "orden": número, el menor antes · "sombreado": "toon" (el del Clásico, que se
+##   quitó en SH.10; su shader se borra en la fase 2) o "toon_soft" (anime y semirrealista) · "material": sombras y luz del shader (claves de BodyMaterial.DEFAULTS o SOFT_DEFAULTS que no
 ##   son colores del usuario, piel, unlit ni de la boca; la que falta, la del shader) · "contorno": {"grosor_px", "color"}
 ##   · "luz": {"sombra_proyectada": la luz del editor proyecta sombra (D53)}. Colores [r, g, b] en [0, 1].
 ##   M9: "contorno" admite "zonas" (opcional): {zona: {"grosor": × grosor_px, "max_mm": máximo en mm del mundo (0: sin
@@ -16,10 +16,11 @@ extends RefCounted
 ##   falta, 10 y 1 (las de siempre).
 ##   Campo o clave desconocidos, tipo mal o acabado fuera de BodyMaterial.FINISH: error con el nombre del archivo.
 ## Uso:
-##   var names := StyleLibrary.names()                      # ["anime", "clasico"]: los que se leen bien, por "orden"
+##   var names := StyleLibrary.names()                      # ["anime", "semirrealista"]: los que se leen bien, por "orden"
 ##   var style := StyleLibrary.read("anime")                # {error: "", id, nombre, orden, soft, material, acabado, …}
 ##   var error := StyleLibrary.use(species.mesh, "anime")   # "" o el error; con true al final, una pieza
 ##   var finish := StyleLibrary.default_finish("anime")     # el acabado de partida del estilo
+##   var id := StyleLibrary.current("clasico")              # SH.10: "anime": el que sustituye a un estilo quitado
 ##   var skin := StyleLibrary.start_skin("semirrealista")  # D17a: la piel de partida del estilo
 
 const BodyMaterial := preload("body_material.gd")
@@ -29,6 +30,8 @@ const FIELDS := ["formato", "version", "nombre", "orden", "sombreado", "material
 const OPTIONAL := ["piel", "normales"]  # D17a, D17b
 const NORMALS := {"suavizado": [0, 10], "cara": [0.0, 1.0]}  # D17b: su rango
 const SHADINGS := {"toon": false, "toon_soft": true}  # → soft
+## SH.10: estilos que ya no existen → el que los sustituye. Un personaje guardado con uno de ellos se abre con el otro.
+const RETIRED := {"clasico": "anime"}
 ## No son del estilo: los elige el usuario o la vista (colores, piel, interruptores, boca D58, banda del pelo, cabeza).
 const NOT_STYLE := ["unlit", "mouth_color", "hair_head", "hair_band_strength", "pattern_bump",  # F121: el «Relieve» del dibujo es del usuario
 	"skin_glow_color", "skin_glow_strength"]  # D20c: el brillo de la piel también
@@ -59,8 +62,14 @@ static func names() -> Array[String]:
 	return result
 
 
+## SH.10: el id del estilo que se usa hoy para ese nombre (el mismo, salvo que se haya quitado).
+static func current(style_name: String) -> String:
+	return RETIRED.get(style_name, style_name)
+
+
 ## El estilo listo para BodyMaterial.set_style, o {"error": mensaje}.
 static func read(style_name: String) -> Dictionary:
+	style_name = current(style_name)
 	if style_name == "" or not style_name.is_valid_filename():
 		return _fail(style_name, "nombre no válido")
 	var path := get_folder().path_join(style_name + ".json")
@@ -121,6 +130,7 @@ static func read(style_name: String) -> Dictionary:
 
 ## Pone el estilo en la malla (si ya lo tiene, nada). Devuelve "" o el error (y entonces no cambia nada).
 static func use(mesh: MeshInstance3D, style_name: String, piece := false) -> String:
+	style_name = current(style_name)
 	if mesh.material_override != null and BodyMaterial.style_id(mesh) == style_name \
 			and mesh.material_override.has_meta("zonas_contorno"):  # M9: sin zonas, set_style se las pone
 		return ""
@@ -130,10 +140,10 @@ static func use(mesh: MeshInstance3D, style_name: String, piece := false) -> Str
 	return style["error"]
 
 
-## El acabado de partida del estilo; si no se lee, el clásico de los shaders.
+## El acabado de partida del estilo; si no se lee, el del shader del anime.
 static func default_finish(style_name: String) -> Dictionary:
 	var style := read(style_name)
-	return style["acabado"].duplicate() if style["error"] == "" else BodyMaterial.default_finish()
+	return style["acabado"].duplicate() if style["error"] == "" else BodyMaterial.default_finish(true)
 
 
 ## D17a: la piel de partida del cuerpo en el estilo (SKIN_START con su "piel"); si no se lee, SKIN_START.

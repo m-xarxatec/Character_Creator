@@ -138,8 +138,8 @@ func _check_look() -> void:
 
 ## Paso 4.7: el acabado viaja en el preset (versión 2) y la versión 1 se sigue leyendo.
 func _check_finish() -> void:
-	var defaults: Dictionary = material.default_finish()
-	check("sin acabado, to_dict guarda el de por defecto", _valid_dict()["acabado"] == defaults, str(_valid_dict()["acabado"]))
+	var defaults: Dictionary = material.default_finish(true)
+	check("sin acabado, to_dict guarda el de por defecto", _same(_valid_dict()["acabado"], defaults), str(_valid_dict()["acabado"]))
 	var finish := {"softness": 0.1234, "rim_strength": 0.6, "rim_width": 0.7, "width_px": 4.5}
 	var colors := {"skin_color": Color(0.9, 0.8, 0.7), "garment_color": Color(0.1, 0.2, 0.3)}
 	var text: String = preset.to_text(preset.to_dict("Acabado", "humana", _neutral(), colors, true, finish))
@@ -167,12 +167,12 @@ func _check_finish() -> void:
 	_expect_error("acabado NaN", _with("acabado", {"rim_width": NAN}), "'rim_width'")
 
 
-## SH.7a: estilo y piel viajan en el preset (versión 3); la 2 se lee con estilo clásico.
+## SH.7a: estilo y piel viajan en el preset (versión 3); la 2 se lee con estilo anime (SH.10: antes, clásico).
 func _check_style() -> void:
 	var colors := {"skin_color": Color(0.9, 0.8, 0.7), "garment_color": Color(0.1, 0.2, 0.3)}
 	var plain := _valid_dict()
-	check("sin estilo ni piel, to_dict guarda estilo clásico y la piel de partida",
-		plain["estilo"] == "clasico" and _same(plain["piel"], material.SKIN_START), str([plain["estilo"], plain["piel"]]))
+	check("sin estilo ni piel, to_dict guarda estilo anime y la piel de partida",
+		plain["estilo"] == "anime" and _same(plain["piel"], material.SKIN_START), str([plain["estilo"], plain["piel"]]))
 	var skin: Dictionary = material.SKIN_START.duplicate()
 	skin.merge({"edge_strength": 0.25, "gloss_strength": 0.5, "blush_amount": 0.75, "lips_amount": 0.125, "freckles": 3.0,
 		"face_light": 0.25, "outline_tint": 0.5}, true)
@@ -186,9 +186,13 @@ func _check_style() -> void:
 	check("apply_look anime: el cuerpo pasa al estilo anime con su piel y su acabado", material.is_soft(species.mesh)
 		and _same(material.get_skin(species.mesh), skin) and material.get_finish(species.mesh) == finish, str(material.get_skin(species.mesh)))
 	check("apply_look anime: conserva los colores", material.get_color(species.mesh, "skin_color").is_equal_approx(colors["skin_color"]))
-	var classic: Dictionary = _load(_valid_dict())
-	preset.apply_look(species.mesh, classic)
-	check("apply_look clásico: vuelve al estilo clásico", not material.is_soft(species.mesh))
+	var retired := _with("estilo", "clasico")  # SH.10: un personaje guardado cuando existía el Clásico
+	retired["acabado"] = {"softness": 0.04, "width_px": 2.5}
+	loaded = _load(retired)
+	check("SH.10: uno guardado en Clásico se abre en anime, con el acabado del anime", loaded["error"] == ""
+		and loaded["estilo"] == "anime" and loaded["acabado"] == material.default_finish(true), str(loaded.get("acabado")))
+	preset.apply_look(species.mesh, loaded)
+	check("SH.10: y el cuerpo queda en anime", material.style_id(species.mesh) == "anime")
 	var anime_only := _with("estilo", "anime")
 	anime_only["acabado"] = {}
 	anime_only["piel"] = {"freckles": 12, "blush_amount": -1}
@@ -203,7 +207,7 @@ func _check_style() -> void:
 	old.erase("piel")
 	old["version"] = 2
 	loaded = _load(old)
-	check("versión 2: carga con estilo clásico y la piel de partida", loaded["error"] == "" and loaded["estilo"] == "clasico"
+	check("versión 2: carga con estilo anime y la piel de partida", loaded["error"] == "" and loaded["estilo"] == "anime"
 		and _same(loaded["piel"], material.SKIN_START), loaded["error"])
 	check("y el preset de la versión 2 no cambia al cargarlo", old["version"] == 2 and not old.has("estilo"))
 	_expect_error("versión 2 con estilo", _with("version", 2), "versión")

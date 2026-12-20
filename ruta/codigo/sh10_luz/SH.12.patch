@@ -1,0 +1,301 @@
+diff --git a/godot/addons/creador/eye_layers.gdshader b/godot/addons/creador/eye_layers.gdshader
+index 270ab85..9e72891 100644
+--- a/godot/addons/creador/eye_layers.gdshader
++++ b/godot/addons/creador/eye_layers.gdshader
+@@ -200,9 +200,17 @@ void light() {
+ 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
+ 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
+ 	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * (gloss + spot) + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
++	// SH.12: cuánto manda la sombra de esta luz: su «Specular» de Godot. 1 (de serie), luz principal: donde no llega pone su
++	// color de sombra, como siempre. 0, luz de acento (contraluz, luces de color): solo cuenta donde da; si no, su color
++	// de sombra teñía toda la piel, también la que no alcanza.
++	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);
++	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
++	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
++	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
+ 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+ 	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+ 	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
++	SPECULAR_LIGHT += passed * ALBEDO;
+ }
+ // ==== Fin del común ====
+ 
+diff --git a/godot/addons/creador/eye_line.gdshader b/godot/addons/creador/eye_line.gdshader
+index 4c13a73..b5da7fe 100644
+--- a/godot/addons/creador/eye_line.gdshader
++++ b/godot/addons/creador/eye_line.gdshader
+@@ -195,9 +195,17 @@ void light() {
+ 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
+ 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
+ 	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * (gloss + spot) + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
++	// SH.12: cuánto manda la sombra de esta luz: su «Specular» de Godot. 1 (de serie), luz principal: donde no llega pone su
++	// color de sombra, como siempre. 0, luz de acento (contraluz, luces de color): solo cuenta donde da; si no, su color
++	// de sombra teñía toda la piel, también la que no alcanza.
++	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);
++	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
++	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
++	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
+ 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+ 	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+ 	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
++	SPECULAR_LIGHT += passed * ALBEDO;
+ }
+ // ==== Fin del común ====
+ 
+diff --git a/godot/addons/creador/piece_light.gd b/godot/addons/creador/piece_light.gd
+index 8e62b86..4615e0e 100644
+--- a/godot/addons/creador/piece_light.gd
++++ b/godot/addons/creador/piece_light.gd
+@@ -42,6 +42,7 @@ static func attach(mesh: Node3D, card: Dictionary) -> Light3D:
+ 	var dir := Vector3(d[0], d[1], d[2]).normalized()
+ 	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
+ 	light.transform = Transform3D(Basis.looking_at(dir, up), at)
++	light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
+ 	light.set_meta("base_energy", light.light_energy)
+ 	light.set_meta("flicker", entry.get("parpadeo", 0.0))
+ 	light.add_to_group(GROUP)
+@@ -68,6 +69,7 @@ static func make(data: Dictionary, name: String) -> Light3D:
+ 		light.spot_angle = data["angle"]
+ 	else:
+ 		light.omni_range = data["range"]
++	light.light_specular = 0.0  # SH.12
+ 	light.set_meta("base_energy", data["energy"])
+ 	light.set_meta("flicker", data["flicker"])
+ 	light.add_to_group(GROUP)
+diff --git a/godot/addons/creador/piece_shader.gd b/godot/addons/creador/piece_shader.gd
+index 93f22f0..228ca5d 100644
+--- a/godot/addons/creador/piece_shader.gd
++++ b/godot/addons/creador/piece_shader.gd
+@@ -145,8 +145,8 @@ static func compose(soft: bool, transparent := false, fur := false) -> String:
+ 	if soft:
+ 		code = _replace(code, "smoothstep(edge_from - softness, edge_from + softness,", "smoothstep(edge_from - softness - z_soft, edge_from + softness + z_soft,")
+ 		code = _replace(code, "rim_color * rim * rim_strength", "rim_color * rim * (rim_strength + z_rim)")
+-		code = _replace(code, "	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);",
+-			"	" + EXTRAS + "tone = mix(tone, full * vec3(z_bands) * reach, z_metal) + full * vec3(z_spec) * reach;\n\tDIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);")
++		code = _replace(code, "	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);",  # SH.12: antes de quitarle la sombra a las de acento
++			"	" + EXTRAS + "tone = mix(tone, full * vec3(z_bands) * reach, z_metal) + full * vec3(z_spec) * reach;\n\tfloat main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);")
+ 		code = _replace(code, "		ALBEDO = color * (1.0 - ground_weight * (0.5 - 0.5 * world_normal.y));\n\t}\n}", "		ALBEDO = color * (1.0 - ground_weight * (0.5 - 0.5 * world_normal.y));\n\t}\n" + _tail(transparent) + "}")
+ 	else:
+ 		code = _replace(code, "smoothstep(shadow_threshold - softness, shadow_threshold + softness, ndl)", "smoothstep(shadow_threshold - softness - z_soft, shadow_threshold + softness + z_soft, ndl)")
+diff --git a/godot/addons/creador/studio_lights.gd b/godot/addons/creador/studio_lights.gd
+index 0fe3ad8..467c35f 100644
+--- a/godot/addons/creador/studio_lights.gd
++++ b/godot/addons/creador/studio_lights.gd
+@@ -111,6 +111,7 @@ func _make(entry: Dictionary) -> OmniLight3D:
+ 	light.light_energy = ENERGY
+ 	light.omni_range = RANGE
+ 	light.shadow_enabled = false
++	light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
+ 	light.position = entry["position"]
+ 	holder.add_child(light)
+ 	return light
+diff --git a/godot/addons/creador/toon_soft.gdshader b/godot/addons/creador/toon_soft.gdshader
+index 16a0e52..fe1f7d2 100644
+--- a/godot/addons/creador/toon_soft.gdshader
++++ b/godot/addons/creador/toon_soft.gdshader
+@@ -300,9 +300,17 @@ void light() {
+ 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
+ 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
+ 	vec3 tone = full * (base + rim_color * rim * rim_strength + gloss_color * (gloss + spot) + hair_band_color * band_amount * lit + rim_back_color * back) * reach;
++	// SH.12: cuánto manda la sombra de esta luz: su «Specular» de Godot. 1 (de serie), luz principal: donde no llega pone su
++	// color de sombra, como siempre. 0, luz de acento (contraluz, luces de color): solo cuenta donde da; si no, su color
++	// de sombra teñía toda la piel, también la que no alcanza.
++	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);
++	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
++	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
++	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
+ 	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+ 	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+ 	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
++	SPECULAR_LIGHT += passed * ALBEDO;
+ }
+ // ==== Fin del común ====
+ 
+diff --git a/godot/app/body_view.gd b/godot/app/body_view.gd
+index 86b531b..91d9bb8 100644
+--- a/godot/app/body_view.gd
++++ b/godot/app/body_view.gd
+@@ -837,6 +837,7 @@ func _add_world() -> void:
+ 	viewport.add_child(light)
+ 	back_light = DirectionalLight3D.new()  # SL.6: sin sombra; apagado hasta que se le da intensidad
+ 	back_light.visible = false
++	back_light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
+ 	viewport.add_child(back_light)
+ 	camera = OrbitCamera.new()
+ 	camera.pick_point = point_at  # paso F13: zoom hacia el ratón y doble clic
+diff --git a/pruebas/godot/probar_luz_acento.gd b/pruebas/godot/probar_luz_acento.gd
+new file mode 100644
+index 0000000..0a95304
+--- /dev/null
++++ b/pruebas/godot/probar_luz_acento.gd
+@@ -0,0 +1,170 @@
++extends SceneTree
++# SH.12 (ruta/pasos/SH.12_luces_de_acento.md): luces que no tiñen lo que no alcanzan. El «Specular» de cada luz dice cuánto
++# manda su sombra: 1 (de serie), luz principal; 0, luz de acento (contraluz, luces del estudio y de las piezas).
++# - Sin ventana: las luces de acento del editor llevan Specular 0 y la principal 1; el bloque común de los tres shaders es
++#   el mismo; en las piezas, el metal y el brillo entran antes de quitar la sombra de las de acento.
++# - Con ventana (--ventana), sobre una esfera: una luz roja fuerte por detrás no cambia lo de delante si es de acento, y sí
++#   si no lo es (control negativo); donde da, sí se ve; con Specular 1, una luz sola da lo mismo que antes de SH.12.
++# Uso:
++#   (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_luz_acento.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
++#   (ulimit -v 8000000; timeout 120 godot [--rendering-method mobile] --path pruebas/godot -s probar_luz_acento.gd -- --ventana 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
++# Que detecta el fallo: en toon_soft.gdshader, quitar la línea «tone *= mix(clamp(…» -> «de acento, detrás»; en
++# BodyView._add_back_light, quitar «light_specular = 0.0» -> «contraluz de la vista».
++
++const SIZE := 48
++const SKIN := Color(0.72, 0.50, 0.36)  # piel media
++const SAME := 1  # /255 PROVISIONAL: «no cambia» (medido: 0)
++const CHANGES := 12  # /255 PROVISIONAL: lo mínimo que se nota una luz que sí da (medido: ver MEDIDA)
++const RED := Color(1.0, 0.1, 0.1)
++
++var repo: String
++var body_material: GDScript
++var failures := 0
++
++
++func _initialize() -> void:
++	repo = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
++	body_material = load(repo.path_join("godot/addons/creador/body_material.gd"))
++	_check_code()
++	await _check_lights()
++	if "--ventana" in OS.get_cmdline_user_args():
++		print("MEDIDA renderizador: ", RenderingServer.get_current_rendering_method())
++		await _check_pixels()
++	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
++	quit(1 if failures else 0)
++
++
++func _check(ok: bool, text: String, detail := "") -> void:
++	print(("  bien  " if ok else "  FALLO ") + text, " ", detail)
++	if not ok:
++		failures += 1
++
++
++func _common(file: String) -> String:
++	var code := FileAccess.get_file_as_string(repo.path_join("godot/addons/creador").path_join(file))
++	var start := code.find("// ==== Común")
++	var end := code.find("// ==== Fin del común")
++	return code.substr(start, end - start) if start >= 0 and end > start else ""
++
++
++func _check_code() -> void:
++	var common := _common("toon_soft.gdshader")
++	_check(common.contains("void light()") and common.contains("SPECULAR_AMOUNT"), "toon_soft lee el Specular de la luz")
++	for file: String in ["eye_layers.gdshader", "eye_line.gdshader"]:
++		_check(_common(file) == common, "%s: el bloque común, idéntico al de toon_soft" % file)
++	var piece: String = load(repo.path_join("godot/addons/creador/piece_shader.gd")).compose(true)
++	var metal := piece.find("tone = mix(tone, full * vec3(z_bands)")
++	_check(metal > 0 and metal < piece.find("tone *= mix(clamp("), "piezas: el metal y el brillo, antes de quitar la sombra de las de acento")
++
++
++## Las luces del editor, sin dibujar nada.
++func _check_lights() -> void:
++	var view = load(repo.path_join("godot/app/body_view.gd")).new()
++	root.add_child(view)
++	await process_frame
++	_check(view.light.light_specular == 1.0, "luz principal de la vista: Specular 1")
++	_check(view.back_light.light_specular == 0.0, "contraluz de la vista: de acento")
++	var lights = load(repo.path_join("godot/addons/creador/studio_lights.gd")).new()
++	lights.attach(view.viewport)
++	lights.add()
++	_check(lights.nodes[0].light_specular == 0.0, "luz de color del estudio: de acento")
++	lights.detach()
++	var PieceLight: GDScript = load(repo.path_join("godot/addons/creador/piece_light.gd"))
++	var mesh := Node3D.new()
++	root.add_child(mesh)
++	var torch: Light3D = PieceLight.attach(mesh, {"categoria": "antorcha"})
++	_check(torch != null and torch.light_specular == 0.0, "luz de una pieza (antorcha): de acento")
++	if torch != null:
++		var copy: Light3D = PieceLight.make(PieceLight.read(torch), "copia")
++		_check(copy.light_specular == 0.0, "y la del personaje horneado (estudio), también")
++		copy.free()
++	mesh.free()
++	view.free()
++
++
++# --- Con ventana: una esfera y sus luces ---
++
++func _check_pixels() -> void:
++	var main := _dir(1.0, 0.0, Color.WHITE, 1.0)
++	var front: Color = await _pixel([main])
++	for id: String in ["direccional", "omni"]:
++		var behind := _dir(3.0, 180.0, RED, 0.0) if id == "direccional" else _omni(Vector3(0, 0, -1.5), 6.0, 0.0)
++		var accent: Color = await _pixel([main, behind])
++		_compare(accent, front, SAME, true, "%s roja de acento, detrás: lo de delante no cambia" % id)
++		var strong := behind.duplicate()
++		strong["specular"] = 1.0
++		var floods: Color = await _pixel([main, strong])
++		_compare(floods, front, CHANGES, false, "%s roja con Specular 1 (control negativo): lo tiñe" % id)
++	var blue := _dir(3.0, 0.0, Color(0.1, 0.3, 1.0), 0.0)
++	var lit: Color = await _pixel([main, blue])
++	_compare(lit, front, CHANGES, false, "una de acento donde sí da: se ve")
++	var only: Color = await _pixel([_dir(1.0, 180.0, RED, 0.0)])
++	_check(only.r8 <= SAME and only.g8 <= SAME and only.b8 <= SAME, "una de acento sola: donde no llega, nada", str(only))
++	var shade: Color = await _pixel([_dir(1.0, 180.0, Color.WHITE, 1.0)])
++	_check(shade.get_luminance() > 0.1, "la principal sola: donde no llega, su color de sombra", str(shade))
++
++
++func _compare(a: Color, b: Color, limit: int, equal: bool, text: String) -> void:
++	var difference := maxi(absi(a.r8 - b.r8), maxi(absi(a.g8 - b.g8), absi(a.b8 - b.b8)))
++	print("MEDIDA %s: %d/255" % [text, difference])
++	_check(difference <= limit if equal else difference >= limit, text, "%d/255" % difference)
++
++
++func _dir(energy: float, turn: float, color: Color, specular: float) -> Dictionary:
++	return {"type": "dir", "energy": energy, "turn": turn, "color": color, "specular": specular}
++
++
++func _omni(at: Vector3, energy: float, specular: float) -> Dictionary:
++	return {"type": "omni", "energy": energy, "at": at, "color": RED, "specular": specular}
++
++
++## El píxel central de una esfera con el material del cuerpo (params: uniform distintos) y esas luces, en ese orden.
++func _pixel(lights: Array, params := {}) -> Color:
++	var viewport := SubViewport.new()
++	viewport.size = Vector2i(SIZE, SIZE)
++	viewport.own_world_3d = true
++	viewport.transparent_bg = true
++	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
++	root.add_child(viewport)
++	var camera := Camera3D.new()
++	camera.position = Vector3(0, 0, 4)
++	camera.fov = 30.0
++	viewport.add_child(camera)
++	var world := WorldEnvironment.new()
++	world.environment = Environment.new()
++	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
++	world.environment.ambient_light_energy = 0.0
++	viewport.add_child(world)
++	for data: Dictionary in lights:
++		viewport.add_child(_light(data))
++	var sphere := MeshInstance3D.new()
++	sphere.mesh = SphereMesh.new()
++	body_material.apply(sphere, false, true)
++	body_material.set_color(sphere, "skin_color", SKIN)
++	body_material.set_garment_visible(sphere, false)
++	body_material.set_outline_width(sphere, 0.0)
++	for name: String in params:
++		(sphere.material_override as ShaderMaterial).set_shader_parameter(name, params[name])
++	viewport.add_child(sphere)
++	for i in 4:
++		await process_frame
++	var image := viewport.get_texture().get_image()
++	image.convert(Image.FORMAT_RGBA8)
++	viewport.queue_free()
++	await process_frame
++	return image.get_pixel(SIZE / 2, SIZE / 2)
++
++
++func _light(data: Dictionary) -> Light3D:
++	var light: Light3D
++	if data["type"] == "omni":
++		light = OmniLight3D.new()
++		light.position = data["at"]
++		light.omni_range = 6.0
++	else:
++		light = DirectionalLight3D.new()
++		light.rotation_degrees = Vector3(0, data["turn"], 0)
++	light.light_color = data["color"]
++	light.light_energy = data["energy"]
++	light.light_specular = data["specular"]
++	return light

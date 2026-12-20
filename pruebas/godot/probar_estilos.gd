@@ -18,8 +18,8 @@ func _initialize() -> void:
 	StyleLibrary = load(core.path_join("style_library.gd"))
 	Preset = load(core.path_join("preset.gd"))
 	_check_builtin()
-	_check_same_material(true)
-	_check_same_material(false)
+	_check_same_material()
+	_check_retired()
 	_check_new_and_broken(core)
 	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
 	quit(1 if failures else 0)
@@ -31,24 +31,24 @@ func check(label: String, ok: bool, detail := "") -> void:
 		failures += 1
 
 
-## Los de serie: los dos, en orden, completos y con los valores de antes (los de los shaders y del acabado).
+## Los de serie, en orden; y el anime, completo y con los valores de antes (los del shader y del acabado).
 func _check_builtin() -> void:
-	check("la lista: anime, clásico y semirrealista (M32), en ese orden",
-		StyleLibrary.names() == ["anime", "clasico", "semirrealista"], str(StyleLibrary.names()))
-	for soft: bool in [true, false]:
-		var id := "anime" if soft else "clasico"
+	check("la lista: anime y semirrealista (SH.10: sin el clásico), en ese orden",
+		StyleLibrary.names() == ["anime", "semirrealista"], str(StyleLibrary.names()))
+	for soft: bool in [true]:
+		var id := "anime"
 		var style: Dictionary = StyleLibrary.read(id)
 		check("%s: se lee sin error" % id, style["error"] == "", style["error"])
 		if style["error"] != "":
 			continue
-		var defaults: Dictionary = BodyMaterial.SOFT_DEFAULTS if soft else BodyMaterial.DEFAULTS
+		var defaults: Dictionary = BodyMaterial.SOFT_DEFAULTS
 		var missing: Array = defaults.keys().filter(func(k: String) -> bool: return _is_style_key(k) and not style["material"].has(k))
 		var different: Array = style["material"].keys().filter(func(k: String) -> bool: return style["material"][k] != defaults[k])
 		check("%s: el archivo lista todas las claves del estilo" % id, missing.is_empty(), str(missing))
 		check("%s: cada valor, el de antes (exacto)" % id, different.is_empty(), str(different))
 		check("%s: el acabado, el de antes" % id, style["acabado"] == BodyMaterial.default_finish(soft), str(style["acabado"]))
 		check("%s: el color de línea, el de antes" % id, style["outline_color"] == BodyMaterial.OUTLINE_DEFAULTS["outline_color"])
-		check("%s: sombra proyectada solo en anime (D53)" % id, style["luz"]["sombra_proyectada"] == soft)
+		check("%s: con sombra proyectada (D53)" % id, style["luz"]["sombra_proyectada"])
 		check("%s: sombreado" % id, style["soft"] == soft)
 
 
@@ -56,9 +56,21 @@ func _is_style_key(key: String) -> bool:
 	return not (key in StyleLibrary.NOT_STYLE or key in BodyMaterial.KEEP_ON_SWITCH or BodyMaterial.SKIN.has(key))
 
 
+## SH.10: un estilo quitado (el de un personaje guardado de antes) da el que lo sustituye.
+func _check_retired() -> void:
+	check("quitado: «clasico» se lee como el anime", StyleLibrary.read("clasico") == StyleLibrary.read("anime")
+		and StyleLibrary.current("clasico") == "anime" and StyleLibrary.current("semirrealista") == "semirrealista")
+	var mesh := _mesh()
+	BodyMaterial.apply(mesh, false, false)
+	check("quitado: puesto en una malla, es el anime", StyleLibrary.use(mesh, "clasico") == "" and BodyMaterial.is_soft(mesh)
+		and BodyMaterial.style_id(mesh) == "anime")
+	mesh.free()
+
+
 ## El material de antes (apply + set_style(bool), sin archivo) y el de StyleLibrary.use dan los mismos parámetros.
-func _check_same_material(soft: bool) -> void:
-	var id := "anime" if soft else "clasico"
+func _check_same_material() -> void:
+	var soft := true
+	var id := "anime"
 	var before := _mesh()
 	BodyMaterial.apply(before, false, not soft)
 	BodyMaterial.set_style(before, soft)

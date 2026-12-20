@@ -247,7 +247,8 @@ func _check_fixed_file() -> void:
 		and project["escena"]["luces"][0]["animacion"] == null)
 
 
-## F56: el preset del archivo fijo v1 trae «mid_shade» y «shadow_shade» en el acabado: debe abrirse con valores sanos,
+## F56: el preset del archivo fijo v1 trae «mid_shade» y «shadow_shade» en el acabado: debe abrirse con valores sanos
+## (SH.10: era del estilo Clásico, que se quitó: se abre en anime y con el acabado del anime),
 ## y una clave inventada debe seguir dando error.
 func _check_fixed_preset() -> void:
 	var addon := here.path_join("../../godot/addons/creador").simplify_path()
@@ -263,8 +264,8 @@ func _check_fixed_preset() -> void:
 	if loaded["error"] != "":
 		return
 	var finish: Dictionary = loaded["acabado"]
-	check("F56: acabado con valores del archivo y sin claves retiradas", is_equal_approx(finish["rim_strength"], 0.25)
-		and is_equal_approx(finish["softness"], 0.04) and not finish.has("mid_shade") and not finish.has("shadow_shade"), str(finish))
+	check("F56: el acabado del anime y sin claves retiradas", loaded["estilo"] == "anime" and is_equal_approx(finish["rim_strength"], 0.075)
+		and is_equal_approx(finish["softness"], 0.09) and not finish.has("mid_shade") and not finish.has("shadow_shade"), str(finish))
 	var bad: Dictionary = data.duplicate(true)
 	bad["acabado"]["foo"] = 0.5
 	var error: String = Preset.from_dict(bad, "humana", species.sliders)["error"]

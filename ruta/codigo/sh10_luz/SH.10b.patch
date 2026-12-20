@@ -1,0 +1,673 @@
+diff --git a/godot/app/body_view.gd b/godot/app/body_view.gd
+index 776ed73..86b531b 100644
+--- a/godot/app/body_view.gd
++++ b/godot/app/body_view.gd
+@@ -1326,16 +1326,16 @@ func _imported_parts(key: String, keep_colors := false) -> Array:
+ 	return read["partes"]
+ 
+ 
+-## Color principal de una pieza puesta.
+-## SH.7a: estilo anime (true) o clásico en el cuerpo, las piezas y los accesorios, sin perder colores. Las piezas
+-## copian el acabado del cuerpo, como al ponerlas.
++## SH.7a: estilo anime (true) o semirrealista (SH.10: antes, clásico) en el cuerpo, las piezas y los accesorios, sin
++## perder colores. Las piezas copian el acabado del cuerpo, como al ponerlas. Solo lo usan las pruebas.
+ func set_anime_style(on: bool) -> void:
+-	set_style_name("anime" if on else "clasico")
++	set_style_name("anime" if on else "semirrealista")
+ 
+ 
+ ## M8: cuerpo y piezas al estilo de ese nombre (StyleLibrary: estilos/<nombre>.json), y la sombra de la luz.
+-## Devuelve "" o el error (y entonces no cambia nada).
++## Devuelve "" o el error (y entonces no cambia nada). SH.10: el de un estilo quitado pone el que lo sustituye.
+ func set_style_name(style_name: String) -> String:
++	style_name = StyleLibrary.current(style_name)
+ 	if BodyMaterial.style_id(species.mesh) != style_name:
+ 		BodyMaterial.set_line_colors(species.mesh, {})  # M70: otro estilo, otros colores de línea
+ 	var error := StyleLibrary.use(species.mesh, style_name)
+diff --git a/godot/app/finish_panel.gd b/godot/app/finish_panel.gd
+index bd7243b..499da48 100644
+--- a/godot/app/finish_panel.gd
++++ b/godot/app/finish_panel.gd
+@@ -386,11 +386,6 @@ func _named(key: String) -> Array:
+ 	return BodyMaterial.skin_choice_names() if key == "skin_material" else NAMED[key]
+ 
+ 
+-## SH.7a: cuerpo y piezas al estilo anime o al clásico; el acabado vuelve al del estilo.
+-func set_anime(on: bool) -> void:
+-	set_style("anime" if on else "clasico")
+-
+-
+ ## M8: cuerpo y piezas al estilo de ese nombre; el acabado vuelve al del estilo.
+ func set_style(style_name: String) -> void:
+ 	_edit(func() -> void: view.set_style_name(style_name))
+diff --git a/godot/app/preset_file.gd b/godot/app/preset_file.gd
+index 7a347d3..102d45a 100644
+--- a/godot/app/preset_file.gd
++++ b/godot/app/preset_file.gd
+@@ -49,7 +49,7 @@ static func read(path: String, view: SubViewportContainer) -> Dictionary:
+ 
+ ## Valores al editor (un cambio para Deshacer) y aspecto al material y a los ojos (estos no entran en Deshacer).
+ static func apply(loaded: Dictionary, view: SubViewportContainer, editor) -> void:
+-	view.set_style_name(loaded.get("estilo", "clasico"))  # SH.7a: también las piezas; M8: por nombre
++	view.set_style_name(loaded.get("estilo", "anime"))  # SH.7a: también las piezas; M8: por nombre
+ 	Preset.apply_look(view.species.mesh, loaded)
+ 	EyeStyle.apply_style(view.eyes, loaded.get("ojos", {}))  # F63
+ 	view.set_piercings(loaded.get("piercings", []))  # PO.4a: antes de load_values, que los recoloca
+diff --git a/godot/app/studio_cast.gd b/godot/app/studio_cast.gd
+index 92964d6..91cb14c 100644
+--- a/godot/app/studio_cast.gd
++++ b/godot/app/studio_cast.gd
+@@ -142,7 +142,7 @@ static func _restore(view: SubViewportContainer, before: Dictionary) -> void:
+ ## Lo que hace PresetFile.apply, sin el editor (sus valores no cambian): estilo, aspecto, ojos, piercings, líneas y
+ ## valores.
+ static func _put(view: SubViewportContainer, preset: Dictionary, values: Dictionary) -> void:
+-	view.set_style_name(preset.get("estilo", "clasico"))
++	view.set_style_name(preset.get("estilo", "anime"))
+ 	Preset.apply_look(view.species.mesh, preset)
+ 	EyeStyle.apply_style(view.eyes, preset.get("ojos", {}))
+ 	view.set_piercings(preset.get("piercings", []))  # D2c: antes de set_values, que los recoloca
+diff --git a/pruebas/godot/capturar_piel.gd b/pruebas/godot/capturar_piel.gd
+index facd09d..805f179 100644
+--- a/pruebas/godot/capturar_piel.gd
++++ b/pruebas/godot/capturar_piel.gd
+@@ -1,6 +1,6 @@
+ extends SceneTree
+ # Paso SL.0 (ruta/pasos/sl_piel_luminosa.md): capturas de referencia de la piel con el núcleo del editor: 5 escenas
+-# (cuerpo, cara de frente, cara de tres cuartos, contraluz y mano) × 3 tonos de piel × anime y clásico, con pelo y top.
++# (cuerpo, cara de frente, cara de tres cuartos, contraluz y mano) × 3 tonos de piel × anime y semirrealista, con pelo y top.
+ # Con ventana. Las de SL.1… se comparan con comparar_capturas.gd (con todas las mejoras a 0, idénticas).
+ # Uso:
+ #   (ulimit -v 8000000; timeout 600 godot --path pruebas/godot -s capturar_piel.gd -- <carpeta> [opciones] 2>&1 | grep -E 'MEDIDA|FALLO|RESULTADO|ERROR')
+@@ -93,7 +93,7 @@ func _run(out: String) -> void:
+ 			for shot: Array in SHOTS:
+ 				view.light.rotation_degrees = BACK_LIGHT if shot[5] and not options.has("luz") else front
+ 				var image: Image = await _capture(shot)
+-				image.save_png(out.path_join("%s_%s_%s.png" % [shot[0], tone, "anime" if anime else "clasico"]))
++				image.save_png(out.path_join("%s_%s_%s.png" % [shot[0], tone, "anime" if anime else "semirrealista"]))
+ 	view.light.rotation_degrees = front
+ 	if options.has("--fps"):
+ 		await _fps()
+diff --git a/pruebas/godot/medir_zonas.gd b/pruebas/godot/medir_zonas.gd
+index 30f24e1..f1ee4cb 100644
+--- a/pruebas/godot/medir_zonas.gd
++++ b/pruebas/godot/medir_zonas.gd
+@@ -3,7 +3,7 @@ extends SceneTree
+ # 1) Por cada pieza de godot/packs: los códigos de COLOR_0 (r, g, b redondeados), sus vértices y si todo es 0 o 1; y qué
+ #    hace hoy con cada código la fórmula del cuerpo (toon y toon_soft): «prenda» (r y a ≥ 0,5), «boca» (g = 0 sin prenda:
+ #    mouth_color, casi negro) o «piel».
+-# 2) Con --capturas (con ventana): casco felino, máscara y bomber en anime y clásico, en pruebas/capturas/mz0/.
++# 2) Con --capturas (con ventana): casco felino, máscara y bomber en anime y semirrealista, en pruebas/capturas/mz0/.
+ # 3) Con --capturas: ¿admite el renderizador arrays de uniform, transparencia sobre opaco y emisión? (píxel leído).
+ # Uso:
+ #   (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s medir_zonas.gd 2>&1 | grep -E 'MEDIDA|ZONAS|RESULTADO|ERROR')
+@@ -123,7 +123,7 @@ func _captures() -> void:
+ 			view.set_anime_style(anime)
+ 			await _wait(6)
+ 			var image: Image = await _capture(shot)
+-			var file := out.path_join("%s_%s_%s.png" % [shot[1], "anime" if anime else "clasico", RenderingServer.get_current_rendering_method()])
++			var file := out.path_join("%s_%s_%s.png" % [shot[1], "anime" if anime else "semirrealista", RenderingServer.get_current_rendering_method()])
+ 			image.save_png(file)
+ 			print("GUARDADO ", file)
+ 		view.set_piece(shot[0], shot[1], false)
+diff --git a/pruebas/godot/probar_acabado.gd b/pruebas/godot/probar_acabado.gd
+index c3c8a2f..e79bc51 100644
+--- a/pruebas/godot/probar_acabado.gd
++++ b/pruebas/godot/probar_acabado.gd
+@@ -63,14 +63,17 @@ func _check_anime(panel, view) -> void:
+ 	panel.refresh()
+ 	check("SH.7: el personaje nuevo empieza en estilo anime, con la sección Piel", _chosen(panel) == "anime"
+ 		and panel.skin_box.visible and BodyMaterial.is_soft(piece))
+-	_choose(panel, "clasico")
+-	check("apagado: el cuerpo y la pieza pasan al clásico, sin la sección Piel", not BodyMaterial.is_soft(mesh)
+-		and not BodyMaterial.is_soft(piece) and not panel.skin_box.visible)
++	check("SH.10: el Clásico ya no está en la lista", range(panel.style_button.item_count).all(func(i: int) -> bool:
++		return panel.style_button.get_item_metadata(i) != "clasico"))
++	_choose(panel, "semirrealista")
++	check("otro estilo: el cuerpo y la pieza pasan al semirrealista", BodyMaterial.style_id(mesh) == "semirrealista"
++		and piece != null and BodyMaterial.style_id(piece) == "semirrealista")
+ 	var before: Material = mesh.material_override
+ 	_choose(panel, "anime")
+ 	check("encendido: el mismo material, con otro shader (StyleView lo ve sin refrescar)", mesh.material_override == before
+ 		and view.style.material_override == mesh.material_override)
+-	check("encendido: el cuerpo y la pieza pasan al estilo anime", BodyMaterial.is_soft(mesh) and piece != null and BodyMaterial.is_soft(piece))
++	check("encendido: el cuerpo y la pieza pasan al estilo anime", BodyMaterial.style_id(mesh) == "anime" and piece != null
++		and BodyMaterial.style_id(piece) == "anime")
+ 	check("encendido: conserva el color de piel y el de la pieza", BodyMaterial.get_color(mesh, "skin_color").is_equal_approx(skin)
+ 		and BodyMaterial.get_color(piece, "skin_color").is_equal_approx(view.piece_color("makehuman/short02")))
+ 	check("encendido: se ve la sección Piel con la piel de partida", panel.skin_box.visible
+@@ -91,10 +94,6 @@ func _check_anime(panel, view) -> void:
+ 	panel.reset()
+ 	check("Restablecer en estilo anime: la piel de partida, sin cambiar de estilo", BodyMaterial.is_soft(mesh)
+ 		and _skin_values(panel) == BodyMaterial.SKIN_START)
+-	_choose(panel, "clasico")
+-	check("apagado: el cuerpo y la pieza vuelven al clásico y se oculta Piel", not BodyMaterial.is_soft(mesh)
+-		and not BodyMaterial.is_soft(piece) and not panel.skin_box.visible)
+-	check("apagado: el acabado clásico", BodyMaterial.get_finish(mesh) == BodyMaterial.default_finish())
+ 	view.set_piece("makehuman", "short02", false)
+ 
+ 
+diff --git a/pruebas/godot/probar_brillo_piel.gd b/pruebas/godot/probar_brillo_piel.gd
+index e234506..397b96c 100644
+--- a/pruebas/godot/probar_brillo_piel.gd
++++ b/pruebas/godot/probar_brillo_piel.gd
+@@ -5,7 +5,7 @@ extends SceneTree
+ #   «brazos», nada fuera de su región de regiones.png.
+ # - Sin costuras (como probar_dibujo_piel); sigue a la piel con formas y pose; misma semilla, misma capa; otra, otra.
+ # - Shader: skin_glow_layer, color y fuerza; la capa de los tatuajes no cambia (los tatuajes no brillan); sigue tras
+-#   pasar al clásico y volver; sin brillo, nada.
++#   pasar al semirrealista y volver; sin brillo, nada.
+ # - Guardar y abrir: vuelve igual; sin brillo, el texto de antes; lectura tolerante.
+ # - Exportar: el .glb lleva emissiveTexture (color × cobertura) y la fuerza; bajo la prenda, apagado; sin brillo, el
+ #   archivo idéntico byte a byte al de antes de ponerlo y quitarlo. El .tres, la capa a 512² y la fuerza.
+@@ -193,9 +193,9 @@ func _check_shader() -> void:
+ 		body_material.tattoo_image(mesh).get_data() == ink.get_data())
+ 	body_material.set_tattoos(mesh, [])
+ 	var style: String = body_material.style_id(mesh)
+-	view.set_style_name("clasico")
++	view.set_style_name("semirrealista")
+ 	view.set_style_name(style)
+-	check("tras pasar al clásico y volver, sigue el brillo", material.get_shader_parameter("skin_glow_layer") != null
++	check("tras pasar al semirrealista y volver, sigue el brillo", material.get_shader_parameter("skin_glow_layer") != null
+ 		and is_equal_approx(material.get_shader_parameter("skin_glow_strength"), 2.0), style)
+ 	body_material.set_glow(mesh, {})
+ 	var strength: Variant = material.get_shader_parameter("skin_glow_strength")
+@@ -213,7 +213,7 @@ func _check_save() -> void:
+ 	var glow := _glow("runas", {"tamano": 1.4, "semilla": 9, "brillo": 2.5, "color": ORANGE})
+ 	var plain: String = preset.to_text(preset.to_dict("P", "humana", values, colors, true))
+ 	check("sin brillo: el preset no lleva «brillo_piel»", not plain.contains("brillo_piel"))
+-	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [], {}, [], {}, "", 0.0, glow)
++	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "semirrealista", {}, {}, [], {}, [], {}, "", 0.0, glow)
+ 	var loaded: Dictionary = preset.from_text(preset.to_text(data), "humana", sliders)
+ 	check("preset: el brillo vuelve igual", loaded["error"] == "" and loaded["brillo_piel"] == glow, str(loaded["error"]))
+ 	var messy := data.duplicate(true)
+diff --git a/pruebas/godot/probar_contorno_color.gd b/pruebas/godot/probar_contorno_color.gd
+index 044f132..8384087 100644
+--- a/pruebas/godot/probar_contorno_color.gd
++++ b/pruebas/godot/probar_contorno_color.gd
+@@ -88,9 +88,9 @@ func _run() -> void:
+ 
+ 	# Otro estilo y Restablecer: vuelven los del estilo.
+ 	BodyMaterial.set_line_colors(mesh, {"cara": RED})
+-	view.set_style_name("clasico")
++	view.set_style_name("semirrealista")
+ 	_check(BodyMaterial.line_colors_of(mesh).is_empty(), "al cambiar de estilo se borran")
+-	var classic: ShaderMaterial = (mesh.material_override as ShaderMaterial).get_meta("outline")
+-	_check(not (classic.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "clásico: la cara no es roja")
++	var other: ShaderMaterial = (mesh.material_override as ShaderMaterial).get_meta("outline")
++	_check(not (other.get_shader_parameter("face_color") as Color).is_equal_approx(RED), "semirrealista: la cara no es roja")
+ 	print("RESULTADO: TODO BIEN" if failures == 0 else "RESULTADO: %d FALLOS" % failures)
+ 	quit(0 if failures == 0 else 1)
+diff --git a/pruebas/godot/probar_contorno_ropa_pegada.gd b/pruebas/godot/probar_contorno_ropa_pegada.gd
+index a30000c..6a7b1f5 100644
+--- a/pruebas/godot/probar_contorno_ropa_pegada.gd
++++ b/pruebas/godot/probar_contorno_ropa_pegada.gd
+@@ -6,7 +6,7 @@ extends SceneTree
+ #   en el leotardo, con su máscara de piel oculta, la línea del cuerpo apenas asoma en su silueta (17 px sin ella).
+ # - «borde sin línea»: píxeles de prenda que tocan piel sin línea entre las dos (la línea del dobladillo a trozos).
+ #   El contorno de la pieza se adelanta como la pieza (depth_pull): con él, menos de la mitad que con el contorno sin
+-#   adelantar (el de antes de D8, poniéndolo a 0 en la prueba). Anime y clásico.
++#   adelantar (el de antes de D8, poniéndolo a 0 en la prueba). Solo en anime: el semirrealista no lleva contorno.
+ # - El depth_pull del contorno es el de la pieza, al ponerla y tras cambiar de estilo.
+ # Con ventana.
+ # Uso: (ulimit -v 8000000; timeout 600 godot --path pruebas/godot -s probar_contorno_ropa_pegada.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
+@@ -62,20 +62,21 @@ func _run() -> void:
+ 	var piece: MeshInstance3D = view.pieces[PIECE[0].path_join(PIECE[1])]
+ 	for anime: bool in [true, false]:
+ 		_style(anime, false)
+-		var name := "anime" if anime else "clasico"
++		var name := "anime" if anime else "semirrealista"
+ 		var material := piece.material_override as ShaderMaterial
+ 		var line := material.get_meta("outline") as ShaderMaterial
+ 		var pull: float = material.get_shader_parameter("depth_pull")
+ 		_check("el contorno se adelanta como la pieza (%s)" % name, pull > 0.0
+ 			and is_equal_approx(line.get_shader_parameter("depth_pull"), pull), "%s / %s" % [pull, line.get_shader_parameter("depth_pull")])
++		if not anime:  # SH.10: el semirrealista no dibuja contorno: solo se mira el depth_pull
++			continue
+ 		var after := await _measure()
+ 		line.set_shader_parameter("depth_pull", 0.0)  # el contorno de antes de D8
+ 		var before := await _measure()
+ 		line.set_shader_parameter("depth_pull", pull)
+ 		print("MEDIDA leotardo %s: borde sin línea %d (sin adelanto en el contorno: %d)" % [name, after.y, before.y])
+-		if anime:
+-			print("MEDIDA leotardo anime: piel en la línea %d (sin adelanto en el contorno: %d)" % [after.x, before.x])
+-			_check("piel en la línea, leotardo (anime)", after.x <= SKIN_IN_LINE_LEOTARD, str(after.x))
++		print("MEDIDA leotardo anime: piel en la línea %d (sin adelanto en el contorno: %d)" % [after.x, before.x])
++		_check("piel en la línea, leotardo (anime)", after.x <= SKIN_IN_LINE_LEOTARD, str(after.x))
+ 		_check("borde sin línea, leotardo (%s)" % name, after.y <= before.y * HEM_RATIO, "%d / %d" % [after.y, before.y])
+ 
+ 
+diff --git a/pruebas/godot/probar_contorno_zona.gd b/pruebas/godot/probar_contorno_zona.gd
+index 6069c7d..a1de288 100644
+--- a/pruebas/godot/probar_contorno_zona.gd
++++ b/pruebas/godot/probar_contorno_zona.gd
+@@ -1,7 +1,7 @@
+ extends SceneTree
+ # Paso M9 (ruta/pasos/M9_contorno_zona.md): contorno por zona. En una esfera, el grosor (px) y el color de cada zona
+ # (cara: A de skin_zones = 0; manos: región 8 de skin_regions; base: el resto) y el máximo en mm (adelgaza al alejarse).
+-# En el cuerpo real (vista del editor, anime y clásico): píxeles de línea en la mano (de lejos y de cerca), en la cara y
++# En el cuerpo real (vista del editor, anime): píxeles de línea en la mano (de lejos y de cerca), en la cara y
+ # en el torso, con zonas neutras (como antes de M9) y con las del estilo. Además: los .json de serie = las constantes,
+ # los rotos dan error, el pelo usa su zona y el .tres lleva las zonas y sus mapas. Con ventana.
+ # Uso: (ulimit -v 4000000; timeout 900 godot --path pruebas/godot -s probar_contorno_zona.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
+@@ -174,10 +174,9 @@ func _check_sphere() -> void:
+ 
+ func _check_files() -> void:
+ 	var color: Color = body_material.OUTLINE_DEFAULTS["outline_color"]
+-	for id: String in ["anime", "clasico"]:
++	for id: String in ["anime"]:
+ 		var style: Dictionary = style_library.read(id)
+-		var constants: Dictionary = body_material.SOFT_LINE_ZONES if id == "anime" else body_material.CLASSIC_LINE_ZONES
+-		_check(style["error"] == "" and style["zonas_contorno"] == body_material.line_zones(constants, color),
++		_check(style["error"] == "" and style["zonas_contorno"] == body_material.line_zones(body_material.SOFT_LINE_ZONES, color),
+ 			"%s.json: sus zonas son las de BodyMaterial (%s)" % [id, style.get("zonas_contorno", style["error"])])
+ 	var temp := OS.get_user_data_dir().path_join("prueba_contorno_zona")
+ 	DirAccess.make_dir_recursive_absolute(temp)
+@@ -226,7 +225,7 @@ func _check_body() -> void:
+ 	view.viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+ 	view.camera.instant = true
+ 	var mesh: MeshInstance3D = view.species.mesh
+-	for id: String in ["anime", "clasico"]:
++	for id: String in ["anime"]:
+ 		_check(view.set_style_name(id) == "", "vista: estilo " + id)
+ 		view.style.refresh()  # las normales del estilo, ya (la vista las rehace en un hilo, a destiempo)
+ 		await _wait(10)
+diff --git a/pruebas/godot/probar_deshacer_acabado.gd b/pruebas/godot/probar_deshacer_acabado.gd
+index aac821e..37e1dbe 100644
+--- a/pruebas/godot/probar_deshacer_acabado.gd
++++ b/pruebas/godot/probar_deshacer_acabado.gd
+@@ -29,7 +29,7 @@ func _initialize() -> void:
+ 			panel.brow_button.color_changed.emit(Color(0.9, 0.1, 0.1)))
+ 		_round(editor, panel, "color elegido (rubor)", func() -> void:
+ 			panel.pick_buttons.values()[0].color_changed.emit(Color(0.1, 0.9, 0.1)))
+-		_round(editor, panel, "estilo", func() -> void: panel.set_style("clasico"))
++		_round(editor, panel, "estilo", func() -> void: panel.set_style("semirrealista"))
+ 		_round(editor, panel, "restablecer acabado", func() -> void: panel.reset())
+ 		_check_drag(editor, panel)
+ 		_check_picker(editor, panel)
+diff --git a/pruebas/godot/probar_dibujo_piel.gd b/pruebas/godot/probar_dibujo_piel.gd
+index ac9db93..4b03631 100644
+--- a/pruebas/godot/probar_dibujo_piel.gd
++++ b/pruebas/godot/probar_dibujo_piel.gd
+@@ -238,8 +238,8 @@ func _check_save() -> void:
+ 	var pattern := _pattern("leopardo", {"tamano": 1.3, "semilla": 12, "zonas": [0, 1, 1, 0, 1, 1, 1, 0, 1], "usar_tono": false})
+ 	var plain: String = preset.to_text(preset.to_dict("P", "humana", values, colors, true))
+ 	check("sin dibujo: el preset no lleva «dibujo_piel» (el texto de antes)", not plain.contains("dibujo_piel")
+-		and plain == preset.to_text(preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [], {}, [], {})))
+-	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [], {}, [], pattern)
++		and plain == preset.to_text(preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, [], {}, [], {})))
++	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, [], {}, [], pattern)
+ 	var loaded: Dictionary = preset.from_text(preset.to_text(data), "humana", sliders)
+ 	check("preset: el dibujo vuelve igual", loaded["error"] == "" and loaded["dibujo_piel"] == pattern, str(loaded["error"]))
+ 	check("preset sin el campo: se abre sin dibujo", preset.from_text(plain, "humana", sliders)["dibujo_piel"] == {})
+diff --git a/pruebas/godot/probar_dibujo_piel_relieve.gd b/pruebas/godot/probar_dibujo_piel_relieve.gd
+index 2030e73..24d86ba 100644
+--- a/pruebas/godot/probar_dibujo_piel_relieve.gd
++++ b/pruebas/godot/probar_dibujo_piel_relieve.gd
+@@ -5,7 +5,7 @@ extends SceneTree
+ #   leídas del shader y evaluadas con Expression sobre la altura de verdad de unas escamas: con relief_bump 1 el centro
+ #   de la escama queda más alto que su surco; con relief_bump 0 (anime y clásico), «Relieve» 0 o en la prenda, nada.
+ #   El clásico (toon.gdshader) no la lee.
+-# - Material: con dibujo y «Relieve», textura y fuerza puestas (y vuelven tras pasar por el clásico); sin dibujo o con
++# - Material: con dibujo y «Relieve», textura y fuerza puestas (y vuelven tras pasar por el anime); sin dibujo o con
+ #   «Relieve» 0, ninguna (el material de antes). Guardado: «relieve» de serie 0,5, recortado a 0–1.
+ # - Exportar: semirrealista, el .glb más oscuro en un surco con relieve que sin él y el .tres con la altura a 512²;
+ #   anime, el .glb idéntico con y sin relieve y el .tres sin ella.
+@@ -122,10 +122,10 @@ func _check_material() -> void:
+ 	body_material.set_pattern(mesh, _pattern("serpiente", {"relieve": 0.8}))
+ 	check("con dibujo y relieve: textura y fuerza puestas", material.get_shader_parameter("pattern_relief") is Texture2D
+ 		and is_equal_approx(material.get_shader_parameter("pattern_bump"), 0.8))
+-	view.set_style_name("clasico")
++	view.set_style_name("anime")
+ 	view.set_style_name("semirrealista")
+ 	material = mesh.material_override as ShaderMaterial
+-	check("tras pasar por el clásico, vuelven", material.get_shader_parameter("pattern_relief") is Texture2D
++	check("tras pasar por el anime, vuelven", material.get_shader_parameter("pattern_relief") is Texture2D
+ 		and is_equal_approx(material.get_shader_parameter("pattern_bump"), 0.8))
+ 	body_material.set_pattern(mesh, _pattern("serpiente", {"relieve": 0.0}))
+ 	check("«Relieve» 0: ninguna", material.get_shader_parameter("pattern_relief") == null
+diff --git a/pruebas/godot/probar_dientes.gd b/pruebas/godot/probar_dientes.gd
+index 0cb6406..37bcb3f 100644
+--- a/pruebas/godot/probar_dientes.gd
++++ b/pruebas/godot/probar_dientes.gd
+@@ -5,7 +5,7 @@ extends SceneTree
+ # labios grandes (con boca_anime): 0 cruces con la piel de la boca salvo junto a la línea donde se tocan los labios
+ # (±1,5 mm; la de reposo y donde un labio toca o atraviesa al otro); boca cerrada: dientes tapados. Se miden también (sin
+ # fallar) labios grandes con cada expresión. 3) aa: los dientes de abajo bajan con la mandíbula. 4) Estilo: anime →
+-# dientes_anime.glb; clásico y semirrealista → dientes.glb, sin perder el color; los dos cumplen el 2.
++# dientes_anime.glb; semirrealista → dientes.glb, sin perder el color; los dos cumplen el 2.
+ # Uso: (ulimit -v 4000000; timeout 900 godot --headless --path pruebas/godot -s probar_dientes.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
+ # Que detecta el fallo: en body_view sin _restyle_pieces → «estilo».
+ 
+@@ -98,7 +98,7 @@ func _check_style(view) -> void:
+ 	var color: Variant = (mesh.material_override as ShaderMaterial).get_shader_parameter("garment_color")
+ 	var zones: Dictionary = view.piece_zones.get(TEETH, {}).duplicate(true)
+ 	var counts := {}
+-	for style: String in ["anime", "clasico", "semirrealista", "anime"]:
++	for style: String in ["anime", "semirrealista", "anime"]:
+ 		view.set_style_name(style)
+ 		mesh = view.pieces.get(TEETH)
+ 		var file := "dientes_anime.glb" if style == "anime" else "dientes.glb"
+@@ -108,8 +108,8 @@ func _check_style(view) -> void:
+ 			"%s, %d vértices" % [mesh.get_meta("archivo", "") if mesh != null else "", count])
+ 		check("estilo %s: conserva el color y las zonas" % style, mesh != null and view.piece_zones.get(TEETH, {}) == zones
+ 			and (mesh.material_override as ShaderMaterial).get_shader_parameter("garment_color") == color)
+-	check("estilo: la malla cambia (lisa en anime, dientes separados en los demás)", counts["anime"] > 0
+-		and counts["anime"] < counts["clasico"] and counts["clasico"] == counts["semirrealista"], str(counts))
++	check("estilo: la malla cambia (lisa en anime, dientes separados en el semirrealista)", counts["anime"] > 0
++		and counts["anime"] < counts["semirrealista"], str(counts))
+ 
+ 
+ # ---------------- 2. Labios ----------------
+@@ -117,7 +117,7 @@ func _check_style(view) -> void:
+ ## Las piezas que se prueban: {nombre: {base, offsets, tris}}: los dientes de cada estilo.
+ func _piece_meshes(view) -> Dictionary:
+ 	var found := {}
+-	for style: String in ["anime", "clasico"]:
++	for style: String in ["anime", "semirrealista"]:
+ 		view.set_style_name(style)
+ 		var mesh: MeshInstance3D = view.pieces.get(TEETH)
+ 		found["dientes (%s)" % style] = _arrays(mesh.mesh) if mesh != null else {}
+@@ -481,7 +481,7 @@ func _check_jaw(view, meshes: Dictionary) -> void:
+ 			lip += skin[i].y - body["base"][i].y
+ 			count += 1
+ 	lip /= maxf(count, 1)
+-	for name: String in ["dientes (anime)", "dientes (clasico)"]:
++	for name: String in ["dientes (anime)", "dientes (semirrealista)"]:
+ 		var data: Dictionary = meshes.get(name, {})
+ 		if data.is_empty():
+ 			continue
+diff --git a/pruebas/godot/probar_linea.gd b/pruebas/godot/probar_linea.gd
+index 8fb2279..5f37ac7 100644
+--- a/pruebas/godot/probar_linea.gd
++++ b/pruebas/godot/probar_linea.gd
+@@ -158,9 +158,6 @@ func _check_view() -> void:
+ 	body_material.set_skin(mesh, "outline_tint", 0.2)
+ 	view.sync_lines()
+ 	_check(is_equal_approx(piece_outline.get_shader_parameter("outline_tint"), 0.2), "sync_lines copia el tinte a las piezas")
+-	view.set_anime_style(false)
+-	_check(piece_outline.get_shader_parameter("outline_tint") == 0.0 or not body_material.is_soft(piece),
+-		"vuelta al clásico: línea negra")
+ 	view.set_piece("makehuman", "short02", false)
+ 	if RenderingServer.get_current_rendering_method() == "forward_plus":
+ 		await _make_sheets()
+diff --git a/pruebas/godot/probar_normales_estilo.gd b/pruebas/godot/probar_normales_estilo.gd
+index 7f9f133..8603b57 100644
+--- a/pruebas/godot/probar_normales_estilo.gd
++++ b/pruebas/godot/probar_normales_estilo.gd
+@@ -5,7 +5,7 @@ extends SceneTree
+ # (CharacterBaker + Sockets, lo mismo que recibe GlbExporter), comparadas ya guardadas en una malla de Godot.
+ # Que el porte desde las maquetas es exacto lo prueban sus capturas (probar_estilo y probar_normales_cara con --salida,
+ # idénticas píxel a píxel); que llegan al leer el .glb, probar_exportar y las tres pruebas de normales del 3.13a-2.
+-# D17b: las normales según el estilo (campo "normales"): anime y clásico (y un estilo sin el campo) dan las de hoy,
++# D17b: las normales según el estilo (campo "normales"): el anime (y un estilo sin el campo) da las de hoy,
+ # idénticas vértice a vértice; el Semirrealista, las de la malla tal cual, también en el .glb exportado.
+ # Que detecta el fallo (D17b): en glb_exporter, sin «job["normals"][0], job["normals"][1]» → «Semirrealista: el .glb» falla.
+ 
+@@ -69,11 +69,11 @@ func _check_by_style(addon: String, species, arrays: Array, raw: PackedVector3Ar
+ 		== style.apply(vertices, raw, indices, head))
+ 	check("con 0 y 0, las de la malla tal cual", style.apply(vertices, raw, indices, head, 0, 0.0) == raw)
+ 	var wanted := {}
+-	for name: String in ["anime", "clasico", "semirrealista"]:
++	for name: String in ["anime", "semirrealista"]:
+ 		library.use(species.mesh, name)
+ 		wanted[name] = material.style_normals(species.mesh)
+-	check("anime y clásico piden las de hoy; Semirrealista, las de la malla", wanted["anime"] == [10, 1.0]
+-		and wanted["clasico"] == [10, 1.0] and wanted["semirrealista"] == [0, 0.0], str(wanted))
++	check("el anime pide las de hoy; Semirrealista, las de la malla", wanted["anime"] == [10, 1.0]
++		and wanted["semirrealista"] == [0, 0.0], str(wanted))
+ 	check("sin material ni campo, las de hoy", material.style_normals(MeshInstance3D.new()) == [10, 1.0])
+ 	var exported: Node3D = load(addon.path_join("glb_exporter.gd")).build(
+ 		species.mesh, species.skeleton, species.manifest["bones"]["sockets"], true)
+diff --git a/pruebas/godot/probar_pelo.gd b/pruebas/godot/probar_pelo.gd
+index 8c56972..49c8547 100644
+--- a/pruebas/godot/probar_pelo.gd
++++ b/pruebas/godot/probar_pelo.gd
+@@ -131,7 +131,7 @@ func _check_view() -> void:
+ 	view.sync_lines()
+ 	_check(is_equal_approx(strength.call(hair_mesh), 1.5), "mover Brillo del pelo llega al pelo")
+ 	view.set_anime_style(false)
+-	_check(not body_material.is_soft(hair_mesh), "vuelta al clásico: el pelo vuelve al toon clásico")
++	_check(body_material.style_id(hair_mesh) == "semirrealista", "otro estilo: el pelo también cambia")
+ 	if RenderingServer.get_current_rendering_method() == "forward_plus":
+ 		await _make_sheet()
+ 
+diff --git a/pruebas/godot/probar_piel_transparente.gd b/pruebas/godot/probar_piel_transparente.gd
+index 587c218..f079a67 100644
+--- a/pruebas/godot/probar_piel_transparente.gd
++++ b/pruebas/godot/probar_piel_transparente.gd
+@@ -86,9 +86,9 @@ func _check_material() -> void:
+ 	check("unlit: sin contorno, con prepasada", material.next_pass == pre)
+ 	bm.set_unlit(mesh, false)
+ 	check("sin unlit: vuelve el contorno", material.next_pass == outline and outline.next_pass == pre)
+-	main.body_view.set_style_name("clasico")
+-	check("estilo clásico: sigue transparente", is_equal_approx(bm.skin_clear(mesh), CLEAR)
+-		and material.shader == clear_script.shader(false) and not bm.is_soft(mesh))
++	main.body_view.set_style_name("semirrealista")
++	check("otro estilo (SH.10: semirrealista): sigue transparente", is_equal_approx(bm.skin_clear(mesh), CLEAR)
++		and material.shader == clear_script.shader(true) and bm.style_id(mesh) == "semirrealista")
+ 	main.body_view.set_style_name("anime")
+ 	check("vuelta al anime: sigue transparente", is_equal_approx(bm.skin_clear(mesh), CLEAR) and bm.is_soft(mesh))
+ 	bm.set_skin_clear(mesh, 0.0)
+diff --git a/pruebas/godot/probar_piel_transparente_vista.gd b/pruebas/godot/probar_piel_transparente_vista.gd
+index 3a5d438..cbb8c22 100644
+--- a/pruebas/godot/probar_piel_transparente_vista.gd
++++ b/pruebas/godot/probar_piel_transparente_vista.gd
+@@ -1,7 +1,7 @@
+ extends SceneTree
+ # D20a (ruta/pasos/D20_pieles_especiales.md): la piel transparente en la vista. Con ventana. Sin guardar capturas.
+ # Detrás del cuerpo, un panel azul sin luz; piel rojiza. En el centro del pecho (media de un cuadrado de BOX px):
+-# - con 0, casi nada de azul; con CLEAR, el azul del panel se ve a través (anime y clásico);
++# - con 0, casi nada de azul; con CLEAR, el azul del panel se ve a través (anime y semirrealista);
+ # - sin la prepasada, el contorno de las caras de atrás oscurece el pecho: con ella, más claro;
+ # - volver a 0 deja la imagen igual que al principio.
+ # Uso: (ulimit -v 8000000; timeout 300 xvfb-run -a godot --path pruebas/godot -s probar_piel_transparente_vista.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
+@@ -43,7 +43,7 @@ func _initialize() -> void:
+ 		view.set_preview_light(light)
+ 		view.viewport.add_child(_blue_panel())
+ 		var mesh: MeshInstance3D = view.species.mesh
+-		for style: String in ["anime", "clasico"]:
++		for style: String in ["anime", "semirrealista"]:
+ 			view.set_style_name(style)
+ 			bm.set_color(mesh, "skin_color", SKIN)
+ 			await _check_style(style, mesh)
+@@ -64,8 +64,9 @@ func _check_style(style: String, mesh: MeshInstance3D) -> void:
+ 	var without := _chest(await _capture())
+ 	material.set_meta(bm.SkinClear.PRE_META, pre)
+ 	bm.SkinClear.link(material)
+-	var gain := (clear.r + clear.g + clear.b) - (without.r + without.g + without.b)
+-	check("%s: la prepasada tapa el contorno de atrás" % style, gain > PREPASS_GAIN, "%.3f" % gain)
++	if style == "anime":  # SH.10: el semirrealista no lleva contorno que tapar
++		var gain := (clear.r + clear.g + clear.b) - (without.r + without.g + without.b)
++		check("%s: la prepasada tapa el contorno de atrás" % style, gain > PREPASS_GAIN, "%.3f" % gain)
+ 	print("MEDIDA %s: pecho opaco %s, transparente %s, sin prepasada %s" % [style, opaque, clear, without])
+ 	bm.set_skin_clear(mesh, 0.0)
+ 	var back := _different(start, await _capture())
+diff --git a/pruebas/godot/probar_piercings.gd b/pruebas/godot/probar_piercings.gd
+index 43bca3c..6434c3b 100644
+--- a/pruebas/godot/probar_piercings.gd
++++ b/pruebas/godot/probar_piercings.gd
+@@ -258,8 +258,8 @@ func _check_save() -> void:
+ 	var list: Array = Piece.clean(_test_list())
+ 	var plain: String = Preset.to_text(Preset.to_dict("P", "humana", values, colors, true))
+ 	check("sin piercings: el preset no lleva «piercings» (el texto de antes)", not plain.contains("piercings")
+-		and plain == Preset.to_text(Preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [], {}, [])))
+-	var data: Dictionary = Preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [], {}, list)
++		and plain == Preset.to_text(Preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, [], {}, [])))
++	var data: Dictionary = Preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, [], {}, list)
+ 	var loaded: Dictionary = Preset.from_text(Preset.to_text(data), "humana", sliders)
+ 	check("preset: los piercings vuelven igual", loaded["error"] == "" and loaded["piercings"] == list, str(loaded["error"]))
+ 	check("preset sin el campo: lista vacía", Preset.from_text(plain, "humana", sliders)["piercings"] == [])
+diff --git a/pruebas/godot/probar_piezas.gd b/pruebas/godot/probar_piezas.gd
+index 7735c1e..a398090 100644
+--- a/pruebas/godot/probar_piezas.gd
++++ b/pruebas/godot/probar_piezas.gd
+@@ -1242,12 +1242,12 @@ func _check_zones(view) -> void:
+ 	view.set_piece_color(key, Color(1, 1, 0))
+ 	check("MZ.2: set_piece_color cambia la zona 0", PieceShader.get_zone_color(material, 0).is_equal_approx(Color(1, 1, 0))
+ 		and view.get_zone_color(key, 0).is_equal_approx(Color(1, 1, 0)))
+-	var soft: bool = view.is_anime_style()
+-	view.set_anime_style(not soft)
++	view.set_anime_style(false)  # SH.10: el semirrealista (antes, el clásico)
+ 	check("MZ.2: al cambiar de estilo se quedan las zonas y el cristal", material.get_shader_parameter("has_zones") == true
+ 		and PieceShader.get_zone_color(material, 1).is_equal_approx(Color(0, 0, 1)) and PieceShader.glass_of(meshes[0]) != null
+-		and PieceShader.glass_of(meshes[0]).shader.code == PieceShader.compose(not soft, true))
+-	view.set_anime_style(soft)
++		and PieceShader.glass_of(meshes[0]).shader.code == PieceShader.compose(true, true)
++		and material.get_meta("estilo") == "semirrealista")
++	view.set_anime_style(true)
+ 	check("MZ.2: set_zone_material: el visor en tela quita la pasada transparente; uno que no existe, no",
+ 		view.set_zone_material(key, 1, "tela") and PieceShader.glass_of(meshes[0]) == null
+ 		and material.next_pass == material.get_meta("outline") and not view.set_zone_material(key, 1, "no_existe"))
+diff --git a/pruebas/godot/probar_pintar_piel.gd b/pruebas/godot/probar_pintar_piel.gd
+index 0b605ac..eb5286a 100644
+--- a/pruebas/godot/probar_pintar_piel.gd
++++ b/pruebas/godot/probar_pintar_piel.gd
+@@ -1,8 +1,8 @@
+ extends SceneTree
+ # Paso SH.8c: SkinPaint pinta el rubor, los labios y las pecas en la textura del .glb (estilo anime). Constantes iguales
+ # a las de toon_soft; con todo a 0 la piel es lisa; el rubor y los labios caen en sus zonas con el color de tint_of; las
+-# pecas solo oscurecen, crecen con el nivel y nunca salen donde G = 0. El .glb exportado en anime las lleva; el
+-# clásico sale como antes. Sin ventana.
++# pecas solo oscurecen, crecen con el nivel y nunca salen donde G = 0. El .glb exportado en anime las lleva; sin
++# rubor, la piel lisa. Sin ventana.
+ # Uso: (ulimit -v 4000000; timeout 600 godot --headless --path pruebas/godot -s probar_pintar_piel.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
+ # Que detecta el fallo (en una copia, con -- --paint=<ruta>): FRECKLE_OPACITY = -0.6; `_paint_blush` sin `* blush`;
+ # `var reach := 1.0` (el nivel 1 cubre todo).
+@@ -288,7 +288,7 @@ func _check_relief_garment(size: int, plain: Image, full: Image) -> void:
+ 	_check(hidden > 0 and changed == 0, "M69d: en la prenda, sin cambio")
+ 
+ 
+-## El .glb exportado en estilo anime lleva el rubor en su textura; en clásico, la piel lisa de siempre.
++## El .glb exportado lleva el rubor en su textura; sin rubor, la piel lisa de siempre.
+ func _check_export() -> void:
+ 	var main: Control = load(repo.path_join("godot/app/main.gd")).new()
+ 	root.add_child(main)
+@@ -297,16 +297,16 @@ func _check_export() -> void:
+ 	var material = load(repo.path_join("godot/addons/creador/body_material.gd"))
+ 	material.set_color(view.species.mesh, "skin_color", SKIN)
+ 	material.set_garment_visible(view.species.mesh, false)
+-	view.set_anime_style(false)
+-	var classic: Image = _exported_texture(view, "user://pintar_clasico.glb")
+ 	view.set_anime_style(true)
++	material.set_skin(view.species.mesh, "blush_amount", 0.0)
++	var plain: Image = _exported_texture(view, "user://pintar_lisa.glb")
+ 	material.set_skin(view.species.mesh, "blush_amount", 1.0)
+ 	material.set_skin(view.species.mesh, "freckles", 5)
+ 	var start := Time.get_ticks_msec()
+ 	var anime: Image = _exported_texture(view, "user://pintar_anime.glb")
+ 	print("MEDIDA exportar en anime (con la piel pintada a 2048 px): %d ms" % (Time.get_ticks_msec() - start))
+ 	var cheek := _peak(0)
+-	_check(classic == null or _distance(_at(classic, cheek), SKIN) <= 1, "clásico: el .glb sin rubor (como antes)")
++	_check(plain == null or _distance(_at(plain, cheek), SKIN) <= 1, "sin rubor: la mejilla del .glb, del color de la piel")
+ 	_check(anime != null and _at(anime, cheek).s > SKIN.s + 0.05, "anime: el .glb lleva el rubor en la mejilla",
+ 		_bytes(_at(anime, cheek)) if anime != null else "sin textura")
+ 	material.set_skin(view.species.mesh, "muscle_definition", 1.0)  # M69d
+diff --git a/pruebas/godot/probar_relieve_bump.gd b/pruebas/godot/probar_relieve_bump.gd
+index 66b8a70..bfea8b9 100644
+--- a/pruebas/godot/probar_relieve_bump.gd
++++ b/pruebas/godot/probar_relieve_bump.gd
+@@ -1,7 +1,7 @@
+ extends SceneTree
+ # Paso D17c (ruta/pasos/D17_estilo_semirrealista.md §5.3 y §6): el relieve de M69 como relieve de verdad (relief_bump).
+ # Sin ventana: lo visual lo juzga el usuario.
+-# - Clave y uniform (0 de serie, 0–1); Semirrealista 1; anime y clásico 0; el bloque del relieve de fragment() con
++# - Clave y uniform (0 de serie, 0–1); Semirrealista 1; anime 0; el bloque del relieve de fragment() con
+ #   relief_bump 0 hace lo de hoy (la normal no se toca y el oscurecido no baja).
+ # - relief_normal, leída del shader línea a línea y evaluada con Expression sobre un surco de prueba (una plancha que
+ #   mira a +Z con un surco gaussiano a lo largo de Y, en píxeles de 1 mm): sin altura, la normal no cambia; con el surco,
+@@ -28,11 +28,11 @@ func _initialize() -> void:
+ 	check("clave de BodyMaterial a 0", material.SOFT_DEFAULTS.get("relief_bump") == 0.0)
+ 	check("uniform relief_bump 0–1, de serie 0", code.contains("uniform float relief_bump : hint_range(0.0, 1.0) = 0.0;"))
+ 	var values := {}
+-	for name: String in ["anime", "clasico", "semirrealista"]:
++	for name: String in ["anime", "semirrealista"]:
+ 		var style: Dictionary = library.read(name)
+ 		values[name] = material.SOFT_DEFAULTS.merged(style["material"], true).get("relief_bump") if style["soft"] \
+ 			else style["material"].get("relief_bump", 0.0)
+-	check("Semirrealista 1; anime y clásico 0", values == {"anime": 0.0, "clasico": 0.0, "semirrealista": 1.0}, str(values))
++	check("Semirrealista 1; anime 0", values == {"anime": 0.0, "semirrealista": 1.0}, str(values))
+ 	check("con 0, la normal no se toca", code.contains("\tif (relief_bump > 0.0) {"))
+ 	check("con 0, el oscurecido de hoy", code.contains("\t\tdepth *= 1.0 - relief_bump;"))
+ 	var height := RegEx.create_from_string("const float RELIEF_HEIGHT = ([0-9.]+);").search(code)
+diff --git a/pruebas/godot/probar_semirrealista_pixel.gd b/pruebas/godot/probar_semirrealista_pixel.gd
+index f576673..7a20636 100644
+--- a/pruebas/godot/probar_semirrealista_pixel.gd
++++ b/pruebas/godot/probar_semirrealista_pixel.gd
+@@ -4,7 +4,7 @@ extends SceneTree
+ # cambian). Con ventana.
+ # Uso: (ulimit -v 8000000; DISPLAY=:1 timeout 300 godot --path pruebas/godot -s probar_semirrealista_pixel.gd 2>&1 | grep -E 'FALLO|MEDIDA|RESULTADO|ERROR')
+ # Que detecta el fallo: semirrealista.json con "softness": 0.0 -> falla «menos bandas»; en StudioPhoto.pixelate,
+-# steps = 255.0 -> fallan «paleta»; en StudioView._show_pixel, StyleLibrary.use(view.species.mesh, "clasico") -> falla
++# steps = 255.0 -> fallan «paleta»; en StudioView._show_pixel, StyleLibrary.use(view.species.mesh, "semirrealista") -> falla
+ # «.glb igual».
+ 
+ const ENTER_FRAMES := 1200  # fotogramas como mucho esperando el horneado (como probar_foto_estudio)
+diff --git a/pruebas/godot/probar_sombra.gd b/pruebas/godot/probar_sombra.gd
+index 9fbb9a0..d32a8b6 100644
+--- a/pruebas/godot/probar_sombra.gd
++++ b/pruebas/godot/probar_sombra.gd
+@@ -203,7 +203,7 @@ func _check_view() -> void:
+ 	await _wait(5)
+ 	_check(view.light.shadow_enabled, "SH.7: el personaje nuevo es anime y la luz del editor proyecta sombra")
+ 	view.set_anime_style(false)
+-	_check(not view.light.shadow_enabled, "estilo clásico: la luz del editor no proyecta sombra")
++	_check(view.light.shadow_enabled, "estilo semirrealista: también (SH.10: el clásico, que no la tenía, se quitó)")
+ 	view.set_anime_style(true)
+ 	_check(view.light.shadow_enabled, "estilo anime: la luz del editor proyecta sombra")
+ 	view.stretch = false
+@@ -214,8 +214,6 @@ func _check_view() -> void:
+ 	await _measure_cost()
+ 	if RenderingServer.get_current_rendering_method() == "forward_plus":
+ 		await _make_sheets()
+-	view.set_anime_style(false)
+-	_check(not view.light.shadow_enabled, "vuelta al clásico: sin sombra")
+ 
+ 
+ ## Tiempo medio por fotograma con y sin sombra (solo orientativo en esta máquina).
+diff --git a/pruebas/godot/probar_tatuajes.gd b/pruebas/godot/probar_tatuajes.gd
+index 9df3768..72709ab 100644
+--- a/pruebas/godot/probar_tatuajes.gd
++++ b/pruebas/godot/probar_tatuajes.gd
+@@ -271,8 +271,8 @@ func _check_save() -> void:
+ 	var colors := {"skin_color": Color(0.9, 0.8, 0.7), "garment_color": Color(0.1, 0.2, 0.3)}
+ 	var plain: String = preset.to_text(preset.to_dict("P", "humana", values, colors, true))
+ 	check("sin tatuajes: el preset no lleva «tatuajes» (el texto de antes)", not plain.contains("tatuajes")
+-		and plain == preset.to_text(preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, [])))
+-	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "clasico", {}, {}, list)
++		and plain == preset.to_text(preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, [])))
++	var data: Dictionary = preset.to_dict("P", "humana", values, colors, true, {}, "anime", {}, {}, list)
+ 	var loaded: Dictionary = preset.from_text(preset.to_text(data), "humana", sliders)
+ 	check("preset: los tatuajes vuelven igual", loaded["error"] == "" and loaded["tatuajes"] == list, str(loaded["error"]))
+ 	var old: Dictionary = preset.from_text(plain, "humana", sliders)
+diff --git a/pruebas/godot/probar_textura_pelo.gd b/pruebas/godot/probar_textura_pelo.gd
+index 2002033..a6d34cd 100644
+--- a/pruebas/godot/probar_textura_pelo.gd
++++ b/pruebas/godot/probar_textura_pelo.gd
+@@ -1,11 +1,11 @@
+ extends SceneTree
+ # M63 (ruta/pasos/M63_texturas_pelo_quaternius.md): los 5 peinados de Quaternius con su textura. Con el programa entero
+ # (main.gd): cada uno, puesto, lleva su textura (base_tex, la de pack.json) y sus UV; el color elegido cambia el tinte
+-# y la textura sigue; sigue tras pasar a clásico y volver; exportado (un color y dos colores, M22), el material del
++# y la textura sigue; sigue tras pasar a semirrealista y volver; exportado (un color y dos colores, M22), el material del
+ # peinado lleva la textura y la malla sus UV. Sin ventana.
+ # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_textura_pelo.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
+ # Que detecta el fallo: en body_view.set_piece, no poner la textura (BodyMaterial.set_base_texture) -> fallan «lleva
+-# su textura», «sigue con otro color», «sigue en clásico» y «el .glb lleva la textura».
++# su textura», «sigue con otro color», «sigue en semirrealista» y «el .glb lleva la textura».
+ 
+ const BodyMaterial := preload("res://../../godot/addons/creador/body_material.gd")
+ const PACK := "quaternius"
+@@ -79,10 +79,10 @@ func _check_hair(view, key: String) -> void:
+ 	var tint := _tint(mesh)
+ 	check(id + ": el color elegido tiñe y la textura sigue", tint.is_equal_approx(CHOSEN) and _has_texture(view, key, mesh),
+ 		str(tint))
+-	view.set_style_name("clasico")
+-	var classic := _has_texture(view, key, mesh)
++	view.set_style_name("semirrealista")
++	var other := _has_texture(view, key, mesh)
+ 	view.set_style_name("anime")
+-	check(id + ": sigue en clásico y al volver a anime", classic and _has_texture(view, key, mesh))
++	check(id + ": sigue en semirrealista y al volver a anime", other and _has_texture(view, key, mesh))
+ 	var image := BodyMaterial.get_base_texture(mesh).get_image() if BodyMaterial.get_base_texture(mesh) != null else null
+ 	if image != null:
+ 		var total := 0.0

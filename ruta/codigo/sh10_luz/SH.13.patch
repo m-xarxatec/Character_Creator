@@ -1,0 +1,635 @@
+diff --git a/godot/addons/creador/body_material.gd b/godot/addons/creador/body_material.gd
+index e7f5721..ea6862f 100644
+--- a/godot/addons/creador/body_material.gd
++++ b/godot/addons/creador/body_material.gd
+@@ -102,6 +102,7 @@ const SOFT_DEFAULTS := {
+ 	"fill_cool": Color(0.70, 0.80, 1.0), "rim_back": 0.0, "rim_sharp": 0.0, "rim_back_color": Color(1.0, 0.86, 0.74),  # SL.1
+ 	"mid_strength": 0.0, "mid_gap": 0.3,  # SL.4; F27: ancho del tono medio (0,3: el de SL.4)
+ 	"smooth_light": 0.0,  # D17a: luz continua (0: el corte del anime)
++	"real_light": 0.0, "real_rough": 0.56,  # SH.13: semirrealista tipo Overwatch (lo pone el estilo)
+ 	"face_shine": 0.0, "translucency": 0.0,  # SL.3
+ 	"blush_amount": 0.0, "lips_amount": 0.0, "freckles": 0.0,
+ 	"blush_pick": 0.0, "blush_color": Color(0.95, 0.45, 0.50), "lips_pick": 0.0, "lips_color": Color(0.80, 0.30, 0.35),  # PO.1
+@@ -414,6 +415,12 @@ static func is_soft(mesh: MeshInstance3D) -> bool:
+ 		or material.shader == _soft_piece_shader)  # D20a: también su copia transparente
+ 
+ 
++## SH.13: 1 si las luces se suman en la malla (estilo semirrealista, uniform real_light); 0 en los demás.
++static func real_light(mesh: MeshInstance3D) -> float:
++	var value: Variant = (mesh.material_override as ShaderMaterial).get_shader_parameter("real_light") if is_soft(mesh) else null
++	return value if value != null else 0.0
++
++
+ ## SH.7a: un valor de la piel anime (clave de SKIN), recortado a su rango; freckles, a entero. Rechaza la clave
+ ## desconocida, NaN e infinito (devuelve false y no cambia nada).
+ static func set_skin(mesh: MeshInstance3D, name: String, value: float) -> bool:
+diff --git a/godot/addons/creador/estilos/anime.json b/godot/addons/creador/estilos/anime.json
+index 2b9bfc6..9d1a38c 100644
+--- a/godot/addons/creador/estilos/anime.json
++++ b/godot/addons/creador/estilos/anime.json
+@@ -10,7 +10,8 @@
+ 		"gloss_size": 0.05, "gloss_softness": 0.05, "gloss_color": [1.0, 0.96, 0.94],
+ 		"fill_warm": [1.0, 0.72, 0.58], "fill_cool": [0.70, 0.80, 1.0], "shadow_receive": 1.0,
+ 		"hair_band_height": 0.55, "hair_band_width": 0.07, "hair_band_softness": 0.05, "hair_band_color": [1.0, 0.98, 0.95],
+-		"relief_shift": 0.35, "relief_tint": 0.15, "relief_dark": 0.6, "relief_bump": 0.0
++		"relief_shift": 0.35, "relief_tint": 0.15, "relief_dark": 0.6, "relief_bump": 0.0,
++		"real_light": 0.0, "real_rough": 0.56
+ 	},
+ 	"contorno": {"grosor_px": 1.25, "color": [0.07, 0.05, 0.06], "zonas": {
+ 		"cuerpo": {"grosor": 1.0, "max_mm": 0.0}, "cara": {"grosor": 0.8, "max_mm": 0.0},
+diff --git a/godot/addons/creador/estilos/semirrealista.json b/godot/addons/creador/estilos/semirrealista.json
+index 1f474bd..caf10bd 100644
+--- a/godot/addons/creador/estilos/semirrealista.json
++++ b/godot/addons/creador/estilos/semirrealista.json
+@@ -9,13 +9,13 @@
+ 		"rim_color": [1.0, 0.95, 0.92], "rim_strength": 0.04, "rim_width": 0.25, "rim_back_color": [1.0, 0.86, 0.74],
+ 		"gloss_size": 0.12, "gloss_softness": 0.25, "gloss_color": [1.0, 0.96, 0.94],
+ 		"fill_warm": [1.0, 0.72, 0.58], "fill_cool": [0.70, 0.80, 1.0], "shadow_receive": 1.0,
+-		"relief_bump": 1.0,
++		"relief_bump": 1.0, "real_light": 1.0, "real_rough": 0.56,
+ 		"hair_band_height": 0.55, "hair_band_width": 0.07, "hair_band_softness": 0.15, "hair_band_color": [1.0, 0.98, 0.95]
+ 	},
+ 	"piel": {
+-		"smooth_light": 1.0, "edge_strength": 0.0, "mid_strength": 0.0, "fill_strength": 0.25, "face_light": 0.0,
+-		"face_shadow_receive": 1.0, "face_sdf": 0.0, "gloss_strength": 0.25, "translucency": 0.35, "rim_back": 0.3,
+-		"hair_band": 0.3
++		"smooth_light": 1.0, "edge_strength": 0.0, "mid_strength": 0.0, "fill_strength": 0.7, "face_light": 0.0,
++		"face_shadow_receive": 1.0, "face_sdf": 0.0, "gloss_strength": 0.6, "translucency": 0.35, "rim_back": 0.3,
++		"hair_band": 0.3, "muscle_definition": 0.45, "fold_amount": 0.4
+ 	},
+ 	"normales": {"suavizado": 0, "cara": 0.0},
+ 	"contorno": {"grosor_px": 0.0, "color": [0.07, 0.05, 0.06], "zonas": {
+diff --git a/godot/addons/creador/eye_layers.gdshader b/godot/addons/creador/eye_layers.gdshader
+index 9e72891..71dec22 100644
+--- a/godot/addons/creador/eye_layers.gdshader
++++ b/godot/addons/creador/eye_layers.gdshader
+@@ -34,6 +34,8 @@ uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;  // SL.4: rampa de 3 to
+ uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
+ uniform float smooth_light : hint_range(0.0, 1.0) = 0.0;  // D17a: 0 = corte de sombra (anime); 1 = luz continua (semirrealista)
+ uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
++uniform float real_light : hint_range(0.0, 1.0, 1.0) = 0.0;  // SH.13: los usa el light() común; real_light lo copia la vista
++uniform float real_rough : hint_range(0.05, 1.0) = 0.56;
+ uniform vec3 gloss_color : source_color = vec3(1.0, 0.96, 0.94);
+ uniform vec3 iris_color : source_color = vec3(0.55, 0.08, 0.10);
+ uniform float iris_size = 1.0;  // escala el iris alrededor de su centro
+@@ -158,6 +160,21 @@ float smooth_lit(float cut, float x) {
+ 
+ const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o foco da su suelo de sombra entero
+ 
++const float REAL_GLOSS = 1.5;  // SH.13: con «Brillo» (gloss_strength) a 0,6, el de la muestra elegida
++const float BOUNCE_GAIN = 1.25;  // SH.13: para que fill_cool y fill_warm tiñan sin oscurecer
++const float ACCENT_GLOSS = 0.12;  // y en las luces de acento, casi nada: si no, el contraluz deja manchas blancas
++const float ACCENT_FLAT = 0.45;  // SH.13: parte del contraluz en lo que mira de frente a la cámara
++// SH.13: el brillo de una piel de rugosidad real_rough (GGX, con el Fresnel de la piel, 0,028): ancho y suave.
++float real_gloss(vec3 n, vec3 l, vec3 v) {
++	vec3 h = normalize(l + v);
++	float nl = clamp(dot(n, l), 0.0, 1.0);
++	float nh = clamp(dot(n, h), 0.0, 1.0);
++	float a2 = pow(real_rough, 4.0);
++	float d = nh * nh * (a2 - 1.0) + 1.0;
++	float fresnel = 0.028 + 0.972 * pow(1.0 - clamp(dot(h, v), 0.0, 1.0), 5.0);
++	return a2 / (d * d) * fresnel * 0.25 / max(0.15, mix(nl, clamp(dot(n, v), 0.0, 1.0), 0.5)) * nl;
++}
++
+ void light() {
+ 	float lit = smooth_lit(smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT)), dot(NORMAL, LIGHT) - edge_from);
+ 	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
+@@ -165,23 +182,27 @@ void light() {
+ 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
+ 	vec3 full = LIGHT_COLOR / PI;
+ 	// La direccional no se apaga con la distancia; omni y foco, sí, sin salto al llegar a su alcance.
+-	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : smoothstep(0.0, OMNI_FULL, ATTENUATION);
++	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : mix(smoothstep(0.0, OMNI_FULL, ATTENUATION), ATTENUATION, real_light);
++	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
++	// SH.13: en el semirrealista la sombra es honda: queda «Relleno» (fill_strength) de la luz, algo fría por arriba y cálida
++	// por abajo, como la que rebota del cielo y del suelo. En el anime, el color de sombra de siempre.
++	vec3 bounce = mix(vec3(1.0), mix(fill_cool, fill_warm, below) * BOUNCE_GAIN, 0.5);
++	vec3 shade = mix(shade_ratio, shade_ratio * fill_strength * bounce, real_light);
+ 	// SH.3b: el rim es luz (sin luz no brilla) y entra en el tono de cada luz, antes del max().
+ 	float rim = smoothstep(1.0 - rim_width, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+ 	// SH.3c: la banda vale 1 a mitad del paso de luz a sombra (también en el borde de la sombra proyectada) y 0 fuera.
+ 	float band = 4.0 * lit * (1.0 - lit) * edge_strength;
+-	vec3 base = mix(shade_ratio, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
++	vec3 base = mix(shade, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
+ 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
+ 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
+ 	const float MID_LIGHT = 0.55;
+ 	float lit_high = face_lit(smooth_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)),
+ 		dot(NORMAL, LIGHT) - edge_from - mid_gap), light_in_world)
+ 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
+-	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
++	vec3 ramp = mix(mix(shade, mix(shade, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
+ 	base = mix(base, ramp, mid_strength);
+ 	// SL.1: relleno, solo en la piel (gloss_mask) y en la parte sin luz: acerca la sombra al color con luz, teñido.
+-	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+-	base += fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
++	base += (1.0 - real_light) * fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
+ 	// SL.3: translucidez: con la luz detrás, lo fino de la piel (orejas, aletas de la nariz, dedos) deja pasar luz cálida:
+ 	// el tono se acerca al de la banda (edge_ratio, la luz bajo la piel) por THROUGH_GAIN, para que se vea también en la
+ 	// piel oscura (D47). Va dentro del tono de esta luz: con el max(), contraluz y luz de frente no se suman.
+@@ -195,7 +216,7 @@ void light() {
+ 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
+ 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
+ 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
+-		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
++		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength * (1.0 - real_light) + lips_shine);
+ 	// SL.3: brillos de cara (manchas de face_spot), enteros donde da la luz de cara: un lóbulo más ancho que el del brillo.
+ 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
+ 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
+@@ -207,10 +228,23 @@ void light() {
+ 	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
+ 	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
+ 	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
+-	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+-	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+-	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
+-	SPECULAR_LIGHT += passed * ALBEDO;
++	if (real_light > 0.5) {
++		// SH.13: lo iluminado se suma entre luces; la sombra (solo la de la luz principal) va aparte, en SPECULAR_LIGHT, y ahí
++		// manda la más fuerte: así el resultado tampoco depende del orden de las luces. Con una sola luz, suma tone.
++		vec3 floor_tone = full * shade * reach * main_light;
++		if (LIGHT_IS_DIRECTIONAL) {  // el contraluz luce en el borde; en lo que mira a la cámara (al girarla), menos: no quema
++			tone *= mix(mix(ACCENT_FLAT, 1.0, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5)), 1.0, main_light);
++		}
++		tone += full * reach * real_gloss(NORMAL, LIGHT, VIEW) * REAL_GLOSS * gloss_strength * gloss_mask
++			* mix(ACCENT_GLOSS, 1.0, main_light) * mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive) / max(ALBEDO, vec3(0.05));
++		DIFFUSE_LIGHT += tone + passed - floor_tone;
++		SPECULAR_LIGHT = max(SPECULAR_LIGHT, floor_tone * ALBEDO);
++	} else {
++		// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
++		// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
++		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
++		SPECULAR_LIGHT += passed * ALBEDO;
++	}
+ }
+ // ==== Fin del común ====
+ 
+diff --git a/godot/addons/creador/eye_line.gdshader b/godot/addons/creador/eye_line.gdshader
+index b5da7fe..01bde5e 100644
+--- a/godot/addons/creador/eye_line.gdshader
++++ b/godot/addons/creador/eye_line.gdshader
+@@ -35,6 +35,8 @@ uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;
+ uniform float smooth_light : hint_range(0.0, 1.0) = 0.0;  // D17a: lo usa el light() común (0 = corte, como antes)
+ uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
+ uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
++uniform float real_light : hint_range(0.0, 1.0, 1.0) = 0.0;  // SH.13: los usa el light() común; las líneas, como en el anime
++uniform float real_rough : hint_range(0.05, 1.0) = 0.56;
+ uniform vec3 line_color : source_color = vec3(0.18, 0.07, 0.08);  // burdeos muy oscuro
+ uniform float liner_thickness : hint_range(0.5, 6.5) = 1.0;  // PO.2: delineado; × la parte que sale sobre el párpado (0,45 mm de serie; a 6,5, 2,9 mm: cabe en EyeMesh.LINER_ROWS, hasta 3 mm)
+ uniform float liner_lower : hint_range(0.5, 5.5) = 1.0;  // M42: × la mitad de fuera de la línea de abajo (cabe en EyeMesh.LOWER_ROWS)
+@@ -153,6 +155,21 @@ float smooth_lit(float cut, float x) {
+ 
+ const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o foco da su suelo de sombra entero
+ 
++const float REAL_GLOSS = 1.5;  // SH.13: con «Brillo» (gloss_strength) a 0,6, el de la muestra elegida
++const float BOUNCE_GAIN = 1.25;  // SH.13: para que fill_cool y fill_warm tiñan sin oscurecer
++const float ACCENT_GLOSS = 0.12;  // y en las luces de acento, casi nada: si no, el contraluz deja manchas blancas
++const float ACCENT_FLAT = 0.45;  // SH.13: parte del contraluz en lo que mira de frente a la cámara
++// SH.13: el brillo de una piel de rugosidad real_rough (GGX, con el Fresnel de la piel, 0,028): ancho y suave.
++float real_gloss(vec3 n, vec3 l, vec3 v) {
++	vec3 h = normalize(l + v);
++	float nl = clamp(dot(n, l), 0.0, 1.0);
++	float nh = clamp(dot(n, h), 0.0, 1.0);
++	float a2 = pow(real_rough, 4.0);
++	float d = nh * nh * (a2 - 1.0) + 1.0;
++	float fresnel = 0.028 + 0.972 * pow(1.0 - clamp(dot(h, v), 0.0, 1.0), 5.0);
++	return a2 / (d * d) * fresnel * 0.25 / max(0.15, mix(nl, clamp(dot(n, v), 0.0, 1.0), 0.5)) * nl;
++}
++
+ void light() {
+ 	float lit = smooth_lit(smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT)), dot(NORMAL, LIGHT) - edge_from);
+ 	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
+@@ -160,23 +177,27 @@ void light() {
+ 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
+ 	vec3 full = LIGHT_COLOR / PI;
+ 	// La direccional no se apaga con la distancia; omni y foco, sí, sin salto al llegar a su alcance.
+-	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : smoothstep(0.0, OMNI_FULL, ATTENUATION);
++	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : mix(smoothstep(0.0, OMNI_FULL, ATTENUATION), ATTENUATION, real_light);
++	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
++	// SH.13: en el semirrealista la sombra es honda: queda «Relleno» (fill_strength) de la luz, algo fría por arriba y cálida
++	// por abajo, como la que rebota del cielo y del suelo. En el anime, el color de sombra de siempre.
++	vec3 bounce = mix(vec3(1.0), mix(fill_cool, fill_warm, below) * BOUNCE_GAIN, 0.5);
++	vec3 shade = mix(shade_ratio, shade_ratio * fill_strength * bounce, real_light);
+ 	// SH.3b: el rim es luz (sin luz no brilla) y entra en el tono de cada luz, antes del max().
+ 	float rim = smoothstep(1.0 - rim_width, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+ 	// SH.3c: la banda vale 1 a mitad del paso de luz a sombra (también en el borde de la sombra proyectada) y 0 fuera.
+ 	float band = 4.0 * lit * (1.0 - lit) * edge_strength;
+-	vec3 base = mix(shade_ratio, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
++	vec3 base = mix(shade, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
+ 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
+ 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
+ 	const float MID_LIGHT = 0.55;
+ 	float lit_high = face_lit(smooth_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)),
+ 		dot(NORMAL, LIGHT) - edge_from - mid_gap), light_in_world)
+ 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
+-	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
++	vec3 ramp = mix(mix(shade, mix(shade, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
+ 	base = mix(base, ramp, mid_strength);
+ 	// SL.1: relleno, solo en la piel (gloss_mask) y en la parte sin luz: acerca la sombra al color con luz, teñido.
+-	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+-	base += fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
++	base += (1.0 - real_light) * fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
+ 	// SL.3: translucidez: con la luz detrás, lo fino de la piel (orejas, aletas de la nariz, dedos) deja pasar luz cálida:
+ 	// el tono se acerca al de la banda (edge_ratio, la luz bajo la piel) por THROUGH_GAIN, para que se vea también en la
+ 	// piel oscura (D47). Va dentro del tono de esta luz: con el max(), contraluz y luz de frente no se suman.
+@@ -190,7 +211,7 @@ void light() {
+ 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
+ 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
+ 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
+-		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
++		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength * (1.0 - real_light) + lips_shine);
+ 	// SL.3: brillos de cara (manchas de face_spot), enteros donde da la luz de cara: un lóbulo más ancho que el del brillo.
+ 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
+ 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
+@@ -202,10 +223,23 @@ void light() {
+ 	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
+ 	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
+ 	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
+-	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+-	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+-	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
+-	SPECULAR_LIGHT += passed * ALBEDO;
++	if (real_light > 0.5) {
++		// SH.13: lo iluminado se suma entre luces; la sombra (solo la de la luz principal) va aparte, en SPECULAR_LIGHT, y ahí
++		// manda la más fuerte: así el resultado tampoco depende del orden de las luces. Con una sola luz, suma tone.
++		vec3 floor_tone = full * shade * reach * main_light;
++		if (LIGHT_IS_DIRECTIONAL) {  // el contraluz luce en el borde; en lo que mira a la cámara (al girarla), menos: no quema
++			tone *= mix(mix(ACCENT_FLAT, 1.0, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5)), 1.0, main_light);
++		}
++		tone += full * reach * real_gloss(NORMAL, LIGHT, VIEW) * REAL_GLOSS * gloss_strength * gloss_mask
++			* mix(ACCENT_GLOSS, 1.0, main_light) * mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive) / max(ALBEDO, vec3(0.05));
++		DIFFUSE_LIGHT += tone + passed - floor_tone;
++		SPECULAR_LIGHT = max(SPECULAR_LIGHT, floor_tone * ALBEDO);
++	} else {
++		// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
++		// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
++		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
++		SPECULAR_LIGHT += passed * ALBEDO;
++	}
+ }
+ // ==== Fin del común ====
+ 
+diff --git a/godot/addons/creador/piece_shader.gd b/godot/addons/creador/piece_shader.gd
+index 228ca5d..6e46c1e 100644
+--- a/godot/addons/creador/piece_shader.gd
++++ b/godot/addons/creador/piece_shader.gd
+@@ -52,6 +52,7 @@ uniform vec3 hair2_color : source_color = vec3(0.98, 0.85, 0.55);  // M22: segun
+ uniform int hair2_mode = 0;  // M22: 0 liso, 1 puntas, 2 degradado, 3 mechas (HairColors.MODES)
+ uniform float hair2_at = 0.6;  // M22: dónde empieza el cambio (0 raíz, 1 punta); en mechas, cuánto pelo
+ uniform float hair2_soft = 0.3;  // M22: suavidad del borde
++const float ACCENT_METAL = 0.25;  // SH.13: en el semirrealista las luces se suman: con las de acento, el metal refleja menos
+ varying vec3 fur_pos;
+ varying vec3 mt_normal;  // M27: la normal de la malla, para proyectar la textura
+ 
+@@ -146,7 +147,8 @@ static func compose(soft: bool, transparent := false, fur := false) -> String:
+ 		code = _replace(code, "smoothstep(edge_from - softness, edge_from + softness,", "smoothstep(edge_from - softness - z_soft, edge_from + softness + z_soft,")
+ 		code = _replace(code, "rim_color * rim * rim_strength", "rim_color * rim * (rim_strength + z_rim)")
+ 		code = _replace(code, "	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);",  # SH.12: antes de quitarle la sombra a las de acento
+-			"	" + EXTRAS + "tone = mix(tone, full * vec3(z_bands) * reach, z_metal) + full * vec3(z_spec) * reach;\n\tfloat main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);")
++			"	float main_light = clamp(SPECULAR_AMOUNT, 0.0, 1.0);\n\t" + EXTRAS + "z_bands *= mix(1.0, mix(ACCENT_METAL, 1.0, main_light), real_light);"
++			+ "\n\ttone = mix(tone, full * vec3(z_bands) * reach, z_metal) + full * vec3(z_spec) * reach;")
+ 		code = _replace(code, "		ALBEDO = color * (1.0 - ground_weight * (0.5 - 0.5 * world_normal.y));\n\t}\n}", "		ALBEDO = color * (1.0 - ground_weight * (0.5 - 0.5 * world_normal.y));\n\t}\n" + _tail(transparent) + "}")
+ 	else:
+ 		code = _replace(code, "smoothstep(shadow_threshold - softness, shadow_threshold + softness, ndl)", "smoothstep(shadow_threshold - softness - z_soft, shadow_threshold + softness + z_soft, ndl)")
+diff --git a/godot/addons/creador/toon_soft.gdshader b/godot/addons/creador/toon_soft.gdshader
+index fe1f7d2..652cba5 100644
+--- a/godot/addons/creador/toon_soft.gdshader
++++ b/godot/addons/creador/toon_soft.gdshader
+@@ -33,6 +33,10 @@ uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;  // SL.4: rampa de 3 to
+ uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
+ uniform float smooth_light : hint_range(0.0, 1.0) = 0.0;  // D17a: 0 = corte de sombra (anime); 1 = luz continua (semirrealista)
+ uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
++// SH.13: semirrealista tipo Overwatch (lo pone el estilo). real_light 0: manda la luz más fuerte, como antes (anime); 1: las
++// luces se suman, en la sombra queda solo «Relleno» (fill_strength) de la luz y el brillo sale de la rugosidad.
++uniform float real_light : hint_range(0.0, 1.0, 1.0) = 0.0;
++uniform float real_rough : hint_range(0.05, 1.0) = 0.56;  // rugosidad de la piel: menos, brillo más pequeño y fuerte
+ uniform vec3 gloss_color : source_color = vec3(1.0, 0.96, 0.94);
+ // SH.8: zonas de la piel (datos/humana/piel.png; FORMATO.md). Sin textura (negro) no hay rubor, labios ni pecas.
+ uniform sampler2D skin_zones : hint_default_black, filter_linear_mipmap, repeat_disable;
+@@ -258,6 +262,21 @@ float smooth_lit(float cut, float x) {
+ 
+ const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o foco da su suelo de sombra entero
+ 
++const float REAL_GLOSS = 1.5;  // SH.13: con «Brillo» (gloss_strength) a 0,6, el de la muestra elegida
++const float BOUNCE_GAIN = 1.25;  // SH.13: para que fill_cool y fill_warm tiñan sin oscurecer
++const float ACCENT_GLOSS = 0.12;  // y en las luces de acento, casi nada: si no, el contraluz deja manchas blancas
++const float ACCENT_FLAT = 0.45;  // SH.13: parte del contraluz en lo que mira de frente a la cámara
++// SH.13: el brillo de una piel de rugosidad real_rough (GGX, con el Fresnel de la piel, 0,028): ancho y suave.
++float real_gloss(vec3 n, vec3 l, vec3 v) {
++	vec3 h = normalize(l + v);
++	float nl = clamp(dot(n, l), 0.0, 1.0);
++	float nh = clamp(dot(n, h), 0.0, 1.0);
++	float a2 = pow(real_rough, 4.0);
++	float d = nh * nh * (a2 - 1.0) + 1.0;
++	float fresnel = 0.028 + 0.972 * pow(1.0 - clamp(dot(h, v), 0.0, 1.0), 5.0);
++	return a2 / (d * d) * fresnel * 0.25 / max(0.15, mix(nl, clamp(dot(n, v), 0.0, 1.0), 0.5)) * nl;
++}
++
+ void light() {
+ 	float lit = smooth_lit(smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT)), dot(NORMAL, LIGHT) - edge_from);
+ 	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
+@@ -265,23 +284,27 @@ void light() {
+ 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
+ 	vec3 full = LIGHT_COLOR / PI;
+ 	// La direccional no se apaga con la distancia; omni y foco, sí, sin salto al llegar a su alcance.
+-	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : smoothstep(0.0, OMNI_FULL, ATTENUATION);
++	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : mix(smoothstep(0.0, OMNI_FULL, ATTENUATION), ATTENUATION, real_light);
++	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
++	// SH.13: en el semirrealista la sombra es honda: queda «Relleno» (fill_strength) de la luz, algo fría por arriba y cálida
++	// por abajo, como la que rebota del cielo y del suelo. En el anime, el color de sombra de siempre.
++	vec3 bounce = mix(vec3(1.0), mix(fill_cool, fill_warm, below) * BOUNCE_GAIN, 0.5);
++	vec3 shade = mix(shade_ratio, shade_ratio * fill_strength * bounce, real_light);
+ 	// SH.3b: el rim es luz (sin luz no brilla) y entra en el tono de cada luz, antes del max().
+ 	float rim = smoothstep(1.0 - rim_width, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+ 	// SH.3c: la banda vale 1 a mitad del paso de luz a sombra (también en el borde de la sombra proyectada) y 0 fuera.
+ 	float band = 4.0 * lit * (1.0 - lit) * edge_strength;
+-	vec3 base = mix(shade_ratio, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
++	vec3 base = mix(shade, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
+ 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
+ 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
+ 	const float MID_LIGHT = 0.55;
+ 	float lit_high = face_lit(smooth_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)),
+ 		dot(NORMAL, LIGHT) - edge_from - mid_gap), light_in_world)
+ 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
+-	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
++	vec3 ramp = mix(mix(shade, mix(shade, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
+ 	base = mix(base, ramp, mid_strength);
+ 	// SL.1: relleno, solo en la piel (gloss_mask) y en la parte sin luz: acerca la sombra al color con luz, teñido.
+-	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+-	base += fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
++	base += (1.0 - real_light) * fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
+ 	// SL.3: translucidez: con la luz detrás, lo fino de la piel (orejas, aletas de la nariz, dedos) deja pasar luz cálida:
+ 	// el tono se acerca al de la banda (edge_ratio, la luz bajo la piel) por THROUGH_GAIN, para que se vea también en la
+ 	// piel oscura (D47). Va dentro del tono de esta luz: con el max(), contraluz y luz de frente no se suman.
+@@ -295,7 +318,7 @@ void light() {
+ 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
+ 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
+ 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
+-		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
++		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength * (1.0 - real_light) + lips_shine);
+ 	// SL.3: brillos de cara (manchas de face_spot), enteros donde da la luz de cara: un lóbulo más ancho que el del brillo.
+ 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
+ 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
+@@ -307,10 +330,23 @@ void light() {
+ 	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
+ 	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
+ 	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
+-	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+-	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+-	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
+-	SPECULAR_LIGHT += passed * ALBEDO;
++	if (real_light > 0.5) {
++		// SH.13: lo iluminado se suma entre luces; la sombra (solo la de la luz principal) va aparte, en SPECULAR_LIGHT, y ahí
++		// manda la más fuerte: así el resultado tampoco depende del orden de las luces. Con una sola luz, suma tone.
++		vec3 floor_tone = full * shade * reach * main_light;
++		if (LIGHT_IS_DIRECTIONAL) {  // el contraluz luce en el borde; en lo que mira a la cámara (al girarla), menos: no quema
++			tone *= mix(mix(ACCENT_FLAT, 1.0, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5)), 1.0, main_light);
++		}
++		tone += full * reach * real_gloss(NORMAL, LIGHT, VIEW) * REAL_GLOSS * gloss_strength * gloss_mask
++			* mix(ACCENT_GLOSS, 1.0, main_light) * mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive) / max(ALBEDO, vec3(0.05));
++		DIFFUSE_LIGHT += tone + passed - floor_tone;
++		SPECULAR_LIGHT = max(SPECULAR_LIGHT, floor_tone * ALBEDO);
++	} else {
++		// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
++		// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
++		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
++		SPECULAR_LIGHT += passed * ALBEDO;
++	}
+ }
+ // ==== Fin del común ====
+ 
+@@ -524,6 +560,11 @@ float pattern_height(vec2 uv, float skin) {
+ 	return PATTERN_HEIGHT * pattern_bump * texture(pattern_relief, uv).r * skin;
+ }
+ 
++// SH.13: la altura de la piel en un punto del mapa (m): el surco baja y el dibujo sube (D19b).
++float skin_height(vec2 uv, float skin) {
++	return -RELIEF_HEIGHT * relief_bump * (relief_depth(uv, skin) - pattern_height(uv, skin));
++}
++
+ float relief_darkness(vec2 uv, float skin) {
+ 	if (fold_amount <= 0.0 || skin <= 0.0) {
+ 		return 0.0;
+@@ -557,8 +598,13 @@ void fragment() {
+ 	float depth = relief_depth(UV, skin);  // M69b: antes del maquillaje y del tatuaje (el tatuaje no se hunde)
+ 	float dark = relief_dark * relief_darkness(UV, skin);  // M69e: oscuridad natural, hacia la misma sombra
+ 	if (relief_bump > 0.0) {  // D17c: uniforme en todo el dibujo (las derivadas valen); la hondura baja la superficie
+-		float height = -RELIEF_HEIGHT * relief_bump * (depth - pattern_height(UV, skin));  // D19b: el dibujo sube
+-		NORMAL = relief_normal(NORMAL, dFdx(VERTEX), dFdy(VERTEX), dFdx(height), dFdy(height));
++		// SH.13: la pendiente sale del mapa (un punto a cada lado) y no de restar píxeles vecinos, que dejaba cuadritos de 2 × 2.
++		const float STEP = 1.0 / 1024.0;  // el lado de relieve.png
++		float du = (skin_height(UV + vec2(STEP, 0.0), skin) - skin_height(UV - vec2(STEP, 0.0), skin)) / (2.0 * STEP);
++		float dv = (skin_height(UV + vec2(0.0, STEP), skin) - skin_height(UV - vec2(0.0, STEP), skin)) / (2.0 * STEP);
++		vec2 uvx = dFdx(UV);
++		vec2 uvy = dFdy(UV);
++		NORMAL = relief_normal(NORMAL, dFdx(VERTEX), dFdy(VERTEX), du * uvx.x + dv * uvx.y, du * uvy.x + dv * uvy.y);
+ 	}
+ 	if (depth + dark > 0.0) {
+ 		depth *= 1.0 - relief_bump;  // D17c: con la normal inclinada, el oscurecido fijo baja (no se cuenta dos veces)
+diff --git a/godot/app/body_view.gd b/godot/app/body_view.gd
+index 91d9bb8..cfeba9d 100644
+--- a/godot/app/body_view.gd
++++ b/godot/app/body_view.gd
+@@ -1464,11 +1464,17 @@ func _copy_line(mesh: MeshInstance3D) -> void:
+ 
+ 
+ ## D17a: la luz continua del cuerpo (0 en clásico) en una pieza, pelo u ojo, y en sus pasadas (capas, transparente, iris).
++## SH.13: y, con el semirrealista, sus luces sumadas y la luz que queda en la sombra («Relleno»; en el anime, el de cada una).
+ func _copy_light(mesh: MeshInstance3D) -> void:
+-	var value: float = BodyMaterial.get_skin(species.mesh)["smooth_light"] if BodyMaterial.is_soft(species.mesh) else 0.0
++	var skin: Dictionary = BodyMaterial.get_skin(species.mesh)
++	var real: float = BodyMaterial.real_light(species.mesh)
++	var values := {"smooth_light": skin["smooth_light"] if BodyMaterial.is_soft(species.mesh) else 0.0, "real_light": real,
++		"shade_strength": species.mesh.material_override.get_shader_parameter("shade_strength"),
++		"fill_strength": skin["fill_strength"] if real > 0.5 else 0.0}
+ 	var material := mesh.material_override
+ 	while material is ShaderMaterial:
+-		(material as ShaderMaterial).set_shader_parameter("smooth_light", value)
++		for key: String in values:
++			(material as ShaderMaterial).set_shader_parameter(key, values[key])
+ 		material = material.next_pass
+ 
+ 
+diff --git a/godot/app/finish_panel.gd b/godot/app/finish_panel.gd
+index 499da48..944ce75 100644
+--- a/godot/app/finish_panel.gd
++++ b/godot/app/finish_panel.gd
+@@ -130,7 +130,7 @@ const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la pie
+ const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
+ const RELIEF_MUSCLE_HELP := "Músculos en esta zona: 1 = los de «Definición muscular»; 0 = ninguno; 2 = el doble"  # M69c
+ const RELIEF_FOLD_HELP := "Este surco: 1 = el de «Surcos»; 0 = ninguno; 2 = el doble"  # M69c
+-const SYNC_KEYS := ["outline_tint", "hair_band", "smooth_light", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
++const SYNC_KEYS := ["outline_tint", "hair_band", "smooth_light", "fill_strength", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
+ ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
+ const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
+ const NAME_WIDTH := 130.0
+diff --git a/pruebas/godot/probar_dibujo_piel_relieve.gd b/pruebas/godot/probar_dibujo_piel_relieve.gd
+index 24d86ba..d5c9bbf 100644
+--- a/pruebas/godot/probar_dibujo_piel_relieve.gd
++++ b/pruebas/godot/probar_dibujo_piel_relieve.gd
+@@ -1,7 +1,7 @@
+ extends SceneTree
+ # Paso D19b (ruta/pasos/D19_manchas_rayas_escamas.md §5.5): relieve del dibujo de la piel, solo en el semirrealista.
+ # Sin ventana: lo visual lo juzga el usuario.
+-# - Shader: pattern_relief y pattern_bump (0 de serie); pattern_height y la línea de height del bloque relief_bump,
++# - Shader: pattern_relief y pattern_bump (0 de serie); pattern_height y skin_height (SH.13),
+ #   leídas del shader y evaluadas con Expression sobre la altura de verdad de unas escamas: con relief_bump 1 el centro
+ #   de la escama queda más alto que su surco; con relief_bump 0 (anime y clásico), «Relieve» 0 o en la prenda, nada.
+ #   El clásico (toon.gdshader) no la lee.
+@@ -10,7 +10,7 @@ extends SceneTree
+ # - Exportar: semirrealista, el .glb más oscuro en un surco con relieve que sin él y el .tres con la altura a 512²;
+ #   anime, el .glb idéntico con y sin relieve y el .tres sin ella.
+ # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_dibujo_piel_relieve.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
+-# Que detecta el fallo: en toon_soft, «(depth - pattern_height(UV, skin))» → «depth» (no sumar la altura del dibujo)
++# Que detecta el fallo: en toon_soft, «(relief_depth(uv, skin) - pattern_height(uv, skin))» → «relief_depth(uv, skin)» (no sumar el dibujo)
+ # → falla «el centro de la escama, más alto que el surco».
+ 
+ const MIN_STEP := 0.0003  # PROVISIONAL: m entre el centro de una escama y su surco con «Relieve» 1 (semirrealista)
+@@ -77,15 +77,15 @@ func _check_shader() -> void:
+ 	check("el clásico no lee la altura del dibujo", not classic.contains("pattern_relief"))
+ 	check("con pattern_bump 0, pattern_height da 0", code.contains("\tif (pattern_bump <= 0.0) { return 0.0; }"))
+ 	var ret := RegEx.create_from_string("float pattern_height\\(vec2 uv, float skin\\) \\{[\\s\\S]*?\\n\\treturn (.*);\\n\\}").search(code)
+-	var line := RegEx.create_from_string("\\tif \\(relief_bump > 0\\.0\\) \\{[^\\n]*\\n\\t\\tfloat height = ([^;]*);").search(code)
++	var line := RegEx.create_from_string("float skin_height\\(vec2 uv, float skin\\) \\{\\n\\treturn ([^;]*);").search(code)  # SH.13
+ 	var unit := RegEx.create_from_string("const float PATTERN_HEIGHT = ([0-9.]+);").search(code)
+ 	var meters := RegEx.create_from_string("const float RELIEF_HEIGHT = ([0-9.]+);").search(code)
+ 	if ret == null or line == null or unit == null or meters == null:
+-		check("pattern_height, la línea de height y sus constantes se leen del shader", false)
++		check("pattern_height, skin_height y sus constantes se leen del shader", false)
+ 		return
+ 	var pattern_height := _expression(ret.get_string(1).replace("texture(pattern_relief, uv).r", "high"),
+ 		["PATTERN_HEIGHT", "pattern_bump", "high", "skin"])
+-	var height := _expression(line.get_string(1).replace("pattern_height(UV, skin)", "ph"),
++	var height := _expression(line.get_string(1).replace("pattern_height(uv, skin)", "ph").replace("relief_depth(uv, skin)", "depth"),
+ 		["RELIEF_HEIGHT", "relief_bump", "depth", "ph"])
+ 	if pattern_height == null or height == null:
+ 		check("pattern_height y height se evalúan", false)
+diff --git a/pruebas/godot/probar_semirrealista.gd b/pruebas/godot/probar_semirrealista.gd
+new file mode 100644
+index 0000000..ac8b8be
+--- /dev/null
++++ b/pruebas/godot/probar_semirrealista.gd
+@@ -0,0 +1,123 @@
++extends "res://probar_luz_acento.gd"
++# SH.13 (ruta/pasos/SH.13_semirrealista_overwatch.md): el semirrealista tipo Overwatch (uniform real_light).
++# - Sin ventana: claves y uniform (0 en el anime, 1 en el semirrealista); la ropa, el pelo y los ojos llevan el modelo de luz
++#   y el «Relleno» del cuerpo, también al mover la barra, y vuelven al del anime; el relieve sale del mapa.
++# - Con ventana (--ventana), sobre una esfera: la sombra es más honda que la del anime y «Relleno» la aclara; las luces de
++#   delante se suman; el orden de las luces no cambia nada; una luz de acento por detrás no tiñe lo de delante; de frente,
++#   con la luz Héroe, la piel no se quema; con real_light 0, la esfera del anime, igual.
++# Uso:
++#   (ulimit -v 4000000; timeout 120 godot --headless --path pruebas/godot -s probar_semirrealista.gd 2>&1 | grep -E 'FALLO|RESULTADO|ERROR')
++#   (ulimit -v 8000000; timeout 180 godot [--rendering-method mobile] --path pruebas/godot -s probar_semirrealista.gd -- --ventana 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
++# Que detecta el fallo: en toon_soft.gdshader, «DIFFUSE_LIGHT += tone + passed - floor_tone;» con «max(…)» -> «se suman»; en
++# BodyView._copy_light, quitar "fill_strength" -> «el relleno de la ropa».
++
++const DEEPER := 1.1  # PROVISIONAL: veces que la sombra del semirrealista es más oscura que la del anime (medido: ver MEDIDA)
++const SUM := 3  # /255 PROVISIONAL: la suma de dos luces, en lineal, frente a las dos juntas (medido: ver MEDIDA)
++const PALE := Color(0.96, 0.80, 0.70)  # la piel más clara de las hojas: la primera que se quemaría
++const MAX_GREEN := 240  # PROVISIONAL: con el verde por debajo conserva su color y su forma (medido: ver MEDIDA)
++
++var library: GDScript
++
++
++func _initialize() -> void:
++	repo = ProjectSettings.globalize_path("res://").path_join("../..").simplify_path()
++	body_material = load(repo.path_join("godot/addons/creador/body_material.gd"))
++	library = load(repo.path_join("godot/addons/creador/style_library.gd"))
++	_check_style()
++	await _check_view()
++	if "--ventana" in OS.get_cmdline_user_args():
++		print("MEDIDA renderizador: ", RenderingServer.get_current_rendering_method())
++		await _check_real()
++	print("RESULTADO: ", "TODO BIEN" if failures == 0 else "%d FALLOS" % failures)
++	quit(1 if failures else 0)
++
++
++func _check_style() -> void:
++	var semi: Dictionary = library.read("semirrealista")
++	_check(semi["error"] == "" and semi["material"]["real_light"] == 1.0, "semirrealista: real_light 1", semi["error"])
++	_check(library.read("anime")["material"]["real_light"] == 0.0 and body_material.SOFT_DEFAULTS["real_light"] == 0.0, "anime: 0")
++	for file: String in ["toon_soft.gdshader", "eye_layers.gdshader", "eye_line.gdshader"]:
++		var code := FileAccess.get_file_as_string(repo.path_join("godot/addons/creador").path_join(file))
++		_check(code.contains("uniform float real_light : hint_range(0.0, 1.0, 1.0) = 0.0;")
++			and code.contains("uniform float real_rough : hint_range(0.05, 1.0) = 0.56;"), "%s: los uniform, a 0 de serie" % file)
++	var soft := FileAccess.get_file_as_string(repo.path_join("godot/addons/creador/toon_soft.gdshader"))
++	_check(soft.contains("skin_height(UV + vec2(STEP, 0.0), skin)") and not soft.contains("dFdx(height)"),
++		"el relieve sale del mapa, no de restar píxeles")
++
++
++## En la vista del editor: lo que copia BodyView._copy_light.
++func _check_view() -> void:
++	var main: Control = load(repo.path_join("godot/app/main.gd")).new()
++	root.add_child(main)
++	await process_frame
++	var view = main.body_view
++	_check(view.error == "", "la vista carga", view.error)
++	if view.error != "":
++		main.free()
++		return
++	view.set_piece("base", "tights", true)
++	view.set_piece("base", "hair", true)
++	view.set_style_name("semirrealista")
++	var worn: Array = view.pieces.values()
++	var eyes: Array = view.eyes.filter(func(m: MeshInstance3D) -> bool: return String(m.name).begins_with("ojo_"))
++	_check(worn.size() == 2 and eyes.size() == 2, "hay ropa, pelo y ojos para la prueba", "%d y %d" % [worn.size(), eyes.size()])
++	var fill: float = library.start_skin("semirrealista")["fill_strength"]
++	_check(_all(worn + eyes, "real_light", 1.0), "semirrealista: ropa, pelo y ojos, con sus luces")
++	_check(_all(worn + eyes, "fill_strength", fill), "semirrealista: el relleno de la ropa, el pelo y los ojos, el del cuerpo")
++	main.finish_panel.skin_sliders["fill_strength"].value = 0.2
++	_check(_all(worn + eyes, "fill_strength", 0.2), "la barra «Relleno» lo cambia en todos")
++	view.set_style_name("anime")
++	_check(_all(worn + eyes, "real_light", 0.0) and _all(worn + eyes, "fill_strength", 0.0), "de vuelta al anime: como antes")
++	main.free()
++
++
++## Todas las mallas, y sus pasadas que tienen ese uniform, llevan ese valor.
++func _all(meshes: Array, name: String, value: float) -> bool:
++	var seen := 0
++	for mesh: MeshInstance3D in meshes:
++		var material := mesh.material_override
++		while material is ShaderMaterial:
++			if (material as ShaderMaterial).shader.code.contains("uniform float %s" % name):
++				seen += 1
++				if not is_equal_approx(float((material as ShaderMaterial).get_shader_parameter(name)), value):
++					return false
++			material = material.next_pass
++	return seen >= meshes.size()
++
++
++# --- Con ventana ---
++
++func _check_real() -> void:
++	var style: Dictionary = library.read("semirrealista")
++	var real: Dictionary = style["material"].duplicate()
++	real.merge(library.start_skin("semirrealista"), true)
++	for key: String in body_material.OUTLINE_SKIN + body_material.BROW_SKIN + body_material.LINER_SKIN + ["hair_band", "skin_material"]:
++		real.erase(key)  # no son uniform del cuerpo
++	real["ground_weight"] = 0.0
++	var plain := real.duplicate()  # sin brillo ni translucidez: solo luz y sombra
++	plain.merge({"gloss_strength": 0.0, "translucency": 0.0, "rim_strength": 0.0, "rim_back": 0.0, "rim_color": Color.WHITE}, true)
++	var key_light := _dir(1.0, 180.0, Color.WHITE, 1.0)
++	var anime: Color = await _pixel([key_light])
++	var shade: Color = await _pixel([key_light], plain)
++	var ratio := anime.srgb_to_linear().get_luminance() / maxf(shade.srgb_to_linear().get_luminance(), 0.0001)
++	print("MEDIDA sombra: la del anime, %.2f veces más clara que la del semirrealista" % ratio)
++	_check(ratio >= DEEPER, "la sombra es más honda que la del anime", "%.2f" % ratio)
++	var filled: Color = await _pixel([key_light], plain.merged({"fill_strength": 1.0}, true))
++	_check(filled.get_luminance() > shade.get_luminance() + 0.05, "«Relleno» aclara la sombra", "%s %s" % [shade, filled])
++	var a := _dir(0.35, 0.0, Color(1.0, 0.8, 0.6), 1.0)
++	var b := _dir(0.3, 0.0, Color(0.4, 0.6, 1.0), 0.0)
++	var only_a := (await _pixel([a], plain)).srgb_to_linear()
++	var only_b := (await _pixel([b], plain)).srgb_to_linear()
++	var both: Color = await _pixel([a, b], plain)
++	var sum := Color(only_a.r + only_b.r, only_a.g + only_b.g, only_a.b + only_b.b).linear_to_srgb()
++	_compare(both, sum, SUM, true, "dos luces de delante se suman")
++	var back := _dir(1.5, 150.0, Color(0.65, 0.82, 1.0), 0.0)
++	_compare(await _pixel([a, b, back], plain), await _pixel([back, b, a], plain), SAME, true, "el orden de las luces no cambia nada")
++	var front := _dir(1.0, 0.0, Color.WHITE, 1.0)
++	_compare(await _pixel([front, _dir(3.0, 180.0, RED, 0.0)], real), await _pixel([front], real), SAME, true,
++		"semirrealista: una roja de acento detrás no tiñe lo de delante")
++	var hero := _dir(1.15, 0.0, Color(1.0, 0.96, 0.9), 1.0)
++	var bright: Color = await _pixel([hero], real.merged({"skin_color": PALE}, true))
++	print("MEDIDA piel clara de frente con la luz Héroe: %d, %d, %d" % [bright.r8, bright.g8, bright.b8])
++	_check(bright.g8 <= MAX_GREEN, "de frente, con la luz Héroe, la piel clara no se quema", str(bright))
++	_compare(await _pixel([front], {"real_light": 0.0}), await _pixel([front]), 0, true, "con real_light 0, la esfera del anime, igual")

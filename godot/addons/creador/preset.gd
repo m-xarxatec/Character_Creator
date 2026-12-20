@@ -6,7 +6,7 @@ class_name Preset
 ## Uso:
 ##   var data := Preset.to_dict("Mi preset", "humana", values, colors, true, BodyMaterial.get_finish(species.mesh),
 ##       "anime", BodyMaterial.get_skin(species.mesh), EyeStyle.style(eyes))
-##   # values: Forma y Proporción juntos; sin acabado, el del estilo; sin estilo, "clasico"; sin piel, SKIN_START
+##   # values: Forma y Proporción juntos; sin acabado, el del estilo; sin estilo, "anime"; sin piel, SKIN_START
 ##   var text := Preset.to_text(data)                                           # claves ordenadas: mismo valor, mismo texto
 ##   var loaded := Preset.from_text(text, "humana", species.sliders)
 ##   if loaded["error"]: push_error(loaded["error"])
@@ -28,18 +28,19 @@ class_name Preset
 ##   {"version": 4, "especie": "humana", "nombre": "…", "prenda_visible": true,
 ##    "valores": {"gender": 0.5, "hand_size_l": 0.5, "hand_size_r": 0.5, …},
 ##    "colores": {"skin_color": [r, g, b], "garment_color": [r, g, b], "brow_color": [r, g, b]},  (brow_color: AC.6c.4a, opcional)
-##    "acabado": {"softness": 0.04, "rim_strength": 0.25, "rim_width": 0.3, "width_px": 2.5},
-##    "estilo": "clasico", "piel": {"edge_strength": 0.6, "gloss_strength": 0.35, …},
+##    "acabado": {"softness": 0.09, "rim_strength": 0.075, "rim_width": 0.3, "width_px": 1.25},
+##    "estilo": "anime", "piel": {"edge_strength": 0.6, "gloss_strength": 0.35, …},
 ##    "ojos": {"l": {"iris_color": [r, g, b], "pupil_shape": 0, "tear": 0.0, …}, "r": {…}}}
 ## Carga estricta: los diez campos son obligatorios y no hay otros; los deslizadores de dos lados llevan _l y _r.
 ## "acabado" (paso 4.7; claves y rangos en BodyMaterial.FINISH): el que falta toma su valor por defecto (el del
 ## estilo), el de fuera de rango se recorta y el desconocido es un error.
-## "estilo" (SH.7a): "clasico" o "anime"; M8: el nombre de cualquier estilo que StyleLibrary lea bien. "piel" (SH.7a; claves y rangos en BodyMaterial.SKIN): como "acabado"; el que
+## "estilo" (SH.7a): "anime"; M8: el nombre de cualquier estilo que StyleLibrary lea bien. SH.10: uno quitado ("clasico") se
+## abre con el que lo sustituye (StyleLibrary.RETIRED) y con su acabado: el guardado era para otro shader. "piel" (SH.7a; claves y rangos en BodyMaterial.SKIN): como "acabado"; el que
 ## falta toma BodyMaterial.SKIN_START. Solo se usa con un estilo de sombreado anime (toon_soft).
 ## "ojos" (F63; claves, rangos y de serie en EyeStyle): se escriben los dos ojos completos; al leer, el lado o la clave
 ## que falta toma el de serie, el de fuera de rango se recorta y el lado o la clave desconocidos son un error.
-## Se siguen leyendo la versión 1 (sin "acabado": el acabado por defecto), la 2 (sin "estilo" ni "piel": estilo
-## clásico) y la 3 (sin "ojos": los de serie). Siempre se guarda la 4.
+## Se siguen leyendo la versión 1 (sin "acabado": el acabado por defecto), la 2 (sin "estilo" ni "piel": eran del estilo
+## clásico, hoy anime) y la 3 (sin "ojos": los de serie). Siempre se guarda la 4.
 ## Números a 4 decimales. De "valores": el que falta toma su valor neutro, el desconocido se ignora y se lista en
 ## "desconocidas" (así un preset viejo sigue cargando cuando se añaden formas) y el de fuera de [0, 1] se recorta.
 ## Si algo más falla, error y nada más.
@@ -71,7 +72,7 @@ const DECIMALS := 0.0001
 
 
 static func to_dict(preset_name: String, species_id: String, values: Dictionary, colors: Dictionary, garment_visible: bool,
-		finish := {}, style := "clasico", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}, own_skin := "", clear := 0.0, glow := {}) -> Dictionary:
+		finish := {}, style := "anime", skin := {}, eyes := {}, tattoos := [], line := {}, piercings := [], pattern := {}, own_skin := "", clear := 0.0, glow := {}) -> Dictionary:
 	var rounded := {}
 	for key: String in values:
 		rounded[key] = snappedf(values[key], DECIMALS)
@@ -172,9 +173,12 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 	var colors := _load_colors(data["colores"])
 	if colors.has("error"):
 		return colors
-	var finish := _load_finish(data["acabado"], data["estilo"])
+	var style := StyleLibrary.current(data["estilo"])
+	var finish := _load_finish(data["acabado"], style)
 	if finish.has("error"):
 		return finish
+	if style != data["estilo"]:  # SH.10: el suyo se quitó: el que lo sustituye, con su acabado (el guardado era para otro shader)
+		finish = _load_finish({}, style)
 	var skin := _load_skin(data["piel"])
 	if skin.has("error"):
 		return skin
@@ -186,7 +190,7 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 		return line
 	return {"error": "", "nombre": data["nombre"], "valores": values["valores"], "desconocidas": values["desconocidas"],
 		"colores": colors["colores"], "prenda_visible": data["prenda_visible"], "acabado": finish["acabado"],
-		"estilo": data["estilo"], "piel": skin["piel"], "ojos": eyes["ojos"],
+		"estilo": style, "piel": skin["piel"], "ojos": eyes["ojos"],
 		"tatuajes": TattooLibrary.clean(data.get("tatuajes", OPTIONAL_FIELDS["tatuajes"])),  # PO.3a: lectura tolerante
 		"contorno": line["contorno"],
 		"piercings": PiercingPiece.clean(data.get("piercings", OPTIONAL_FIELDS["piercings"])),  # PO.4a: lectura tolerante
@@ -199,7 +203,7 @@ static func from_dict(data: Dictionary, species_id: String, sliders: Array) -> D
 ## Pone el estilo, los colores, el interruptor de la prenda, el acabado y la piel en el material del cuerpo
 ## (BodyMaterial.apply ya hecho). Las piezas las pasa al estilo quien las tiene (BodyView.set_style_name).
 static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
-	var error := StyleLibrary.use(mesh, loaded.get("estilo", "clasico"))  # M8
+	var error := StyleLibrary.use(mesh, loaded.get("estilo", "anime"))  # M8
 	if error != "":
 		push_error(error)
 	var anime := BodyMaterial.is_soft(mesh)
@@ -223,7 +227,7 @@ static func apply_look(mesh: MeshInstance3D, loaded: Dictionary) -> void:
 
 
 ## Un preset viejo pasa a la versión 4: la 1 recibe "acabado" vacío (valores por defecto); la 1 y la 2, estilo
-## "clasico" y "piel" vacía; la 1, la 2 y la 3, "ojos" vacío (los de serie, F63). El original no cambia.
+## "clasico" (SH.10: from_dict lo abre en anime) y "piel" vacía; la 1, la 2 y la 3, "ojos" vacío (los de serie, F63). El original no cambia.
 static func _migrate(data: Dictionary) -> Dictionary:
 	var version: Variant = data.get("version")
 	if not _is_number(version):
@@ -306,7 +310,7 @@ static func _load_skin(source: Dictionary) -> Dictionary:
 	return {"piel": skin}
 
 
-static func _load_finish(source: Dictionary, style := "clasico") -> Dictionary:
+static func _load_finish(source: Dictionary, style := "anime") -> Dictionary:
 	var finish: Dictionary = StyleLibrary.default_finish(style)  # M8: el del archivo del estilo
 	for key: Variant in source:
 		if key in RETIRED_FINISH_KEYS:
