@@ -1,8 +1,0 @@
-diff --git a/ruta/DECISIONES.md b/ruta/DECISIONES.md
-index 6c3623a..66dd469 100644
---- a/ruta/DECISIONES.md
-+++ b/ruta/DECISIONES.md
-@@ -127,2 +127,3 @@ D1 a), D2 a), D3 a), D7 a), D17 a) y D20 a) condicionada a la medida. Además, s
- | D85 | SH.13 | ¿Cómo es el semirrealista, y hace falta un tercer estilo realista antes de la fase 2? | A) Overwatch, sin estilo nuevo · B) Tekken · C) Añadir un realista | A | **Tomada el 2026-12-20 por el usuario:** A. Lo demás vendrá de texturas y assets. La luz ambiente va en el shader, sin HDRI (técnica): vale igual en Android y no cambia D48. Ficha `ruta/pasos/SH.13_semirrealista_overwatch.md`. |
-+| D86 | SH.15 | ¿Cambia la luz de la vista al cambiar de estilo? | A) Sí, si era la del estilo anterior, y sin guardarla · B) No | A | **Propuesta del 2026-12-20, por confirmar:** A. Cada archivo de estilo puede decir su luz (`"vista"`) y si lleva oclusión (`"oclusion"`, solo en PC). La que elige el usuario manda. Ficha `ruta/pasos/SH.15_luz_heroe.md`. |
- | D26 | Cada prueba nueva | Los límites numéricos de las pruebas nuevas van marcados «PROVISIONAL»: se fijan con la medida real (regla 9). | Aprobar cada uno al cerrar su paso | — | El paso no se cierra sin tu aprobación del límite. |
