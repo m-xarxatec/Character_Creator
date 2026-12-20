@@ -102,8 +102,9 @@ func _check_light(main: Control) -> Control:
 		and view.environment.ambient_light_energy == 0.0, str(view.light.rotation_degrees))
 	var dialog = main.settings
 	main.open_settings()
-	dialog.light_option.select(2)
-	dialog.light_option.item_selected.emit(2)
+	var index: int = Settings.PreviewLight.NAMES.keys().find("atardecer")
+	dialog.light_option.select(index)
+	dialog.light_option.item_selected.emit(index)
 	var sunset: Dictionary = load(ProjectSettings.globalize_path("res://").path_join("../../godot/app/preview_light.gd")).preset("atardecer")
 	check("7 «Atardecer» se aplica: color, contraluz, relleno y resplandor", view.light.light_color.is_equal_approx(sunset["color"])
 		and view.back_light.visible and is_equal_approx(view.back_light.light_energy, sunset["contraluz"])

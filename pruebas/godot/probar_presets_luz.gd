@@ -1,6 +1,7 @@
 extends SceneTree
 # F16: presets de luz de la vista (preview_light.gd; selector: Ajustes > «Luz de vista previa»). Solo la vista.
-# - Cada preset (estudio, día, atardecer, mazmorra, noche, neón, vela) pone en las luces y el ambiente sus valores.
+# - Cada preset (estudio, héroe, día, atardecer, mazmorra, noche, neón, vela) pone en las luces y el ambiente sus valores.
+#   SH.15: también el contraluz del otro lado (reflejado, con su parte de la intensidad).
 # - Volver a «estudio» deja las luces como al principio.
 # - El personaje (valores, textos del .gmolde, material de la malla) no cambia con la luz.
 # - Se ve: brillo medio estimado (SIN imagen: el modo sin ventana no dibuja) = media, sobre los vértices del cuerpo que
@@ -9,7 +10,7 @@ extends SceneTree
 # Que detecta el fallo: en BodyView.set_preview_light, quitar «light.light_color = …» -> fallan los presets;
 # en main.gd/set_light no restaurar (o en PRESETS["estudio"] cambiar un valor) -> falla «estudio restaura».
 const MIN_BRIGHT := 0.05  # PROVISIONAL: brillo medio estimado mínimo de la parte que mira a la cámara
-const IDS := ["estudio", "dia", "atardecer", "mazmorra", "noche", "neon", "vela"]
+const IDS := ["estudio", "heroe", "dia", "atardecer", "mazmorra", "noche", "neon", "vela"]
 
 var failures := 0
 
@@ -38,6 +39,10 @@ func _initialize() -> void:
 			and view.light.rotation_degrees.is_equal_approx(Light.rotation(p["giro"], p["altura"]))
 			and is_equal_approx(view.back_light.light_energy, p["contraluz"])
 			and view.back_light.light_color.is_equal_approx(p["contraluz_color"])
+			and is_equal_approx(view.back_light_2.light_energy, p["contraluz"] * p["contraluz_doble"])
+			and view.back_light_2.visible == (p["contraluz"] * p["contraluz_doble"] > 0.0)
+			and is_equal_approx(view.back_light_2.basis.z.x, -view.back_light.basis.z.x)
+			and is_equal_approx(view.back_light_2.basis.z.z, view.back_light.basis.z.z)
 			and is_equal_approx(view.environment.ambient_light_energy, p["relleno"])
 			and view.environment.ambient_light_color.is_equal_approx(p["relleno_color"]))
 		check("%s: se guarda en ajustes y se reconoce" % id, Light.match_preset(Settings.get_preview_light()) == id)
@@ -58,7 +63,7 @@ func _initialize() -> void:
 
 
 func _lights(view) -> Array:
-	return [view.light.rotation_degrees, view.light.light_energy, view.light.light_color, view.back_light.visible,
+	return [view.light.rotation_degrees, view.light.light_energy, view.light.light_color, view.back_light.visible, view.back_light_2.visible,
 		view.back_light.rotation_degrees, view.back_light.light_energy, view.back_light.light_color,
 		view.environment.ambient_light_energy, view.environment.ambient_light_color]
 
@@ -83,7 +88,7 @@ func _brightness(view, normals: PackedVector3Array) -> float:
 	var ambient := env.ambient_light_energy * _lum(env.ambient_light_color)
 	for n in normals:
 		var s := ambient
-		for l: DirectionalLight3D in [view.light, view.back_light]:
+		for l: DirectionalLight3D in [view.light, view.back_light, view.back_light_2]:
 			if l.visible:
 				s += l.light_energy * _lum(l.light_color) * maxf(0.0, n.dot(l.transform.basis.z))
 		sum += s

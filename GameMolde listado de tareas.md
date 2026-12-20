@@ -19,7 +19,7 @@ Cómo se trabaja: `ruta/codigo/sh10_luz/INSTRUCCIONES.md`.
 | [x] | SH.12 | Una luz de color no tiñe lo que no alcanza | `SH.12_luces_de_acento.md` |
 | [x] | SH.13 | Semirrealista tipo Overwatch | `SH.13_semirrealista_overwatch.md` |
 | [x] | SH.14 | Sombra nítida, también en las hojas | `SH.14_sombra_nitida.md` |
-| [ ] | SH.15a | Luz Héroe y contraluz a los dos lados | `SH.15_luz_heroe.md` |
+| [x] | SH.15a | Luz Héroe y contraluz a los dos lados | `SH.15_luz_heroe.md` |
 | [ ] | SH.15b | Cada estilo, con su luz | la misma |
 
 ## Para más adelante

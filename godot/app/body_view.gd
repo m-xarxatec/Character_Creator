@@ -178,6 +178,7 @@ var background: TextureRect  # paso IU.3: degradado detrás de la imagen 3D
 var floor_shadow: MeshInstance3D  # FloorShadow
 var light: DirectionalLight3D
 var back_light: DirectionalLight3D  # SL.6: contraluz de vista previa (oculto con intensidad 0)
+var back_light_2: DirectionalLight3D  # SH.15: el mismo al otro lado (oculto con «contraluz_doble» 0)
 var environment: Environment  # SL.2: el de la vista (resplandor)
 var touch_zones := false  # paso IU.7a (apagado por defecto: Ajustes)
 var zone_ray  # ZoneRay; se prepara al encender touch_zones (~190 ms, medido): así el primer clic no espera
@@ -792,6 +793,10 @@ func set_preview_light(values: Dictionary) -> void:
 	back_light.light_energy = values["contraluz"]
 	back_light.light_color = values["contraluz_color"]
 	back_light.visible = values["contraluz"] > 0.0
+	back_light_2.rotation_degrees = PreviewLight.mirrored(values["contraluz_giro"], PreviewLight.BACK_HEIGHT)  # SH.15
+	back_light_2.light_energy = values["contraluz"] * values["contraluz_doble"]
+	back_light_2.light_color = values["contraluz_color"]
+	back_light_2.visible = back_light_2.light_energy > 0.0
 	environment.ambient_light_energy = values["relleno"]
 	environment.ambient_light_color = values["relleno_color"]
 	set_glow(values["resplandor"])
@@ -841,15 +846,22 @@ func _add_world() -> void:
 	light = DirectionalLight3D.new()
 	light.rotation_degrees = LIGHT_ANGLES
 	viewport.add_child(light)
-	back_light = DirectionalLight3D.new()  # SL.6: sin sombra; apagado hasta que se le da intensidad
-	back_light.visible = false
-	back_light.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
-	viewport.add_child(back_light)
+	back_light = _add_back_light()
+	back_light_2 = _add_back_light()  # SH.15
 	camera = OrbitCamera.new()
 	camera.pick_point = point_at  # paso F13: zoom hacia el ratón y doble clic
 	camera.mirror_changed.connect(_on_mirror_changed)
 	viewport.add_child(camera)
 	add_child(ViewBar.new(camera))
+
+
+## SL.6: un contraluz, sin sombra y apagado hasta que se le da intensidad.
+func _add_back_light() -> DirectionalLight3D:
+	var made := DirectionalLight3D.new()
+	made.visible = false
+	made.light_specular = 0.0  # SH.12: luz de acento: no tiñe lo que no alcanza (toon_soft, main_light)
+	viewport.add_child(made)
+	return made
 
 
 func _load_character() -> String:

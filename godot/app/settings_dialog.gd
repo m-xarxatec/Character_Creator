@@ -24,12 +24,13 @@ const LIGHT_SLIDERS := {
 	"giro": ["Giro", 15.0, "Gira la luz alrededor del personaje"], "altura": ["Altura", 5.0, "Más baja (como al atardecer) o más alta"],
 	"intensidad": ["Intensidad", 0.05, "Más o menos luz"],
 	"contraluz": ["Intensidad", 0.05, "Luz por detrás: luce el borde. 0: apagada"], "contraluz_giro": ["Giro", 15.0, "De dónde viene el contraluz"],
+	"contraluz_doble": ["A los dos lados", 0.05, "Otro contraluz igual al otro lado. 0: solo uno"],  # SH.15
 	"relleno": ["Intensidad", 0.05, "Luz que llega a todo, también a la sombra"],
 	"resplandor": ["Resplandor", 0.05, "Halo suave en lo más brillante (brillos, bordes, neón)"]}
 const Tokens := preload("tema/tokens.gd")  # I4: alto de las pestañas (TAB_HEIGHT)
 ## SL.6: los grupos del panel, en orden: [título, claves] (los colores, con «_color» o «color»).
 const LIGHT_GROUPS := [["Luz principal", ["giro", "altura", "intensidad", "color"]],
-	["Contraluz", ["contraluz", "contraluz_giro", "contraluz_color"]], ["Relleno", ["relleno", "relleno_color"]],
+	["Contraluz", ["contraluz", "contraluz_giro", "contraluz_doble", "contraluz_color"]], ["Relleno", ["relleno", "relleno_color"]],
 	["Ambiente", ["resplandor"]]]
 const GAZE := {"camara": "A la cámara", "raton": "Al ratón", "frente": "Al frente"}  # OV.1
 const LIGHT_HELP := "Solo para mirar: no se guarda en el personaje ni se exporta"
