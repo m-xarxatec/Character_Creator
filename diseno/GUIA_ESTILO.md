@@ -61,6 +61,10 @@ Desde SH.7 (2026-11-23, D47–D54) el estilo por defecto es el **anime** (`toon_
 - **Luz de contorno (rim):** fuerza 0,075 y ancho 0,3. **Pelo:** anillo de brillo («Brillo del pelo» 0,6), solo donde da la luz. SH.6b.
 - Todo lo anterior se regula con deslizadores en Acabado → Piel y viaja en el preset (versión 3).
 
+### Semirrealista (SH.13, D85)
+
+Referencia: Overwatch. Luz continua, sombra honda con «Relleno» 0,7, luces que se suman, brillo por rugosidad (0,56) y relieve de la piel. Sin contorno. Se ajusta con «Relleno», «Brillo», «Músculos» y «Surcos».
+
 ---
 
 ## 5. Contorno

@@ -102,6 +102,7 @@ const SOFT_DEFAULTS := {
 	"fill_cool": Color(0.70, 0.80, 1.0), "rim_back": 0.0, "rim_sharp": 0.0, "rim_back_color": Color(1.0, 0.86, 0.74),  # SL.1
 	"mid_strength": 0.0, "mid_gap": 0.3,  # SL.4; F27: ancho del tono medio (0,3: el de SL.4)
 	"smooth_light": 0.0,  # D17a: luz continua (0: el corte del anime)
+	"real_light": 0.0, "real_rough": 0.56,  # SH.13: semirrealista tipo Overwatch (lo pone el estilo)
 	"face_shine": 0.0, "translucency": 0.0,  # SL.3
 	"blush_amount": 0.0, "lips_amount": 0.0, "freckles": 0.0,
 	"blush_pick": 0.0, "blush_color": Color(0.95, 0.45, 0.50), "lips_pick": 0.0, "lips_color": Color(0.80, 0.30, 0.35),  # PO.1
@@ -412,6 +413,12 @@ static func is_soft(mesh: MeshInstance3D) -> bool:
 	var material := mesh.material_override as ShaderMaterial
 	return material != null and material.shader != null and (SkinClear.base_of(material.shader) == SOFT_SHADER
 		or material.shader == _soft_piece_shader)  # D20a: también su copia transparente
+
+
+## SH.13: 1 si las luces se suman en la malla (estilo semirrealista, uniform real_light); 0 en los demás.
+static func real_light(mesh: MeshInstance3D) -> float:
+	var value: Variant = (mesh.material_override as ShaderMaterial).get_shader_parameter("real_light") if is_soft(mesh) else null
+	return value if value != null else 0.0
 
 
 ## SH.7a: un valor de la piel anime (clave de SKIN), recortado a su rango; freckles, a entero. Rechaza la clave

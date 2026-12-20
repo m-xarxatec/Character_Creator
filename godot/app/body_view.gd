@@ -1464,11 +1464,17 @@ func _copy_line(mesh: MeshInstance3D) -> void:
 
 
 ## D17a: la luz continua del cuerpo (0 en clásico) en una pieza, pelo u ojo, y en sus pasadas (capas, transparente, iris).
+## SH.13: y, con el semirrealista, sus luces sumadas y la luz que queda en la sombra («Relleno»; en el anime, el de cada una).
 func _copy_light(mesh: MeshInstance3D) -> void:
-	var value: float = BodyMaterial.get_skin(species.mesh)["smooth_light"] if BodyMaterial.is_soft(species.mesh) else 0.0
+	var skin: Dictionary = BodyMaterial.get_skin(species.mesh)
+	var real: float = BodyMaterial.real_light(species.mesh)
+	var values := {"smooth_light": skin["smooth_light"] if BodyMaterial.is_soft(species.mesh) else 0.0, "real_light": real,
+		"shade_strength": species.mesh.material_override.get_shader_parameter("shade_strength"),
+		"fill_strength": skin["fill_strength"] if real > 0.5 else 0.0}
 	var material := mesh.material_override
 	while material is ShaderMaterial:
-		(material as ShaderMaterial).set_shader_parameter("smooth_light", value)
+		for key: String in values:
+			(material as ShaderMaterial).set_shader_parameter(key, values[key])
 		material = material.next_pass
 
 

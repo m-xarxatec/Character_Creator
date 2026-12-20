@@ -35,6 +35,8 @@ uniform float mid_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float smooth_light : hint_range(0.0, 1.0) = 0.0;  // D17a: lo usa el light() común (0 = corte, como antes)
 uniform float mid_gap : hint_range(0.0, 0.6) = 0.3;  // F27: dónde empieza la luz alta tras el borde de la sombra (antes, fijo en 0,3)
 uniform vec3 rim_back_color : source_color = vec3(1.0, 0.86, 0.74);
+uniform float real_light : hint_range(0.0, 1.0, 1.0) = 0.0;  // SH.13: los usa el light() común; las líneas, como en el anime
+uniform float real_rough : hint_range(0.05, 1.0) = 0.56;
 uniform vec3 line_color : source_color = vec3(0.18, 0.07, 0.08);  // burdeos muy oscuro
 uniform float liner_thickness : hint_range(0.5, 6.5) = 1.0;  // PO.2: delineado; × la parte que sale sobre el párpado (0,45 mm de serie; a 6,5, 2,9 mm: cabe en EyeMesh.LINER_ROWS, hasta 3 mm)
 uniform float liner_lower : hint_range(0.5, 5.5) = 1.0;  // M42: × la mitad de fuera de la línea de abajo (cabe en EyeMesh.LOWER_ROWS)
@@ -153,6 +155,21 @@ float smooth_lit(float cut, float x) {
 
 const float OMNI_FULL = 0.5;  // SH.3a: a partir de esta atenuación una omni o foco da su suelo de sombra entero
 
+const float REAL_GLOSS = 1.5;  // SH.13: con «Brillo» (gloss_strength) a 0,6, el de la muestra elegida
+const float BOUNCE_GAIN = 1.25;  // SH.13: para que fill_cool y fill_warm tiñan sin oscurecer
+const float ACCENT_GLOSS = 0.12;  // y en las luces de acento, casi nada: si no, el contraluz deja manchas blancas
+const float ACCENT_FLAT = 0.45;  // SH.13: parte del contraluz en lo que mira de frente a la cámara
+// SH.13: el brillo de una piel de rugosidad real_rough (GGX, con el Fresnel de la piel, 0,028): ancho y suave.
+float real_gloss(vec3 n, vec3 l, vec3 v) {
+	vec3 h = normalize(l + v);
+	float nl = clamp(dot(n, l), 0.0, 1.0);
+	float nh = clamp(dot(n, h), 0.0, 1.0);
+	float a2 = pow(real_rough, 4.0);
+	float d = nh * nh * (a2 - 1.0) + 1.0;
+	float fresnel = 0.028 + 0.972 * pow(1.0 - clamp(dot(h, v), 0.0, 1.0), 5.0);
+	return a2 / (d * d) * fresnel * 0.25 / max(0.15, mix(nl, clamp(dot(n, v), 0.0, 1.0), 0.5)) * nl;
+}
+
 void light() {
 	float lit = smooth_lit(smoothstep(edge_from - softness, edge_from + softness, dot(NORMAL, LIGHT)), dot(NORMAL, LIGHT) - edge_from);
 	vec3 light_in_world = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;  // D23b: para la sombra de cara limpia (face_lit)
@@ -160,23 +177,27 @@ void light() {
 	lit *= mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);  // SH.4: sombra proyectada, según receive
 	vec3 full = LIGHT_COLOR / PI;
 	// La direccional no se apaga con la distancia; omni y foco, sí, sin salto al llegar a su alcance.
-	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : smoothstep(0.0, OMNI_FULL, ATTENUATION);
+	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : mix(smoothstep(0.0, OMNI_FULL, ATTENUATION), ATTENUATION, real_light);
+	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+	// SH.13: en el semirrealista la sombra es honda: queda «Relleno» (fill_strength) de la luz, algo fría por arriba y cálida
+	// por abajo, como la que rebota del cielo y del suelo. En el anime, el color de sombra de siempre.
+	vec3 bounce = mix(vec3(1.0), mix(fill_cool, fill_warm, below) * BOUNCE_GAIN, 0.5);
+	vec3 shade = mix(shade_ratio, shade_ratio * fill_strength * bounce, real_light);
 	// SH.3b: el rim es luz (sin luz no brilla) y entra en el tono de cada luz, antes del max().
 	float rim = smoothstep(1.0 - rim_width, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
 	// SH.3c: la banda vale 1 a mitad del paso de luz a sombra (también en el borde de la sombra proyectada) y 0 fuera.
 	float band = 4.0 * lit * (1.0 - lit) * edge_strength;
-	vec3 base = mix(shade_ratio, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
+	vec3 base = mix(shade, vec3(1.0), lit) * mix(vec3(1.0), edge_ratio, band);
 	// SL.4: rampa de 3 tonos: sombra, un tono medio cálido (entre los dos, teñido como la banda) y luz, que empieza
 	// mid_gap (F27) más allá del borde de la sombra. Con mid_strength = 0, los dos tonos de antes.
 	const float MID_LIGHT = 0.55;
 	float lit_high = face_lit(smooth_lit(smoothstep(edge_from + mid_gap - softness, edge_from + mid_gap + softness, dot(NORMAL, LIGHT)),
 		dot(NORMAL, LIGHT) - edge_from - mid_gap), light_in_world)
 		* mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive);
-	vec3 ramp = mix(mix(shade_ratio, mix(shade_ratio, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
+	vec3 ramp = mix(mix(shade, mix(shade, vec3(1.0), MID_LIGHT) * edge_ratio, lit), vec3(1.0), lit_high);
 	base = mix(base, ramp, mid_strength);
 	// SL.1: relleno, solo en la piel (gloss_mask) y en la parte sin luz: acerca la sombra al color con luz, teñido.
-	float below = 0.5 - 0.5 * (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
-	base += fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
+	base += (1.0 - real_light) * fill_strength * gloss_mask * (1.0 - lit) * max(vec3(1.0) - shade_ratio, vec3(0.0)) * mix(fill_cool, fill_warm, below);
 	// SL.3: translucidez: con la luz detrás, lo fino de la piel (orejas, aletas de la nariz, dedos) deja pasar luz cálida:
 	// el tono se acerca al de la banda (edge_ratio, la luz bajo la piel) por THROUGH_GAIN, para que se vea también en la
 	// piel oscura (D47). Va dentro del tono de esta luz: con el max(), contraluz y luz de frente no se suman.
@@ -190,7 +211,7 @@ void light() {
 	// SH.3d: brillo suave de piel (D49). Mancha de borde suave alrededor del medio vector, solo en la parte con luz. Aclara
 	// el color de la piel por un factor (como mucho ×(1 + gloss_color)): igual de suave en piel clara y oscura.
 	float gloss = smoothstep(1.0 - gloss_size - gloss_softness, 1.0 - gloss_size + gloss_softness,
-		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength + lips_shine);
+		dot(NORMAL, normalize(LIGHT + VIEW))) * lit * (gloss_mask * gloss_strength * (1.0 - real_light) + lips_shine);
 	// SL.3: brillos de cara (manchas de face_spot), enteros donde da la luz de cara: un lóbulo más ancho que el del brillo.
 	float spot = smoothstep(0.5, 0.8, dot(NORMAL, normalize(LIGHT + VIEW))) * lit * face_spot;
 	// SH.6b: la banda del pelo aclara el color del pelo como el brillo de piel, solo donde da la luz.
@@ -202,10 +223,23 @@ void light() {
 	tone *= mix(clamp(max(lit, back), 0.0, 1.0), 1.0, main_light);
 	// Lo que una luz de acento deja pasar por lo fino (orejas, dedos; SL.3) se suma a la principal: con el max() no se vería.
 	vec3 passed = full * edge_ratio * edge_ratio * THROUGH_GAIN * through * reach * (1.0 - main_light);
-	// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
-	// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
-	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
-	SPECULAR_LIGHT += passed * ALBEDO;
+	if (real_light > 0.5) {
+		// SH.13: lo iluminado se suma entre luces; la sombra (solo la de la luz principal) va aparte, en SPECULAR_LIGHT, y ahí
+		// manda la más fuerte: así el resultado tampoco depende del orden de las luces. Con una sola luz, suma tone.
+		vec3 floor_tone = full * shade * reach * main_light;
+		if (LIGHT_IS_DIRECTIONAL) {  // el contraluz luce en el borde; en lo que mira a la cámara (al girarla), menos: no quema
+			tone *= mix(mix(ACCENT_FLAT, 1.0, pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.5)), 1.0, main_light);
+		}
+		tone += full * reach * real_gloss(NORMAL, LIGHT, VIEW) * REAL_GLOSS * gloss_strength * gloss_mask
+			* mix(ACCENT_GLOSS, 1.0, main_light) * mix(1.0, smoothstep(0.15, 0.85, ATTENUATION), receive) / max(ALBEDO, vec3(0.05));
+		DIFFUSE_LIGHT += tone + passed - floor_tone;
+		SPECULAR_LIGHT = max(SPECULAR_LIGHT, floor_tone * ALBEDO);
+	} else {
+		// SH.3a: las luces no se suman, manda la más fuerte en cada canal. max() no depende del orden en que Godot
+		// evalúa las luces: un contraluz no aclara la cara de delante y dos suelos de sombra no se acumulan.
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, tone);
+		SPECULAR_LIGHT += passed * ALBEDO;
+	}
 }
 // ==== Fin del común ====
 

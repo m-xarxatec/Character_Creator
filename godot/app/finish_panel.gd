@@ -130,7 +130,7 @@ const ADVANCED_COLORS := {"shade_color": ["Color de sombra", "El color de la pie
 const REGION_HELP := "Pecas en esta zona: 1 = las del nivel; 0 = ninguna; 2 = toda la zona"
 const RELIEF_MUSCLE_HELP := "Músculos en esta zona: 1 = los de «Definición muscular»; 0 = ninguno; 2 = el doble"  # M69c
 const RELIEF_FOLD_HELP := "Este surco: 1 = el de «Surcos»; 0 = ninguno; 2 = el doble"  # M69c
-const SYNC_KEYS := ["outline_tint", "hair_band", "smooth_light", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
+const SYNC_KEYS := ["outline_tint", "hair_band", "smooth_light", "fill_strength", "liner_thickness", "liner_lower", "liner_wing", "liner_wing_lift", "liner_color"]  # la vista los copia a otras mallas (M42: también los del delineado nuevo)
 ## PO.1: tras cada barra «elegido», el botón de su color (BodyMaterial.EXTRA_COLORS).
 const PICK_COLORS := {"blush_pick": "blush_color", "lips_pick": "lips_color", "freckle_pick": "freckle_color"}
 const NAME_WIDTH := 130.0

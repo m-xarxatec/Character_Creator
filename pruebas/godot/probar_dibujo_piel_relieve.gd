@@ -1,7 +1,7 @@
 extends SceneTree
 # Paso D19b (ruta/pasos/D19_manchas_rayas_escamas.md §5.5): relieve del dibujo de la piel, solo en el semirrealista.
 # Sin ventana: lo visual lo juzga el usuario.
-# - Shader: pattern_relief y pattern_bump (0 de serie); pattern_height y la línea de height del bloque relief_bump,
+# - Shader: pattern_relief y pattern_bump (0 de serie); pattern_height y skin_height (SH.13),
 #   leídas del shader y evaluadas con Expression sobre la altura de verdad de unas escamas: con relief_bump 1 el centro
 #   de la escama queda más alto que su surco; con relief_bump 0 (anime y clásico), «Relieve» 0 o en la prenda, nada.
 #   El clásico (toon.gdshader) no la lee.
@@ -10,7 +10,7 @@ extends SceneTree
 # - Exportar: semirrealista, el .glb más oscuro en un surco con relieve que sin él y el .tres con la altura a 512²;
 #   anime, el .glb idéntico con y sin relieve y el .tres sin ella.
 # Uso: (ulimit -v 4000000; timeout 300 godot --headless --path pruebas/godot -s probar_dibujo_piel_relieve.gd 2>&1 | grep -E 'FALLO|RESULTADO|MEDIDA|ERROR')
-# Que detecta el fallo: en toon_soft, «(depth - pattern_height(UV, skin))» → «depth» (no sumar la altura del dibujo)
+# Que detecta el fallo: en toon_soft, «(relief_depth(uv, skin) - pattern_height(uv, skin))» → «relief_depth(uv, skin)» (no sumar el dibujo)
 # → falla «el centro de la escama, más alto que el surco».
 
 const MIN_STEP := 0.0003  # PROVISIONAL: m entre el centro de una escama y su surco con «Relieve» 1 (semirrealista)
@@ -77,15 +77,15 @@ func _check_shader() -> void:
 	check("el clásico no lee la altura del dibujo", not classic.contains("pattern_relief"))
 	check("con pattern_bump 0, pattern_height da 0", code.contains("\tif (pattern_bump <= 0.0) { return 0.0; }"))
 	var ret := RegEx.create_from_string("float pattern_height\\(vec2 uv, float skin\\) \\{[\\s\\S]*?\\n\\treturn (.*);\\n\\}").search(code)
-	var line := RegEx.create_from_string("\\tif \\(relief_bump > 0\\.0\\) \\{[^\\n]*\\n\\t\\tfloat height = ([^;]*);").search(code)
+	var line := RegEx.create_from_string("float skin_height\\(vec2 uv, float skin\\) \\{\\n\\treturn ([^;]*);").search(code)  # SH.13
 	var unit := RegEx.create_from_string("const float PATTERN_HEIGHT = ([0-9.]+);").search(code)
 	var meters := RegEx.create_from_string("const float RELIEF_HEIGHT = ([0-9.]+);").search(code)
 	if ret == null or line == null or unit == null or meters == null:
-		check("pattern_height, la línea de height y sus constantes se leen del shader", false)
+		check("pattern_height, skin_height y sus constantes se leen del shader", false)
 		return
 	var pattern_height := _expression(ret.get_string(1).replace("texture(pattern_relief, uv).r", "high"),
 		["PATTERN_HEIGHT", "pattern_bump", "high", "skin"])
-	var height := _expression(line.get_string(1).replace("pattern_height(UV, skin)", "ph"),
+	var height := _expression(line.get_string(1).replace("pattern_height(uv, skin)", "ph").replace("relief_depth(uv, skin)", "depth"),
 		["RELIEF_HEIGHT", "relief_bump", "depth", "ph"])
 	if pattern_height == null or height == null:
 		check("pattern_height y height se evalúan", false)
