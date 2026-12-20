@@ -137,6 +137,7 @@ Herramienta **Cuerpo › Piel › Tatuajes** (antes, pestaña Estilo): botón «
 - [ ] Arreglado el 2026-12-17: con «Colocar con clic» encendido, cambio de herramienta y se apaga (un clic en el cuerpo ya no pone un tatuaje).
 
 - [ ] Elijo un tatuaje, pulso «Colocar con clic» y hago clic en el brazo, la espalda o la pierna: el tatuaje salta ahí, centrado donde hice clic.
+- [ ] Sin ningún tatuaje, el clic añade uno nuevo ahí.
 - [ ] Con una pose o con el cuerpo cambiado, también cae donde hago clic.
 - [ ] Clic lejos de una zona de tatuaje o fuera del cuerpo: no cambia nada y el panel dice «Ahí no hay zona de tatuaje».
 - [ ] Mientras el botón está encendido, el clic no me cambia de pestaña.
@@ -1105,6 +1106,8 @@ Pestaña **Accesorios**: packs `quaternius_armas` (24 armas) y `kaykit_armas` (6
 - [ ] Me pongo cada arma: sale en la mano que toca (escudos y arcos en la izquierda), del tamaño adecuado y con sus colores.
 - [ ] La mano se cierra sobre el mango según su grosor y el arma no sale por la piel de la mano.
 - [ ] Cada zona del arma se puede cambiar de color en «Zonas ▾».
+- [ ] Con «Colocar» paso las armas a la espalda y a la cadera.
+- [ ] Exporto el `.glb` con un arma en la mano: sale y se mueve con la mano.
 - [ ] Apunto cuáles quito o cambio.
 - [ ] F117: la flecha de Quaternius (mango muy fino): la mano la agarra cerrada, sin dedos que la atraviesen ni que queden flotando.
 
@@ -1554,12 +1557,12 @@ Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, ☰ › �
 
 Abrir el editor `(ulimit -v 8000000; timeout 900 godot --path godot)`, pestaña Estudio, y posar el brazo arriba, abajo (pegado al cuerpo) y adelante; también con un cuerpo muy musculoso o grueso. Exportar y abrir `heroe.tscn` en un proyecto vacío con «Reposo».
 
-- [x] ¿El hombro y la axila conservan el volumen, sin hundirse, con el brazo arriba, abajo y adelante?
-- [x] ¿No sale ningún bulto raro, sobre todo en la axila con el brazo pegado al cuerpo?
-- [x] ¿Se ve natural a medio camino (brazo a 45°) y en diagonal (arriba y adelante a la vez)?
+- [ ] ¿El hombro y la axila conservan el volumen, sin hundirse, con el brazo arriba, abajo y adelante?
+- [ ] ¿No sale ningún bulto raro, sobre todo en la axila con el brazo pegado al cuerpo?
+- [ ] ¿Se ve natural a medio camino (brazo a 45°) y en diagonal (arriba y adelante a la vez)?
 - [ ] En el juego (`heroe.tscn`), ¿se ve igual que en el Estudio?
-- [x] Vista principal (pestaña Cuerpo): poner el clip «Atacar» y la pose T; ¿el hombro no se hunde? Al mover un deslizador se ve un momento sin corrección (normal). Medido: brazo muy arriba 5,7 mm y adelante 4,6 mm (más que el límite de 4): ¿aceptable?
-- [x] D11b, pesos del hombro: descartado (empeora todo salvo la pose T).
+- [ ] Vista principal (pestaña Cuerpo): poner el clip «Atacar» y la pose T; ¿el hombro no se hunde? Al mover un deslizador se ve un momento sin corrección (normal). Medido: brazo muy arriba 5,7 mm y adelante 4,6 mm (más que el límite de 4): ¿aceptable?
+- [ ] D11b, pesos del hombro: descartado (empeora todo salvo la pose T).
 - [x] Límite `MAX_SINK_MM` de `probar_hombro_correctivo.gd`: **6 mm, aprobado** 2026-12-17 (medido 0,9–1,9 mm neutro y 1,4–3,2 mm extremo).
 
 ### F123 — La cadera se mueve en el clip exportado
@@ -1717,6 +1720,7 @@ Al revisar cada tarea, di si el valor vale o hay que cambiarlo (está marcado `#
 - [ ] D17c — Relieve de verdad: `MIN_DIFF` 0,02 de `probar_relieve_bump.gd` (diferencia mínima de N·L entre una pared del surco y lo plano; medido 0,14–0,21); `RELIEF_HEIGHT` 0,004 m en `toon_soft`.
 - [ ] D29 — Cabeza en el juego: `ROT_MAX_DEG` 0,5°, `POS_MAX_MM` 1 mm y `TURN_TOL_DEG` 1° de `probar_cabeza_juego.gd` (medido 0,04°, 0,0002 mm y 90,000°).
 - [ ] D29b — Pelo toon en el juego: `TURN_TOL_DEG` 1° de `probar_pelo_toon_juego.gd` (medido 90,000°).
+- [x] D1c — Tatuaje con clic: `TOL` 1 cm de `probar_tatuaje_clic.gd` y `PLACE_DEPTH` 0,05 m de `tattoo_paint.gd` (aprobados el 2026-12-14; medido 9,6 mm).
 - [ ] M40b2 — Toon de la malla junta: `MAX_TRES` 100 000 bytes de `probar_optimizado_toon.gd` (medido 63 014).
 - [ ] D10 — Posar arrastrando: `REACH_MM` 1 mm y `STRETCH_MM` 2 mm de `probar_posar_arrastrando.gd` (medido 0,0002 mm al alcance; estirado, < 1 mm); círculos de 9 px y toque a 24 px.
 - [ ] D22b — Ropa holgada (`body_fit.gd`): R 3 cm, 24 vecinos, PEGADO 4 mm, SUELTO 25 mm, zona de 6 cm (percentil 10, de 8 a 12 mm); en `probar_ropa_holgada.gd`, la sudadera baja ≥ 20 % (medido 26 %).
