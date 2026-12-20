@@ -16,6 +16,7 @@ extends Control
 const RuedaColor := preload("rueda_color.gd")  # IB.1
 const UiHelp := preload("ui_help.gd")
 const BodyView := preload("body_view.gd")
+const PreviewLight := preload("preview_light.gd")  # SH.15
 const WorkshopPage := preload("taller_assets/workshop_page.gd")
 const SliderPanel := preload("slider_panel.gd")
 const BodyEditor := preload("body_editor.gd")
@@ -187,6 +188,7 @@ func _ready() -> void:
 	grid = SettingsFile.get_grid()  # paso IU.3
 	preview_light = SettingsFile.get_preview_light()  # SL.6 (con el resplandor de SL.2)
 	body_view.set_preview_light(preview_light)
+	body_view.style_changed.connect(_follow_style_light)  # SH.15
 	body_view.gaze_mode = SettingsFile.get_gaze()  # OV.1
 	body_view.life_on = SettingsFile.get_life()  # M34
 	if body_view.floor_shadow:
@@ -1135,6 +1137,16 @@ func set_light(values: Dictionary) -> void:
 	preview_light = values.duplicate()
 	body_view.set_preview_light(preview_light)
 	SettingsFile.set_preview_light(preview_light)
+
+
+## SH.15: cada estilo trae la luz que le va (en su archivo: «luz.vista»). Al cambiar de estilo, si la vista llevaba la
+## del de antes pasa a la del nuevo; si el usuario había elegido otra, no se toca. No se guarda: en los ajustes solo queda
+## la que él elige.
+func _follow_style_light(before: String, now: String) -> void:
+	if PreviewLight.match_preset(preview_light) != BodyView.style_preview_light(before):
+		return
+	preview_light = PreviewLight.preset(BodyView.style_preview_light(now))
+	body_view.set_preview_light(preview_light)
 
 
 ## Paso A2: autoprueba para builds (`programa -- --autoprueba`): carga, exporta a user:// y sale con 0 o 1.

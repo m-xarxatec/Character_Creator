@@ -111,13 +111,14 @@ func _check_new_and_broken(core: String) -> void:
 	var broken := {"roto_json": null, "roto_clave": _with(anime, "material", {"threshold": 0.1, "brillo_inventado": 1.0}),
 		"roto_sombreado": _with(anime, "sombreado", "metal"), "roto_grosor": _with(anime, "contorno", {"grosor_px": 50, "color": [0, 0, 0]}),
 		"roto_color": _with(anime, "material", {"rim_color": [2, 0, 0]}), "roto_piel": _with(anime, "material", {"blush_amount": 0.5}),
-		"roto_campo": _with(anime, "pinceles", 3)}
+		"roto_campo": _with(anime, "pinceles", 3), "roto_luz": _with(anime, "luz", {"sombra_proyectada": true, "vista": 3})}
 	for name: String in broken:
 		_write(name, broken[name])
 	StyleLibrary.folder = temp
 	check("nuevo: sale en la lista, sin los rotos", StyleLibrary.names() == ["anime", "acuarela"], str(StyleLibrary.names()))
 	var expected := {"roto_json": "JSON", "roto_clave": "brillo_inventado", "roto_sombreado": "sombreado",
 		"roto_grosor": "width_px", "roto_color": "rim_color", "roto_piel": "blush_amount", "roto_campo": "pinceles",
+		"roto_luz": "'luz'",
 		"no_existe": "no existe"}
 	for name: String in expected:
 		var error: String = StyleLibrary.read(name)["error"]

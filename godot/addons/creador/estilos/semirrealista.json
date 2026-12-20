@@ -22,5 +22,5 @@
 		"cuerpo": {"grosor": 1.0, "max_mm": 0.0}, "cara": {"grosor": 0.6, "max_mm": 0.0},
 		"manos": {"grosor": 0.5, "max_mm": 1.0}, "pelo": {"grosor": 1.0, "max_mm": 0.0}, "piezas": {"grosor": 1.0, "max_mm": 0.0}
 	}},
-	"luz": {"sombra_proyectada": true}
+	"luz": {"sombra_proyectada": true, "vista": "heroe", "oclusion": true}
 }

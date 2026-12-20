@@ -2,6 +2,8 @@ extends SceneTree
 # F16: presets de luz de la vista (preview_light.gd; selector: Ajustes > «Luz de vista previa»). Solo la vista.
 # - Cada preset (estudio, héroe, día, atardecer, mazmorra, noche, neón, vela) pone en las luces y el ambiente sus valores.
 #   SH.15: también el contraluz del otro lado (reflejado, con su parte de la intensidad).
+# - SH.15: al cambiar de estilo, la luz que le va (semirrealista → héroe; anime → estudio) si la vista llevaba la del estilo
+#   de antes; la que eligió el usuario no se toca; nada de eso se guarda en ajustes.
 # - Volver a «estudio» deja las luces como al principio.
 # - El personaje (valores, textos del .gmolde, material de la malla) no cambia con la luz.
 # - Se ve: brillo medio estimado (SIN imagen: el modo sin ventana no dibuja) = media, sobre los vértices del cuerpo que
@@ -55,6 +57,18 @@ func _initialize() -> void:
 	main.set_light(Light.preset("estudio"))
 	check("volver a «estudio» restaura todo como al principio", _lights(view) == start, "%s vs %s" % [_lights(view), start])
 	check("y el .gmolde sigue igual", main.body_actions.autosave_text() == text0)
+	var chosen: Dictionary = Settings.get_preview_light()  # SH.15
+	view.set_style_name("semirrealista")
+	check("semirrealista: pasa de «estudio» a «héroe»", Light.match_preset(main.preview_light) == "heroe" and view.back_light_2.visible)
+	check("y los ajustes guardados no cambian", Settings.get_preview_light() == chosen)
+	check("la oclusión, solo con el motor de PC", view.environment.ssao_enabled
+		== (RenderingServer.get_current_rendering_method() == "forward_plus"))
+	view.set_style_name("anime")
+	check("de vuelta al anime: «estudio» y sin oclusión", _lights(view) == start and not view.environment.ssao_enabled)
+	main.set_light(Light.preset("dia"))
+	view.set_style_name("semirrealista")
+	check("si el usuario eligió otra, no se toca", Light.match_preset(main.preview_light) == "dia")
+	view.set_style_name("anime")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.PATH))
 	main.queue_free()
 	await process_frame

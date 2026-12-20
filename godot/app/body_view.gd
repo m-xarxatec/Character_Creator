@@ -40,6 +40,7 @@ signal zone_touched(zone: String)
 signal pieces_changed  # paso AB.13: se puso o se quitó una pieza
 signal packs_changed  # paso 13.3d: se volvió a leer la biblioteca (rescan_packs)
 signal zone_stroke(started: bool)  # M61c: empieza (true) o acaba (false) un trazo del pincel de zonas
+signal style_changed(before: String, now: String)  # SH.15: el cuerpo pasó a otro estilo
 
 const PreviewLight := preload("preview_light.gd")  # SL.6
 const Platform := preload("platform.gd")  # M50: packs del usuario, solo donde los hay
@@ -122,6 +123,7 @@ const SHADOW_STEP := 0.25  # SH.14: m; el alcance va a saltos, para que el borde
 const CAMERA_NEAR := 0.05  # los de serie de Camera3D
 const CAMERA_FAR := 4000.0
 const ORTHO_REACH := 4.0  # PROVISIONAL (SH.14): m por delante y por detrás que ve la cámara ortográfica
+const OCCLUSION := {"radius": 0.14, "intensity": 2.4, "power": 1.5, "light_affect": 0.5, "ao_channel_affect": 1.0}  # SH.15: los de la muestra elegida
 const HAIR_SLOT := "pelo"
 const HEAD_CENTER_UP := 0.075  # SH.6b: centro de la cabeza, en metros a lo largo del hueso Head (la mitad de su largo)
 const RESTYLE_WAIT := 0.3  # segundos sin cambios antes de recalcular las normales del estilo
@@ -1357,6 +1359,7 @@ func set_style_name(style_name: String) -> String:
 	style_name = StyleLibrary.current(style_name)
 	if BodyMaterial.style_id(species.mesh) != style_name:
 		BodyMaterial.set_line_colors(species.mesh, {})  # M70: otro estilo, otros colores de línea
+	var before := BodyMaterial.style_id(species.mesh)
 	var error := StyleLibrary.use(species.mesh, style_name)
 	if error != "":
 		push_warning(error)
@@ -1374,6 +1377,9 @@ func set_style_name(style_name: String) -> String:
 			BodyMaterial.set_finish(mesh, name, finish[name])
 	sync_lines()
 	_set_shadow(_casts_shadow())
+	_set_occlusion(_style_light(style_name)["oclusion"])  # SH.15
+	if before != style_name:
+		style_changed.emit(before, style_name)
 	return ""
 
 
@@ -1523,8 +1529,25 @@ func _fit_shadow() -> void:
 
 ## M8: si el estilo del cuerpo pide sombra proyectada («luz» de su archivo; si no se lee, sin sombra).
 func _casts_shadow() -> bool:
-	var style := StyleLibrary.read(BodyMaterial.style_id(species.mesh))
-	return style["error"] == "" and style["luz"]["sombra_proyectada"]
+	return _style_light(BodyMaterial.style_id(species.mesh))["sombra_proyectada"]
+
+
+## SH.15: la «luz» del archivo de un estilo; si no se lee, sin sombra ni oclusión y con la luz de estudio.
+static func _style_light(style_name: String) -> Dictionary:
+	var style := StyleLibrary.read(style_name)
+	return style["luz"] if style["error"] == "" else {"sombra_proyectada": false, "vista": "estudio", "oclusion": false}
+
+
+## SH.15: la luz de vista previa que le va a un estilo (un id de PreviewLight).
+static func style_preview_light(style_name: String) -> String:
+	return _style_light(style_name)["vista"]
+
+
+## SH.15: sombra suave en pliegues y contactos (SSAO). Solo existe en Forward+ (PC); en Android, sin ella.
+func _set_occlusion(on: bool) -> void:
+	environment.ssao_enabled = on and RenderingServer.get_current_rendering_method() == "forward_plus"
+	for key: String in OCCLUSION:
+		environment.set("ssao_" + key, OCCLUSION[key])
 
 
 func is_anime_style() -> bool:

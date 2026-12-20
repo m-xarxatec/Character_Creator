@@ -14,6 +14,8 @@ extends RefCounted
 ##   estilo (lo que falta, la de BodyMaterial.SKIN_START); solo en "toon_soft".
 ##   D17b: "normales" (opcional): {"suavizado": pasos enteros 0–10, "cara": 0–1}, las del cuerpo (StyleNormals); lo que
 ##   falta, 10 y 1 (las de siempre).
+##   SH.15: "luz" admite "vista" (opcional): el id de la luz de vista previa que le va al estilo (PreviewLight; sin él,
+##   "estudio"), y "oclusion" (opcional, true o false): sombra suave en pliegues y contactos, solo en el PC.
 ##   Campo o clave desconocidos, tipo mal o acabado fuera de BodyMaterial.FINISH: error con el nombre del archivo.
 ## Uso:
 ##   var names := StyleLibrary.names()                      # ["anime", "semirrealista"]: los que se leen bien, por "orden"
@@ -112,8 +114,10 @@ static func read(style_name: String) -> Dictionary:
 	var zones := _load_zones(outline.get("zonas", {}))  # M9
 	if zones.has("error"):
 		return _fail(style_name, zones["error"])
-	if data["luz"].keys() != ["sombra_proyectada"] or typeof(data["luz"]["sombra_proyectada"]) != TYPE_BOOL:
-		return _fail(style_name, "'luz' debe ser {\"sombra_proyectada\": true o false}")
+	var light: Dictionary = {"vista": "estudio", "oclusion": false}.merged(data["luz"], true)  # SH.15
+	if light.size() != 3 or typeof(light.get("sombra_proyectada")) != TYPE_BOOL or typeof(light["vista"]) != TYPE_STRING \
+			or typeof(light["oclusion"]) != TYPE_BOOL:
+		return _fail(style_name, "'luz' debe ser {\"sombra_proyectada\": true o false, \"vista\"?: id, \"oclusion\"?: true o false}")
 	var values: Dictionary = (BodyMaterial.SOFT_DEFAULTS if soft else BodyMaterial.DEFAULTS).merged(material, true)  # M32: manda el archivo
 	var finish := {}
 	for key: String in BodyMaterial.FINISH:
@@ -125,7 +129,7 @@ static func read(style_name: String) -> Dictionary:
 	return {"error": "", "id": style_name, "nombre": data["nombre"], "orden": data["orden"], "soft": soft,
 		"material": material, "piel": skin, "normales": normals.duplicate(), "acabado": finish, "outline_color": Color(rgb[0], rgb[1], rgb[2]),
 		"zonas_contorno": BodyMaterial.line_zones(zones, Color(rgb[0], rgb[1], rgb[2])),
-		"luz": {"sombra_proyectada": data["luz"]["sombra_proyectada"]}}
+		"luz": light}
 
 
 ## Pone el estilo en la malla (si ya lo tiene, nada). Devuelve "" o el error (y entonces no cambia nada).
