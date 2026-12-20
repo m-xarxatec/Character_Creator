@@ -15,7 +15,7 @@ Cómo se trabaja: `ruta/codigo/sh10_luz/INSTRUCCIONES.md`.
 | --- | --- | --- | --- |
 | [x] | SH.10a | Quitar el estilo Clásico: núcleo | `SH.10_quitar_clasico.md` |
 | [x] | SH.10b | Quitar el estilo Clásico: app y pruebas | la misma |
-| [ ] | SH.11 | Huecos libres en el shader de la ropa | `SH.11_huecos_varying.md` |
+| [x] | SH.11 | Huecos libres en el shader de la ropa | `SH.11_huecos_varying.md` |
 | [ ] | SH.12 | Una luz de color no tiñe lo que no alcanza | `SH.12_luces_de_acento.md` |
 | [ ] | SH.13 | Semirrealista tipo Overwatch | `SH.13_semirrealista_overwatch.md` |
 | [ ] | SH.14 | Sombra nítida, también en las hojas | `SH.14_sombra_nitida.md` |

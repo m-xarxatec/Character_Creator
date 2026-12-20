@@ -91,13 +91,17 @@ const float EDGE_HUE_DEGREES = 8.0;  // y más girada hacia el rojo que la sombr
 
 varying vec3 shade_ratio;
 varying vec3 edge_ratio;  // SH.3c: edge_of(color) / color
-varying float gloss_mask;  // SH.3d: 1 donde puede haber brillo (piel con luces), 0 donde no
-varying float lips_shine;  // PO.1: brillo de labial aquí (0 fuera de los labios y en el ojo)
-varying float edge_from;  // X.7: umbral de la luz aquí (threshold; en la cara, threshold - face_light)
-varying float band_amount;  // SH.6b: banda de brillo del pelo aquí (0 fuera de ella y en todo lo que no es pelo)
-varying float receive;  // SH.4: cuánto oscurece la sombra proyectada aquí (0: nada; 1: hasta el color de sombra)
-varying float through_amount;  // SL.3: translucidez aquí (finura de grosor.png × translucency; 0 fuera de la piel y en el ojo)
-varying float face_spot;  // SL.3: brillo de cara aquí (A de maquillaje.png × face_shine; 0 fuera de las manchas y en el ojo)
+// SH.11: los números sueltos van de cuatro en cuatro: cada varying ocupa un sitio entero de los 32 aunque sea un float, y las
+// piezas ya los llenaban. Se usan por su nombre, como antes; pack_b.w está libre.
+varying vec4 pack_a;
+varying vec4 pack_b;
+#define gloss_mask pack_a.x  // SH.3d: 1 donde puede haber brillo (piel con luces), 0 donde no
+#define lips_shine pack_a.y  // PO.1: brillo de labial aquí (0 fuera de los labios y en el ojo)
+#define edge_from pack_a.z  // X.7: umbral de la luz aquí (threshold; en la cara, threshold - face_light)
+#define band_amount pack_a.w  // SH.6b: banda de brillo del pelo aquí (0 fuera de ella y en todo lo que no es pelo)
+#define receive pack_b.x  // SH.4: cuánto oscurece la sombra proyectada aquí (0: nada; 1: hasta el color de sombra)
+#define through_amount pack_b.y  // SL.3: translucidez aquí (finura de grosor.png × translucency; 0 fuera de la piel y en el ojo)
+#define face_spot pack_b.z  // SL.3: brillo de cara aquí (A de maquillaje.png × face_shine; 0 fuera de las manchas y en el ojo)
 
 vec3 to_srgb(vec3 c) {
 	return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));

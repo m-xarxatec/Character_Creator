@@ -13,6 +13,7 @@ extends SceneTree
 # Que detecta el fallo: en PieceShader.PICK, `int zone_id = 0;` -> falla «el shader lleva la zona del color» y, con
 # ventana, «zona 1: su color».
 
+const MAX_VARYINGS := 12  # SH.11, aprobado el 2026-12-20 (medido: 9): los que declara el shader de pieza; con 18 ya no compila (Godot usa los demás de los 32)
 const TEST_DIR := "user://prueba_materiales"
 const NAMES := ["tela", "satinado", "cuero", "metal", "plastico", "latex", "gasa", "cristal", "neon", "peluche", "porcelana", "piedra", "fantasma"]
 
@@ -92,6 +93,8 @@ func _check_compose() -> void:
 				and code.contains("void vertex()"), "%s: el shader lleva la zona del color y los parámetros" % label)
 			_check(code.contains("ALPHA = 1.0 - zone_alpha[zone_id]") == transparent and code.contains("blend_mix") == transparent,
 				"%s: transparencia solo en la copia transparente" % label)
+	var used := RegEx.create_from_string("(?m)^varying ").search_all(piece.compose(true)).size()  # SH.11
+	_check(used <= MAX_VARYINGS, "SH.11: al shader de pieza le quedan huecos de varying", "%d de %d" % [used, MAX_VARYINGS])
 
 
 ## MZ.7: el peluche lleva pelo; sync_fur pone las capas entre el material y el contorno, y las quita.

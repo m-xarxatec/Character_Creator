@@ -62,10 +62,11 @@ float hair2_amount(vec2 c) {
 	if (hair2_mode == 3) { float w = 0.005 + 0.2 * hair2_soft; return 1.0 - smoothstep(hair2_at - w, hair2_at + w, c.y); }
 	return 0.0;
 }
-varying float z_gloss;
-varying float z_gloss_size;
-varying float z_metal;
-varying float z_rim;
+varying vec4 pack_c;  // SH.11: los cuatro en un solo varying (ver toon_soft.gdshader)
+#define z_gloss pack_c.x
+#define z_gloss_size pack_c.y
+#define z_metal pack_c.z
+#define z_rim pack_c.w
 varying float z_soft;
 
 int zone_of(vec4 c, vec2 uv) {
